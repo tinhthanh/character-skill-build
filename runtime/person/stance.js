@@ -12,6 +12,7 @@ export default (RigSVG) => mix(RigSVG, class {
   carry(pet) {
     if (!pet || !pet.svg || typeof pet.apDung !== 'function' || !pet.el || !pet.el.dau || pet instanceof RigSVG) throw new Error('[character] carry(pet): pet must be a pet rig (createPet(...).rig)');
     if (this.carried && this.carried.pet !== pet && this.s.om >= 0.5) throw new Error('[character] carry: already carrying another pet — putDown() first');
+    this._refuseBig52(pet, 'carry');      // đợt 52 A: chó to không bế ôm như mèo — quỳ xuống vuốt ve
     const t = this.tl(), s = this.s, N = this.NGHI;
     // Đo con vật Ở NHÀ: lúc dựng bước này nó có thể đang nằm tạm trong tay người khác (bản nháp của `sequence()` vừa đi
     // qua một `carry` / `takePet`), và đo ở đó thì "chỗ nhà" ghi nhầm thành ngăn bế của người ấy — con vật hiện trong tay

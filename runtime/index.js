@@ -122,9 +122,10 @@ export function validateConfig(config, kind = 'person') {
   const pet = kind === 'pet';
   const numberGroups = pet ? { shape: PET_SHAPE_KEYS } : Object.fromEntries(Object.entries(CONFIG_GROUPS).map(([g, [, table]]) => [g, Object.keys(table)]));
   const stateKeys = pet ? PET_STATE_KEYS : PERSON_STATE_KEYS;
-  const allowed = [...Object.keys(numberGroups), ...(pet ? [] : ['restPose']), 'colors'];
+  const allowed = [...Object.keys(numberGroups), ...(pet ? ['build'] : ['restPose']), 'colors'];      // đợt 52 B: thú có `build`
   for (const [group, value] of Object.entries(config)) {
     if (!allowed.includes(group)) { problems.push(`unknown group "${group}" (valid: ${allowed.join(', ')})`); continue; }
+    if (group === 'build') { if (!RigThu.BUILDS.includes(value)) problems.push(`build: ${JSON.stringify(value)} must be one of ${RigThu.BUILDS.join(', ')}`); continue; }      // đợt 52 B
     if (!value || typeof value !== 'object' || Array.isArray(value)) { problems.push(`"${group}" must be an object`); continue; }
     for (const [key, v] of Object.entries(value)) {
       if (group === 'colors') {
@@ -244,7 +245,8 @@ export function applyConfig(rig, config) {
   if (!pet) applyInternalPersonConfig(rig, internal);
   else {
     if (internal.mau) rig.doiMau(internal.mau);
-    if (internal.shape) rig.setShape(internal.shape);
+    if (internal.build) rig._build52b = internal.build;       // đợt 52 B: dáng tròn — `setShape` dưới đây (hay ngay sau) dựng lại theo nó
+    if (internal.shape || internal.build) rig.setShape(internal.shape || {});
     rig.datNghi();
   }
   return rig;
@@ -289,10 +291,11 @@ export function createCharacter(host, { id = 'vet', config, items = null, itemsH
 
 /**
  * Dựng một THÚ CƯNG vào `host`.
- *   species  'dog' | 'shiba' | 'cat' | 'orange_cat' | 'black_cat'
- *   config   { shape: {…}, colors: {…} } — quy tắc mặc định như createCharacter
+ *   species  'dog' | 'shiba' | 'cat' | 'orange_cat' | 'black_cat' … (`list().pets`; đợt 52 B: 11 giống mèo — 'siamese', 'persian', 'maine_coon' …)
+ *   config   { shape: {…}, colors: {…}, build } — quy tắc mặc định như createCharacter
+ *   build    'normal' (mặc định) | 'round' — dáng tròn kiểu chibi: đầu to, thân ngắn tròn, chân ngắn (đợt 52 B); ghi đè `config.build`
  */
-export function createPet(host, { species = 'dog', config, wear = [] } = {}) {
+export function createPet(host, { species = 'dog', config, wear = [], build = null } = {}) {
   if (!RigThu.LOAI[species]) throw new Error(`[character] no species "${species}" (available: ${Object.keys(RigThu.LOAI).join(', ')})`);
   if (config === undefined) config = bakedConfigs[species] || null;
   assertConfig(config, 'pet', species);
@@ -300,6 +303,7 @@ export function createPet(host, { species = 'dog', config, wear = [] } = {}) {
   const rig = new RigThu(host, species);
   rig.publicId = species;
   applyConfig(rig, config);
+  if (build !== null && build !== undefined) rig.setBuild(build);       // đợt 52 B
   for (const kind of Array.isArray(wear) ? wear : [wear]) rig.wear(kind);      // phụ kiện đeo sẵn: 'cone', 'bandage'
   return { rig, id: species };
 }
@@ -315,6 +319,11 @@ const BUILT_IN_NAMES = {
   corgi: 'Dog (corgi)', poodle: 'Dog (poodle)', husky: 'Dog (husky)', black_dog: 'Dog (black)', white_cat: 'Cat (white)', calico: 'Cat (calico)',
   rabbit: 'Rabbit',
 };
+Object.assign(BUILT_IN_NAMES, {       // đợt 52 B — 11 giống mèo
+  tuxedo: 'Cat (tuxedo)', american_shorthair: 'Cat (American Shorthair)', russian_blue: 'Cat (Russian Blue)', norwegian_forest: 'Cat (Norwegian Forest)',
+  siamese: 'Cat (Siamese)', persian: 'Cat (Persian)', maine_coon: 'Cat (Maine Coon)', ragdoll: 'Cat (Ragdoll)', bengal: 'Cat (Bengal)',
+  scottish_fold: 'Cat (Scottish Fold)', american_curl: 'Cat (American Curl)',
+});
 const displayName = (id, definition) => BUILT_IN_NAMES[id] || definition.ten || id;
 
 /** Liệt kê nhân vật đang có và động tác của từng loại. */

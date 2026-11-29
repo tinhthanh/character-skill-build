@@ -1478,7 +1478,9 @@ try {
       holder.state.facing = 0.55;                                                     // bắt đầu ở dáng 3/4 về phía con vật
       const hug = L.sequence(holder, [['carry', cat], ['nod'], ['putDown']]);
       hug.time(hug.data.steps[1].start + 0.6);
-      const torso = holder.el.ao.getBoundingClientRect(), body = cat.el.thanE.getBoundingClientRect();
+      // Đợt 52 A — thế ôm gọn: đo GIỮA BỌC (thân + đầu con vật), không chỉ thân — thân gập dưới đầu, người tay ngắn (bé gái) ôm bọc thấp hơn.
+      const torso = holder.el.ao.getBoundingClientRect(), b0 = cat.el.thanE.getBoundingClientRect(), b1 = cat.el.dau.getBoundingClientRect();
+      const body = { top: Math.min(b0.top, b1.top), bottom: Math.max(b0.bottom, b1.bottom), left: Math.min(b0.left, b1.left), right: Math.max(b0.right, b1.right) };
       if (!holder.svg.contains(cat.svg)) hong('carry', 'while carried, the pet is not in the arms (its SVG is not inside the person)');
       else if (!((body.top + body.bottom) / 2 > torso.top && (body.top + body.bottom) / 2 < torso.bottom && (body.left + body.right) / 2 > torso.left && (body.left + body.right) / 2 < torso.right)) hong('carry', 'the carried pet is not in front of the torso');
       if (cat.el.bong.getAttribute('opacity') !== '0') hong('carry', 'a carried pet still has a shadow under its feet');

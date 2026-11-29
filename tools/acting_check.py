@@ -3124,6 +3124,7 @@ def check_one_scene(folder):
             results.append({'scene': folder, 'what': f'{c["who"]} walking — feet on the floor', 'ok': abs(worst[1]) <= FEET,
                             'note': f'feet {worst[1] * 100:+.1f} % of height off the floor at {worst[0]:g} s (limit ±{FEET * 100:g} %)'})
             continue
+        if c['kind'] == 'carry': results.extend(check_cuddle52(folder, c, scales))      # đợt 52 A
         if c['kind'] in ('putDown', 'carry'):
             # BẾ / ĐẶT XUỐNG TRONG KHUNG (đợt 35, lượt ba): ở mọi lúc đo, ≥ 70 % con vật trong khung — không thì nó "bay" vào tay từ mép
             # dưới, hay "biến mất" khỏi tay khi được đặt xuống ngoài khung (góc trung cắt ngang người bế).
@@ -3272,7 +3273,14 @@ def check_one_scene(folder):
                     cx, cy, body = (box['x0'] + box['x1']) / 2, (box['y0'] + box['y1']) / 2, who['body']
                     # Người NGỒI: khung thân kéo tới bàn chân — vạch là đường mặt ghế (con vật trên lòng, trước ngực).
                     low = who['seat']['y'] if who.get('seated') and who.get('seat') else body['y0'] + (body['y1'] - body['y0']) * 0.6
-                    held = body['x0'] <= cx <= body['x1'] and body['y0'] <= cy <= low
+                    # Đợt 52 A — thế ôm gọn: ĐẦU con vật ở trước ngực — tâm khung mặt nó trong 70 % trên của khung người (trẻ con đầu chibi
+                    # chiếm quá nửa khung: 60 % chỉ vừa qua cằm), thân nó gập ngay dưới — tâm khung thân trong 85 % trên; người ngồi vẫn đo
+                    # giữa thân trên lòng như cũ.
+                    face = pet.get('face')
+                    if face and not who.get('seated'):
+                        fy = (face['y0'] + face['y1']) / 2
+                        held = body['x0'] <= cx <= body['x1'] and body['y0'] <= fy <= body['y0'] + (body['y1'] - body['y0']) * 0.7 and cy <= body['y0'] + (body['y1'] - body['y0']) * 0.85
+                    else: held = body['x0'] <= cx <= body['x1'] and body['y0'] <= cy <= low
                 results.append({'scene': folder, 'what': f'{c["who"]} {c["kind"]} {c["target"]} — in the arms at {t:g} s', 'ok': held,
                                 'note': 'the pet is held against the chest' if held else 'the pet is not in the arms' if not (pet and pet.get('carried')) else 'the pet is held low or away from the body'})
         # Chân của mọi người ở lúc tay gần đích nhất; người NGỒI trên hộp: mông trên mặt ghế (đợt 29).
@@ -3701,6 +3709,44 @@ def check_pov51(folder, moments):
         if any(r['probe']['chat'] for r in rows) or end['chat']:
             row('the notification opens into the chat', end['chat'] and end['bubbles'] >= 1, f'chat shown at {rows[2]["t"]:g} s with {end["bubbles"]} bubble{"" if end["bubbles"] == 1 else "s"}')
     return out
+
+# ĐỢT 52 A — THẾ ÔM GỌN: con vật trong tay có cỡ theo NGƯỜI BẾ và nằm gọn trước ngực (số đo `u52` của người bế, qua `set.careProbe()` —
+# `rig.cuddle52Probe()`). Đo ở mọi lúc của phép đo `carry` mà con vật đã lên hẳn tay (`omRise` ≥ 0,99):
+CUDDLE_W52 = (0.68, 1.0)     # bề ngang bọc (thân + đầu, không tính đuôi) / bề ngang thân trên ở thế ôm (mép ngoài hai bắp tay); mèo đứng ≈ 0,8, người ngồi quay 3/4 ≈ 0,71
+CUDDLE_HEAD52 = (0.36, 0.56) # bề ngang đầu con vật / bề ngang đầu người bế (người lớn 0,5; trẻ tay ngắn ≈ 0,45; thỏ tai dài trong tay trẻ ≈ 0,37)
+CUDDLE_OUT52 = 0.1           # bọc không thò ra ngoài hai bắp tay quá 10 % bề ngang đầu người
+CUDDLE_CHIN52 = 0.02         # đỉnh đầu con vật (hình tròn đầu) không cao hơn cằm người bế quá 2 % bề ngang đầu người
+
+
+def check_cuddle52(folder, c, scales):
+    """ĐỢT 52 A: con vật bế trong tay — bọc vừa bề ngang thân trên, đầu cỡ một nửa đầu người bế, không thò ra ngoài hai tay, đầu dưới cằm,
+    ống nghe / dây đeo (lớp phụ kiện vắt vai) nằm SAU con vật."""
+    who_n, pet_n = c['who'], c['target']
+    held = []
+    for t in sorted(set(float(x) for x in c.get('times') or [])):
+        q = ((scales.get(('care', t)) or {}).get(who_n) or {}).get('u52') or {}
+        if q.get('held') and q.get('rise', 0) >= 0.99 and q.get('bundle'): held.append((t, q))
+    if not held: return []
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} carry {pet_n} — {text}', 'ok': ok, 'note': note})
+
+    def worst(fn, bad):
+        vals = [(t, fn(q)) for t, q in held]
+        return max(vals, key=lambda v: bad(v[1]))
+    span = lambda q: max(1e-6, q['torso']['x1'] - q['torso']['x0'])
+    t, w = worst(lambda q: (q['bundle']['x1'] - q['bundle']['x0']) / span(q), lambda v: max(CUDDLE_W52[0] - v, v - CUDDLE_W52[1]))
+    row('a compact bundle, as wide as the upper body', CUDDLE_W52[0] <= w <= CUDDLE_W52[1], f'the bundle is {w:.2f} × the width across the upper arms at {t:g} s (allowed {CUDDLE_W52[0]:g}–{CUDDLE_W52[1]:g}; {len(held)} moments)')
+    t, h = worst(lambda q: 2 * q['petHead']['r'] / max(1e-6, q['headW']), lambda v: max(CUDDLE_HEAD52[0] - v, v - CUDDLE_HEAD52[1]))
+    row('its head about half the holder\'s head', CUDDLE_HEAD52[0] <= h <= CUDDLE_HEAD52[1], f'the pet\'s head is {h:.2f} × the holder\'s head width at {t:g} s (allowed {CUDDLE_HEAD52[0]:g}–{CUDDLE_HEAD52[1]:g})')
+    t, o = worst(lambda q: max(q['torso']['x0'] - q['bundle']['x0'], q['bundle']['x1'] - q['torso']['x1']) / max(1e-6, q['headW']), lambda v: v)
+    row('nothing sticks out beyond the arms', o <= CUDDLE_OUT52, f'the bundle reaches {o * 100:+.1f} % of the holder\'s head width past the upper arms at {t:g} s (limit {CUDDLE_OUT52 * 100:g} %)')
+    t, g = worst(lambda q: (q['petHead']['y'] - q['petHead']['r'] - q['chinY']) / max(1e-6, q['headW']), lambda v: -v)
+    row('its head below the holder\'s chin', g >= -CUDDLE_CHIN52, f'the top of the pet\'s head is {g * 100:+.1f} % of the holder\'s head width below the chin at {t:g} s (least −{CUDDLE_CHIN52 * 100:g} %)')
+    bad = [t for t, q in held if not q.get('accBehind')]
+    row('the stethoscope / strap layer behind the pet', not bad, 'the shoulder accessory layer is drawn behind the pet at every moment' if not bad else f'the shoulder accessory layer is drawn OVER the pet at {bad[0]:g} s')
+    return out
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Measure the acting of 3D scenes: hands reaching, feet on the floor, pets put down and in view, furniture at the frame edges, medium shots narrower than full ones.')

@@ -12,6 +12,7 @@ from . import cage as cage49a          # đợt 49 A
 from . import exam50a          # đợt 50 A
 from . import shop50b          # đợt 50 B
 from . import feed50c          # đợt 50 C
+from .actions import CARRY_STEPS52, BIG_PETS52          # đợt 52 A
 
 
 # ĐỢT 35 — CÂN, ĐO NHIỆT ĐỘ, CHO UỐNG THUỐC: kiểm tra đối số, rồi viết bước. Cân: tên một cutout "scale" (có "name") — trong
@@ -160,6 +161,12 @@ def step_code(st, step, where, actor=None):
     # NHÌN THEO (đợt 36): "look" là tên gọn của "lookAt" — ["look", "@cho"], ["lookAt", "@be", { "hold": 1.5 }], ["look", null].
     if step == 'look': step = 'lookAt'
     if isinstance(step, list) and step and step[0] == 'look': step = ['lookAt'] + step[1:]
+    # ĐỢT 52 A: chó to không bế ôm được — báo ngay (runtime `carry` cũng từ chối, cùng lời khuyên).
+    if isinstance(step, list) and step and step[0] in CARRY_STEPS52:
+        for ref in step[1:]:
+            pet = names.get(ref[1:]) if isinstance(ref, str) and ref.startswith('@') else None
+            if pet and pet['_pet'] and str(pet.get('species', '')) in BIG_PETS52:
+                fail(f'{where}: "{step[0]}" — a {str(pet["species"]).replace("_", " ")} ("{ref[1:]}") is too big to hold in the arms; kneel down next to it and stroke it instead ("kneel", then ["stroke", "{ref}"]), or walk it on a leash ("walkOnLeash")')
     # GIỮ CON VẬT (đợt 38 B): con vật phải có trong cảnh; bối cảnh 3D — đích giữa thân, kèm đầu nó (`head`) để biết người đứng phía
     # đầu hay phía đuôi.
     if isinstance(step, list) and step and step[0] == RESTRAIN and actor in names:

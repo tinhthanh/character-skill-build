@@ -66,7 +66,9 @@ def _specs50b(tag):
 
 @case('shop50b', parts=('shelf50b', 'till50b', 'mime50b', 'words', 'bad50b'), uses=('takeFromShelf', 'scanBarcode', 'shopCheckout'))
 def shop50b(work, problems, part):
-    tag = scratch('shop50b')
+    # Một tên tạm cho MỖI phần: các phần chạy song song, `_build50b` xoá thư mục ảnh kệ của tag khi xong — tag chung thì phần xong trước
+    # xoá mất ảnh của phần đang dựng ("set.cutouts[…].image not found", lỗi lúc được lúc không).
+    tag = scratch(f'shop50b_{part}')
     specs, needles = _specs50b(tag)
     if part in specs:
         done = _build50b(specs[part], work, tag)

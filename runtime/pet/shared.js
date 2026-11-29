@@ -285,6 +285,67 @@ LOAI.black_cat = {
          mui: '#4a3f47', mat: '#f1c232', vongCo: '#8a5ad6' },
 };
 
+/* ───────────────────────────────────────────────────────── ĐỢT 52 B — 11 GIỐNG MÈO
+ * Mỗi giống chỉ là một mục ở đây: màu (`mau`), dáng (`shape`) và các ĐẶC ĐIỂM GIỐNG — đều tuỳ chọn, thiếu thì như mèo thường
+ * (runtime/pet/breeds52b.js vẽ chúng; một giống không khai đặc điểm nào thì markup y như cũ):
+ *   ears      'fold' tai cụp gập ra trước · 'curl' tai xoăn ngược ra sau · 'tuft' tai có chỏm lông kiểu linh miêu
+ *   coat      'long' lông dài: viền lông xù dưới bụng / mông, bờm quanh má, yếm lông dưới cằm (`mau.bom`), đuôi bông · `fluff` độ xù (1)
+ *   face      'flat' mặt tròn dẹt, mũi ngắn nằm cao (Ba Tư)
+ *   pattern   vằn thân: 'mackerel' sọc cá thu · 'classic' vằn xoáy · 'spotted' đốm hoa thị · 'ticked' lông điểm (agouti) · 'solid' một màu
+ *   points    true: mặt nạ, tai, đuôi, cẳng chân màu `mau.diem` (Xiêm, Ragdoll)
+ *   mitts     true: bàn chân trắng như đi găng (Ragdoll) · bicolor true: ngực, mõm (vệt trắng sống mũi), bàn chân trắng (tuxedo)
+ *   blaze     true: vệt trắng hình chữ V ngược giữa mặt · tailRings true: khoanh vằn trên đuôi
+ * Màu mắt theo giống là `mau.mat`. */
+const MEO = LOAI.cat;
+LOAI.tuxedo = {
+  ...MEO, ten: 'Mèo — đen trắng (tuxedo)', pattern: 'solid', bicolor: true,
+  mau: { ...MEO.mau, long: '#2c2b31', longToi: '#1d1c21', dom: '#2c2b31', longSang: '#fbfaf6', taiTrong: '#6a5560', mui: '#e58b96', mat: '#d8c454', vongCo: '#d6453d' },
+};
+LOAI.american_shorthair = {
+  ...MEO, ten: 'Mèo — Mỹ lông ngắn', pattern: 'classic', tailRings: true,
+  mau: { ...MEO.mau, long: '#c4c9d0', longToi: '#9ca3ad', dom: '#4c525d', longSang: '#ffffff', mat: '#5aa7dc', vongCo: '#d6453d' },
+};
+LOAI.russian_blue = {
+  ...MEO, ten: 'Mèo — xanh Nga', pattern: 'solid', shape: { earSize: 1.1 },
+  mau: { ...MEO.mau, long: '#8590a1', longToi: '#6b7586', dom: '#8590a1', longSang: '#a5aebb', taiTrong: '#c8a0ab', mui: '#5f6674', mat: '#7cc24a', vongCo: '#f1c232' },
+};
+LOAI.norwegian_forest = {
+  ...MEO, ten: 'Mèo — rừng Na Uy', ears: 'tuft', coat: 'long', pattern: 'mackerel', bicolor: true, blaze: true,
+  shape: { bodyThickness: 1.08, tailLength: 1.05 }, duoi: { ...MEO.duoi, rong: 12 },
+  mau: { ...MEO.mau, long: '#cf9a5f', longToi: '#a87642', dom: '#8f5f31', longSang: '#fffaf2', bom: '#fffaf2', mat: '#c9a227', vongCo: '#2f9e8f' },
+};
+LOAI.siamese = {
+  ...MEO, ten: 'Mèo — Xiêm', pattern: 'solid', points: true, shape: { earSize: 1.12, bodyThickness: 0.94 },
+  mau: { ...MEO.mau, long: '#efe3cd', longToi: '#d5c4a8', dom: '#efe3cd', longSang: '#f9f2e6', diem: '#5b4034', taiTrong: '#8a6a5e', mui: '#3e2c26', mat: '#4b93dc', vongCo: '#d6453d' },
+};
+LOAI.persian = {
+  ...MEO, ten: 'Mèo — Ba Tư', coat: 'long', face: 'flat', pattern: 'solid', fluff: 1.3, mom: { y: 12.5, co: 0.62 },
+  shape: { headSize: 1.06, earSize: 0.66, legLength: 0.86, bodyThickness: 1.1 }, duoi: { ...MEO.duoi, rong: 13, dai: 70 },
+  mau: { ...MEO.mau, long: '#fbf9f5', longToi: '#e2ddd4', dom: '#fbf9f5', longSang: '#ffffff', bom: '#ffffff', taiTrong: '#f2b1bc', mui: '#efa0aa', mat: '#3f90d8', vongCo: '#8a5ad6' },
+};
+LOAI.maine_coon = {
+  ...MEO, ten: 'Mèo — Maine Coon', ears: 'tuft', coat: 'long', pattern: 'mackerel', tailRings: true, fluff: 1.2,
+  shape: { headSize: 1.04, bodyLength: 1.1, bodyThickness: 1.12, legLength: 1.05, earSize: 1.08 }, duoi: { ...MEO.duoi, rong: 13 },
+  mau: { ...MEO.mau, long: '#9c6b3f', longToi: '#7a5230', dom: '#4f321c', longSang: '#dcbc92', bom: '#c9a070', taiTrong: '#d79a8e', mui: '#7a4a3c', mat: '#94b04a', vongCo: '#d6453d' },
+};
+LOAI.ragdoll = {
+  ...MEO, ten: 'Mèo — Ragdoll', coat: 'long', pattern: 'solid', points: true, mitts: true, blaze: true, fluff: 0.85,
+  shape: { bodyThickness: 1.08 }, duoi: { ...MEO.duoi, rong: 11 },
+  mau: { ...MEO.mau, long: '#f6f1ea', longToi: '#dcd4c9', dom: '#f6f1ea', longSang: '#ffffff', bom: '#ffffff', diem: '#8c7a70', taiTrong: '#c99ea3', mui: '#e39aa3', mat: '#4f9de2', vongCo: '#2f6fd0' },
+};
+LOAI.bengal = {
+  ...MEO, ten: 'Mèo — Bengal (mèo báo)', pattern: 'spotted', tailRings: true, shape: { bodyLength: 1.06, legLength: 1.04 },
+  mau: { ...MEO.mau, long: '#d99a50', longToi: '#b47a38', dom: '#4b2e18', longSang: '#fbebd3', mat: '#b6a83c', vongCo: '#2f9e8f' },
+};
+LOAI.scottish_fold = {
+  ...MEO, ten: 'Mèo — tai cụp Scotland', ears: 'fold', shape: { headSize: 1.06 },
+  mau: { ...MEO.mau, long: '#f2cf98', longToi: '#d7ae74', dom: '#dca25a', longSang: '#fff8ec', mat: '#4b9bd8', vongCo: '#d6453d' },
+};
+LOAI.american_curl = {
+  ...MEO, ten: 'Mèo — tai xoăn Mỹ', ears: 'curl', pattern: 'solid',
+  mau: { ...MEO.mau, long: '#f8f6f1', longToi: '#dcd7ce', dom: '#f8f6f1', longSang: '#ffffff', taiTrong: '#f2aab6', mat: '#cdb53b', vongCo: '#2f9e8f' },
+};
+
 /* ───────────────────────────────────────────────────────── HÌNH DÁNG chỉnh được
  * Bảy núm, đều là hệ số so với hình thể gốc của giống (1 = như gốc), riêng `tailCurl` là
  * lượng CỘNG vào độ cuộn đuôi. Khoảng hợp lệ để `setShape` kẹp lại.
@@ -295,8 +356,16 @@ const SHAPE_RANGE = {
 };
 const DEFAULT_SHAPE = Object.freeze({ headSize: 1, bodyLength: 1, bodyThickness: 1, legLength: 1, tailLength: 1, tailCurl: 0, earSize: 1 });
 
-// Hình thể của một giống sau khi áp các núm hình dáng.
-function shapedSpecies(base, shape) {
+// ĐỢT 52 B — DÁNG TRÒN (`build: 'round'`, kiểu chibi): đầu to hơn so với thân, thân ngắn và tròn, chân ngắn và mập, đuôi ngắn mà dày.
+// Nhân thêm vào các núm hình dáng của giống (không kẹp theo SHAPE_RANGE — corgi chân ngắn sẵn vẫn còn chân: sàn `legMin`); bề dày chân,
+// đùi, đuôi to thêm cho dáng mềm, tròn. `normal` (mặc định) là hình thể cũ, không đổi gì.
+const BUILDS = ['normal', 'round'];
+const ROUND_DROP_KNEE52B = 20;        // vai / hông hạ quá chừng này (đơn vị khung) thì dáng tròn nén phần dư (xem roundSpecies52b)
+const ROUND_BUILD = Object.freeze({ head: 1.3, body: 0.76, thick: 1.12, leg: 0.66, legMin: 0.45, legWide: 1.2, tail: 0.86, tailWide: 1.3, ear: 0.92 });
+
+// Hình thể của một giống sau khi áp các núm hình dáng (và dáng `build`, đợt 52 B).
+function shapedSpecies(base, shape, build = 'normal') {
+  if (build === 'round') return roundSpecies52b(base, shape);
   const half = (base.S0.x - base.H0.x) / 2, mid = (base.S0.x + base.H0.x) / 2;
   const leg = (c) => ({ ...c, a: c.a * shape.legLength, b: c.b * shape.legLength, rong: c.rong * (0.5 + 0.5 * shape.bodyThickness),
                         ...(c.dui ? { dui: c.dui * shape.bodyThickness } : {}) });
@@ -313,6 +382,22 @@ function shapedSpecies(base, shape) {
     duoi: { ...base.duoi, dai: base.duoi.dai * shape.tailLength, cong: base.duoi.cong + shape.tailCurl * 0.6 },
     headScale: shape.headSize, earScale: shape.earSize,
   };
+}
+
+// đợt 52 B: dáng tròn = các núm hình dáng nhân hệ số ROUND_BUILD, rồi chân / đùi / đuôi dày thêm.
+function roundSpecies52b(base, shape) {
+  const R = ROUND_BUILD;
+  const out = shapedSpecies(base, { ...shape, headSize: shape.headSize * R.head, bodyLength: shape.bodyLength * R.body, bodyThickness: shape.bodyThickness * R.thick,
+    legLength: Math.max(R.legMin, shape.legLength * R.leg), tailLength: shape.tailLength * R.tail, earSize: shape.earSize * R.ear });
+  const wide = (c) => ({ ...c, rong: c.rong * R.legWide, ...(c.dui ? { dui: c.dui * 1.08 } : {}) });
+  // Vai / hông dáng tròn đã thấp sẵn (chân ngắn): phần hạ xuống LỚN (nằm, ngủ, vào lồng, nằm nghiêng — LIE hạ 44–48) mà cộng nguyên thì
+  // thân lún xuống sàn, chân trước bị đẩy xuống dưới nền. Phần hạ quá DROP_KNEE được nén để lúc nằm vai / hông cách sàn như dáng thường;
+  // phần nhỏ (cúi ăn, nhấp nhô khi đi) giữ nguyên.
+  const normal = shapedSpecies(base, shape), knee = ROUND_DROP_KNEE52B;
+  const fat = out.dayThan - normal.dayThan;            // thân dày hơn: hạ ít hơn chừng ấy để bụng chạm sàn ở cùng chỗ
+  const k = (y0n, y0r, full) => clamp((y0n + full - fat - y0r - knee) / (full - knee), 0.2, 1);
+  return { ...out, chanT: wide(out.chanT), chanS: wide(out.chanS), duoi: { ...out.duoi, rong: out.duoi.rong * R.tailWide }, build: 'round',
+           drop52b: { knee, S: k(normal.S0.y, out.S0.y, LIE.truocY), H: k(normal.H0.y, out.H0.y, LIE.sauY) } };
 }
 
 // Giải khớp giữa của một chân hai đốt: gốc R, bàn chân T, hai đốt a và b.
@@ -340,6 +425,8 @@ const WEARABLES = ['cone', 'bandage'];
 
 
 export { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES };
+// đợt 52 B
+export { BUILDS, ROUND_BUILD, ROUND_DROP_KNEE52B };
 
 /** The seeded random source (see `gieoHat`) — call it, do not import `ngau`: a module binding would not follow a re-seed in the one-file build. */
 export const ngauNhien = () => ngau();

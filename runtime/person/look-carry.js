@@ -1,7 +1,7 @@
 // runtime/person/look-carry.js — looking at a point (`lookAt`), carried pets, worn items (mask, cap, gloves), handing a pet over.
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 
-import { KHUNG, DOI_Y, HONG, LOOK_DOWN, HANDOVER_AT, CARRY_ZOOM, UPRIGHT_HANDS, clamp, pha, mix } from './shared.js';
+import { KHUNG, DOI_Y, HONG, LOOK_DOWN, HANDOVER_AT, UPRIGHT_HANDS, clamp, pha, mix } from './shared.js';
 
 export default (RigSVG) => mix(RigSVG, class {
   // ═══════════════════════════════════════════════ ĐỢT 36 — NHÌN THEO MỘT ĐIỂM (`lookAt`)
@@ -158,11 +158,8 @@ export default (RigSVG) => mix(RigSVG, class {
     if (!toRoot) return;
     const m = toRoot.inverse();
     e.om.setAttribute('transform', `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(4)).join(' ')})`);
-    // Trước bụng: điểm (0, −60) của hệ `than` (hông ở gốc), đổi sang hệ SVG gốc.
+    // Hệ `than` (hông ở gốc) → hệ SVG gốc.
     const lift = e.tren.transform.baseVal.consolidate(), fromThan = toRoot.multiply(lift ? lift.matrix.inverse() : new DOMMatrix());
-    const belly = new DOMPoint(0, -62).matrixTransform(fromThan);
-    // Lúc ôm, con vật PHÓNG TO dần tới `CARRY_ZOOM` theo độ nhấc: đúng tỉ lệ thì một con mèo trước ngực một người chibi
-    // chỉ bằng nửa bề ngang thân, chìm vào áo (cùng một lối "nói dối" như điện thoại phóng to khi khoe màn hình).
     // CHỖ Ở NHÀ ĐO LẠI MỖI KHUNG (đợt 35, lượt bốn): host của con vật vẫn nằm đúng chỗ nó đứng (bối cảnh 3D đặt nó theo máy quay của
     // khung này). Đo một lần lúc dựng bước thì lúc phát (máy đã đổi góc) chỗ ấy lệch — con vật nhảy một khúc lúc vào tay / lúc
     // được đặt xuống (5,7 % chiều cao người giữa hai khung).
@@ -172,32 +169,37 @@ export default (RigSVG) => mix(RigSVG, class {
       const inv = this.svg.getScreenCTM().inverse(), p0 = new DOMPoint(hostBox.left, hostBox.top).matrixTransform(inv), p1 = new DOMPoint(hostBox.right, hostBox.bottom).matrixTransform(inv);
       from = { x: p0.x, y: p0.y, w: p1.x - p0.x, h: p1.y - p0.y };
     }
-    const down = (s.omHome || 0) > 0.5, rise = clamp(s.omRise, 0, 1), grow = c.giver && !down ? CARRY_ZOOM : pha(1, CARRY_ZOOM, rise), w = from.w * grow, h = from.h * grow;
-    // Nhận con vật TỪ TAY NGƯỜI KHÁC (`takePet`): nó trượt từ trước bụng người trao (đo trên màn hình, ở khung này) về
-    // trước bụng người nhận, giữ nguyên cỡ đang bế — không từ chỗ nó đứng dưới đất.
-    let fromX = from.x, fromY = from.y;
+    // ĐỢT 52 A — ÔM GỌN: cỡ trong tay theo NGƯỜI BẾ (`_cuddleFit52`, runtime/person/cuddle52.js), không theo cỡ con vật dưới sàn; khung
+    // con vật đặt sao cho TÂM ĐẦU nó ở giữa ngực ngay dưới cằm. Cỡ và chỗ đi dần từ chỗ nó đứng tới đó theo độ nhấc.
+    const down = (s.omHome || 0) > 0.5, rise = clamp(s.omRise, 0, 1), fit = this._cuddleFit52(pet, fromThan);
+    const boxW = pet.svg.viewBox && pet.svg.viewBox.baseVal && pet.svg.viewBox.baseVal.width || 400, boxH = pet.svg.viewBox && pet.svg.viewBox.baseVal && pet.svg.viewBox.baseVal.height || 330;
+    const toMine = (p) => p && new DOMPoint(p.x, p.y).matrixTransform(this.svg.getScreenCTM().inverse());
+    // Nhận con vật TỪ TAY NGƯỜI KHÁC (`takePet`): nó bắt đầu ở ĐIỂM GIỮA hai người, ở cỡ người trao đang ôm nó (đổi sang hệ của
+    // người nhận) — không từ chỗ nó đứng dưới đất.
+    const giverU = c.giver && !down && typeof c.giver._cuddleU52 === 'function' ? c.giver._cuddleU52(pet) : null;
+    const startU = giverU ? giverU * (c.giver.svg.getScreenCTM().a || 1) / (this.svg.getScreenCTM().a || 1) : from.w / boxW;
+    const startW = giverU ? boxW * startU : from.w, startH = giverU ? boxH * startU : from.h;
+    const w = pha(startW, boxW * fit.u, rise), h = pha(startH, boxH * fit.u, rise), u = w / boxW;
     // Con vật ĐÃ ĐI trong khung của nó (`walk`: hình vẽ dời s.x đơn vị khung — con mèo đi tới người ngồi sofa). Đang được bế
     // thì hình nó KHÔNG dời nữa (RigThu.apDung), nên chỗ XUẤT PHÁT (`from`, khung ở nhà) phải cộng phần dời ấy — con vật bắt
-    // đầu được nhấc lên từ đúng chỗ nó đứng; các đích (trước bụng, điểm giao) thì không (đợt 29).
-    const box = pet.svg.viewBox && pet.svg.viewBox.baseVal, offX = box && box.width ? ((pet.s.x || 0) + (typeof pet.dropX === 'function' ? pet.dropX() : 0)) * w / box.width : 0, offY = box && box.height ? (pet.s.y || 0) * h / box.height : 0;
+    // đầu được nhấc lên từ đúng chỗ nó đứng; các đích (trước ngực, điểm giao) thì không (đợt 29). Cỡ ở nhà: cỡ của host.
+    let fromX = from.x, fromY = from.y;
+    const box = pet.svg.viewBox && pet.svg.viewBox.baseVal, homeW = from.w, homeH = from.h;
+    const offX = box && box.width ? ((pet.s.x || 0) + (typeof pet.dropX === 'function' ? pet.dropX() : 0)) * homeW / box.width : 0, offY = box && box.height ? (pet.s.y || 0) * homeH / box.height : 0;
     fromX += offX; fromY += offY;
     // CÂN (`weigh`, đợt 35): trong lúc đặt lên / nhấc khỏi cân, chỗ "nhà" là MẶT BỆ CÂN — khung con vật đặt sẵn sao cho chân nó
     // (hình chưa dời, như lúc được bế) đứng giữa bệ (`c.scale`, tính lúc dựng).
     if (c.scale && (s.omScale || 0) >= 0.5) { fromX = c.scale.x; fromY = c.scale.y; }
-    const toMine = (p) => p && new DOMPoint(p.x, p.y).matrixTransform(this.svg.getScreenCTM().inverse());
-    // Nhận: con vật bắt đầu từ ĐIỂM GIỮA hai người — nơi người trao đã đưa nó ra (xem `omGive` bên dưới).
     if (c.giver && !down) {
       const q = toMine(RigSVG._meetPoint(c.giver, this));
-      if (q) { fromX = q.x - w * c.middle; fromY = q.y - h * 0.66; }
+      if (q) { fromX = q.x - fit.pose.grip.x * startU; fromY = q.y - fit.pose.grip.y * startU; }
     }
-    // Thân con vật nằm TRÊN hai cẳng tay: đáy khung của nó (chân) ngay dưới đường cẳng tay.
-    // ĐẦU con vật vào giữa ngực người bế (thân và đuôi sang một bên); đầu ở ngang ngực, không che cằm.
-    let x = pha(fromX, belly.x - w * c.middle, rise), y = pha(fromY, belly.y - h * 0.66, rise);
-    // Trao: từ trước bụng trượt ra điểm giữa hai người theo `omGive`.
+    let x = pha(fromX, fit.head.x - fit.anchorX * fit.u, rise), y = pha(fromY, fit.head.y - fit.pose.head.y * fit.u, rise);
+    // Trao: từ trước ngực trượt ra điểm giữa hai người theo `omGive` — NGỰC con vật (chỗ hai tay đỡ) tới điểm ấy.
     const give = clamp(s.omGive || 0, 0, 1);
     if (give && c.receiver) {
       const q = toMine(RigSVG._meetPoint(this, c.receiver));
-      if (q) { x = pha(x, q.x - w * c.middle, give); y = pha(y, q.y - h * 0.66, give); }
+      if (q) { x = pha(x, q.x - fit.pose.grip.x * u, give); y = pha(y, q.y - fit.pose.grip.y * u, give); }
     }
     for (const [name, value] of [['x', x], ['y', y], ['width', w], ['height', h]]) pet.svg.setAttribute(name, value.toFixed(2));
     pet.svg.style.overflow = 'visible';

@@ -179,6 +179,7 @@ export default (RigSVG) => mix(RigSVG, class {
   takeOutOfCage(pet, cage = null) {
     if (!pet || !pet.svg || typeof pet.apDung !== 'function' || !pet.el || !pet.el.dau || pet instanceof RigSVG) throw new Error('[character] takeOutOfCage(pet, cage): pet must be a pet rig (createPet(...).rig)');
     if (this.s.om >= 0.5) throw new Error('[character] takeOutOfCage: already carrying a pet — putDown() first (both hands go into the cage)');
+    this._refuseBig52(pet, 'takeOutOfCage');      // đợt 52 A: chó to không bế ôm được
     const geo = this._cage49a(cage, 'takeOutOfCage'), s = this.s, N = this.NGHI;
     const me = HONG.x + (s.x || 0);
     if (Math.sign(me - geo.at.x) !== geo.side) throw new Error(`[character] takeOutOfCage: stand on the latch side of the cage (the ${geo.side > 0 ? 'right' : 'left'}) — its door is hinged on the other side`);

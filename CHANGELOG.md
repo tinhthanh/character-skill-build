@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+**Pets held in the arms, cat breeds, and a round pet build** (wave 52).
+
+- **Compact "cuddle" hold** (52 A). Every action that holds a pet in the arms uses it: `carry`, `weigh`, `offerCheek`,
+  the seated and floor cuddles, `handOverPet` / `takePet`, the cage and carrier actions, and `struggle` in the arms.
+  - **Pose**: the pet folds into a round bundle against the chest. Its head sits just under the holder's chin, the
+    front paws rest over the forearm, the hind legs are tucked and the tail is wrapped down. Nothing sticks out sideways.
+  - **Size**: taken from the holder. The pet's head is about half the holder's head, and the bundle at most about 0.9 ×
+    the arms' width. The pet grows or shrinks gradually as it is lifted or put down, and children use a lowered
+    forearm.
+  - **Layers**: shoulder accessories (stethoscope, straps) go behind the held pet.
+  - **Large dogs**: `husky`, `black_dog`, or any pet over 1.3 × the size of the yellow dog are refused by `carry` and by
+    the scene tool, with a hint to kneel and stroke instead.
+  - **Checks**: `acting_check` adds a `cuddle52` check for the bundle, head size, overhang, chin and layers.
+  - **Camera**: framing includes the held pet.
+- **Round build** (52 B). `build: "round"` works on every species: a bigger head, a shorter round body, short legs.
+  - Where to set it: `createPet` / config, `rig.setBuild()`, scene `characters[].build`, or script words "dáng tròn".
+  - The default build is unchanged.
+  - Coat patterns are placed so they stay visible on the round body.
+- **Breed features as config** (52 B), all optional:
+  - ears: `fold`, `curl`, `tuft`;
+  - long coat with ruff and fluffy tail (`coat: 'long'`);
+  - flat face (`face: 'flat'`);
+  - patterns: `mackerel`, `classic`, `spotted`, `ticked`;
+  - colourpoints, mitts, bicolour, blaze and tail rings.
+- **Eleven new cat species** (52 B): `tuxedo`, `american_shorthair`, `russian_blue`, `norwegian_forest`, `siamese`,
+  `persian`, `maine_coon`, `ragdoll`, `bengal`, `scottish_fold`, `american_curl`. Each has Vietnamese script words
+  (e.g. "xiêm", "ba tư", "tai cụp").
+- **Golden**: every other action and every existing species in the normal build is unchanged.
+
 **Cleanup: action groups register themselves** (wave 52 A). No action, pose or drawing changes. The action lists and
 `list()` are identical to `main`, in the same order. So is the markup of every catalog row, sampled at six moments, for
 all 12 pets and 7 people (`vet`, `nurse`, `surgeon`, `barista`, `boy`, `granny`, `pharmacist`). The one exception is

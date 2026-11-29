@@ -13,6 +13,8 @@
 import { RigThu, RigSVG, createCharacter, createPet, createProp, sequence, partnerLines, seed } from '../runtime/index.js';
 const query = new URLSearchParams(location.search);
 const id = query.get('nv') || 'vet', isPet = id in RigThu.LOAI, turned = query.get('stance') === 'turned';
+// đợt 52 B: `build=round` — mọi con vật trên tờ ở dáng tròn; `pet=<giống>` — thay con vật của các hàng người bằng giống ấy
+const petBuild = query.get('build') || null, petSwap = query.get('pet') || null;
 const only = (query.get('only') || '').split(',').map((label) => label.trim()).filter(Boolean);
 const cols = Math.max(2, +(query.get('cols') || 6)), zoom = Math.min(4, Math.max(1, +(query.get('zoom') || 1))), cellW = 230 * zoom, cellH = 250 * zoom;
 const catalog = await (await fetch('action-catalog.json', { cache: 'no-store' })).json();
@@ -23,7 +25,7 @@ const entries = (isPet ? catalog.pets : catalog.people)
 const sheet = document.getElementById('sheet');
 const title = document.createElement('div');
 title.style.cssText = 'padding:8px 10px;font-size:15px;font-weight:600';
-title.textContent = `${id} · ${turned ? 'turned 3/4' : 'facing front'} · ${entries.length} actions · columns = moments through each action`;
+title.textContent = `${id}${petBuild ? ' · build ' + petBuild : ''}${petSwap ? ' · pet ' + petSwap : ''} · ${turned ? 'turned 3/4' : 'facing front'} · ${entries.length} actions · columns = moments through each action`;
 sheet.appendChild(title);
 let failures = 0;
 const failed = [];
@@ -40,7 +42,7 @@ for (const entry of entries) {
       // Con vật đặt trong TẦM TAY (ngang bàn khám), ở phía tay phải — như trong bài kiểm tra tools/check.html.
       if (entry.pet) {
         const petHost = document.createElement('div'); petHost.style.cssText = `position:absolute;left:${115 * zoom}px;top:${(entry.petOnFloor ? 162 : 118) * zoom}px;width:${100 * zoom}px;height:${82 * zoom}px`;     // petOnFloor: con vật đứng dưới sàn (quỳ xuống mới với tới)
-        cell.appendChild(petHost); pet = createPet(petHost, { species: entry.pet, wear: entry.wear || [] }).rig;
+        cell.appendChild(petHost); pet = createPet(petHost, { species: petSwap && RigThu.LOAI[petSwap] && (!RigThu.LOAI[entry.pet] || RigThu.LOAI[entry.pet].loai === RigThu.LOAI[petSwap].loai) ? petSwap : entry.pet, wear: entry.wear || [], build: entry.build || petBuild }).rig;
         // đợt 42 F — "tub": con vật đứng trong CHẬU TẮM (đạo cụ `tub` cùng đơn vị với nó, vẽ sau nó; vành trước che chân — `inTub42f`).
         if (entry.tub) { const fit = pet.tubFit42f(), tubHost = document.createElement('div'); tubHost.style.cssText = `position:absolute;left:${115 * zoom}px;top:${((entry.petOnFloor ? 162 : 118) + 82 * 292 / 330 - 82 * 458 / 330) * zoom}px;width:${100 * zoom}px;height:${82 * 470 / 330 * zoom}px`; cell.insertBefore(tubHost, petHost); createProp(tubHost, 'tub', { width: fit.length, height: fit.rim }); pet.inTub42f(fit.rim); }
       }
@@ -68,7 +70,7 @@ for (const entry of entries) {
         cell.insertBefore(personHost, host.nextSibling);
         person = createCharacter(personHost, { id: entry.person }).rig;
       }
-      const rig = isPet ? createPet(host, { species: id, wear: entry.wear || [] }).rig
+      const rig = isPet ? createPet(host, { species: id, wear: entry.wear || [], build: entry.build || petBuild }).rig
         : createCharacter(host, { id, items: entry.items || null, itemsHidden: Array.isArray(entry.itemsHidden) ? entry.itemsHidden : !!entry.itemsHidden, wear: entry.wearPerson || [] }).rig;
       if (turned && !isPet) rig.state.facing = 0.55;
       // "scale": một cái cân trên sàn, bên trái người (phía không có con vật) — `@scale` trong các bước (đợt 35: `weigh`).

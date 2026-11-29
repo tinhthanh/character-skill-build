@@ -30,6 +30,8 @@ Một tệp kịch bản:
   Dòng nhân vật: tên (mã, tuỳ chọn, …) nối bằng " · ". Mã: vet, boy, granny… hoặc loài thú dog, cat, corgi, calico,
     rabbit… Tuỳ chọn: "trên bàn" / "trên ghế" / "trên quầy" (đứng / ngồi trên hộp của bối cảnh), "ngồi" (người ngồi
     trên ghế), "đeo loa", "băng chân", "trong chậu" (thú đứng trong chậu tắm), "giọng maichi" (tự tạo giọng đọc bằng voice-tts).
+    Đợt 52 B — giống mèo: tuxedo, siamese, persian, maine_coon, ragdoll… hoặc tên tiếng Việt "xiêm", "ba tư", "xanh nga", "rừng na uy",
+    "mỹ lông ngắn", "mèo bò", "mèo báo", "tai cụp", "tai xoăn"; tuỳ chọn "dáng tròn" (chibi: đầu to, thân tròn, chân ngắn) cho mọi thú.
   Dòng kịch bản:
     tên: lời thoại                     tên (tâm trạng): lời thoại
     tên: [hành động, hành động]        thú: [sợ] — một cảm xúc; [sợ, run] — giữ nét mặt sợ trong lúc run
@@ -99,6 +101,12 @@ import argparse, json, os, re, subprocess, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PET_SPECIES = ('dog', 'cat', 'rabbit', 'shiba', 'orange_cat', 'black_cat', 'corgi', 'poodle', 'husky', 'black_dog', 'white_cat', 'calico')
+# ĐỢT 52 B — 11 giống mèo, và tên tiếng Việt của chúng dùng được làm mã: "mèo (xiêm)", "mèo Mướp (ba tư, dáng tròn)".
+PET_SPECIES = PET_SPECIES + ('tuxedo', 'american_shorthair', 'russian_blue', 'norwegian_forest', 'siamese', 'persian', 'maine_coon', 'ragdoll', 'bengal', 'scottish_fold', 'american_curl')
+PET_WORDS_52B = {'mèo bò': 'tuxedo', 'đen trắng': 'tuxedo', 'mỹ lông ngắn': 'american_shorthair', 'xanh nga': 'russian_blue', 'nga mắt xanh': 'russian_blue',
+                 'nga': 'russian_blue', 'rừng na uy': 'norwegian_forest', 'na uy': 'norwegian_forest', 'xiêm': 'siamese', 'ba tư': 'persian',
+                 'maine coon': 'maine_coon', 'mèo báo': 'bengal', 'tai cụp': 'scottish_fold', 'tai xoăn': 'american_curl'}
+BUILD_WORDS_52B = {'dáng tròn': 'round', 'tròn': 'round', 'chibi': 'round', 'dáng thường': 'normal'}
 PRESETS = {'phòng khám': 'exam', 'khám': 'exam', 'lễ tân': 'reception', 'quầy lễ tân': 'reception', 'nhà thuốc': 'pharmacy', 'quầy thuốc': 'pharmacy',
            'công viên': 'park', 'đường phố': 'street', 'phố': 'street', 'phòng khách': 'living-room', 'nhà': 'living-room'}
 # Hộp của từng bối cảnh (theo tools/scene.py SET_PRESETS) mà một nhân vật có thể đứng / ngồi lên.
@@ -289,7 +297,8 @@ def parse(text, first_line=1):
                 m = re.match(r'^(.+?)\s*\(([^)]*)\)$', item.strip())
                 if not m: raise ScriptError(f'{where}: nhân vật phải viết "tên (mã)" — "{item}"')
                 options = [part.strip() for part in m.group(2).split(',') if part.strip()]
-                cast.append({'label': m.group(1).strip(), 'id': options[0], 'options': options[1:], 'where': where})
+                code = PET_WORDS_52B.get(options[0].lower(), options[0])      # đợt 52 B: tên giống tiếng Việt → mã
+                cast.append({'label': m.group(1).strip(), 'id': code, 'options': options[1:], 'where': where})
             continue
         # Dòng đầu: "khoá: giá trị · khoá: giá trị" với khoá đã biết.
         pairs = [part for part in re.split(r'\s*·\s*', line)]
@@ -375,7 +384,8 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             elif low in ('băng chân', 'băng'): entry.setdefault('wears', []).append('bandage')
             elif low.startswith('giọng '): entry['voice'] = option.split(' ', 1)[1].strip()
             elif low in ('trong chậu', 'trong chậu tắm') and pet: entry['inTub'] = True          # đợt 42 F
-            else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, giọng …)')
+            elif low in BUILD_WORDS_52B and pet: entry['build'] = BUILD_WORDS_52B[low]               # đợt 52 B: dáng tròn (chibi)
+            else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, dáng tròn, giọng …)')
         if 'on' in entry:
             x, z, width, depth = boxes[entry['on']]
             entry['x'], entry['z'] = x + width / 2, z - depth / 2

@@ -6380,7 +6380,7 @@ __m['runtime/person/look-carry.js'] = (function () {
 // runtime/person/look-carry.js — looking at a point (`lookAt`), carried pets, worn items (mask, cap, gloves), handing a pet over.
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 
-const { KHUNG, DOI_Y, HONG, LOOK_DOWN, HANDOVER_AT, CARRY_ZOOM, UPRIGHT_HANDS, clamp, pha, mix } = __m['runtime/person/shared.js'];
+const { KHUNG, DOI_Y, HONG, LOOK_DOWN, HANDOVER_AT, UPRIGHT_HANDS, clamp, pha, mix } = __m['runtime/person/shared.js'];
 
 const __default = (RigSVG) => mix(RigSVG, class {
   // ═══════════════════════════════════════════════ ĐỢT 36 — NHÌN THEO MỘT ĐIỂM (`lookAt`)
@@ -6537,11 +6537,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (!toRoot) return;
     const m = toRoot.inverse();
     e.om.setAttribute('transform', `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(4)).join(' ')})`);
-    // Trước bụng: điểm (0, −60) của hệ `than` (hông ở gốc), đổi sang hệ SVG gốc.
+    // Hệ `than` (hông ở gốc) → hệ SVG gốc.
     const lift = e.tren.transform.baseVal.consolidate(), fromThan = toRoot.multiply(lift ? lift.matrix.inverse() : new DOMMatrix());
-    const belly = new DOMPoint(0, -62).matrixTransform(fromThan);
-    // Lúc ôm, con vật PHÓNG TO dần tới `CARRY_ZOOM` theo độ nhấc: đúng tỉ lệ thì một con mèo trước ngực một người chibi
-    // chỉ bằng nửa bề ngang thân, chìm vào áo (cùng một lối "nói dối" như điện thoại phóng to khi khoe màn hình).
     // CHỖ Ở NHÀ ĐO LẠI MỖI KHUNG (đợt 35, lượt bốn): host của con vật vẫn nằm đúng chỗ nó đứng (bối cảnh 3D đặt nó theo máy quay của
     // khung này). Đo một lần lúc dựng bước thì lúc phát (máy đã đổi góc) chỗ ấy lệch — con vật nhảy một khúc lúc vào tay / lúc
     // được đặt xuống (5,7 % chiều cao người giữa hai khung).
@@ -6551,32 +6548,37 @@ const __default = (RigSVG) => mix(RigSVG, class {
       const inv = this.svg.getScreenCTM().inverse(), p0 = new DOMPoint(hostBox.left, hostBox.top).matrixTransform(inv), p1 = new DOMPoint(hostBox.right, hostBox.bottom).matrixTransform(inv);
       from = { x: p0.x, y: p0.y, w: p1.x - p0.x, h: p1.y - p0.y };
     }
-    const down = (s.omHome || 0) > 0.5, rise = clamp(s.omRise, 0, 1), grow = c.giver && !down ? CARRY_ZOOM : pha(1, CARRY_ZOOM, rise), w = from.w * grow, h = from.h * grow;
-    // Nhận con vật TỪ TAY NGƯỜI KHÁC (`takePet`): nó trượt từ trước bụng người trao (đo trên màn hình, ở khung này) về
-    // trước bụng người nhận, giữ nguyên cỡ đang bế — không từ chỗ nó đứng dưới đất.
-    let fromX = from.x, fromY = from.y;
+    // ĐỢT 52 A — ÔM GỌN: cỡ trong tay theo NGƯỜI BẾ (`_cuddleFit52`, runtime/person/cuddle52.js), không theo cỡ con vật dưới sàn; khung
+    // con vật đặt sao cho TÂM ĐẦU nó ở giữa ngực ngay dưới cằm. Cỡ và chỗ đi dần từ chỗ nó đứng tới đó theo độ nhấc.
+    const down = (s.omHome || 0) > 0.5, rise = clamp(s.omRise, 0, 1), fit = this._cuddleFit52(pet, fromThan);
+    const boxW = pet.svg.viewBox && pet.svg.viewBox.baseVal && pet.svg.viewBox.baseVal.width || 400, boxH = pet.svg.viewBox && pet.svg.viewBox.baseVal && pet.svg.viewBox.baseVal.height || 330;
+    const toMine = (p) => p && new DOMPoint(p.x, p.y).matrixTransform(this.svg.getScreenCTM().inverse());
+    // Nhận con vật TỪ TAY NGƯỜI KHÁC (`takePet`): nó bắt đầu ở ĐIỂM GIỮA hai người, ở cỡ người trao đang ôm nó (đổi sang hệ của
+    // người nhận) — không từ chỗ nó đứng dưới đất.
+    const giverU = c.giver && !down && typeof c.giver._cuddleU52 === 'function' ? c.giver._cuddleU52(pet) : null;
+    const startU = giverU ? giverU * (c.giver.svg.getScreenCTM().a || 1) / (this.svg.getScreenCTM().a || 1) : from.w / boxW;
+    const startW = giverU ? boxW * startU : from.w, startH = giverU ? boxH * startU : from.h;
+    const w = pha(startW, boxW * fit.u, rise), h = pha(startH, boxH * fit.u, rise), u = w / boxW;
     // Con vật ĐÃ ĐI trong khung của nó (`walk`: hình vẽ dời s.x đơn vị khung — con mèo đi tới người ngồi sofa). Đang được bế
     // thì hình nó KHÔNG dời nữa (RigThu.apDung), nên chỗ XUẤT PHÁT (`from`, khung ở nhà) phải cộng phần dời ấy — con vật bắt
-    // đầu được nhấc lên từ đúng chỗ nó đứng; các đích (trước bụng, điểm giao) thì không (đợt 29).
-    const box = pet.svg.viewBox && pet.svg.viewBox.baseVal, offX = box && box.width ? ((pet.s.x || 0) + (typeof pet.dropX === 'function' ? pet.dropX() : 0)) * w / box.width : 0, offY = box && box.height ? (pet.s.y || 0) * h / box.height : 0;
+    // đầu được nhấc lên từ đúng chỗ nó đứng; các đích (trước ngực, điểm giao) thì không (đợt 29). Cỡ ở nhà: cỡ của host.
+    let fromX = from.x, fromY = from.y;
+    const box = pet.svg.viewBox && pet.svg.viewBox.baseVal, homeW = from.w, homeH = from.h;
+    const offX = box && box.width ? ((pet.s.x || 0) + (typeof pet.dropX === 'function' ? pet.dropX() : 0)) * homeW / box.width : 0, offY = box && box.height ? (pet.s.y || 0) * homeH / box.height : 0;
     fromX += offX; fromY += offY;
     // CÂN (`weigh`, đợt 35): trong lúc đặt lên / nhấc khỏi cân, chỗ "nhà" là MẶT BỆ CÂN — khung con vật đặt sẵn sao cho chân nó
     // (hình chưa dời, như lúc được bế) đứng giữa bệ (`c.scale`, tính lúc dựng).
     if (c.scale && (s.omScale || 0) >= 0.5) { fromX = c.scale.x; fromY = c.scale.y; }
-    const toMine = (p) => p && new DOMPoint(p.x, p.y).matrixTransform(this.svg.getScreenCTM().inverse());
-    // Nhận: con vật bắt đầu từ ĐIỂM GIỮA hai người — nơi người trao đã đưa nó ra (xem `omGive` bên dưới).
     if (c.giver && !down) {
       const q = toMine(RigSVG._meetPoint(c.giver, this));
-      if (q) { fromX = q.x - w * c.middle; fromY = q.y - h * 0.66; }
+      if (q) { fromX = q.x - fit.pose.grip.x * startU; fromY = q.y - fit.pose.grip.y * startU; }
     }
-    // Thân con vật nằm TRÊN hai cẳng tay: đáy khung của nó (chân) ngay dưới đường cẳng tay.
-    // ĐẦU con vật vào giữa ngực người bế (thân và đuôi sang một bên); đầu ở ngang ngực, không che cằm.
-    let x = pha(fromX, belly.x - w * c.middle, rise), y = pha(fromY, belly.y - h * 0.66, rise);
-    // Trao: từ trước bụng trượt ra điểm giữa hai người theo `omGive`.
+    let x = pha(fromX, fit.head.x - fit.anchorX * fit.u, rise), y = pha(fromY, fit.head.y - fit.pose.head.y * fit.u, rise);
+    // Trao: từ trước ngực trượt ra điểm giữa hai người theo `omGive` — NGỰC con vật (chỗ hai tay đỡ) tới điểm ấy.
     const give = clamp(s.omGive || 0, 0, 1);
     if (give && c.receiver) {
       const q = toMine(RigSVG._meetPoint(this, c.receiver));
-      if (q) { x = pha(x, q.x - w * c.middle, give); y = pha(y, q.y - h * 0.66, give); }
+      if (q) { x = pha(x, q.x - fit.pose.grip.x * u, give); y = pha(y, q.y - fit.pose.grip.y * u, give); }
     }
     for (const [name, value] of [['x', x], ['y', y], ['width', w], ['height', h]]) pet.svg.setAttribute(name, value.toFixed(2));
     pet.svg.style.overflow = 'visible';
@@ -7836,6 +7838,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
   carry(pet) {
     if (!pet || !pet.svg || typeof pet.apDung !== 'function' || !pet.el || !pet.el.dau || pet instanceof RigSVG) throw new Error('[character] carry(pet): pet must be a pet rig (createPet(...).rig)');
     if (this.carried && this.carried.pet !== pet && this.s.om >= 0.5) throw new Error('[character] carry: already carrying another pet — putDown() first');
+    this._refuseBig52(pet, 'carry');      // đợt 52 A: chó to không bế ôm như mèo — quỳ xuống vuốt ve
     const t = this.tl(), s = this.s, N = this.NGHI;
     // Đo con vật Ở NHÀ: lúc dựng bước này nó có thể đang nằm tạm trong tay người khác (bản nháp của `sequence()` vừa đi
     // qua một `carry` / `takePet`), và đo ở đó thì "chỗ nhà" ghi nhầm thành ngăn bế của người ấy — con vật hiện trong tay
@@ -8737,6 +8740,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
   takeOutOfCage(pet, cage = null) {
     if (!pet || !pet.svg || typeof pet.apDung !== 'function' || !pet.el || !pet.el.dau || pet instanceof RigSVG) throw new Error('[character] takeOutOfCage(pet, cage): pet must be a pet rig (createPet(...).rig)');
     if (this.s.om >= 0.5) throw new Error('[character] takeOutOfCage: already carrying a pet — putDown() first (both hands go into the cage)');
+    this._refuseBig52(pet, 'takeOutOfCage');      // đợt 52 A: chó to không bế ôm được
     const geo = this._cage49a(cage, 'takeOutOfCage'), s = this.s, N = this.NGHI;
     const me = HONG.x + (s.x || 0);
     if (Math.sign(me - geo.at.x) !== geo.side) throw new Error(`[character] takeOutOfCage: stand on the latch side of the cage (the ${geo.side > 0 ? 'right' : 'left'}) — its door is hinged on the other side`);
@@ -10803,6 +10807,136 @@ const __default = (RigSVG) => mix(RigSVG, class {
 return { default: __default };
 })();
 
+/* ───── runtime/person/cuddle52.js ───── */
+__m['runtime/person/cuddle52.js'] = (function () {
+// runtime/person/cuddle52.js — đợt 52 A: the holder's side of the compact "cuddle" hold — how big a carried pet is drawn and where
+// (against the chest, the head under the chin), and the refusal for big dogs. The pet's pose is runtime/pet/cuddle52.js.
+// Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
+//
+// ĐỢT 52 A — CỠ THEO NGƯỜI BẾ. Trước đây con vật trong tay có cỡ của chính nó (khung host × `CARRY_ZOOM`): cảnh đặt con mèo nhỏ thì
+// trong tay nó là cái nhãn dán trên ngực, đặt con chó to thì nó che cằm người bế. Giờ cỡ trong tay tính từ NGƯỜI BẾ:
+//   • đầu con vật rộng `CUDDLE_HEAD52` × bề ngang đầu người bế (mặt chibi to: một nửa là vừa, như ảnh bế mèo ngoài đời);
+//   • cả bọc (khung dáng ôm của con vật) không rộng quá `CUDDLE_TORSO52` × bề ngang thân trên ở thế ôm (mép ngoài hai bắp tay) — bé
+//     trai tay ngắn thì con vật nhỏ lại theo.
+// Chỗ đặt: TÂM ĐẦU con vật ở giữa ngực, ngay dưới cằm (cách cằm `CUDDLE_GAP52` × bề ngang đầu người) — không che miệng, cằm. Lúc
+// nhấc lên / đặt xuống, cỡ đi dần từ cỡ của nó dưới sàn tới cỡ trong tay theo `omRise` (không nhảy cỡ).
+
+const { CHOT_VAI, DAI, CRADLE, RAD, mix } = __m['runtime/person/shared.js'];
+
+const __default = (RigSVG) => mix(RigSVG, class {
+  static CUDDLE_HEAD52 = 0.5;     // bề ngang đầu con vật / bề ngang đầu người bế
+  static CUDDLE_TORSO52 = 0.88;   // bề ngang bọc tối đa / bề ngang thân trên ở thế ôm
+  static CUDDLE_GAP52 = 0.03;     // khoảng hở dưới cằm, theo bề ngang đầu người
+  static CUDDLE_ROOM52 = 0.36;    // cổ tay ở thế ôm thấp hơn cằm ít nhất bấy nhiêu × bề ngang đầu người (đủ chỗ cho đầu con vật)
+  static CUDDLE_CHIN52 = 0.4;     // phần đầu con vật phải nằm trên cổ tay: từ đỉnh tới dưới tâm đầu bấy nhiêu lần bán kính (mõm)
+
+  // Bề ngang THÂN TRÊN ở thế ôm (hệ `than`, hông ở gốc): mép ngoài hai bắp tay — vai (`CHOT_VAI`), bắp tay xoè `CRADLE[0]` độ, cộng
+  // nửa bề dày tay áo. Tính từ hình thể, không đo hình vẽ (mỗi khung như nhau, tua tới đâu cũng vậy).
+  _torso52() {
+    const nv = this.nv;
+    return 2 * (CHOT_VAI.x + Math.sin(Math.abs(CRADLE[0]) * RAD) * DAI.canhTay * (nv.daiCanhTay || 1) + 24 * (nv.dayTay || 1));
+  }
+
+  // GÓC HAI TAY ở thế ôm [bắp tay, cẳng tay] (tay trái; tay phải đối xứng). Người lớn: `CRADLE`. Người tay NGẮN so với đầu (bé trai —
+  // đầu chibi to, cánh tay ngắn) thì cổ tay ở `CRADLE` cao quá, chỉ cách cằm một khúc ngắn hơn cái đầu con vật: giải IK hai đốt cho cổ tay
+  // hạ xuống tới `CUDDLE_ROOM52` × bề ngang đầu người dưới cằm (cùng bề ngang như `CRADLE`, hai bàn tay vẫn gặp nhau trước bụng).
+  _cradle52() {
+    const nv = this.nv;
+    if (this._cradleOf52 === nv) return this._cradleCache52;
+    const l1 = DAI.canhTay * (nv.daiCanhTay || 1), l2 = DAI.cangTay * (nv.daiCangTay || 1), P = { x: -CHOT_VAI.x, y: CHOT_VAI.y };
+    const at = (a, b) => ({ x: P.x - l1 * Math.sin(a * RAD) - l2 * Math.sin((a + b) * RAD), y: P.y + l1 * Math.cos(a * RAD) + l2 * Math.cos((a + b) * RAD) });
+    const base = at(CRADLE[0], CRADLE[1]), want = -103 + nv.dauLech + 2 * nv.coDau + RigSVG.CUDDLE_ROOM52 * 128 * nv.coDau;
+    let out = [CRADLE[0], CRADLE[1]];
+    if (base.y < want - 0.5) {
+      const T = { x: base.x, y: want }, dx = T.x - P.x, dy = T.y - P.y, d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.5);
+      const phi = Math.atan2(-dx, dy) / RAD, al = Math.acos(Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))) / RAD, be = Math.acos(Math.min(1, (l2 * l2 + d * d - l1 * l1) / (2 * l2 * d))) / RAD;
+      out = [phi + al, -(al + be)];
+    }
+    this._cradleOf52 = nv;
+    return (this._cradleCache52 = out);
+  }
+
+  // Cao độ CỔ TAY ở thế ôm (hệ `than`): vai (`CHOT_VAI`) + bắp tay + cẳng tay ở góc `_cradle52` (như `apDung`).
+  _wrist52() {
+    const nv = this.nv, [c0, c1] = this._cradle52(), a = c0 * RAD, b = (c0 + c1) * RAD;
+    return CHOT_VAI.y + DAI.canhTay * (nv.daiCanhTay || 1) * Math.cos(a) + DAI.cangTay * (nv.daiCangTay || 1) * Math.cos(b);
+  }
+
+  /**
+   * Dáng ôm của con vật `pet` trong tay người này, ở khung đang vẽ, hệ SVG gốc của người: `u` — đơn vị gốc trên một đơn vị khung con
+   * vật; `head` — chỗ tâm đầu nó; `chin` — cằm người bế; `pose` — dáng ôm của nó (`cuddlePose52`). `fromThan`: hệ `than` → hệ gốc.
+   */
+  _cuddleFit52(pet, fromThan) {
+    if (!pet || typeof pet.cuddlePose52 !== 'function') return null;
+    const nv = this.nv, pose = pet.cuddlePose52(), k = Math.hypot(fromThan.a, fromThan.b) || 1;
+    const headW = 2 * 64 * nv.coDau * k, torso = this._torso52() * k, boxW = Math.max(1, (pose.box.x1 - pose.box.x0) / pose.co);
+    // Cằm: đáy mặt (đầu vẽ trong hệ `than` ở (0, −103 + dauLech), mặt tròn bán kính 64 tâm −62, co theo `coDau`) — không theo
+    // gật đầu (`dauY`): con vật không nhấp nhô theo mỗi cái gật.
+    const chinY = -103 + nv.dauLech + 2 * nv.coDau, chin = new DOMPoint(0, chinY).matrixTransform(fromThan);
+    // Chỗ trống giữa cằm và hai cổ tay ở thế ôm (`_wrist52`): đầu con vật (từ đỉnh tới gần cằm nó) phải lọt vào đó — bàn tay ôm ở ngực
+    // con vật, không đè lên mõm. Người tay ngắn / cổ tay cao (bé trai) thì con vật nhỏ lại theo.
+    const room = (this._wrist52() - chinY) * k - RigSVG.CUDDLE_GAP52 * headW;
+    const u = Math.min(RigSVG.CUDDLE_HEAD52 * headW / (2 * pose.head.r / pose.co), RigSVG.CUDDLE_TORSO52 * torso / boxW,
+                       room / ((pose.head.top + RigSVG.CUDDLE_CHIN52 * pose.head.r) / pose.co));
+    const head = { x: chin.x, y: chin.y + RigSVG.CUDDLE_GAP52 * headW + pose.head.top * u };
+    // Bề ngang: giữa ngực là điểm giữa TÂM ĐẦU và giữa KHUNG BỌC — canh theo đầu thì thân (sau vai) lệch hẳn về phía đuôi.
+    const anchorX = (pose.head.x + (pose.box.x0 + pose.box.x1) / 2) / 2;
+    return { u, head, chin, pose, anchorX };
+  }
+
+  // Cỡ con vật (đơn vị gốc / đơn vị khung nó) khi người này ôm nó ở khung đang vẽ — người nhận (`takePet`) bắt đầu từ cỡ ấy.
+  _cuddleU52(pet) {
+    const e = this.el;
+    if (!e || !e.tren || !this.svg.getScreenCTM || !e.tren.getScreenCTM()) return null;
+    const toRoot = this.svg.getScreenCTM().inverse().multiply(e.tren.getScreenCTM()), lift = e.tren.transform.baseVal.consolidate();
+    const fit = this._cuddleFit52(pet, toRoot.multiply(lift ? lift.matrix.inverse() : new DOMMatrix()));
+    return fit && fit.u;
+  }
+
+  // CHÓ TO (đợt 52 A): bế ôm như mèo trông không thật — từ chối, gợi ý quỳ xuống vuốt ve. Dùng cho mọi đường bế (`carry` và các
+  // động tác dựng trên nó, bế ra khỏi chuồng).
+  _refuseBig52(pet, what = 'carry') {
+    const why = pet && typeof pet.tooBigToCarry52 === 'function' ? pet.tooBigToCarry52() : null;
+    if (why) throw new Error(`[character] ${what}: ${why} — kneel down next to it and stroke it instead (["kneel"], then ["stroke", pet]), or let it walk (walkOnLeash)`);
+  }
+
+  /**
+   * SỐ ĐO thế ôm (đợt 52 A, cho tools/acting_check.py qua `set.careProbe()`) — px trên màn hình (client): bề ngang đầu người `headW`, cằm
+   * `chinY`, mép ngoài hai bắp tay ở thế ôm `torso` { x0, x1 }; đang bế: đầu con vật (hình tròn) `petHead` { x, y, r }, khung bọc
+   * (thân + đầu, không tính đuôi) `bundle` { x0, y0, x1, y1 }, lớp phụ kiện vắt vai có nằm SAU con vật không (`accBehind`).
+   */
+  cuddle52Probe() {
+    const e = this.el, s = this.s, c = this._carriedNow ? this._carriedNow() : null;
+    if (!e || !e.than || !e.than.getScreenCTM()) return null;
+    const M = e.than.getScreenCTM(), k = Math.hypot(M.a, M.b), nv = this.nv, pt = (x, y) => new DOMPoint(x, y).matrixTransform(M);
+    const chin = pt(0, -103 + nv.dauLech + 2 * nv.coDau), mid = pt(0, -62), half = this._torso52() / 2 * k;
+    const out = { headW: 2 * 64 * nv.coDau * k, chinY: chin.y, torso: { x0: mid.x - half, x1: mid.x + half }, wristY: pt(0, this._wrist52()).y, held: false };
+    const pet = c && c.pet;
+    if (!(s.om >= 0.5 && pet && pet.svg && pet.svg.parentNode === e.om)) return out;
+    const P = pet.cuddlePose52(), m = pet.svg.getScreenCTM(), q = new DOMPoint(P.head.x, P.head.y).matrixTransform(m), r = P.head.r * Math.hypot(m.a, m.b);
+    // Đầu: hình tròn của nó nới `earWide` (tai cụp hai bên má) — không tính hai tai thỏ ngả ra sau (như không tính đuôi).
+    const ear = (pet.constructor.CUDDLE52 && pet.constructor.CUDDLE52.earWide) || 1.12;
+    const parts = [pet.el.thanE, pet.el.mong, pet.el.nguc].filter(Boolean).map((el) => el.getBoundingClientRect()).filter((b) => b.width || b.height)
+      .concat([{ left: q.x - r * ear, right: q.x + r * ear, top: q.y - r, bottom: q.y + r }]);
+    const kids = [...e.tren.children];
+    return Object.assign(out, { held: true, rise: s.omRise || 0, petHead: { x: q.x, y: q.y, r }, petTop: pet.el.dau.getBoundingClientRect().top,
+      bundle: { x0: Math.min(...parts.map((b) => b.left)), y0: Math.min(...parts.map((b) => b.top)), x1: Math.max(...parts.map((b) => b.right)), y1: Math.max(...parts.map((b) => b.bottom)) },
+      accBehind: kids.indexOf(e.phuKienTren) < kids.indexOf(e.om) });
+  }
+
+  // ĐÁY BỌC con vật đang ôm (hệ SVG gốc của người, như `shotBox`) — góc trung ngang ngực phải lấy cả nó (thân con vật gập dưới đầu nó, thấp hơn
+  // hông người tay ngắn). Không bế: −∞.
+  _cuddleBottom52() {
+    const c = this._carriedNow ? this._carriedNow() : null, pet = c && c.pet;
+    if (!(this.s.om >= 0.5 && pet && pet.svg && this.el && pet.svg.parentNode === this.el.om && typeof pet.cuddlePose52 === 'function')) return -Infinity;
+    const y = +pet.svg.getAttribute('y'), w = +pet.svg.getAttribute('width'), vb = pet.svg.viewBox && pet.svg.viewBox.baseVal, u = w / ((vb && vb.width) || 400);
+    return Number.isFinite(y) && Number.isFinite(u) ? y + pet.cuddlePose52().box.y1 * u : -Infinity;
+  }
+});
+
+return { default: __default };
+})();
+
 /* ───── runtime/rig-svg.js ───── */
 __m['runtime/rig-svg.js'] = (function () {
 // rig-svg.js — Nhân vật 2D SVG thuần, điều khiển bằng GSAP (global `gsap`).
@@ -10851,6 +10985,8 @@ const shop = __m['runtime/person/shop.js'].default;
 const feeding = __m['runtime/person/feeding.js'].default;
 // đợt 51
 const phone = __m['runtime/person/phone.js'].default;
+// đợt 52 A
+const cuddle52 = __m['runtime/person/cuddle52.js'].default;
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
 // đổi màu / dáng, tư thế nghỉ, và các bảng tên động tác.
@@ -11741,14 +11877,18 @@ class RigSVG {
     // Chỉ coi là tay xa khi quay hẳn 3/4 (> 0,3): trong bối cảnh 3D góc máy bù hướng nhân vật một chút (≈ 0,1), và
     // ngưỡng 0,1 thường lệ đẩy tay trái ra sau con vật — người bế chỉ còn một tay.
     const farHug = ah > 0.3 ? xa : null;
+    // Đợt 52 A: đang bế thì lớp phụ kiện vắt vai (ống nghe) nằm SAU con vật — ngay trước ngăn `om`; ống nghe vẽ đè ngang mặt con vật.
+    // Tay gần ôm con vật thì chèn ngay SAU ngăn `om` (không trước lớp phụ kiện như lúc không bế — lớp ấy giờ nằm sau con vật).
+    const hug52 = s.om >= 0.5;
+    if (hug52 && e.phuKienTren.nextElementSibling !== e.om) e.tren.insertBefore(e.phuKienTren, e.om);
     if (s.om >= 0.5) for (const ben of ['L', 'R']) {
       const arm = e['bat' + ben];
       if (arm.parentNode !== e.tren) continue;
       const before = !!(arm.compareDocumentPosition(e.om) & Node.DOCUMENT_POSITION_FOLLOWING);
-      if (ben === farHug && !before) e.tren.insertBefore(arm, e.om);
-      else if (ben !== farHug && before) e.tren.insertBefore(arm, e.phuKienTren);
+      if (ben === farHug && !before) e.tren.insertBefore(arm, e.phuKienTren);
+      else if (ben !== farHug && before) e.tren.insertBefore(arm, e.om.nextSibling);
     }
-    if (e.tren.lastElementChild !== e.phuKienTren) e.tren.appendChild(e.phuKienTren);
+    if (!hug52 && e.tren.lastElementChild !== e.phuKienTren) e.tren.appendChild(e.phuKienTren);
     // Tay vòng ra SAU ĐẦU (gãi gáy): cánh tay ấy vẽ ngay trước nhóm đầu trong `tren` — đầu che bàn tay.
     // Hết gãi gáy thì cánh tay về lại TRƯỚC đầu (trước lớp phụ kiện vắt vai).
     for (const ben of ['L', 'R']) {
@@ -11757,7 +11897,7 @@ class RigSVG {
       const beforeHead = !!(arm.compareDocumentPosition(e.dau) & Node.DOCUMENT_POSITION_FOLLOWING);
       const back = s['sauDau' + ben] >= 0.5 || this._pillowArm() === ben;          // đợt 42 E: tay kê dưới đầu lúc nằm — đầu tựa lên nó
       if (back && !beforeHead) e.tren.insertBefore(arm, e.dau);
-      else if (!back && beforeHead) e.tren.insertBefore(arm, e.phuKienTren);
+      else if (!back && beforeHead) e.tren.insertBefore(arm, hug52 ? e.om.nextSibling : e.phuKienTren);      // đợt 52 A
     }
     e.phuKienTren.style.display = ah > 0.12 ? 'none' : '';
     const gan = h > 0 ? e.hongL : e.hongR;                  // chân gần vẽ sau cùng (nằm trên)
@@ -12169,8 +12309,9 @@ class RigSVG {
     const cradle = clamp(s.omRise, 0, 1) * (1 - clamp(s.omGive || 0, 0, 1));
     if (cradle) for (const [side, sign] of [['L', 1], ['R', -1]]) {
       const hug = cradle * (1 - clamp(s['free49a' + side] || 0, 0, 1));          // đợt 49 A: tay ấy rời con vật (mở cửa chuồng), tay kia vẫn ôm
-      rotation['bat' + side] += (sign * CRADLE[0] - rotation['bat' + side]) * hug;
-      rotation['cang' + side] += (sign * CRADLE[1] - rotation['cang' + side]) * hug;
+      const [c0, c1] = this._cradle52();      // đợt 52 A: `CRADLE`, hay góc hạ thấp cho người tay ngắn (bé trai) — runtime/person/cuddle52.js
+      rotation['bat' + side] += (sign * c0 - rotation['bat' + side]) * hug;
+      rotation['cang' + side] += (sign * c1 - rotation['cang' + side]) * hug;
     }
     // đợt 40 C — con vật trong tay VÙNG VẪY (`struggle` của rig thú ghi `vung` −1…1): hai cánh tay giữ chặt mà lắc theo từng cú giật —
     // cùng quét sang một phía (`swing`) và siết vào mỗi lần giật (`squeeze`). Đọc từ trạng thái con vật mỗi lần vẽ, nên gọi thẳng hay qua `sequence()` như nhau.
@@ -12987,7 +13128,7 @@ class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52]) install(RigSVG);
 
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
@@ -13281,6 +13422,67 @@ LOAI.black_cat = {
          mui: '#4a3f47', mat: '#f1c232', vongCo: '#8a5ad6' },
 };
 
+/* ───────────────────────────────────────────────────────── ĐỢT 52 B — 11 GIỐNG MÈO
+ * Mỗi giống chỉ là một mục ở đây: màu (`mau`), dáng (`shape`) và các ĐẶC ĐIỂM GIỐNG — đều tuỳ chọn, thiếu thì như mèo thường
+ * (runtime/pet/breeds52b.js vẽ chúng; một giống không khai đặc điểm nào thì markup y như cũ):
+ *   ears      'fold' tai cụp gập ra trước · 'curl' tai xoăn ngược ra sau · 'tuft' tai có chỏm lông kiểu linh miêu
+ *   coat      'long' lông dài: viền lông xù dưới bụng / mông, bờm quanh má, yếm lông dưới cằm (`mau.bom`), đuôi bông · `fluff` độ xù (1)
+ *   face      'flat' mặt tròn dẹt, mũi ngắn nằm cao (Ba Tư)
+ *   pattern   vằn thân: 'mackerel' sọc cá thu · 'classic' vằn xoáy · 'spotted' đốm hoa thị · 'ticked' lông điểm (agouti) · 'solid' một màu
+ *   points    true: mặt nạ, tai, đuôi, cẳng chân màu `mau.diem` (Xiêm, Ragdoll)
+ *   mitts     true: bàn chân trắng như đi găng (Ragdoll) · bicolor true: ngực, mõm (vệt trắng sống mũi), bàn chân trắng (tuxedo)
+ *   blaze     true: vệt trắng hình chữ V ngược giữa mặt · tailRings true: khoanh vằn trên đuôi
+ * Màu mắt theo giống là `mau.mat`. */
+const MEO = LOAI.cat;
+LOAI.tuxedo = {
+  ...MEO, ten: 'Mèo — đen trắng (tuxedo)', pattern: 'solid', bicolor: true,
+  mau: { ...MEO.mau, long: '#2c2b31', longToi: '#1d1c21', dom: '#2c2b31', longSang: '#fbfaf6', taiTrong: '#6a5560', mui: '#e58b96', mat: '#d8c454', vongCo: '#d6453d' },
+};
+LOAI.american_shorthair = {
+  ...MEO, ten: 'Mèo — Mỹ lông ngắn', pattern: 'classic', tailRings: true,
+  mau: { ...MEO.mau, long: '#c4c9d0', longToi: '#9ca3ad', dom: '#4c525d', longSang: '#ffffff', mat: '#5aa7dc', vongCo: '#d6453d' },
+};
+LOAI.russian_blue = {
+  ...MEO, ten: 'Mèo — xanh Nga', pattern: 'solid', shape: { earSize: 1.1 },
+  mau: { ...MEO.mau, long: '#8590a1', longToi: '#6b7586', dom: '#8590a1', longSang: '#a5aebb', taiTrong: '#c8a0ab', mui: '#5f6674', mat: '#7cc24a', vongCo: '#f1c232' },
+};
+LOAI.norwegian_forest = {
+  ...MEO, ten: 'Mèo — rừng Na Uy', ears: 'tuft', coat: 'long', pattern: 'mackerel', bicolor: true, blaze: true,
+  shape: { bodyThickness: 1.08, tailLength: 1.05 }, duoi: { ...MEO.duoi, rong: 12 },
+  mau: { ...MEO.mau, long: '#cf9a5f', longToi: '#a87642', dom: '#8f5f31', longSang: '#fffaf2', bom: '#fffaf2', mat: '#c9a227', vongCo: '#2f9e8f' },
+};
+LOAI.siamese = {
+  ...MEO, ten: 'Mèo — Xiêm', pattern: 'solid', points: true, shape: { earSize: 1.12, bodyThickness: 0.94 },
+  mau: { ...MEO.mau, long: '#efe3cd', longToi: '#d5c4a8', dom: '#efe3cd', longSang: '#f9f2e6', diem: '#5b4034', taiTrong: '#8a6a5e', mui: '#3e2c26', mat: '#4b93dc', vongCo: '#d6453d' },
+};
+LOAI.persian = {
+  ...MEO, ten: 'Mèo — Ba Tư', coat: 'long', face: 'flat', pattern: 'solid', fluff: 1.3, mom: { y: 12.5, co: 0.62 },
+  shape: { headSize: 1.06, earSize: 0.66, legLength: 0.86, bodyThickness: 1.1 }, duoi: { ...MEO.duoi, rong: 13, dai: 70 },
+  mau: { ...MEO.mau, long: '#fbf9f5', longToi: '#e2ddd4', dom: '#fbf9f5', longSang: '#ffffff', bom: '#ffffff', taiTrong: '#f2b1bc', mui: '#efa0aa', mat: '#3f90d8', vongCo: '#8a5ad6' },
+};
+LOAI.maine_coon = {
+  ...MEO, ten: 'Mèo — Maine Coon', ears: 'tuft', coat: 'long', pattern: 'mackerel', tailRings: true, fluff: 1.2,
+  shape: { headSize: 1.04, bodyLength: 1.1, bodyThickness: 1.12, legLength: 1.05, earSize: 1.08 }, duoi: { ...MEO.duoi, rong: 13 },
+  mau: { ...MEO.mau, long: '#9c6b3f', longToi: '#7a5230', dom: '#4f321c', longSang: '#dcbc92', bom: '#c9a070', taiTrong: '#d79a8e', mui: '#7a4a3c', mat: '#94b04a', vongCo: '#d6453d' },
+};
+LOAI.ragdoll = {
+  ...MEO, ten: 'Mèo — Ragdoll', coat: 'long', pattern: 'solid', points: true, mitts: true, blaze: true, fluff: 0.85,
+  shape: { bodyThickness: 1.08 }, duoi: { ...MEO.duoi, rong: 11 },
+  mau: { ...MEO.mau, long: '#f6f1ea', longToi: '#dcd4c9', dom: '#f6f1ea', longSang: '#ffffff', bom: '#ffffff', diem: '#8c7a70', taiTrong: '#c99ea3', mui: '#e39aa3', mat: '#4f9de2', vongCo: '#2f6fd0' },
+};
+LOAI.bengal = {
+  ...MEO, ten: 'Mèo — Bengal (mèo báo)', pattern: 'spotted', tailRings: true, shape: { bodyLength: 1.06, legLength: 1.04 },
+  mau: { ...MEO.mau, long: '#d99a50', longToi: '#b47a38', dom: '#4b2e18', longSang: '#fbebd3', mat: '#b6a83c', vongCo: '#2f9e8f' },
+};
+LOAI.scottish_fold = {
+  ...MEO, ten: 'Mèo — tai cụp Scotland', ears: 'fold', shape: { headSize: 1.06 },
+  mau: { ...MEO.mau, long: '#f2cf98', longToi: '#d7ae74', dom: '#dca25a', longSang: '#fff8ec', mat: '#4b9bd8', vongCo: '#d6453d' },
+};
+LOAI.american_curl = {
+  ...MEO, ten: 'Mèo — tai xoăn Mỹ', ears: 'curl', pattern: 'solid',
+  mau: { ...MEO.mau, long: '#f8f6f1', longToi: '#dcd7ce', dom: '#f8f6f1', longSang: '#ffffff', taiTrong: '#f2aab6', mat: '#cdb53b', vongCo: '#2f9e8f' },
+};
+
 /* ───────────────────────────────────────────────────────── HÌNH DÁNG chỉnh được
  * Bảy núm, đều là hệ số so với hình thể gốc của giống (1 = như gốc), riêng `tailCurl` là
  * lượng CỘNG vào độ cuộn đuôi. Khoảng hợp lệ để `setShape` kẹp lại.
@@ -13291,8 +13493,16 @@ const SHAPE_RANGE = {
 };
 const DEFAULT_SHAPE = Object.freeze({ headSize: 1, bodyLength: 1, bodyThickness: 1, legLength: 1, tailLength: 1, tailCurl: 0, earSize: 1 });
 
-// Hình thể của một giống sau khi áp các núm hình dáng.
-function shapedSpecies(base, shape) {
+// ĐỢT 52 B — DÁNG TRÒN (`build: 'round'`, kiểu chibi): đầu to hơn so với thân, thân ngắn và tròn, chân ngắn và mập, đuôi ngắn mà dày.
+// Nhân thêm vào các núm hình dáng của giống (không kẹp theo SHAPE_RANGE — corgi chân ngắn sẵn vẫn còn chân: sàn `legMin`); bề dày chân,
+// đùi, đuôi to thêm cho dáng mềm, tròn. `normal` (mặc định) là hình thể cũ, không đổi gì.
+const BUILDS = ['normal', 'round'];
+const ROUND_DROP_KNEE52B = 20;        // vai / hông hạ quá chừng này (đơn vị khung) thì dáng tròn nén phần dư (xem roundSpecies52b)
+const ROUND_BUILD = Object.freeze({ head: 1.3, body: 0.76, thick: 1.12, leg: 0.66, legMin: 0.45, legWide: 1.2, tail: 0.86, tailWide: 1.3, ear: 0.92 });
+
+// Hình thể của một giống sau khi áp các núm hình dáng (và dáng `build`, đợt 52 B).
+function shapedSpecies(base, shape, build = 'normal') {
+  if (build === 'round') return roundSpecies52b(base, shape);
   const half = (base.S0.x - base.H0.x) / 2, mid = (base.S0.x + base.H0.x) / 2;
   const leg = (c) => ({ ...c, a: c.a * shape.legLength, b: c.b * shape.legLength, rong: c.rong * (0.5 + 0.5 * shape.bodyThickness),
                         ...(c.dui ? { dui: c.dui * shape.bodyThickness } : {}) });
@@ -13309,6 +13519,22 @@ function shapedSpecies(base, shape) {
     duoi: { ...base.duoi, dai: base.duoi.dai * shape.tailLength, cong: base.duoi.cong + shape.tailCurl * 0.6 },
     headScale: shape.headSize, earScale: shape.earSize,
   };
+}
+
+// đợt 52 B: dáng tròn = các núm hình dáng nhân hệ số ROUND_BUILD, rồi chân / đùi / đuôi dày thêm.
+function roundSpecies52b(base, shape) {
+  const R = ROUND_BUILD;
+  const out = shapedSpecies(base, { ...shape, headSize: shape.headSize * R.head, bodyLength: shape.bodyLength * R.body, bodyThickness: shape.bodyThickness * R.thick,
+    legLength: Math.max(R.legMin, shape.legLength * R.leg), tailLength: shape.tailLength * R.tail, earSize: shape.earSize * R.ear });
+  const wide = (c) => ({ ...c, rong: c.rong * R.legWide, ...(c.dui ? { dui: c.dui * 1.08 } : {}) });
+  // Vai / hông dáng tròn đã thấp sẵn (chân ngắn): phần hạ xuống LỚN (nằm, ngủ, vào lồng, nằm nghiêng — LIE hạ 44–48) mà cộng nguyên thì
+  // thân lún xuống sàn, chân trước bị đẩy xuống dưới nền. Phần hạ quá DROP_KNEE được nén để lúc nằm vai / hông cách sàn như dáng thường;
+  // phần nhỏ (cúi ăn, nhấp nhô khi đi) giữ nguyên.
+  const normal = shapedSpecies(base, shape), knee = ROUND_DROP_KNEE52B;
+  const fat = out.dayThan - normal.dayThan;            // thân dày hơn: hạ ít hơn chừng ấy để bụng chạm sàn ở cùng chỗ
+  const k = (y0n, y0r, full) => clamp((y0n + full - fat - y0r - knee) / (full - knee), 0.2, 1);
+  return { ...out, chanT: wide(out.chanT), chanS: wide(out.chanS), duoi: { ...out.duoi, rong: out.duoi.rong * R.tailWide }, build: 'round',
+           drop52b: { knee, S: k(normal.S0.y, out.S0.y, LIE.truocY), H: k(normal.H0.y, out.H0.y, LIE.sauY) } };
 }
 
 // Giải khớp giữa của một chân hai đốt: gốc R, bàn chân T, hai đốt a và b.
@@ -13335,6 +13561,7 @@ const SYMPTOMS = ['scratchItch', 'limp', 'tremble', 'eat', 'drink', 'cough', 'op
 const WEARABLES = ['cone', 'bandage'];
 
 
+// đợt 52 B
 
 /** The seeded random source (see `gieoHat`) — call it, do not import `ngau`: a module binding would not follow a re-seed in the one-file build. */
 const ngauNhien = () => ngau();
@@ -13344,7 +13571,7 @@ const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTa
 
 // `mix` (installing an action group onto the rig) lives in runtime/mix.js — one copy for people and pets.
 
-return { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, ngauNhien, luuHat, traHat, mix };
+return { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, BUILDS, ROUND_BUILD, ROUND_DROP_KNEE52B, ngauNhien, luuHat, traHat, mix };
 })();
 
 /* ───── runtime/pet/poses.js ───── */
@@ -13631,6 +13858,106 @@ const __default = (RigThu) => mix(RigThu, class {
     return t;
   }
 
+});
+
+return { default: __default };
+})();
+
+/* ───── runtime/pet/cuddle52.js ───── */
+__m['runtime/pet/cuddle52.js'] = (function () {
+// runtime/pet/cuddle52.js — đợt 52 A: the pet's side of being HELD in the arms — a compact "cuddle" bundle against the holder's chest
+// (`carry` and every action built on it). The person's side (size, place, layers) is runtime/person/cuddle52.js.
+// Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
+//
+// ĐỢT 52 A — DÁNG ÔM GỌN. Trước đây con vật được bế nằm NGANG sau cẳng tay (dáng `HELD`): mông và đuôi chĩa hẳn ra một bên —
+// chó to / corgi thò ra quá nửa khung, mèo để lại cái đuôi dài. Giờ thân GẬP lại thành một bọc tròn trước ngực: vai (ngực con vật)
+// ngay trên cẳng tay người bế, hông thu xuống SAU vai một chút (thân dựng chéo), hai chân trước thõng qua cẳng tay, hai chân sau co
+// dưới bụng, đuôi quặp xuống / vòng ra trước dưới thân, đầu ngẩng nhìn ra. Mọi số đo theo hình thể của giống (`nv`): corgi mình dài
+// cũng gập vừa bề ngang ấy. Con vật vẫn tự diễn (vẫy đuôi, vùng vẫy, liếm): phần lớn các khoá CỘNG vào trạng thái của nó.
+// Chỉ có hiệu lực khi hình nó nằm trong SVG người bế (`_view` của rig-thu.js) — con vật dưới sàn y như trước.
+
+const { DAT, clamp, mix } = __m['runtime/pet/shared.js'];
+
+const __default = (RigThu) => mix(RigThu, class {
+  // Số của dáng ôm, theo chiều dài thân L = vai − hông lúc đứng (đơn vị khung 400 × 330 của con vật):
+  //   lift  vai nhấc lên bấy nhiêu đơn vị; fwd: vai lùi về sau L × fwd (ngực về giữa bọc);
+  //   back / drop  hông nằm sau vai L × back, thấp hơn L × drop (thân dựng chéo ≈ 50°, ngắn lại — gập);
+  //   sink  đầu hạ xuống bấy nhiêu đơn vị (cằm tựa lên ngực, không vươn cổ); paw: góc thõng của chân trước (độ, dương = ra trước);
+  //   tuck  bàn chân sau co tới trước hông L × tuck, cao hơn hông `tuckY`; tail / tailCurl: góc và độ cuộn của đuôi (tuyệt đối).
+  static CUDDLE52 = { lift: 6, fwd: 0.18, back: 0.04, drop: 0.2, sink: 12, paw: 22, tuck: 0.3, tuckY: 2, tail: -150, tailCurl: 1.1, ears: 2.2, earWide: 1.12, crown: 1.4, wide: 1.32 };
+  // wide: bọc ít nhất bấy nhiêu × bề ngang đầu (xem dưới).
+  // ears: thỏ — hai tai NGẢ RA SAU lưng (`taiL` −ears, `taiR` +ears: cùng xoay về phía đuôi), như thỏ được ôm nằm yên; earWide: tai (chó tai cụp
+  // hai bên má) làm đầu rộng hơn hình tròn bấy nhiêu lần; crown: thỏ — đỉnh hai tai ngả còn cao hơn tâm đầu bấy nhiêu lần bán kính
+  // (người bế đặt cả đỉnh tai dưới cằm mình, không chỉ đỉnh đầu).
+  // CHÓ TO không bế ôm như mèo (đợt 52 A): `carry` từ chối, gợi ý quỳ xuống vuốt ve. Hai giống to có sẵn, cộng mọi con có cỡ thân
+  // (dài thân + bề dày + chiều cao chân, sau các núm hình dáng) lớn hơn `CUDDLE_BULK52` × cỡ của chó cún vàng.
+  static TOO_BIG52 = ['husky', 'black_dog'];
+  static CUDDLE_BULK52 = 1.3;
+
+  // Khoá nào lấy TUYỆT ĐỐI (thay cho trạng thái của nó — dáng nằm `LIE` ghi chính các khoá này) và khoá nào CỘNG thêm (vùng vẫy
+  // xoay thân `truocX` / `sauX`, đạp chân `snY` / `tnGoc`, vẫy đuôi `duoi` vẫn hiện trong tay).
+  static CUDDLE_ABS52 = ['truocY', 'sauY', 'tnX', 'txX', 'snX', 'sxX'];
+
+  /**
+   * Dáng ôm của giống này (tính một lần cho mỗi hình thể): `keys` — các khoá trạng thái; `head` tâm và bán kính đầu, `grip` ngực
+   * (chỗ hai tay đỡ), `box` khung bọc — đều trong khung của con vật, hướng mặt sang phải, chưa lật / co.
+   */
+  _cuddle52() {
+    const nv = this.nv;
+    if (this._cuddleOf52 === nv && this._cuddleCache52) return this._cuddleCache52;
+    const P = RigThu.CUDDLE52, L = nv.S0.x - nv.H0.x, day = nv.dayThan, C = nv.chanS, T = nv.chanT, D = nv.duoi, dd = nv.dau, hs = nv.headScale || 1;
+    const S = { x: nv.S0.x - L * P.fwd, y: nv.S0.y - P.lift }, H = { x: S.x - L * P.back, y: S.y + L * P.drop };
+    // Bọc hẹp hơn `wide` × bề ngang đầu (mèo: thân mảnh) thì hông lùi thêm cho bọc tròn đầy — không thì con mèo chỉ là cái đầu trên một que.
+    const dd0 = nv.dau, hs0 = nv.headScale || 1, fat0 = Math.max(nv.chanS.dui || nv.dayThan, nv.dayThan);
+    const left0 = Math.min(H.x - fat0 - 2, S.x - nv.dayThan, S.x + dd0.dx - dd0.r * hs0 * P.earWide), right0 = S.x + dd0.dx + dd0.r * hs0 * P.earWide;
+    H.x -= Math.max(0, P.wide * 2 * dd0.r * hs0 - (right0 - left0));
+    const foot = { x: H.x + L * P.tuck, y: H.y - P.tuckY }, xSau = nv.H0.x - 3;
+    const keys = {
+      truocX: S.x - nv.S0.x, truocY: S.y - nv.S0.y, sauX: H.x - nv.H0.x, sauY: H.y - nv.H0.y,
+      tnNhac: 1, txNhac: 1, tnGoc: P.paw, txGoc: P.paw - 14, tnX: 0, txX: 0,
+      snX: foot.x - xSau, sxX: foot.x + 6 - (xSau + 10), snY: DAT - C.rong * 0.36 - foot.y, sxY: DAT - C.rong * 0.36 - foot.y + 3,
+      duoi: P.tail - D.goc, duoiCong: P.tailCurl - D.cong, dauY: P.sink,
+      // thỏ: hai tai dài dựng đứng thì chọc lên che cằm người bế — ngả ra sau
+      ...(nv.loai === 'rabbit' ? { taiL: -P.ears, taiR: P.ears } : {}),
+    };
+    const head = { x: S.x + dd.dx, y: S.y + dd.dy + P.sink, r: dd.r * hs, top: dd.r * hs * (nv.loai === 'rabbit' ? P.crown : 1) };
+    const fat = Math.max(C.dui || day, day);
+    const box = { x0: Math.min(H.x - fat - 2, S.x - day, head.x - head.r * P.earWide), x1: Math.max(head.x + head.r * P.earWide, S.x + day + T.rong), y0: head.y - head.r, y1: Math.max(H.y + day, foot.y + C.rong) };
+    this._cuddleOf52 = nv;
+    return (this._cuddleCache52 = { keys, head, grip: { x: S.x, y: S.y + 4 }, box });
+  }
+
+  /**
+   * Dáng ôm ở hướng / cỡ hiện tại của con vật, trong khung 400 × 330 của nó (đã lật theo `huong`, co theo `co`): tâm đầu `head`
+   * (+ bán kính `r`), ngực `grip`, khung bọc `box` { x0, x1, y0, y1 }. Người bế đặt khung SVG con vật theo các điểm này.
+   */
+  cuddlePose52() {
+    const c = this._cuddle52(), s = this.s, co = s.co || 1;
+    const flip = (s.huong < 0 ? -1 : 1) * (RigThu.FLIP_MIN + (1 - RigThu.FLIP_MIN) * Math.min(1, Math.abs(s.huong)));
+    const X = (x) => 200 + (x - 200) * co * flip, Y = (y) => DAT + (y - DAT) * co;
+    const xa = X(c.box.x0), xb = X(c.box.x1);
+    return { head: { x: X(c.head.x), y: Y(c.head.y), r: c.head.r * co, top: c.head.top * co }, grip: { x: X(c.grip.x), y: Y(c.grip.y) },
+             box: { x0: Math.min(xa, xb), x1: Math.max(xa, xb), y0: Y(c.box.y0), y1: Y(c.box.y1) }, co };
+  }
+
+  // Trạng thái lúc ĐANG ĐƯỢC BẾ (gọi từ `_view` của rig-thu.js): dáng đứng chuyển dần sang dáng ôm theo `k` (= `heldBlend`).
+  _cuddleView52(o, key, k) {
+    if (key === 'ngoi') return o.ngoi * (1 - k);
+    const keys = this._cuddle52().keys;
+    if (!(key in keys)) return o[key];
+    if (RigThu.CUDDLE_ABS52.includes(key)) return o[key] + (keys[key] - o[key]) * k;
+    if (key === 'tnNhac' || key === 'txNhac') return clamp(o[key] + keys[key] * k, 0, 1);
+    return o[key] + keys[key] * k;
+  }
+
+  /** Giống / hình thể này QUÁ TO để bế ôm trước ngực: trả về lời giải thích (tiếng Anh), không thì null. */
+  tooBigToCarry52() {
+    const nv = this.nv, dog = RigThu.LOAI.dog, bulk = (n) => (n.S0.x - n.H0.x + 2 * n.dayThan) * (DAT - Math.min(n.H0.y, n.S0.y));
+    const id = Object.keys(RigThu.LOAI).find((key) => RigThu.LOAI[key] === this.base);
+    if (RigThu.TOO_BIG52.includes(id)) return `a ${id.replace('_', ' ')} is too big to hold in the arms`;
+    const k = bulk(nv) / bulk(dog);
+    return k > RigThu.CUDDLE_BULK52 ? `this pet is too big to hold in the arms (${k.toFixed(2)} × the size of a dog; the limit is ${RigThu.CUDDLE_BULK52})` : null;
+  }
 });
 
 return { default: __default };
@@ -15478,6 +15805,254 @@ const __default = (RigThu) => mix(RigThu, class {
 return { default: __default };
 })();
 
+/* ───── runtime/pet/breeds52b.js ───── */
+__m['runtime/pet/breeds52b.js'] = (function () {
+// runtime/pet/breeds52b.js — ĐỢT 52 B: đặc điểm GIỐNG của thú (tai cụp / xoăn / chỏm lông, lông dài, mặt dẹt, các kiểu vằn, màu điểm,
+// găng trắng, yếm trắng, khoanh đuôi) và dáng TRÒN (`build: 'round'`).
+//
+// Mọi đặc điểm là DỮ LIỆU trong mục `LOAI` của giống (runtime/pet/shared.js, khối "đợt 52 B") — thêm một giống chỉ là thêm một mục.
+// Giống không khai đặc điểm nào thì không có phần tử nào ở đây: markup của các giống cũ y nguyên (`hasBreed52b` = false).
+// Hình vẽ theo phong cách của bộ: màu phẳng, viền nâu của bộ lọc viền nhóm (`vien`), một tông bóng.
+
+const { chinhSang, lanhMat, nhanMat, clamp, pha, BUILDS, mix } = __m['runtime/pet/shared.js'];
+
+const EARS52B = ['fold', 'curl', 'tuft'];
+const PATTERNS52B = ['mackerel', 'classic', 'spotted', 'ticked', 'solid'];
+const ROUND_VAN52B = { mid: 4, squeeze: 0.62 };     // dáng tròn: vằn thân dồn quanh x = mid, nén theo squeeze (dải sườn còn thấy)
+
+/** Giống có đặc điểm nào của đợt 52 B không (thiếu hết = vẽ như cũ). */
+function hasBreed52b(nv) {
+  return !!(EARS52B.includes(nv.ears) || nv.coat || nv.face || nv.pattern || nv.points || nv.mitts || nv.bicolor || nv.blaze || nv.tailRings);
+}
+
+/** Kiểm các khoá đặc điểm của một giống — sai thì báo rõ (lúc dựng rig). */
+function checkBreed52b(nv, where) {
+  const bad = [];
+  if (nv.ears !== undefined && nv.ears !== 'pointed' && !EARS52B.includes(nv.ears)) bad.push(`ears: ${JSON.stringify(nv.ears)} (fold, curl, tuft${nv.loai === 'dog' ? ', pointed' : ''})`);
+  if (nv.coat !== undefined && nv.coat !== 'long' && nv.coat !== 'short') bad.push(`coat: ${JSON.stringify(nv.coat)} (long, short)`);
+  if (nv.face !== undefined && nv.face !== 'flat') bad.push(`face: ${JSON.stringify(nv.face)} (flat)`);
+  if (nv.pattern !== undefined && !PATTERNS52B.includes(nv.pattern)) bad.push(`pattern: ${JSON.stringify(nv.pattern)} (${PATTERNS52B.join(', ')})`);
+  if (nv.points && !nv.mau.diem) bad.push('points: true needs a "diem" (point) colour');
+  if (bad.length) throw new Error(`[character] ${where}: bad breed feature — ${bad.join('; ')}`);
+}
+
+const f2 = (v) => v.toFixed(2);
+// Đường răng cưa (lông xù) trên một cung elip: góc a0 → a1 (rad, y xuống), bán kính rx / ry, mũi lông dài thêm `k` (tỉ lệ).
+const zigzag = (cx, cy, rx, ry, a0, a1, n, k, inner = 0.96) => {
+  const pt = (a, r) => `${f2(cx + Math.cos(a) * rx * r)} ${f2(cy + Math.sin(a) * ry * r)}`, step = (a1 - a0) / n;
+  // Mỗi túm lông là một cung lồi hơi lệch về một phía (mềm, không nhọn như răng cưa): từ chân túm này tới chân túm sau, điểm kéo ở ngoài.
+  const pts = [pt(a0, inner)];
+  for (let i = 0; i < n; i++) { const a = a0 + step * i; pts.push(`Q ${pt(a + step * 0.62, inner + k * 2)} ${pt(a + step, inner)}`); }
+  return pts;
+};
+// Nối các điểm của `zigzag` thành đường (điểm đầu là toạ độ, các phần sau đã có lệnh Q).
+const tuftPath = (pts) => pts[0] + ' ' + pts.slice(1).join(' ');
+
+/* ───────────────────────────────────────────────────────────── ĐẦU MÈO THEO GIỐNG
+ * Như `dauMeo` (shared.js) — cùng id phần tử (tai, mắt, con ngươi, miệng…) để mọi động tác, điểm chăm sóc, cận mặt vẫn đúng — cộng
+ * thêm: dáng tai, bờm má + yếm lông (lông dài), mặt dẹt, mặt nạ màu điểm, vệt trắng giữa mặt, mõm trắng (bicolor).
+ */
+function dauMeo52b(p, m, nv) {
+  const pt = !!nv.points, flat = nv.face === 'flat', long = nv.coat === 'long', solid = nv.pattern === 'solid' || pt;
+  const fl = nv.fluff || 1, earFill = pt ? m.diem : m.long, earIn = m.taiTrong;
+  const hx = flat ? 39.5 : 37, hy = flat ? 34 : 32;
+  const ear = (b) => {
+    const g = b === 'L' ? -1 : 1;
+    if (nv.ears === 'fold') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 9} -28 Q ${g * 13} -38 ${g * 24} -38 Q ${g * 33} -37 ${g * 33} -29 Q ${g * 31} -25 ${g * 27} -24 Q ${g * 26} -29 ${g * 21} -29 Q ${g * 15} -29 ${g * 9} -28 Z" fill="${earFill}" stroke="${earFill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 16} -31 Q ${g * 25} -34 ${g * 30} -28" stroke="${chinhSang(earFill, -0.22)}" stroke-width="1.600" fill="none" stroke-linecap="round"/></g>`;
+    if (nv.ears === 'curl') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 33} -12 L ${g * 35} -37 Q ${g * 39} -41 ${g * 42} -44 Q ${g * 40} -52 ${g * 31} -50 Q ${g * 22} -47 ${g * 5} -29 Z" fill="${earFill}" stroke="${earFill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 28} -19 L ${g * 30} -38 Q ${g * 33} -44 ${g * 37} -45 Q ${g * 30} -47 ${g * 25} -42 L ${g * 12} -28 Z" fill="${earIn}"/>
+    <path d="M ${g * 31} -47 Q ${g * 37} -46 ${g * 40} -43" stroke="${chinhSang(earFill, -0.2)}" stroke-width="1.400" fill="none" stroke-linecap="round"/></g>`;
+    if (nv.ears === 'tuft') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 34} -12 L ${g * 30} -54 L ${g * 5} -29 Z" fill="${earFill}" stroke="${earFill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 28.5} -19 L ${g * 27} -44 L ${g * 12} -28 Z" fill="${earIn}"/>
+    <path d="M ${g * 30} -53 l ${g * 0.8} -5.500 M ${g * 29.5} -52 l ${-g * 2.2} -4.500" stroke="${chinhSang(earFill, -0.3)}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M ${g * 14} -28 l ${g * 7} -8 M ${g * 18} -26 l ${g * 8} -10 M ${g * 22} -24 l ${g * 6} -10" stroke="${m.longSang}" stroke-width="1.500" fill="none" stroke-linecap="round" opacity=".9"/></g>`;
+    return `
+  <g id="${p}-tai${b}"><path d="M ${g * 33} -12 L ${g * 29} -49 L ${g * 5} -29 Z" fill="${earFill}" stroke="${earFill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 28} -19 L ${g * 26.500} -40 L ${g * 12} -28 Z" fill="${earIn}"/></g>`;
+  };
+  // Lông dài: yếm lông sáng dưới cằm (vẽ trước tiên — đầu đè lên phần trên), bờm răng cưa quanh má và cằm.
+  const ruff = long ? `
+  <path d="M 0 14 L ${tuftPath(zigzag(0, 20, 26 * Math.min(1.25, fl), 22 * Math.min(1.25, fl), 0.08 * Math.PI, 0.92 * Math.PI, 6, 0.1))} Z" fill="${m.bom || m.longSang}"/>
+  <path d="M 0 0 L ${tuftPath(zigzag(0, 1, hx, hy, -0.06 * Math.PI, 1.06 * Math.PI, 11, 0.055 * fl, 0.97))} Z" fill="${m.long}"/>` : '';
+  const stripes = solid ? '' : nv.pattern === 'ticked' ? `
+  <path d="M 0 -31 v 7 M -8 -30 l 2 6 M 8 -30 l -2 6" stroke="${m.dom}" stroke-width="2.400" stroke-linecap="round" opacity=".8"/>` : `
+  <path d="M 0 -31 v 9 M -9 -30 l 2 8 M 9 -30 l -2 8" stroke="${m.dom}" stroke-width="3.200" stroke-linecap="round"/>
+  <path d="M -36 -2 l 9 1.500 M -35 7 l 8 -0.500 M 36 -2 l -9 1.500 M 35 7 l -8 -0.500" stroke="${m.dom}" stroke-width="2.600" stroke-linecap="round"/>`
+    + (nv.pattern === 'spotted' ? `
+  <path d="M -20 -20 l 3 0.5 M 20 -20 l -3 0.5 M -27 -12 l 2.500 1 M 27 -12 l -2.500 1" stroke="${m.dom}" stroke-width="3" stroke-linecap="round"/>` : '');
+  // Mặt nạ màu điểm (Xiêm, Ragdoll): một elip quanh mõm và hai mắt; vệt trắng chữ V ngược (blaze, bicolor) đè lên giữa.
+  const mask = pt ? `
+  ${nv.blaze ? `<ellipse cx="0" cy="-1" rx="27" ry="14" fill="${m.diem}"/>` : `<path d="M 0 -14 C 15 -14 27 -4 26 6 C 25 18 14 27 0 27 C -14 27 -25 18 -26 6 C -27 -4 -15 -14 0 -14 Z" fill="${m.diem}"/>`}` : '';
+  const blaze = nv.blaze || nv.bicolor ? `
+  <path d="M 0 -${nv.bicolor && !nv.blaze ? 12 : 22} C -2 -9 -8 2 -17 10 Q 0 31 17 10 C 8 2 2 -9 0 -${nv.bicolor && !nv.blaze ? 12 : 22} Z" fill="${m.longSang}"/>` : '';
+  const muzzle = pt && !blaze ? '' : flat ? `
+  <ellipse cx="0" cy="14" rx="13.500" ry="9.500" fill="${m.longSang}"/>` : `
+  <ellipse cx="0" cy="17" rx="${nv.bicolor ? 18.5 : 16}" ry="${nv.bicolor ? 13.5 : 12}" fill="${m.longSang}"/>`;
+  const ex = flat ? 15.5 : 15, ey = flat ? 0 : -2, erx = flat ? 8.6 : 7.8, ery = flat ? 9 : 8.6;
+  return `
+  ${ruff}${['L', 'R'].map(ear).join('')}
+  <ellipse rx="${hx}" ry="${hy}" fill="${m.long}"/>
+  ${m.patch ? `<path d="M -36 -6 Q -38 -28 -14 -31 Q -4 -32 -2 -24 Q -6 -12 -18 -8 Q -28 -2 -36 -6 Z" fill="${m.patch}"/>` : ''}${stripes}${mask}${blaze}${muzzle}
+  <ellipse cx="-24" cy="12" rx="5.500" ry="3.200" fill="${m.ma}" opacity="${pt ? '.2' : '.45'}"/><ellipse cx="24" cy="12" rx="5.500" ry="3.200" fill="${m.ma}" opacity="${pt ? '.2' : '.45'}"/>
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
+  <g id="${p}-mat${b}" transform="translate(${g * ex} ${ey})">
+    <ellipse rx="${erx}" ry="${ery}" fill="${m.mat}" stroke="${m.vienNet}" stroke-width="1.400"/>
+    <g id="${p}-nguoi${b}"><ellipse id="${p}-dongTu${b}" rx="2.600" ry="${flat ? 7 : 6.8}" fill="#17110c"/>
+      <circle cx="-2.400" cy="-3.200" r="2" fill="#fff"/>${lanhMat(p, b, erx, ery)}</g>
+  </g>${nhanMat(p, b, g * ex, ey)}`; }).join('')}
+  <g id="${p}-mom">
+    <path id="${p}-jaw" fill="${pt && !blaze ? m.diem : m.longSang}"/>
+    <path id="${p}-ham" fill="${m.mieng}"/>
+    <path id="${p}-luoi" fill="${m.luoi}"/>
+    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="0.800" fill="none" stroke-linecap="round"/>
+    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
+    <path id="${p}-moi" stroke="${m.vienNet}" stroke-width="1.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  ${flat ? `<path d="M -3.400 6.500 Q 0 5.200 3.400 6.500 Q 2.200 9.800 0 10.400 Q -2.200 9.800 -3.400 6.500 Z" fill="${m.mui}"/>`
+    : `<path d="M -4 9 Q 0 7.500 4 9 Q 2.500 13 0 13.800 Q -2.500 13 -4 9 Z" fill="${m.mui}"/>`}
+  <path d="M -13 14 l -19 -4 M -13 17 l -20 1 M -13 20 l -18 6 M 13 14 l 19 -4 M 13 17 l 20 1 M 13 20 l 18 6"
+        stroke="${pt && !blaze ? '#f4ece0' : '#ffffff'}" stroke-width="0.900" stroke-linecap="round" opacity=".85"/>`;
+}
+
+/* ───────────────────────────────────────────────────────────── THÂN THEO GIỐNG
+ * Các mảnh markup thêm vào `_dungSVG` (chuỗi rỗng khi giống không có đặc điểm ấy) và màu đuôi / bàn chân. Vằn thân nằm trong hệ của
+ * thân (x dọc thân về phía đầu, y xuống, gốc ở giữa thân) — gọn trong |x| ≤ 24 để vẫn nằm trong thân ở dáng tròn (thân ngắn).
+ */
+function breedParts52b(p, m, nv) {
+  const on = hasBreed52b(nv), d = nv.dayThan, pt = !!nv.points, round = nv.build === 'round';
+  const parts = { on, round: false, tail: m.long, tailTip: nv.loai === 'cat' ? m.dom : m.longSang, paw: m.longSang, tailUnder: '', tailOver: '', bodyUnder: '', bodyOver: '', van: null, thigh: '', sock: () => '' };
+  // Mèo thường (không đặc điểm giống) ở dáng TRÒN: chỉ vằn thân dồn vào phần sườn còn thấy và vằn trên đùi (xem dưới); dáng thường không đổi gì.
+  if (!on && !(round && nv.loai === 'cat')) return parts;
+  if (on) {
+    if (pt) { parts.tail = m.diem; parts.tailTip = chinhSang(m.diem, -0.15); }
+    else if (nv.pattern === 'solid') parts.tailTip = m.long;
+    if (pt && !nv.mitts) parts.paw = m.diem;
+    if (nv.coat === 'long') {
+      parts.tailUnder = `<path id="${p}-tailFluff52b" stroke="${parts.tail}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      parts.bodyUnder = `<path id="${p}-fringe52b" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round"/>`;
+    }
+    if (nv.tailRings && !pt) parts.tailOver = `<path id="${p}-tailRing52b" stroke="${m.dom}" fill="none" stroke-linecap="butt"/>`;
+    if (nv.bicolor) parts.bodyOver = `<ellipse id="${p}-bib52b" fill="${m.longSang}"/>`;
+    // Cẳng chân màu điểm / găng trắng / bàn chân trắng (bicolor): một đoạn vẽ đè lên nửa dưới ống chân, dưới bàn chân.
+    const sockColour = nv.mitts || nv.bicolor ? m.longSang : pt ? m.diem : null;
+    if (sockColour) parts.sock = (k, c) => `<path id="${p}-${k}Sock52b" stroke="${sockColour}" stroke-width="${c.rong}" fill="none" stroke-linecap="round"/>`;
+  }
+  // DÁNG TRÒN: đầu to che phía trước thân, đùi gần che phía sau — chỉ một dải sườn ở giữa còn thấy. Vằn thân dồn vào dải ấy (x nén quanh
+  // ROUND_VAN52B.mid, cỡ từng vệt giữ nguyên) và đùi gần có vằn riêng (đốm hoa thị, xoáy, sọc) — đùi là mảng lông lớn nhất còn thấy.
+  const X = round ? (x) => f2(ROUND_VAN52B.mid + x * ROUND_VAN52B.squeeze) : (x) => x;
+  const dark = m.dom, s = (x, y, l) => `<path d="M ${X(x)} ${f2(y)} q 3.500 ${f2(l * 0.5)} 0.500 ${f2(l)}" stroke="${dark}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
+  const fillIn = chinhSang(m.long, -0.14);
+  const rosette = (x, y, rx, ry, w = 2.2) => `<ellipse cx="${x}" cy="${f2(y)}" rx="${rx}" ry="${ry}" fill="${fillIn}" stroke="${dark}" stroke-width="${w}" stroke-dasharray="${f2(rx * 1.15)} ${f2(rx * 0.5)}"/>`;
+  const kind = !on ? (m.dom !== m.long ? 'default' : 'solid') : nv.pattern === 'solid' || pt ? 'solid' : nv.pattern || 'default';
+  if (kind === 'solid') parts.van = '';
+  else if (kind === 'mackerel') parts.van = [-24, -13, -2, 9, 20].map((x) => s(x, -d + 1, d * 0.62)).join('');
+  else if (kind === 'classic') parts.van = `<path d="M ${X(-26)} ${f2(-d * 0.9)} Q ${X(-2)} ${f2(-d * 1.04)} ${X(22)} ${f2(-d * 0.9)}" stroke="${dark}" stroke-width="3.600" fill="none" stroke-linecap="round"/>
+        <ellipse cx="${X(-7)}" cy="${f2(d * 0.02)}" rx="${round ? 8 : 11}" ry="${f2(d * 0.34)}" fill="none" stroke="${dark}" stroke-width="3.400"/><ellipse cx="${X(-7)}" cy="${f2(d * 0.02)}" rx="3.800" ry="${f2(d * 0.12)}" fill="${dark}"/>
+        ${s(13, -d * 0.86, d * 0.55)}${s(20, -d * 0.82, d * 0.45)}`;
+  else if (kind === 'spotted') parts.van = (round
+    ? [[-16, -0.52], [0, -0.6], [15, -0.5], [-9, 0], [7, -0.04], [-2, 0.42], [13, 0.4]]
+    : [[-22, -0.5], [-9, -0.62], [5, -0.5], [17, -0.6], [-16, 0.02], [-1, -0.04], [12, 0.02], [-6, 0.42], [8, 0.42]]).map(([x, y], i, all) =>
+      rosette(X(x), d * y, i >= all.length - 2 ? 3 : 4.4, i >= all.length - 2 ? 2.2 : 3.3)).join('');
+  else if (kind === 'ticked') parts.van = `<ellipse cx="${X(-1)}" cy="${f2(-d * 0.62)}" rx="${round ? 18 : 26}" ry="${f2(d * 0.3)}" fill="${chinhSang(m.long, -0.12)}"/>
+        ${[-18, -9, 0, 9, 16].map((x, i) => `<path d="M ${X(x)} ${f2(-d * (0.4 - (i % 2) * 0.1))} l 1.400 3" stroke="${chinhSang(m.long, -0.3)}" stroke-width="1.400" stroke-linecap="round"/>`).join('')}`;
+  else if (kind === 'default' && round) parts.van = (m.patch ? `<ellipse cx="${X(-14)}" cy="${(-d * 0.35).toFixed(1)}" rx="12" ry="${(d * 0.55).toFixed(1)}" fill="${m.patch}"/><ellipse cx="${X(16)}" cy="${(-d * 0.5).toFixed(1)}" rx="8" ry="${(d * 0.4).toFixed(1)}" fill="${m.dom}"/>` : '')
+      + [-17, -2, 13].map((x) => `<path d="M ${X(x)} ${-d + 1} q 4 7 1 14" stroke="${m.dom}" stroke-width="3.400" fill="none" stroke-linecap="round"/>`).join('');
+  if (round && kind !== 'solid' && kind !== 'ticked') {
+    // Vằn trên đùi gần (tâm đùi, bán kính r): nằm gọn trong vòng đùi nên không đổi đường viền.
+    const r = nv.chanS.dui, bar = (x) => `<path d="M ${f2(x * r)} ${f2(-r * 0.8)} q ${f2(r * 0.16)} ${f2(r * 0.25)} 0 ${f2(r * 0.5)}" stroke="${dark}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    const marks = kind === 'spotted' ? [[-0.42, -0.4], [0.2, -0.5], [-0.62, 0.12], [-0.1, 0.05], [0.5, -0.02], [-0.35, 0.55], [0.25, 0.5]].map(([x, y], i) => rosette(f2(x * r), y * r, i % 3 === 2 ? 4 : 5, i % 3 === 2 ? 3 : 3.8, 2.7)).join('')
+      : m.patch ? `<path d="M ${f2(-r * 0.75)} ${f2(-r * 0.2)} Q ${f2(-r * 0.6)} ${f2(-r * 0.8)} ${f2(r * 0.05)} ${f2(-r * 0.7)} Q ${f2(r * 0.4)} ${f2(-r * 0.3)} ${f2(-r * 0.1)} ${f2(r * 0.05)} Q ${f2(-r * 0.5)} ${f2(r * 0.2)} ${f2(-r * 0.75)} ${f2(-r * 0.2)} Z" fill="${dark}"/>`      // tam thể: một mảng màu, không sọc
+      : kind === 'classic' ? `<ellipse cx="${f2(r * 0.05)}" cy="${f2(r * 0.05)}" rx="${f2(r * 0.5)}" ry="${f2(r * 0.42)}" fill="none" stroke="${dark}" stroke-width="3.200"/><ellipse cx="${f2(r * 0.05)}" cy="${f2(r * 0.05)}" rx="${f2(r * 0.16)}" ry="${f2(r * 0.13)}" fill="${dark}"/>`
+      : [-0.42, 0, 0.42].map(bar).join('');
+    parts.thigh = `<g id="${p}-thigh52b">${marks}</g>`;
+  }
+  parts.round = round && !!(parts.thigh || parts.van);
+  return parts;
+}
+
+// Đoạn "M x y L x y L x y" của một chân (gốc → khớp → bàn chân) → ba điểm.
+const legPts = (el) => {
+  const n = (el.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g);
+  return n && n.length >= 6 ? n.slice(0, 6).map(Number) : null;
+};
+
+const __default = (RigThu) => mix(RigThu, class {
+  static BUILDS = BUILDS;
+
+  /** Dáng đang dùng: 'normal' hay 'round' (đợt 52 B). */
+  get build() { return this.nv.build || 'normal'; }
+
+  /**
+   * ĐỔI DÁNG (đợt 52 B): 'round' — kiểu chibi: đầu to hơn so với thân, thân ngắn tròn, chân ngắn mập, đuôi dày; 'normal' — dáng gốc.
+   * Dựng lại SVG như `setShape` (núm hình dáng, màu, trạng thái, timeline còn nguyên). Trả về rig để gọi nối.
+   */
+  setBuild(build = 'normal') {
+    if (!BUILDS.includes(build)) throw new Error(`[character] build: ${JSON.stringify(build)} must be one of ${BUILDS.join(', ')}`);
+    this._build52b = build;
+    this.setShape({});
+    return this;
+  }
+
+  // Vẽ các phần theo giống mỗi khung (gọi từ `apDung` khi giống có đặc điểm): đuôi bông / khoanh đuôi, viền lông xù dưới thân, yếm trắng,
+  // cẳng chân màu điểm / găng.
+  _veBreed52b(s, H, S) {
+    const e = this.el, nv = this.nv, b = this._b52;
+    if (!b) return;
+    const fl = nv.fluff || 1;
+    if (b.tailFluff || b.tailRing) {
+      const d = e.duoi.getAttribute('d'), w = +e.duoi.getAttribute('stroke-width') || nv.duoi.rong;
+      if (b.tailFluff) { b.tailFluff.setAttribute('d', d); b.tailFluff.setAttribute('stroke-width', f2(w * (1 + 0.38 * fl))); b.tailFluff.setAttribute('stroke-dasharray', `0 ${f2(w * 0.62)}`); }
+      if (b.tailRing) { b.tailRing.setAttribute('d', d); b.tailRing.setAttribute('stroke-width', f2(w)); b.tailRing.setAttribute('stroke-dasharray', `${f2(w * 0.38)} ${f2(w * 0.72)}`); }
+    }
+    if (b.fringe) {
+      // Viền lông xù: răng cưa quanh nửa dưới thân và vòng ra sau mông; nằm thì bớt xù (lông ép xuống sàn).
+      const rx = +e.thanE.getAttribute('rx'), ry = +e.thanE.getAttribute('ry'), k = 0.17 * fl * (1 - 0.6 * clamp(s.nam || 0, 0, 1));
+      b.fringe.setAttribute('d', 'M 0 0 L ' + tuftPath(zigzag(0, 0, rx, ry, 0.12 * Math.PI, 1.28 * Math.PI, 11, k * 0.5, 0.96)) + ' Z');
+      b.fringe.setAttribute('transform', e.thanE.getAttribute('transform'));
+    }
+    if (b.bib) {
+      const r = nv.dayThan;
+      b.bib.setAttribute('transform', `translate(${f2(S.x + 7)} ${f2(S.y + 5)})`);
+      b.bib.setAttribute('rx', f2(r * 0.72)); b.bib.setAttribute('ry', f2(r * 0.86));
+    }
+    if (b.thigh) b.thigh.setAttribute('transform', e.duiN.getAttribute('transform'));      // vằn đùi đi theo đùi gần
+    if (b.socks) {
+      const from = nv.mitts ? 0.72 : nv.bicolor ? 0.78 : 0.3;
+      for (const [k, el] of b.socks) {
+        const q = legPts(e[k]);
+        if (!q) continue;
+        const [, , jx, jy, bx, by] = q;
+        el.setAttribute('d', `M ${f2(pha(jx, bx, from))} ${f2(pha(jy, by, from))} L ${f2(bx)} ${f2(by)}`);
+      }
+    }
+  }
+
+  // DÁNG TRÒN: chân ngắn không với tới điểm đặt (nằm duỗi chân trước 46 đơn vị) thì IK kéo bàn chân về phía vai theo đường thẳng — xuống
+  // DƯỚI sàn. Ở đây điểm đặt quá tầm mà nằm trên / gần sàn thì dời về điểm xa nhất với tới được trên cùng cao độ ấy (cùng phía).
+  _reach52b(R, T, c) {
+    const L = c.a + c.b - 0.6, dx = T.x - R.x, dy = T.y - R.y;
+    if (Math.hypot(dx, dy) <= L || Math.abs(dy) >= L) return T;      // (vai nằm sát / dưới sàn: dy âm — vẫn dời theo sàn)
+    return { x: R.x + Math.sign(dx || 1) * Math.sqrt(L * L - dy * dy), y: T.y };
+  }
+
+  // Tìm các phần tử của giống sau khi dựng SVG (gọi trong `_dungLai`).
+  _bind52b() {
+    if (!this._parts52b || !(this._parts52b.on || this._parts52b.round)) { this._b52 = null; return; }
+    const q = (n) => this.svg.querySelector('#' + this.id + '-' + n);
+    this._b52 = { tailFluff: q('tailFluff52b'), tailRing: q('tailRing52b'), fringe: q('fringe52b'), bib: q('bib52b'), thigh: q('thigh52b'),
+      socks: ['tn', 'tx', 'sn', 'sx'].map((k) => [k, q(k + 'Sock52b')]).filter(([, el]) => el) };
+    if (!this._b52.socks.length) this._b52.socks = null;
+  }
+});
+
+
+return { hasBreed52b, checkBreed52b, dauMeo52b, breedParts52b, default: __default };
+})();
+
 /* ───── runtime/rig-thu.js ───── */
 __m['runtime/rig-thu.js'] = (function () {
 // rig-thu.js — THÚ BỐN CHÂN (chó, mèo) bằng SVG thuần, điều khiển bằng GSAP (global `gsap`).
@@ -15517,6 +16092,7 @@ const { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, chinhSang, assertC
 const { freshMark, attachMark, drawMark } = __m['runtime/marks.js'];
 const { attachShade, outlinePoints } = __m['runtime/shading.js'];
 const poses = __m['runtime/pet/poses.js'].default;
+const cuddle52 = __m['runtime/pet/cuddle52.js'].default;
 const play = __m['runtime/pet/play.js'].default;
 const basic = __m['runtime/pet/basic.js'].default;
 const species = __m['runtime/pet/species.js'].default;
@@ -15525,6 +16101,9 @@ const mood = __m['runtime/pet/mood.js'].default;
 const grooming = __m['runtime/pet/grooming.js'].default;
 const leash = __m['runtime/pet/leash.js'].default;
 const exam = __m['runtime/pet/exam.js'].default;
+// đợt 52 B: đặc điểm giống, dáng tròn
+const breeds52b = __m['runtime/pet/breeds52b.js'].default;
+const { breedParts52b, dauMeo52b, checkBreed52b } = __m['runtime/pet/breeds52b.js'];
 
 // Các động tác nằm theo nhóm trong runtime/pet/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
 // đổi màu / dáng, tư thế nghỉ, và các bảng tên động tác.
@@ -15564,7 +16143,8 @@ class RigThu {
     this.host = host;
     this.base = nv;                               // hình thể gốc của giống — setShape tính lại từ đây
     this.shape = { ...DEFAULT_SHAPE, ...(nv.shape || {}) };          // giống có dáng riêng (corgi chân ngắn) — `setShape` chỉnh tiếp từ đó
-    this.nv = shapedSpecies(nv, this.shape);
+    this._build52b = nv.build || 'normal';                          // đợt 52 B: dáng 'normal' / 'round' (`setBuild`)
+    this.nv = shapedSpecies(nv, this.shape, this._build52b);
     this.mauKhai = { ...nv.mau };
     this.mau = this.nv.mau = RigThu._withAliases(this.mauKhai);
     this.DONG_TAC = RigThu.DONG_TAC[nv.loai];
@@ -15616,13 +16196,16 @@ class RigThu {
     Object.assign(this.el, Object.fromEntries(['fluff42f', 'wetG42f', 'foam42f', 'towel42f', 'tubClip42f'].map((n) => [n, q(n)])));      // đợt 42 F
     this.markEl = attachMark(this.el.dau, [this.nv.loai === 'rabbit' ? -30 : -26, this.nv.loai === 'rabbit' ? -78 : -66], 1.25);
     this.shadeEl = attachShade(this.svg, this.el.goc);      // đổ bóng trên thân theo hướng sáng (shading.js; bối cảnh 3D đặt)
+    this._bind52b();                                        // đợt 52 B: phần tử đặc điểm giống (không có thì null)
     this.apDung();
   }
 
   _dungSVG() {
     const p = this.id, m = this.mau, nv = this.nv, V = ` filter="url(#${p}-vien)"`;
+    checkBreed52b(nv, this.publicId || 'pet');
+    const B = this._parts52b = breedParts52b(p, m, nv);      // đợt 52 B: đặc điểm giống — chuỗi rỗng / màu cũ khi giống không khai gì
     const chan = (k, mau, c) => `<path id="${p}-${k}" stroke="${mau}" stroke-width="${c.rong}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <ellipse id="${p}-${k}Ban" rx="${(c.rong * 0.68).toFixed(1)}" ry="${(c.rong * 0.44).toFixed(1)}" fill="${m.longSang}"/>`;
+        ${B.sock(k, c)}<ellipse id="${p}-${k}Ban" rx="${(c.rong * 0.68).toFixed(1)}" ry="${(c.rong * 0.44).toFixed(1)}" fill="${B.paw}"/>`;
     return `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${KHUNG.w} ${KHUNG.h}" width="100%" height="100%" style="display:block;overflow:visible">
   <defs>
@@ -15648,9 +16231,9 @@ class RigThu {
       <circle id="${p}-duiX" r="${nv.chanS.dui * 0.9}" fill="${m.longToi}"/>
       ${chan('sx', m.longToi, nv.chanS)}${chan('tx', m.longToi, nv.chanT)}
     </g>
-    <g${V}><path id="${p}-duoi" stroke="${m.long}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path id="${p}-duoiDau" stroke="${nv.loai === 'cat' ? m.dom : m.longSang}" fill="none" stroke-linecap="round"/></g>
-    <g id="${p}-than"${V}>
+    <g${V}>${B.tailUnder}<path id="${p}-duoi" stroke="${B.tail}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="${p}-duoiDau" stroke="${B.tailTip}" fill="none" stroke-linecap="round"/>${B.tailOver}</g>
+    <g id="${p}-than"${V}>${B.bodyUnder}
       <path id="${p}-phong" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round" style="display:none"/>
       <path id="${p}-fluff42f" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round" style="display:none"/>
       <circle id="${p}-mong" r="${nv.dayThan + 1}" fill="${m.long}"/>
@@ -15661,16 +16244,16 @@ class RigThu {
       <circle id="${p}-nguc" r="${nv.dayThan}" fill="${m.long}"/>
       <ellipse id="${p}-bung" fill="${m.longSang}"/>
       <circle id="${p}-ucSang" r="${nv.dayThan * 0.6}" fill="${m.longSang}"/>
-      <g id="${p}-van">${nv.loai === 'cat'
+      <g id="${p}-van">${B.van !== null ? B.van : nv.loai === 'cat'
         ? (m.patch ? `<ellipse cx="-14" cy="${(-nv.dayThan * 0.35).toFixed(1)}" rx="15" ry="${(nv.dayThan * 0.55).toFixed(1)}" fill="${m.patch}"/><ellipse cx="16" cy="${(-nv.dayThan * 0.5).toFixed(1)}" rx="9" ry="${(nv.dayThan * 0.4).toFixed(1)}" fill="${m.dom}"/>` : '')
-          + [-17, -2, 13].map((x) => `<path d="M ${x} ${-nv.dayThan + 1} q 4 7 1 14" stroke="${m.dom}" stroke-width="3.400" fill="none" stroke-linecap="round"/>`).join('') : ''}</g>
+          + [-17, -2, 13].map((x) => `<path d="M ${x} ${-nv.dayThan + 1} q 4 7 1 14" stroke="${m.dom}" stroke-width="3.400" fill="none" stroke-linecap="round"/>`).join('') : ''}</g>${B.bodyOver}
       <!-- ĐỢT 42 F: lông ƯỚT bết thành từng túm (vệt tối dọc lưng, sườn) — \`apDung\` đặt theo thân -->
       <g id="${p}-wetG42f" style="display:none">${[0, 1, 2, 3, 4, 5, 6].map(() => `<path fill="none" stroke="${chinhSang(m.long, -0.42)}" stroke-width="2.600" stroke-linecap="round"/>`).join('')}</g>
     </g>
     <!-- ĐỢT 42 F: BỌT DẦU TẮM trên lưng (\`bathPet\` của người) — bọt trắng, không qua bộ lọc viền -->
     <g id="${p}-foam42f" style="display:none">${Array.from({ length: 18 }, () => `<circle fill="#ffffff" fill-opacity=".95" stroke="#a8cbe2" stroke-width="1.100"/>`).join('')}</g>
     <g id="${p}-chanGan"${V}>
-      <circle id="${p}-duiN" r="${nv.chanS.dui}" fill="${m.long}"/>
+      <circle id="${p}-duiN" r="${nv.chanS.dui}" fill="${m.long}"/>${B.thigh}
       ${chan('sn', m.long, nv.chanS)}${chan('tn', m.long, nv.chanT)}
       <!-- BĂNG CHÂN (wear('bandage')): băng thú y màu XANH NHẠT quấn ống chân trước phía người xem, hai vạch quấn trắng —
            băng trắng thì lẫn vào bàn chân trắng của mèo (Gemini, đợt 5). -->
@@ -15696,7 +16279,7 @@ class RigThu {
       <g id="${p}-cone" style="display:none"><ellipse rx="70" ry="63" fill="#e6f3fa" fill-opacity=".78" stroke="#8fb8cf" stroke-width="3"/>
         <ellipse rx="50" ry="45" fill="none" stroke="#8fb8cf" stroke-width="1.6" opacity=".55"/>
         <path d="M -70 0 Q -66 -30 -40 -50 M 66 22 Q 58 44 36 56" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>
-      ${nv.veDau(p, m, nv)}
+      ${(B.on && nv.loai === 'cat' ? dauMeo52b : nv.veDau)(p, m, nv)}
       <g id="${p}-ballM" style="display:none" transform="translate(0 ${(nv.mom.y + 7).toFixed(1)})"><circle r="10" fill="#d6e84a" stroke="#7d8a1c" stroke-width="1.4"/>
         <path d="M -9 -3 Q 0 4 9 -3 M -9 4 Q 0 -3 9 4" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".9"/></g>
       ${carrotSVG(p)}
@@ -15731,19 +16314,21 @@ class RigThu {
   _view() {
     if (!(this.svg && this.svg.ownerSVGElement)) return this._careView(this.s);       // đợt 38 A: cộng phần người đang giữ nó làm
     const s = this.s;
-    // Khoá nào có trong HELD thì lấy dáng bế; riêng đầu (dauY) CỘNG thêm để con vật vẫn gật / nghiêng đầu được.
+    // Khoá nào có trong dáng ôm thì lấy dáng ấy (tuyệt đối hay cộng thêm — `_cuddleView52`), để con vật vẫn gật đầu, vẫy đuôi, vùng vẫy được.
     // `heldBlend` (đợt 35, lượt bốn): người bế đặt theo độ nhấc lên — dáng đứng chuyển DẦN sang dáng cuộn trong tay, không bật một khung.
     const k = typeof this.heldBlend === 'number' ? clamp(this.heldBlend, 0, 1) : 1;
-    return new Proxy(s, { get: (o, key) => (key === 'ngoi' ? o.ngoi * (1 - k) : key === 'dauY' ? o[key] + HELD.dauY * k : key in HELD ? pha(o[key], HELD[key], k) : o[key]) });
+    // Đợt 52 A: dáng ÔM GỌN (runtime/pet/cuddle52.js) thay cho dáng nằm ngang `HELD` cũ.
+    return new Proxy(s, { get: (o, key) => this._cuddleView52(o, key, k) });
   }
 
   _khung() {
     const s = this._view(), nv = this.nv, ng = mem(s.ngoi);
-    const H = { x: nv.H0.x + 22 * ng + s.sauX, y: pha(nv.H0.y, DAT - nv.dayThan + 3, ng) + s.sauY };
+    const D = nv.drop52b, drop = D ? (v, k) => (v > D.knee ? D.knee + (v - D.knee) * k : v) : null;      // đợt 52 B: dáng tròn nén phần hạ lớn
+    const H = { x: nv.H0.x + 22 * ng + s.sauX, y: pha(nv.H0.y, DAT - nv.dayThan + 3, ng) + (D ? drop(s.sauY, D.H) : s.sauY) };
     // Ngồi thì VAI NHẤC LÊN cho hai chân trước gần duỗi thẳng (96% chiều dài chân): để vai
     // ở cao độ lúc đứng thì chân trước khuỵu gập, nhìn ra con vật đang giơ tay chứ không ngồi.
     const T = nv.chanT, vaiNgoi = Math.min(nv.S0.y, DAT - T.rong * 0.36 - 4 - 0.96 * (T.a + T.b));
-    const S = { x: nv.S0.x - 9 * ng + s.truocX, y: pha(nv.S0.y, vaiNgoi, ng) + s.truocY };
+    const S = { x: nv.S0.x - 9 * ng + s.truocX, y: pha(nv.S0.y, vaiNgoi, ng) + (D ? drop(s.truocY, D.S) : s.truocY) };
     return { H, S, ng };
   }
 
@@ -15797,6 +16382,7 @@ class RigThu {
         const treo = { x: R.x + dai * Math.sin(g), y: R.y + dai * Math.cos(g) };
         dich = { x: pha(dich.x, treo.x, nh), y: pha(dich.y, treo.y, nh) };
       }
+      if (nv.drop52b) dich = this._reach52b(R, dich, c);       // đợt 52 B: dáng tròn chân ngắn — điểm đặt quá tầm thì lùi về chỗ xa nhất trên sàn, không lún
       const { J, T: ban } = khop(R, dich, c.a, c.b, !truoc);
       if (k === 'tn') this._legNear = { J, ban };
       e[k].setAttribute('d', `M ${fx(R.x)} ${fx(R.y)} L ${fx(J.x)} ${fx(J.y)} L ${fx(ban.x)} ${fx(ban.y)}`);
@@ -15892,6 +16478,7 @@ class RigThu {
     this._veBath(s, H, S);             // đợt 42 F: ướt / bọt / khăn / lông bông / chậu tắm
     this._veGroom49b(s, H, S);         // đợt 49 B: lông gợn trong gió máy sấy, túm lông dài / rụng khi tỉa, lông gọn sau khi tỉa
     this._veExam50a(s, H, S);          // đợt 50 A: bụng lộ ra khi nằm nghiêng, gel siêu âm trên bụng, thân lún khi bị ấn
+    if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
     // đợt 40 C: đang vùng vẫy trong tay người bế (`vung` đổi) thì người bế vẽ lại — hai tay lắc theo (rig-svg.js `squirm`). Chặn đệ quy: người vẽ lại có thể gọi `apDung` của con vật.
     if (held && this.carrier && !this._dongBo && (+s.vung || 0) !== this._vungCu) {
@@ -16112,7 +16699,7 @@ class RigThu {
       this.shape[key] = clamp(value, SHAPE_RANGE[key][0], SHAPE_RANGE[key][1]);
     }
     const palette = this.nv.mau;
-    this.nv = shapedSpecies(this.base, this.shape);
+    this.nv = shapedSpecies(this.base, this.shape, this._build52b);       // đợt 52 B: giữ dáng tròn / thường
     this.nv.mau = palette;
     this._dungLai();
     return { ...this.shape };
@@ -16631,13 +17218,15 @@ class RigThu {
     const headX = 200 + (S.x + d.dx - 200) * k + s.x, headY = S.y + d.dy + s.y;
     if (kind === 'face') return { x: headX - 66, y: headY - 64, width: 132, height: 132 };
     if (kind !== 'chest' && kind !== 'full') throw new Error(`[character] no shot "${kind}" (available: face, chest, full)`);
-    const top = headY - 72, bottom = DAT + 10;
+    // Đợt 52 A: đang được bế (dáng ôm gọn) — đáy khung là đáy BỌC, không phải mặt nền (chân co dưới bụng, không chạm đất).
+    const held = this.isCarried() ? clamp(typeof this.heldBlend === 'number' ? this.heldBlend : 1, 0, 1) : 0;
+    const top = headY - 72, bottom = held ? pha(DAT + 10, this.cuddlePose52().box.y1 + 8, held) : DAT + 10;
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b]) install(RigThu);
 
 return { RigThu };
 })();
@@ -19232,7 +19821,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // dùng mặc định: góc trung một người theo lõi là cái mặt choán cả khung dọc (0,43 góc toàn — thành góc cận).
         const coreEls = [actor.rig.el && actor.rig.el.dau, actor.rig.el && actor.rig.el.ao].filter(Boolean).map(drawnRect).filter((r) => r.width > 0);
         const core = coreEls.length && typeof actor.rig.seatY === 'function' ? { x0: toX(Math.min(...coreEls.map((r) => r.left))), x1: toX(Math.max(...coreEls.map((r) => r.right))) } : null;
-        return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, upper, core, rig: actor.rig,
+        // Đợt 52 A: người đang ÔM con vật — đáy bọc con vật (thân nó gập dưới đầu, có khi thấp hơn hông người tay ngắn): góc trung lấy cả nó.
+        const cb = typeof actor.rig._cuddleBottom52 === 'function' ? actor.rig._cuddleBottom52() : -Infinity, ctm52 = Number.isFinite(cb) && actor.rig.svg.getScreenCTM();
+        const petBase = ctm52 ? toY(new DOMPoint(0, cb).matrixTransform(ctm52).y) : null;
+        return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, upper, core, rig: actor.rig, petBase,
                  lying: !!(actor.rig.s && actor.rig.s.lie42e > 0.5) };          // đợt 42 E: người NẰM — khung lấy cả thân nằm (xem `regionOf`)
       };
       // Vùng cần lấy của từng chủ thể theo cỡ cảnh; phần khung hình (theo chiều cao) mà vùng ấy chiếm.
@@ -19257,11 +19849,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           const hw = m.head.x1 - m.head.x0, pets = shots.filter((q) => !q.person), side = pets.length && (pets[0].x0 + pets[0].x1) / 2 > (m.head.x0 + m.head.x1) / 2 ? 1 : -1;
           return { x0: side < 0 ? Math.min(across.x0, m.head.x0 - 1.0 * hw) : across.x0, x1: side > 0 ? Math.max(across.x1, m.head.x1 + 1.0 * hw) : across.x1, y0: m.base + 0.62 * h, y1: m.head.top - 0.22 * (m.head.top - m.head.base) };
         }
-        return { x0: across.x0, x1: across.x1, y0: size === 'close' ? m.base + 0.62 * h : size === 'medium' ? m.base + 0.45 * h : m.base, y1: m.top + (size === 'close' ? 0.08 * h : 0) };
+        const y0 = size === 'close' ? m.base + 0.62 * h : size === 'medium' ? m.base + 0.45 * h : m.base;
+        return { x0: across.x0, x1: across.x1, y0: size === 'medium' && m.petBase != null ? Math.min(y0, Math.max(m.base + 0.37 * h, m.petBase - 0.03 * h)) : y0, y1: m.top + (size === 'close' ? 0.08 * h : 0) };      // đợt 52 A: `petBase`
       };
       // `at: [t0, t1, …]` + `seek(t)`: đo ở từng lúc rồi gộp — khung chứa mọi chỗ chủ thể đứng trong khoảng ấy.
       const spread = (a, b) => (a && b ? { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1) } : a || b);
-      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), lying: !!(a.lying || b.lying) } : a || b);
+      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
       // Người KHÁC cũng đo qua các mốc: bác sĩ bước tới khám rồi lùi về ngay trong nhịp — đo ở đầu / cuối nhịp thì không thấy
       // lúc họ đứng sát con vật (đợt 18: góc cận con mèo vẫn lẹm nửa mặt bác sĩ).
       const otherActors = (avoid || actors.filter((actor) => !wanted.includes(actor) && actor.rig).map((actor) => actor.rig)).map((rig) => actors.find((actor) => actor.rig === rig)).filter(Boolean);
@@ -19865,7 +20458,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (shot && shot.insert && shot.until && beat.time < shot.until - 0.05 && beat.subjects.every((rig) => shot.subjects.includes(rig))) continue;
         // Nhịp có ĐỘNG TÁC TAY (`hands`, đợt 33) giữ góc đang có chỉ khi hai bàn tay của người làm nằm trong khung ấy lúc động tác.
         const gesture = beat.size !== 'full' && Array.isArray(beat.hands) && beat.hands.length ? beat.hands : null;
-        if (shot && !shot.fixed && shot.size === beat.size && same(shot.subjects, beat.subjects) && (!gesture || !shot.values || handsInside(shot.values, beat.subjects, gesture))) continue;
+        // Đợt 52 A: … trừ khi ở nhịp này góc ấy cắt nhiều người hơn lúc nó được dựng (người bế con mèo đi tới cái lồng ra khỏi khung) — dựng lại.
+        if (shot && !shot.fixed && shot.size === beat.size && same(shot.subjects, beat.subjects) && (!gesture || !shot.values || handsInside(shot.values, beat.subjects, gesture))
+            && !(shot.values && peopleCut44b(shot.values, [beat.time, (beat.time + beat.end) / 2, Math.max(beat.time, beat.end - 0.05)]) > peopleCut44b(shot.values, [shot.at]))) continue;
         // Nhịp CÓ LỜI được ưu tiên: người đang nói phải lên hình — góc trước chỉ cần giữ 1 s (không thì câu của cậu bé
         // hiện chữ trên cảnh cận con mèo, cảnh thử đợt 14).
         let at = beat.time;
@@ -20223,6 +20818,14 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.shop50bProbe !== 'function' || !out[name]) continue;
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c50b = Object.fromEntries(Object.entries(rig.shop50bProbe()).map(([key, v]) => [key, one(v)]));
+      }
+      // đợt 52 A: thế ôm con vật (`rig.cuddle52Probe()` — px client → px trong `view`; độ dài nhân `sx`).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.cuddle52Probe !== 'function' || !out[name]) continue;
+        const q = rig.cuddle52Probe(), X = (x) => (x - box.left) * sx, Y = (y) => (y - box.top) * sy;
+        if (q) out[name].u52 = { ...q, headW: q.headW * sx, chinY: Y(q.chinY), wristY: Y(q.wristY), torso: { x0: X(q.torso.x0), x1: X(q.torso.x1) },
+          ...(q.held ? { petHead: { x: X(q.petHead.x), y: Y(q.petHead.y), r: q.petHead.r * sx }, petTop: Y(q.petTop), bundle: { x0: X(q.bundle.x0), y0: Y(q.bundle.y0), x1: X(q.bundle.x1), y1: Y(q.bundle.y1) } } : {}) };
       }
       out['@tub42f'] = [...view.querySelectorAll('[data-tub-rim42f]')].map(centre).filter(Boolean);
       // ĐỢT 49 A — chuồng: khung trước (`cageFront`) — ô cửa (px trong `view`), cửa đang vẽ (khung hình của nó), lớp vẽ của host khung trước; người: độ mở cửa…
@@ -22063,9 +22666,10 @@ function validateConfig(config, kind = 'person') {
   const pet = kind === 'pet';
   const numberGroups = pet ? { shape: PET_SHAPE_KEYS } : Object.fromEntries(Object.entries(CONFIG_GROUPS).map(([g, [, table]]) => [g, Object.keys(table)]));
   const stateKeys = pet ? PET_STATE_KEYS : PERSON_STATE_KEYS;
-  const allowed = [...Object.keys(numberGroups), ...(pet ? [] : ['restPose']), 'colors'];
+  const allowed = [...Object.keys(numberGroups), ...(pet ? ['build'] : ['restPose']), 'colors'];      // đợt 52 B: thú có `build`
   for (const [group, value] of Object.entries(config)) {
     if (!allowed.includes(group)) { problems.push(`unknown group "${group}" (valid: ${allowed.join(', ')})`); continue; }
+    if (group === 'build') { if (!RigThu.BUILDS.includes(value)) problems.push(`build: ${JSON.stringify(value)} must be one of ${RigThu.BUILDS.join(', ')}`); continue; }      // đợt 52 B
     if (!value || typeof value !== 'object' || Array.isArray(value)) { problems.push(`"${group}" must be an object`); continue; }
     for (const [key, v] of Object.entries(value)) {
       if (group === 'colors') {
@@ -22185,7 +22789,8 @@ function applyConfig(rig, config) {
   if (!pet) applyInternalPersonConfig(rig, internal);
   else {
     if (internal.mau) rig.doiMau(internal.mau);
-    if (internal.shape) rig.setShape(internal.shape);
+    if (internal.build) rig._build52b = internal.build;       // đợt 52 B: dáng tròn — `setShape` dưới đây (hay ngay sau) dựng lại theo nó
+    if (internal.shape || internal.build) rig.setShape(internal.shape || {});
     rig.datNghi();
   }
   return rig;
@@ -22230,10 +22835,11 @@ function createCharacter(host, { id = 'vet', config, items = null, itemsHidden =
 
 /**
  * Dựng một THÚ CƯNG vào `host`.
- *   species  'dog' | 'shiba' | 'cat' | 'orange_cat' | 'black_cat'
- *   config   { shape: {…}, colors: {…} } — quy tắc mặc định như createCharacter
+ *   species  'dog' | 'shiba' | 'cat' | 'orange_cat' | 'black_cat' … (`list().pets`; đợt 52 B: 11 giống mèo — 'siamese', 'persian', 'maine_coon' …)
+ *   config   { shape: {…}, colors: {…}, build } — quy tắc mặc định như createCharacter
+ *   build    'normal' (mặc định) | 'round' — dáng tròn kiểu chibi: đầu to, thân ngắn tròn, chân ngắn (đợt 52 B); ghi đè `config.build`
  */
-function createPet(host, { species = 'dog', config, wear = [] } = {}) {
+function createPet(host, { species = 'dog', config, wear = [], build = null } = {}) {
   if (!RigThu.LOAI[species]) throw new Error(`[character] no species "${species}" (available: ${Object.keys(RigThu.LOAI).join(', ')})`);
   if (config === undefined) config = bakedConfigs[species] || null;
   assertConfig(config, 'pet', species);
@@ -22241,6 +22847,7 @@ function createPet(host, { species = 'dog', config, wear = [] } = {}) {
   const rig = new RigThu(host, species);
   rig.publicId = species;
   applyConfig(rig, config);
+  if (build !== null && build !== undefined) rig.setBuild(build);       // đợt 52 B
   for (const kind of Array.isArray(wear) ? wear : [wear]) rig.wear(kind);      // phụ kiện đeo sẵn: 'cone', 'bandage'
   return { rig, id: species };
 }
@@ -22256,6 +22863,11 @@ const BUILT_IN_NAMES = {
   corgi: 'Dog (corgi)', poodle: 'Dog (poodle)', husky: 'Dog (husky)', black_dog: 'Dog (black)', white_cat: 'Cat (white)', calico: 'Cat (calico)',
   rabbit: 'Rabbit',
 };
+Object.assign(BUILT_IN_NAMES, {       // đợt 52 B — 11 giống mèo
+  tuxedo: 'Cat (tuxedo)', american_shorthair: 'Cat (American Shorthair)', russian_blue: 'Cat (Russian Blue)', norwegian_forest: 'Cat (Norwegian Forest)',
+  siamese: 'Cat (Siamese)', persian: 'Cat (Persian)', maine_coon: 'Cat (Maine Coon)', ragdoll: 'Cat (Ragdoll)', bengal: 'Cat (Bengal)',
+  scottish_fold: 'Cat (Scottish Fold)', american_curl: 'Cat (American Curl)',
+});
 const displayName = (id, definition) => BUILT_IN_NAMES[id] || definition.ten || id;
 
 /** Liệt kê nhân vật đang có và động tác của từng loại. */
