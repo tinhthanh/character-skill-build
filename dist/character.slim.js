@@ -2,6 +2,30 @@
 var VGCharacter = (function () {
 'use strict';
 const __m = {};
+__m['runtime/mix.js'] = (function () {
+function mix(Target, Source, reg = {}) {
+  for (const [to, from, skip] of [[Target.prototype, Source.prototype, ['constructor']], [Target, Source, ['length', 'name', 'prototype']]])
+    for (const key of Object.getOwnPropertyNames(from)) {
+      if (skip.includes(key)) continue;
+      if (Object.prototype.hasOwnProperty.call(to, key)) throw new Error(`[character] ${Target.name}: "${key}" is defined twice (action groups)`);
+      Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
+    }
+  for (const key of Object.keys(reg)) if (!['lists', 'keep', 'labels'].includes(key)) throw new Error(`[character] ${Target.name}: unknown group registration key "${key}"`);
+  for (const [list, names] of Object.entries(reg.lists || {})) {
+    if (!Array.isArray(Target[list])) throw new Error(`[character] ${Target.name}: no action list "${list}"`);
+    for (const name of names) {
+      if (typeof Target.prototype[name] !== 'function') throw new Error(`[character] ${Target.name}: "${name}" is listed in ${list} but has no method`);
+      Target[list].push(name);
+    }
+  }
+  if (reg.keep) {
+    if (!Array.isArray(Target.KEEP)) throw new Error(`[character] ${Target.name}: has no KEEP list`);
+    for (const key of reg.keep) if (!Target.KEEP.includes(key)) Target.KEEP.push(key);
+  }
+  if (reg.labels) Object.assign(Target.TEN_DONG_TAC, reg.labels);
+}
+return { mix };
+})();
 __m['runtime/marks.js'] = (function () {
 const MARKS = ['!', '?', 'heart', 'zzz', 'sweat', 'anger', 'music', 'dizzy'];
 const OUT = 'stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round"';
@@ -779,6 +803,7 @@ function carrier50c(c, { color = '#5bb5a2', width, height, door = 'right', grip 
 return { roundGlasses, shortBeard, moustache, wrinkles, apronBib, cup, clipboard, phone, syringe, leash, pills, bag, card, stampcard, banknote, cash, toyShape42e, bowlShape42e, toy42e, bowl42e, carrier50c };
 })();
 __m['runtime/person/shared.js'] = (function () {
+const { mix } = __m['runtime/mix.js'];
 const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
 const { attachShade, outlinePoints } = __m['runtime/shading.js'];
 const { toy42e, bowl42e, leash, toyShape42e, bowlShape42e } = __m['runtime/parts.js'];
@@ -1260,14 +1285,6 @@ NV_BAC_SI_THU_Y.phuKien = ((goc) => (p, m, nv) => goc(p, m).replace('__HUYHIEU__
 const ngauNhien = () => ngau();
 const luuHat = () => hatHienTai;
 const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
-function mix(Target, Source) {
-  for (const [to, from, skip] of [[Target.prototype, Source.prototype, ['constructor']], [Target, Source, ['length', 'name', 'prototype']]])
-    for (const key of Object.getOwnPropertyNames(from)) {
-      if (skip.includes(key)) continue;
-      if (Object.prototype.hasOwnProperty.call(to, key)) throw new Error(`[character] ${Target.name}: "${key}" is defined twice (action groups)`);
-      Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
-    }
-}
 return { veKhuonMat, beRongTaiY, veChanMay, KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, RHUBARB, KHAU, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, SHOW_POSE, TAP_POSE, TYPE_POSE, LOOK_DOWN, CLAP_POSE, WAI_POSE, COUNT_BEAT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, FLOOR42E, SQUAT42E, LIE42E, BANDAGE_LOOP, CONE_GRIP, CHART_POSE, CHART_FRONT, CHART_NOD_PITCH, CHART_FLIP_ZOOM, CHART_TILT, CHART_DOWN, CHART_NOD, XRAY_TURN, XRAY_LISTEN, XRAY_FACE_HOLD, COUNT_POSE, WATCH_POSE, SHAKE_POSE, FACE_HANDS_POSE, PONDER_POSE, HUG_ARM_POSE, FOLD_POSE, HIPS_POSE, CHEST_POSE, HAIL_POSE, STARTLE_POSE, STOP_POSE, WAG_POSE, BECKON_POSE, HEART_POSE, VSIGN_POSE, NAPE_POSE, HANDOVER_AT, KNEEL_SHIN, CARRY_ZOOM, UPRIGHT_HANDS, HANDS_39, LAUGH_BELLY, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, WASH_POSE, GLOVE_POSE, clamp, chuanHoaGoc, gieoHat, nhieu, RAD, mem, pha, napTayAo, gauTayAo, gauDemVai, boGocTrong, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, HEX_COLOR, assertColors, NV_MAC_DINH, CHI_TIM, ONG_TIM, MANH_CHI, rongGau, AO_KHOAC, SUON_KHOAC, chiMay, tuiNgucKhoac, tuiHongKhoac, NHANH_TAI, ongNghe, NV_BAC_SI_THU_Y, ngauNhien, luuHat, traHat, mix };
 })();
 __m['runtime/person/basic.js'] = (function () {
@@ -2140,6 +2157,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, 0.5 + hold);
     return t;
   }
+}, {
+  lists: { DONG_TAC: ['wipeCounter'], EXCHANGE: ['giveChange', 'takeChange', 'takeCard'], WITH_ITEM: ['payByQR', 'payByCard', 'stampCard', 'pourDrink'] },      // đợt 39 A
 });
 return { default: __default };
 })();
@@ -2948,6 +2967,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.45, end + (total >= 4 ? 0.25 : 0), seated ? {} : { seat: 0, kneel: 0 });
     return t;
   }
+}, {
+  lists: { DONG_TAC: ['jump', 'dance'], DI_NGANG: ['run'] },      // đợt 42 D — nhảy lên, nhảy múa (tại chỗ); chạy (dời `x`, quay ngang)
 });
 return { default: __default };
 })();
@@ -3784,6 +3805,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.to(s, { aimL: 1, aimR: 1, duration: 0.3, ease: 'sine.inOut' }, 0);
     return (k, x, y) => this._armTo(k, x, y, this._shoulderX(k), sy);
   }
+}, {
+  lists: { DONG_TAC: ['bathPet', 'brushTeeth', 'towelDry'] },
+  keep: ['leash', 'petWet42f', 'petDry42f'],      // đang dắt thú thì vẫn dắt
 });
 return { default: __default };
 })();
@@ -4457,6 +4481,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (to && to !== 'front') t.to(s, { cuoi: 0.9, duration: XRAY_FACE_HOLD, ease: 'none' }, back + 0.65);
     return t;
   }
+}, {
+  keep: ['petWrap', 'petCone', 'gloveL', 'gloveR'],      // băng đã quấn, loa đã đeo vẫn còn trên con vật (đợt 35); găng đã đeo thì vẫn đeo (đợt 38 B)
 });
 return { default: __default };
 })();
@@ -4717,6 +4743,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.4, HANDOVER_AT + 0.6, { om: 1, omRise: 1, huong: 0, ...(drop ? { petDrop: 1 } : {}) });
     return t;
   }
+}, {
+  keep: ['petDrop'],      // con vật đã nhận thì đặt xuống ở chỗ mới (`takePet`, đợt 30)
 });
 return { default: __default };
 })();
@@ -5160,6 +5188,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.6, 0.05, { seat: 1, kneel: 1 });
     return t;
   }
+}, {
+  lists: { EXCHANGE: ['pullToy'] },      // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
 });
 return { default: __default };
 })();
@@ -5491,6 +5521,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
              seat: { x: hip.x, y: hip.y + 13 * nv.dayChan * nv.coChan }, low, floor: lay ? lay.floorY : 428 + DOI_Y, head: lay ? { x: lay.head.x, y: lay.head.y } : null,
              ankles: lay ? null : [at(legs.L.ankle), at(legs.R.ankle)], items, pick: this.pick42e || null };
   }
+}, {
+  lists: { STANCE: ['sitOnFloor', 'lieDown'], EXCHANGE: ['pickUp'] },      // đợt 42 E — ngồi bệt / nằm (thế giữ tới `standUp`); nhặt đồ (kết thúc với món đồ trong tay)
+  keep: ['floor42e', 'lie42e', 'lieDir42e', 'lieLift42e', 'nap42e', 'picked42e'],      // ngồi bệt, nằm, ngủ, đồ đã nhặt — thế giữ
 });
 return { default: __default };
 })();
@@ -6036,6 +6069,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const s = this.s;
     return { door: +(s.cageDoor49a || 0).toFixed(3), freeL: +(s.free49aL || 0).toFixed(3), freeR: +(s.free49aR || 0).toFixed(3), moves: Math.round(s.cageMove49a || 0) };
   }
+}, {
+  lists: { EXCHANGE: ['putInCage', 'takeOutOfCage'] },      // đợt 49 A — cần một con vật và một chuồng (`cageFront`)
+  keep: ['cageMove49a'],      // con vật đã đưa vào / ra chuồng thì ở chỗ mới
 });
 return { default: __default };
 })();
@@ -6235,10 +6271,13 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, U + 1.4, { ...c.keep, ...(c.pet ? { petShag49b: 1, petCutT49b: hold + RigSVG.TRIM_FALL49B, petCutDur49b: hold, petTrimStart49b: V0, petTrimEnd49b: V1 } : { petShag49b: 0, petCutT49b: 0, petCutDur49b: 0 }) });
     return t;
   }
+}, {
+  lists: { DONG_TAC: ['blowDry', 'trimFur'] },      // đợt 49 B — con vật đọc `petBlow49b`, `petShag49b`, `petCutT49b` (runtime/pet/grooming.js)
+  keep: ['petShag49b', 'petCutT49b', 'petCutDur49b', 'petTrimStart49b', 'petTrimEnd49b'],      // lông đã tỉa thì còn gọn
 });
 return { default: __default };
 })();
-__m['runtime/person/exam50a.js'] = (function () {
+__m['runtime/person/exam.js'] = (function () {
 const { HONG, DOI_Y, DAI, clamp, chuanHoaGoc, mix } = __m['runtime/person/shared.js'];
 const PROBE_TIP50A = 31;              // mặt đầu dò (gadget 46) cách cổ tay chừng ấy theo bàn tay
 const GEL_TIP50A = 27;                // miệng lọ gel (gadget 47)
@@ -6550,10 +6589,12 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.4, total - 0.4, { ...keep });
     return t;
   }
+}, {
+  lists: { DONG_TAC: ['palpate', 'useUltrasound', 'lookMicroscope'] },      // đợt 50 A
 });
 return { default: __default };
 })();
-__m['runtime/person/leash49c.js'] = (function () {
+__m['runtime/person/leash.js'] = (function () {
 const { clamp, mix } = __m['runtime/person/shared.js'];
 const { leash } = __m['runtime/parts.js'];
 const __default = (RigSVG) => mix(RigSVG, class {
@@ -6625,10 +6666,13 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const y = Math.min((a.y + b.y) / 2 + 2 * clamp(d, 0, 90), (4 * RigSVG.LEASH_FLOOR_49C - a.y - b.y) / 2);
     return { x: (a.x + b.x) / 2, y: Math.max(y, (a.y + b.y) / 2) };
   }
+}, {
+  lists: { WITH_ITEM: ['walkOnLeash'] },      // đợt 49 C — cần con vật (nó `walkOnLeash` cùng lúc)
+  keep: ['leashRope49c', 'leashPet49c'],      // dây vẫn võng theo độ dài thật của nó, và vẫn là con vật ấy
 });
 return { default: __default };
 })();
-__m['runtime/shop50b-items.js'] = (function () {
+__m['runtime/shop-items.js'] = (function () {
 const SIZE50B = 1.4;                   // món hàng to hơn đồ cầm thường (đọc được ở cảnh trung)
 const lineOf = (c) => c.lineStroke || c.topShadow || '#3a3f4a';
 const thumb50b = (c, { reach = 12, from = -5, x = 0, far = null } = {}) => {
@@ -6689,9 +6733,9 @@ const SHOP50B = {
 };
 return { foodBag50b, treatBox50b, can50b, SHOP50B };
 })();
-__m['runtime/person/shop50b.js'] = (function () {
+__m['runtime/person/shop.js'] = (function () {
 const { HONG, DOI_Y, DAI, KHUNG, SQUAT42E, clamp, chuanHoaGoc, RAD, mix } = __m['runtime/person/shared.js'];
-const { SHOP50B } = __m['runtime/shop50b-items.js'];
+const { SHOP50B } = __m['runtime/shop-items.js'];
 const SCANNER_WINDOW50B = 32;          // ô kính đầu máy quét cách cổ tay chừng ấy theo bàn tay (gadget 50): tia đỏ bắt đầu ở đây
 const SCAN_FAN50B = 6.5;               // tia loe ra tới nửa bề ngang chừng ấy ở cuối (đơn vị khung bàn tay) — vạch quét nằm ngang trên món hàng
 const TIPTOE_LIFT50B = 9;              // kiễng chân: người nhấc lên chừng ấy đơn vị khung
@@ -6991,10 +7035,12 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, end, { ...keep, huong: was, spin50bL: 0, spin50bR: 0 });
     return t;
   }
+}, {
+  lists: { EXCHANGE: ['takeFromShelf', 'scanBarcode'] },      // đợt 50 B — kết thúc với món hàng trong tay / cần một món hàng
 });
 return { default: __default };
 })();
-__m['runtime/person/feed50c.js'] = (function () {
+__m['runtime/person/feeding.js'] = (function () {
 const { HONG, DOI_Y, DAI, SQUAT42E, clamp, chuanHoaGoc, mix } = __m['runtime/person/shared.js'];
 const { PROP_FRAME, carrierShape50c } = __m['runtime/props.js'];
 const { bowl42e, bowlShape42e, carrier50c } = __m['runtime/parts.js'];
@@ -7540,10 +7586,13 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return { held: !!now.held, hand: side, pet: now.held && now.held.pet ? now.held.pet : null, node, door: +clamp(+s.carrierDoor50c || 0, 0, 1).toFixed(3),
              events: Math.round(s.carrier50c || 0), open: [...now.open.entries()].filter(([, v]) => v > 0.5).map(([front]) => front) };
   }
+}, {
+  lists: { EXCHANGE: ['serveBowl', 'putInCarrier', 'takeOutOfCarrier', 'pickUpCarrier', 'putDownCarrier'] },      // đợt 50 C — cần một con vật hay một lồng (`carrierFront`)
+  keep: ['bowl50c', 'bowlFill50c', 'carrier50c'],      // bát đã đặt thì còn đó (đầy), lồng ở chỗ mới
 });
 return { default: __default };
 })();
-__m['runtime/person/phone51.js'] = (function () {
+__m['runtime/person/phone.js'] = (function () {
 const { TAP_POSE, LOOK_DOWN, mix } = __m['runtime/person/shared.js'];
 const __default = (RigSVG) => mix(RigSVG, class {
   readPhone(hold = 2, { side = 'auto', keep = false } = {}) {
@@ -7569,6 +7618,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.45, 0.45 + hold, keep ? { ['bat' + k]: TAP_POSE.hold[0], ['cang' + k]: TAP_POSE.hold[1], ['itemZoom' + k]: 1.35, ['itemBack' + k]: 1, ['carry' + k]: 0 } : {});
     return t;
   }
+}, {
+  lists: { WITH_ITEM: ['readPhone'] },      // đợt 51 — cần một điện thoại
 });
 return { default: __default };
 })();
@@ -7671,11 +7722,11 @@ const stance = __m['runtime/person/stance.js'].default;
 const speech = __m['runtime/person/speech.js'].default;
 const cage = __m['runtime/person/cage.js'].default;
 const grooming = __m['runtime/person/grooming.js'].default;
-const exam50a = __m['runtime/person/exam50a.js'].default;
-const leash49c = __m['runtime/person/leash49c.js'].default;
-const shop50b = __m['runtime/person/shop50b.js'].default;
-const feed50c = __m['runtime/person/feed50c.js'].default;
-const phone51 = __m['runtime/person/phone51.js'].default;
+const exam = __m['runtime/person/exam.js'].default;
+const leashWalk = __m['runtime/person/leash.js'].default;
+const shop = __m['runtime/person/shop.js'].default;
+const feeding = __m['runtime/person/feeding.js'].default;
+const phone = __m['runtime/person/phone.js'].default;
 const cuddle52 = __m['runtime/person/cuddle52.js'].default;
 class RigSVG {
   static KHUNG = KHUNG;
@@ -7698,11 +7749,7 @@ class RigSVG {
                      'joinSelfie'];       // đợt 39 C — `givePill`: cần con vật và hai tay rảnh
   static WITH_ITEM = ['showPhone', 'tapPhone', 'phoneUp', 'inject', 'putDown', 'leash', 'unleash', 'notify', 'readChart', 'takeOffGloves',
                        'takeSelfie'];       // đợt 39 C — `phoneUp` cũng là một THẾ GIỮ (xem STANCE)
-  static { this.DONG_TAC.push('wipeCounter'); this.EXCHANGE.push('giveChange', 'takeChange', 'takeCard'); this.WITH_ITEM.push('payByQR', 'payByCard', 'stampCard', 'pourDrink'); }       // đợt 39 A
-  static { this.EXCHANGE.push('pullToy'); }       // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
-  static { this.DONG_TAC.push('jump', 'dance'); this.DI_NGANG.push('run'); }       // đợt 42 D — nhảy lên, nhảy múa (tại chỗ); chạy (dời `x`, quay ngang)
-  static { this.STANCE.push('sitOnFloor', 'lieDown'); this.EXCHANGE.push('pickUp'); }       // đợt 42 E — ngồi bệt / nằm (thế giữ tới `standUp`); nhặt đồ (kết thúc với món đồ trong tay)
-  static { this.WITH_ITEM.push('walkOnLeash'); }       // đợt 49 C — dắt chó đi dạo: cần con vật (nó `walkOnLeash` cùng lúc) — có bài kiểm riêng
+  static KEEP = [];
   static gieo(hat) { gieoHat(hat); }
   static luuNgau() { return luuHat(); }
   static traNgau(state) { traHat(state); }
@@ -8992,21 +9039,11 @@ class RigSVG {
     const so = {};
     for (const k in this.NGHI) if (typeof this.NGHI[k] === 'number' && k !== 'x') so[k] = this.NGHI[k];
     so.seat = this.s.seat; so.huong = this.s.huong; so.kneel = this.s.kneel; so.ride = this.s.ride;
-    for (const k of ['floor42e', 'lie42e', 'lieDir42e', 'lieLift42e', 'nap42e', 'picked42e']) so[k] = this.s[k];      // đợt 42 E: ngồi bệt, nằm, ngủ, đồ đã nhặt — thế giữ
     so.itemL = this.s.itemL; so.itemR = this.s.itemR;          // đồ vật đã cất thì vẫn cất
     so.phoneL = this.s.phoneL; so.phoneR = this.s.phoneR;      // đang áp điện thoại thì vẫn áp
     so.om = this.s.om; so.omRise = this.s.omRise;              // đang bế thú thì vẫn bế
     so.omSlot = this.s.omSlot;                                 // … và vẫn là lần bế ấy (đợt 37)
-    so.petDrop = this.s.petDrop;                               // con vật đã nhận thì đặt xuống ở chỗ mới (`takePet`, đợt 30)
-    so.leash = this.s.leash;                                   // đang dắt thú thì vẫn dắt
-    so.leashRope49c = this.s.leashRope49c;                     // đợt 49 C: … và dây vẫn võng theo độ dài thật của nó
-    so.leashPet49c = this.s.leashPet49c;                       // … và vẫn là con vật ấy
-    so.petWrap = this.s.petWrap; so.petCone = this.s.petCone;  // băng đã quấn, loa đã đeo cho con vật thì vẫn còn trên nó (đợt 35)
-    so.gloveL = this.s.gloveL; so.gloveR = this.s.gloveR;      // găng đã đeo thì vẫn đeo (đợt 38 B)
-    so.petWet42f = this.s.petWet42f; so.petDry42f = this.s.petDry42f;      // đợt 42 F: con vật đã tắm thì còn ướt, đã lau thì còn khô bông
-    so.cageMove49a = this.s.cageMove49a;                       // đợt 49 A: con vật đã đưa vào / ra chuồng thì ở chỗ mới
-    so.bowl50c = this.s.bowl50c; so.bowlFill50c = this.s.bowlFill50c; so.carrier50c = this.s.carrier50c;      // đợt 50 C: bát đã đặt thì còn đó (đầy), lồng ở chỗ mới
-    so.petShag49b = this.s.petShag49b; so.petCutT49b = this.s.petCutT49b; so.petCutDur49b = this.s.petCutDur49b; so.petTrimStart49b = this.s.petTrimStart49b; so.petTrimEnd49b = this.s.petTrimEnd49b;      // đợt 49 B: lông đã tỉa thì còn gọn
+    for (const k of RigSVG.KEEP) so[k] = this.s[k];
     const target = { ...so, ...giu }, hands = { tayL: this.NGHI.tayL, tayR: this.NGHI.tayR };
     for (const side of ['L', 'R']) {
       if (!this.holds[side] || target['item' + side] > 0.5) continue;
@@ -9095,24 +9132,13 @@ class RigSVG {
     t.to(pr, { b: buoc, duration: buoc * h, ease: 'none' }, at);
     return at + buoc * h;
   }
-  static { this.DONG_TAC.push('bathPet', 'brushTeeth', 'towelDry'); }      // đợt 42 F
-  static { this.EXCHANGE.push('putInCage', 'takeOutOfCage'); }      // đợt 49 A
-  static { this.DONG_TAC.push('blowDry', 'trimFur'); }      // đợt 49 B
-  static { this.EXCHANGE.push('takeFromShelf', 'scanBarcode'); }      // đợt 50 B
-  static { this.EXCHANGE.push('serveBowl', 'putInCarrier', 'takeOutOfCarrier', 'pickUpCarrier', 'putDownCarrier'); }      // đợt 50 C
 }
-for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming]) install(RigSVG);
-exam50a(RigSVG);       // đợt 50 A
-RigSVG.DONG_TAC.push('palpate', 'useUltrasound', 'lookMicroscope');      // đợt 50 A
-leash49c(RigSVG);       // đợt 49 C
-shop50b(RigSVG);       // đợt 50 B
-feed50c(RigSVG);        // đợt 50 C
-phone51(RigSVG);        // đợt 51
-cuddle52(RigSVG);       // đợt 52 A
-RigSVG.WITH_ITEM.push('readPhone');      // đợt 51
+for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
+                       exam, leashWalk, shop, feeding, phone, cuddle52]) install(RigSVG);
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
 __m['runtime/pet/shared.js'] = (function () {
+const { mix } = __m['runtime/mix.js'];
 const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
 const { attachShade, outlinePoints } = __m['runtime/shading.js'];
 const KHUNG = { w: 400, h: 330 };
@@ -9445,14 +9471,6 @@ const WEARABLES = ['cone', 'bandage'];
 const ngauNhien = () => ngau();
 const luuHat = () => hatHienTai;
 const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
-function mix(Target, Source) {
-  for (const [to, from, skip] of [[Target.prototype, Source.prototype, ['constructor']], [Target, Source, ['length', 'name', 'prototype']]])
-    for (const key of Object.getOwnPropertyNames(from)) {
-      if (skip.includes(key)) continue;
-      if (Object.prototype.hasOwnProperty.call(to, key)) throw new Error(`[character] ${Target.name}: "${key}" is defined twice (action groups)`);
-      Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
-    }
-}
 return { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, BUILDS, ROUND_BUILD, ROUND_DROP_KNEE52B, ngauNhien, luuHat, traHat, mix };
 })();
 __m['runtime/pet/poses.js'] = (function () {
@@ -10904,7 +10922,7 @@ const __default = (RigThu) => mix(RigThu, class {
 });
 return { default: __default };
 })();
-__m['runtime/pet/leash49c.js'] = (function () {
+__m['runtime/pet/leash.js'] = (function () {
 const { clamp, mem, mix } = __m['runtime/pet/shared.js'];
 const __default = (RigThu) => mix(RigThu, class {
   static LEASH_AHEAD_49C = 0.4;     // dừng lại với TÂM con vật đi trước giữa người chừng ấy × chiều cao người (dây gần căng, không chạm chân người)
@@ -10975,7 +10993,7 @@ const __default = (RigThu) => mix(RigThu, class {
 });
 return { default: __default };
 })();
-__m['runtime/pet/exam50a.js'] = (function () {
+__m['runtime/pet/exam.js'] = (function () {
 const { clamp, pha, mix } = __m['runtime/pet/shared.js'];
 const __default = (RigThu) => mix(RigThu, class {
   static SIDE50A = { truocY: 45, sauY: 41, tnX: 56, txX: 46, snX: -36, sxX: -44, dauY: 17, dauX: 5, dau: 30, matY: 0.3, taiL: -0.7, taiR: -0.7, duoi: -78, cuoi: 0.35 };
@@ -11065,6 +11083,9 @@ const __default = (RigThu) => mix(RigThu, class {
              side: r3(Math.max(L.side, clamp(+this.s.side50a || 0, 0, 1))), press: r3(L.press), flinch: r3(L.flinch), gelLevel: r3(L.gel),
              ears: r3(v.taiL), eyes: r3(v.matY), low: r3(v.truocY) };
   }
+}, {
+  lists: { STANCE: ['lieOnSide'] },      // đợt 50 A: thế giữ của cả ba loài (`standUp` để dậy)
+  labels: { lieOnSide: 'Nằm nghiêng' },
 });
 return { default: __default };
 })();
@@ -11272,8 +11293,8 @@ const species = __m['runtime/pet/species.js'].default;
 const tricks = __m['runtime/pet/tricks.js'].default;
 const mood = __m['runtime/pet/mood.js'].default;
 const grooming = __m['runtime/pet/grooming.js'].default;
-const leash49c = __m['runtime/pet/leash49c.js'].default;
-const exam50a = __m['runtime/pet/exam50a.js'].default;
+const leash = __m['runtime/pet/leash.js'].default;
+const exam = __m['runtime/pet/exam.js'].default;
 const breeds52b = __m['runtime/pet/breeds52b.js'].default;
 const { breedParts52b, dauMeo52b, checkBreed52b } = __m['runtime/pet/breeds52b.js'];
 class RigThu {
@@ -12133,12 +12154,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming]) install(RigThu);
-leash49c(RigThu);       // đợt 49 C
-exam50a(RigThu);        // đợt 50 A
-cuddle52(RigThu);       // đợt 52 A
-breeds52b(RigThu);      // đợt 52 B
-RigThu.STANCE.push('lieOnSide'); RigThu.TEN_DONG_TAC.lieOnSide = 'Nằm nghiêng';      // đợt 50 A: thế giữ của cả ba loài (`standUp` để dậy)
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -15664,7 +15680,7 @@ const pharmacist = __m['characters/pharmacist.js'].default;
 const __default = [receptionist, barista, granny, grandpa, clerk, girl, boy, manager, owner_woman, owner_man, mother, pharmacist];
 return { default: __default };
 })();
-__m['runtime/phone51.js'] = (function () {
+__m['runtime/phone-view.js'] = (function () {
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif";
 const ASPECT = 0.47;                       // bề ngang / chiều cao thân máy
 const SCREENS = ['lock', 'home', 'chat'];
@@ -16097,13 +16113,13 @@ const { crop, sidePart, bob, long, ponytail, bun, pigtails, curly, spiky, tufts,
 const { roundGlasses, shortBeard, moustache, wrinkles, apronBib, cup, clipboard, phone, syringe, pills, leash, bag } = __m['runtime/parts.js'];
 const { card, stampcard, cash } = __m['runtime/parts.js'];
 const { toy42e, bowl42e } = __m['runtime/parts.js'];
-const { foodBag50b, treatBox50b, can50b } = __m['runtime/shop50b-items.js'];
+const { foodBag50b, treatBox50b, can50b } = __m['runtime/shop-items.js'];
 const { carrier50c } = __m['runtime/parts.js'];
 const { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS, definitionToInternal, definitionToPublic, configToInternal, stateToInternal, DRAWING_SLOTS, DEFINITION_KEYS } = __m['runtime/schema.js'];
 const { createSet, OVERVIEW, CAMERA_LIMITS } = __m['runtime/set3d.js'];
 const { COMBOS, isCombo, expandCombo, combo } = __m['runtime/combos.js'];
 const CUSTOM_CHARACTERS = __m['characters/index.js'].default;
-const { createPhoneView, phoneSteps51 } = __m['runtime/phone51.js'];
+const { createPhoneView, phoneSteps51 } = __m['runtime/phone-view.js'];
 const VERSION = '0.87.0';
 const GLOBAL_NAME = 'VGCharacter';
 RigSVG.COLOR_ALIASES = COLOR_KEYS;

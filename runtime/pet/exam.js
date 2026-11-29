@@ -1,5 +1,5 @@
-// runtime/pet/exam50a.js — đợt 50 A: the exam room, the pet's side — lying on its side (`lieOnSide`, also for the ultrasound), being felt
-// (`palpate`: a mild flinch, ears), the ultrasound gel on its belly. The person's side is runtime/person/exam50a.js.
+// runtime/pet/exam.js — đợt 50 A: the exam room, the pet's side — lying on its side (`lieOnSide`, also for the ultrasound), being felt
+// (`palpate`: a mild flinch, ears), the ultrasound gel on its belly. The person's side is runtime/person/exam.js.
 // Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
 //
 // Như đợt 38 A / 49 B: con vật đọc kênh của NGƯỜI đang làm (tập `heldBy38`) mỗi lần vẽ — `petSide50a` 0…1 nằm nghiêng cho siêu âm, `petPress50a`
@@ -121,4 +121,7 @@ export default (RigThu) => mix(RigThu, class {
              side: r3(Math.max(L.side, clamp(+this.s.side50a || 0, 0, 1))), press: r3(L.press), flinch: r3(L.flinch), gelLevel: r3(L.gel),
              ears: r3(v.taiL), eyes: r3(v.matY), low: r3(v.truocY) };
   }
+}, {
+  lists: { STANCE: ['lieOnSide'] },      // đợt 50 A: thế giữ của cả ba loài (`standUp` để dậy)
+  labels: { lieOnSide: 'Nằm nghiêng' },
 });

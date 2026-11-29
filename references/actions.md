@@ -268,6 +268,7 @@ Vietnamese script line (`tools/script.py`). `VGCharacter.list().combos` lists th
 | `rushToPet` | `(pet)` | `startle`, `run` up to the pet, `stroke`, `relief` | hốt hoảng chạy tới, chạy tới xem thú |
 | `tidyUp` | `(pet, person)` | `pickUp` (the toy by the pet), `handOver(person)` — the person takes it only with the same item put away (`"holds": "toy", "holdsHidden": true`; `tools/script.py` gives it) | nhặt đồ đưa, nhặt đồ chơi đưa |
 | `scaredPet` (dog, cat) | `(person)` | `tremble(1.5)`, `hide(person)` — it stays there. In a 3D set stand it ~120 further back (z) than the person | thú sợ hãi, sợ nấp sau |
+| `shopCheckout` | `(customer)` | `scanBarcode(customer, { put: 'keep' })` (the customer's `handOver` at the same time), `idle(2.6)` while the customer's `payByQR` runs, `handOver(customer)` (the customer's `take`), `wave` — the customer took the product off a shelf first (`takeFromShelf`) and has a phone put away | tính tiền món hàng, quét mã tính tiền |
 
 What each step needs still applies: `fullCheckup` reads a held clipboard, `vaccinationVisit`
 injects with a held syringe (`items: { R: 'syringe' }`, `itemsHidden: true`), `checkoutCounter` needs a cashier holding cash and a stamp card and a customer with a phone, and the pet must be

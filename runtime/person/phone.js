@@ -1,5 +1,5 @@
-// runtime/person/phone51.js — đợt 51: reading a phone held in front of the chest (`readPhone`) — the third-person half of the
-// first-person phone shot (runtime/phone51.js, tools/scene.py `"view": { "phone": … }`).
+// runtime/person/phone.js — đợt 51: reading a phone held in front of the chest (`readPhone`) — the third-person half of the
+// first-person phone shot (runtime/phone-view.js, tools/scene.py `"view": { "phone": … }`).
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
 // ĐỌC ĐIỆN THOẠI: đưa máy lên trước ngực, MẶT LƯNG quay ra ngoài (màn hình hướng vào người đọc — người xem chỉ thấy lưng máy, như ngoài
@@ -37,4 +37,6 @@ export default (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.45, 0.45 + hold, keep ? { ['bat' + k]: TAP_POSE.hold[0], ['cang' + k]: TAP_POSE.hold[1], ['itemZoom' + k]: 1.35, ['itemBack' + k]: 1, ['carry' + k]: 0 } : {});
     return t;
   }
+}, {
+  lists: { WITH_ITEM: ['readPhone'] },      // đợt 51 — cần một điện thoại
 });

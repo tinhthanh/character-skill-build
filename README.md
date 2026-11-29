@@ -3,12 +3,12 @@
 An agent skill for **building custom 2D characters** and **reusing them in
 [HyperFrames](https://github.com/heygen-com/hyperframes) videos**.
 
-![Thirteen people and five pets built with the rig](docs/characters.png)
+![Seventeen people and twelve pets built with the rig](docs/characters.png)
 
 Characters are 100% SVG, animated with GSAP. A character is a small JavaScript definition
 on top of a shared skeleton, so every new character can already wave, talk, point, sit,
 react, walk in, walk out and a dozen other things. Dogs and cats come with their own
-actions (wag, bark, beg; meow, stretch, hiss…), five breeds and adjustable body shape.
+actions (wag, bark, beg; meow, stretch, hiss…), twenty-three breeds across dogs, cats and a rabbit, and adjustable body shape.
 
 What a definition can say, beyond face, hair and colours:
 
@@ -38,7 +38,7 @@ And what a scene can do with them:
 - **Combos** — one step for a whole short scene: `greetCustomer`, `fullCheckup(pet)`, `vaccinationVisit(pet, scale)`,
   `goodNews`, `badNews`, `waitingImpatient`, `dischargePet(pet, owner)`; in scripts as "khám tổng quát", "tiêm phòng", "trả thú"…
 - **Tone of voice** — a line can be spoken worried, sad, angry, laughing… (`{ mood }` on the
-  speaking step); nine expressions in all, and a whole-body `cheer`.
+  speaking step); twelve expressions in all, and a whole-body `cheer`.
 - **Voice and camera** — `tools/cues.py voice.wav` turns a voice file into mouth cues for
   `speakCues` (Rhubarb when installed, a built-in spectral method otherwise); `shot(scene, rig,
   'face')` pushes the camera in on one character or frames several. `examples/voiceover/` shows both.
@@ -47,12 +47,17 @@ And what a scene can do with them:
   verify it, and place it in a composition.
 - **`runtime/`** — the library (ES modules) with an English API. The two rigs keep only their core in
   `rig-svg.js` (people) and `rig-thu.js` (pets): building the SVG, drawing (`apDung`), colours, shape, rest pose and
-  the action lists. The actions live in one file per group — `runtime/person/` (`basic`, `gestures`, `counter`,
-  `presenter`, `motion`, `care`, `treatment`, `look-carry`, `pairs`, `floor`, `stance`, `speech`, `cage`, `grooming`, `shop50b`, `feed50c`, `phone51`) and `runtime/pet/`
-  (`poses`, `play`, `basic`, `species`, `tricks`, `mood`, `grooming`, `breeds52b` — breed features and the round build) — each one `export default (Rig) => mix(Rig, class { … })`,
-  installed onto the rig class; module-level constants and helpers are in `person/shared.js` / `pet/shared.js`.
-  A new action goes in the group file it belongs to (or a new group file added to the install list at the end of the
-  rig file); `mix` refuses a name that is already defined.
+  the core action lists. The actions live in one file per group — `runtime/person/` (`basic`, `gestures`, `counter`,
+  `presenter`, `motion`, `care`, `treatment`, `look-carry`, `pairs`, `floor`, `stance`, `speech`, `cage`, `grooming`, `exam`,
+  `leash`, `shop`, `feeding`, `phone`, `cuddle52` — the compact hold of a pet in the arms) and `runtime/pet/` (`poses`, `play`, `basic`, `species`, `tricks`, `mood`, `grooming`,
+  `leash`, `exam`, `cuddle52`, `breeds52b` — breed features and the round build) — each one `export default (Rig) => mix(Rig, class { … }, { lists, keep })`, installed onto the rig
+  class by the install loop at the end of the rig file; module-level constants and helpers are in `person/shared.js` /
+  `pet/shared.js`, and `mix` itself in `runtime/mix.js`.
+  A new action goes in the group file it belongs to (or a new group file added at the END of the install loop). The
+  group's third argument says which action list each new action joins (`lists: { EXCHANGE: ['serveBowl'] }`) and which
+  state keys must survive the return to rest (`keep: ['bowl50c']` — a bowl set down stays on the floor). `mix` refuses
+  a name that is already defined, a list the rig does not have, and a listed action with no method.
+  The first-person phone shot is `runtime/phone-view.js`.
   Drawing a person (`apDung`) runs one method per step, in order — `_drawRoot`, `_drawLegs`, `_layerArms`,
   `_drawHeadTurn`, `_drawThighs`, `_drawTorso`, `_poseArms`, `_drawHeldItems`, `_drawHands`, `_drawFace` — and what a
   step works out for a later one (turn, far arm, shoulder lift, arm angles) travels in the frame object `f`.

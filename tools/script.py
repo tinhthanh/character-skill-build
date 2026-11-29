@@ -153,6 +153,10 @@ ACTIONS.update({'cười lớn': 'laugh', 'cười ha hả': 'laugh', 'lau nư�
 ACTIONS.update({'chạy': 'run', 'chạy tại chỗ': 'run', 'nhảy lên': 'jump', 'nhảy cẫng': 'jump', 'nhảy cẫng lên': 'jump', 'nhảy mừng': 'jump',
                 'nhảy múa': 'dance', 'quẩy': 'dance', 'nhảy nhót': 'dance', 'múa': 'dance'})
 PERSON_ACTIONS = {'nhảy': 'dance'}
+# Bước tại chỗ và lo lắng bồn chồn (người). "đi dạo" để dành cho dắt chó (`walkOnLeash`); "lo lắng" vẫn là TÂM TRẠNG.
+# `walkForward` / `walkAway` / `speak` không có từ tiếng Việt: hai cái đầu dời / giấu nhân vật (cảnh dùng "enter" / "exit"), `speak` là lời thoại.
+ACTIONS.update({'đi đều': 'march', 'diễu hành': 'march', 'đi thong thả': 'stroll', 'tản bộ': 'stroll', 'bước tại chỗ': 'stepInPlace',
+                'dậm chân tại chỗ': 'stepInPlace', 'bồn chồn': 'worry', 'lo âu': 'worry', 'xoắn tay lo lắng': 'worry'})
 TARGETED_RUN = {'chạy tới': ('run', None), 'chạy lại': ('run', None), 'chạy đến': ('run', None), 'chạy lại gần': ('run', None), 'chạy về phía': ('run', None)}
 BRACKET_FIRST = {'cười lớn'}              # trong "[…]": từ này vừa là tâm trạng vừa là động tác — ưu tiên ĐỘNG TÁC
 TARGETED = {'cho thuốc': ('giveTreat', {'kind': 'pill'}), 'uống thuốc': ('giveTreat', {'kind': 'pill'}), 'cho bánh': ('giveTreat', None), 'cho ăn': ('giveTreat', None),

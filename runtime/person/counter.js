@@ -522,4 +522,6 @@ export default (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
+}, {
+  lists: { DONG_TAC: ['wipeCounter'], EXCHANGE: ['giveChange', 'takeChange', 'takeCard'], WITH_ITEM: ['payByQR', 'payByCard', 'stampCard', 'pourDrink'] },      // đợt 39 A
 });

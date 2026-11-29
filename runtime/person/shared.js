@@ -1,6 +1,7 @@
 // runtime/person/shared.js — module-level constants and helpers of `RigSVG` (split out of runtime/rig-svg.js).
 // Every name is exported: the core class (runtime/rig-svg.js) and the action groups next to this file import what they use.
 
+import { mix } from '../mix.js';
 import { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } from '../marks.js';
 import { attachShade, outlinePoints } from '../shading.js';
 import { toy42e, bowl42e, leash, toyShape42e, bowlShape42e } from '../parts.js';
@@ -73,8 +74,8 @@ const NGHI = Object.freeze({
   // (gadget 44), `buzz49bL/R` 0…1 tông-đơ chạy (gadget 45), `groomT49b` đồng hồ của động tác (gió chảy, lông gợn); con vật đọc `petBlow49b` gió vào lông,
   // `petStand49b` 0…1 con vật đứng dậy (mèo / thỏ đang ngồi), `petShag49b` lông dài chưa tỉa (GIỮ), `petCutT49b` / `petCutDur49b` giây đã tỉa / giây tỉa hết lưng, `petTrimStart49b` / `petTrimEnd49b` chỗ đầu / cuối đường tỉa (GIỮ) — runtime/pet/grooming.js.
   air49bL: 0, air49bR: 0, snip49bL: 0, snip49bR: 0, buzz49bL: 0, buzz49bR: 0, groomT49b: 0, petStand49b: 0, petBlow49b: 0, petShag49b: 0, petCutT49b: 0, petCutDur49b: 0, petTrimStart49b: 0, petTrimEnd49b: 0,
-  // ĐỢT 50 A — phòng khám (runtime/person/exam50a.js): con vật đọc `petSide50a` nằm nghiêng, `petPress50a` bị ấn, `petFlinch50a` giật mình khẽ, `petCalm50a`
-  // lim dim, `petGel50a` / `petGelU50a` lớp gel trên bụng (runtime/pet/exam50a.js); `gelDrop50a` 0…1 giọt gel rơi từ lọ (gadget 47), `scan50a` 0…1 thẻ ảnh
+  // ĐỢT 50 A — phòng khám (runtime/person/exam.js): con vật đọc `petSide50a` nằm nghiêng, `petPress50a` bị ấn, `petFlinch50a` giật mình khẽ, `petCalm50a`
+  // lim dim, `petGel50a` / `petGelU50a` lớp gel trên bụng (runtime/pet/exam.js); `gelDrop50a` 0…1 giọt gel rơi từ lọ (gadget 47), `scan50a` 0…1 thẻ ảnh
   // siêu âm, `scanT50a` đồng hồ vạch quét, `scanDir50a` ±1 thẻ lệch về phía ấy; `micro50a` 0…1 đang cúi vào kính hiển vi, `knob50a` số nấc đã vặn núm.
   petSide50a: 0, petPress50a: 0, petFlinch50a: 0, petCalm50a: 0, petGel50a: 0, petGelU50a: 0, gelDrop50a: 0, scan50a: 0, scanT50a: 0, scanDir50a: 0, micro50a: 0, knob50a: 0,
   petCone: 0,                   // 0…1 LOA chống liếm đã đeo vào cổ con vật (`putCone`, đợt 35) — như `petWrap`
@@ -114,7 +115,7 @@ const NGHI = Object.freeze({
   // ĐỢT 49 A — CHUỒNG LƯU TRÚ (`putInCage`, `takeOutOfCage`): `cageDoor49a` 0 đóng … 1 mở cửa chuồng người này đang mở; `cageMove49a` số lần người này đã
   // dời con vật vào / ra chuồng (lần thứ n đã dời khi `cageMove49a` > n − 0,5 — RigThu.dropX; GIỮ như `picked42e`); `free49aL/R` 1 = tay ấy rời con vật đang bế (mở cửa).
   cageDoor49a: 0, cageMove49a: 0, free49aL: 0, free49aR: 0,
-  // ĐỢT 50 B — CỬA HÀNG & QUẦY THU NGÂN (runtime/person/shop50b.js): `spin50bL/R` 1 = món hàng trong tay ấy đang quay MẶT SAU (mã vạch), 0 = mặt nhãn;
+  // ĐỢT 50 B — CỬA HÀNG & QUẦY THU NGÂN (runtime/person/shop.js): `spin50bL/R` 1 = món hàng trong tay ấy đang quay MẶT SAU (mã vạch), 0 = mặt nhãn;
   // `beam50bL/R` độ dài tia đỏ của máy quét mã vạch (gadget 50) trong tay ấy (đơn vị khung bàn tay, 0 = tắt), `scanT50b` đồng hồ của tia (rung nhẹ);
   // `beep50b` 0…1 "bíp" (ô kính loé xanh, hai cung âm thanh); `tiptoe50b` 0…1 kiễng chân (bàn chân xoay, người nhấc lên bằng `lift42d`).
   spin50bL: 0, spin50bR: 0, beam50bL: 0, beam50bR: 0, scanT50b: 0, beep50b: 0, tiptoe50b: 0,
@@ -837,15 +838,5 @@ export const ngauNhien = () => ngau();
 export const luuHat = () => hatHienTai;
 export const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
 
-/**
- * Copy the methods (and static members) of an action-group class onto the rig class. A name that already exists is an
- * error: two groups defining the same action would otherwise silently depend on the install order.
- */
-export function mix(Target, Source) {
-  for (const [to, from, skip] of [[Target.prototype, Source.prototype, ['constructor']], [Target, Source, ['length', 'name', 'prototype']]])
-    for (const key of Object.getOwnPropertyNames(from)) {
-      if (skip.includes(key)) continue;
-      if (Object.prototype.hasOwnProperty.call(to, key)) throw new Error(`[character] ${Target.name}: "${key}" is defined twice (action groups)`);
-      Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
-    }
-}
+// `mix` (installing an action group onto the rig) lives in runtime/mix.js — one copy for people and pets.
+export { mix };

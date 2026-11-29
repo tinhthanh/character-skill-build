@@ -1,6 +1,7 @@
 // runtime/pet/shared.js — module-level constants and helpers of `RigThu` (split out of runtime/rig-thu.js).
 // Every name is exported: the core class (runtime/rig-thu.js) and the action groups next to this file import what they use.
 
+import { mix } from '../mix.js';
 import { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } from '../marks.js';
 import { attachShade, outlinePoints } from '../shading.js';
 
@@ -433,15 +434,5 @@ export const ngauNhien = () => ngau();
 export const luuHat = () => hatHienTai;
 export const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
 
-/**
- * Copy the methods (and static members) of an action-group class onto the rig class. A name that already exists is an
- * error: two groups defining the same action would otherwise silently depend on the install order.
- */
-export function mix(Target, Source) {
-  for (const [to, from, skip] of [[Target.prototype, Source.prototype, ['constructor']], [Target, Source, ['length', 'name', 'prototype']]])
-    for (const key of Object.getOwnPropertyNames(from)) {
-      if (skip.includes(key)) continue;
-      if (Object.prototype.hasOwnProperty.call(to, key)) throw new Error(`[character] ${Target.name}: "${key}" is defined twice (action groups)`);
-      Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
-    }
-}
+// `mix` (installing an action group onto the rig) lives in runtime/mix.js — one copy for people and pets.
+export { mix };

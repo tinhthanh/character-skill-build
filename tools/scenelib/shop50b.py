@@ -20,13 +20,13 @@ SHELF_RATIO = {'gondola_shelf': 380 / 250, 'pet_food_shelf': 320 / 370, 'medicin
 SHELF_INSET = 0.16                      # chỗ lấy hàng: trong mép kệ gần người chừng ấy bề ngang kệ
 SHELF_GAP = 0.06                        # người đứng ngoài mép kệ chừng ấy × chiều cao host của họ
 SHELF_Z = (10, 160)                     # người đứng trước kệ: z của người − z của kệ trong khoảng này
-ITEMS = ('foodBag', 'treatBox', 'can')  # runtime/shop50b-items.js
+ITEMS = ('foodBag', 'treatBox', 'can')  # runtime/shop-items.js
 LEVELS = ('high', 'middle', 'low')
 PUTS = ('down', 'keep', 'bag')
 ACTIONS = ('takeFromShelf', 'scanBarcode')
 TAKE_OPTIONS = {'item', 'level', 'label'}
 SCAN_OPTIONS = {'hold', 'put', 'price'}
-# Nhịp của rig (runtime/person/shop50b.js): lúc nắm lấy món hàng, lúc đọc nhãn, độ dài bước (không nhích); quét: lúc món hàng sang tay, tia đỏ bật, "bíp".
+# Nhịp của rig (runtime/person/shop.js): lúc nắm lấy món hàng, lúc đọc nhãn, độ dài bước (không nhích); quét: lúc món hàng sang tay, tia đỏ bật, "bíp".
 TAKE_GRAB, TAKE_READ = 1.12, 2.6
 SCAN_HANDOFF, SCAN_START, SCAN_BEEP = 0.62, 0.55, 0.55
 

@@ -1,4 +1,4 @@
-// runtime/person/feed50c.js — đợt 50 C: feeding and the pet carrier — serve a bowl of food / water (`serveBowl`), put a pet into a carrier
+// runtime/person/feeding.js — đợt 50 C: feeding and the pet carrier — serve a bowl of food / water (`serveBowl`), put a pet into a carrier
 // (`putInCarrier`), let it out (`takeOutOfCarrier`), pick the carrier up by its handle (`pickUpCarrier`) and set it down (`putDownCarrier`).
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
@@ -691,4 +691,7 @@ export default (RigSVG) => mix(RigSVG, class {
     return { held: !!now.held, hand: side, pet: now.held && now.held.pet ? now.held.pet : null, node, door: +clamp(+s.carrierDoor50c || 0, 0, 1).toFixed(3),
              events: Math.round(s.carrier50c || 0), open: [...now.open.entries()].filter(([, v]) => v > 0.5).map(([front]) => front) };
   }
+}, {
+  lists: { EXCHANGE: ['serveBowl', 'putInCarrier', 'takeOutOfCarrier', 'pickUpCarrier', 'putDownCarrier'] },      // đợt 50 C — cần một con vật hay một lồng (`carrierFront`)
+  keep: ['bowl50c', 'bowlFill50c', 'carrier50c'],      // bát đã đặt thì còn đó (đầy), lồng ở chỗ mới
 });

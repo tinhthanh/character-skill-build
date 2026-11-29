@@ -254,4 +254,7 @@ export default (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, U + 1.4, { ...c.keep, ...(c.pet ? { petShag49b: 1, petCutT49b: hold + RigSVG.TRIM_FALL49B, petCutDur49b: hold, petTrimStart49b: V0, petTrimEnd49b: V1 } : { petShag49b: 0, petCutT49b: 0, petCutDur49b: 0 }) });
     return t;
   }
+}, {
+  lists: { DONG_TAC: ['blowDry', 'trimFur'] },      // đợt 49 B — con vật đọc `petBlow49b`, `petShag49b`, `petCutT49b` (runtime/pet/grooming.js)
+  keep: ['petShag49b', 'petCutT49b', 'petCutDur49b', 'petTrimStart49b', 'petTrimEnd49b'],      // lông đã tỉa thì còn gọn
 });

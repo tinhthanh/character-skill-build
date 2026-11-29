@@ -23,7 +23,7 @@ from .util import fail, js
 EXAM_50A = ('palpate', 'useUltrasound')
 MICRO = 'lookMicroscope'
 PARTS = ('belly', 'flank')
-HOLD = {'palpate': (1, 6, 2), 'useUltrasound': (1, 6, 2.6), MICRO: (1, 6, 2)}           # (ít nhất, nhiều nhất, mặc định) — runtime/person/exam50a.js
+HOLD = {'palpate': (1, 6, 2), 'useUltrasound': (1, 6, 2.6), MICRO: (1, 6, 2)}           # (ít nhất, nhiều nhất, mặc định) — runtime/person/exam.js
 OPTIONS = {'palpate': {'hold', 'part'}, 'useUltrasound': {'hold'}, MICRO: {'hold'}}
 USAGE = {'palpate': '["palpate", "@pet", { "part": "belly" | "flank", "hold": 2 }]', 'useUltrasound': '["useUltrasound", "@pet", "@<ultrasound cart>", { "hold": 2.6 }] (the cart is optional)',
          MICRO: '["lookMicroscope", "@<microscope>", { "hold": 2 }] (the microscope is optional)'}
@@ -34,7 +34,7 @@ MICRO_EYE = (39, 8)                      # đỉnh thị kính (ống nghiêng �
 MICRO_KNOB = (84, 108)                   # núm chỉnh tiêu cự
 MICRO_Z = 80                             # người đứng cách mặt phẳng kính hiển vi ≤ chừng ấy (tay / mắt chỉ với tới trong mặt phẳng của mình)
 MICRO_GAP = 0.06                         # giữa người cách mép kính hiển vi chừng ấy × chiều cao host của người
-# Nhịp của rig (runtime/person/exam50a.js) — lúc đo của moments.json, tính từ đầu bước.
+# Nhịp của rig (runtime/person/exam.js) — lúc đo của moments.json, tính từ đầu bước.
 PALP_C0 = 0.6                            # palpate: hai tay đặt xong, bắt đầu ấn
 SCAN_G0, SCAN_S0 = 0.55, 1.85            # useUltrasound: lọ gel trong tay, bắt đầu rà đầu dò
 MICRO_L0 = 1.25                          # lookMicroscope: mắt đã ở thị kính
@@ -177,7 +177,7 @@ def moments_op(emitted, entry, gear_ops, names):
 
 
 def care_plan(op, t0):
-    """Các lúc đo (tools/acting_check.py `exam50a`), tính từ đầu bước `t0` theo đúng nhịp của runtime/person/exam50a.js."""
+    """Các lúc đo (tools/acting_check.py `exam50a`), tính từ đầu bước `t0` theo đúng nhịp của runtime/person/exam.js."""
     kind, hold, who, pet = op['kind'], float(op.get('hold') or HOLD[op['kind']][2]), op['who'], op['target']
     r = lambda a: round(t0 + a, 2)
     every = lambda a, b, d=0.2: [r(a + d * n) for n in range(int(round((b - a) / d)) + 1)]

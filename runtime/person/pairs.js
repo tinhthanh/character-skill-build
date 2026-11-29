@@ -612,4 +612,6 @@ export default (RigSVG) => mix(RigSVG, class {
   // xuống đúng tới chỗ chân chạm sàn (`_floorContactDrop`); nằm: cả người xoay quanh hông (`lie42e`), chỗ thấp nhất đặt lên mặt sàn (`_floorLay`).
   // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
+}, {
+  lists: { EXCHANGE: ['pullToy'] },      // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
 });

@@ -1,4 +1,4 @@
-"""Wave 50 C — feeding and the pet carrier (person steps; runtime/person/feed50c.js).
+"""Wave 50 C — feeding and the pet carrier (person steps; runtime/person/feeding.js).
 
 FEEDING. ["serveBowl", "@pet", { "food": "kibble" | "water", "hold": 0.6, "gap": 44 }]: the person walks round to the side the pet faces,
 squats, sets a bowl down a little in front of its muzzle (`gap` frame units further), pours kibble / water into it, stands up and steps
@@ -20,7 +20,7 @@ BOWL_STEP = 'serveBowl'
 CARRIER_STEPS = ('putInCarrier', 'takeOutOfCarrier', 'pickUpCarrier', 'putDownCarrier')
 STEPS = (BOWL_STEP,) + CARRIER_STEPS
 FOODS = ('kibble', 'water')
-# Nhịp của rig (runtime/person/feed50c.js): bát — con vật đi tới được sau `BOWL_POUR + 0,6 + hold + 0,75` giây; ăn / uống `EAT` giây.
+# Nhịp của rig (runtime/person/feeding.js): bát — con vật đi tới được sau `BOWL_POUR + 0,6 + hold + 0,75` giây; ăn / uống `EAT` giây.
 BOWL_POUR, EAT = 1.6, 2.4
 BOWL_HEAD = 0.2            # đầu con vật cách giữa thân chừng ấy × chiều cao host của nó; mõm cúi ăn thêm 0,075 nữa
 BOWL_STAND = 0.24          # người đứng cách chỗ đặt bát chừng ấy × chiều cao host người (về phía con vật quay mặt)

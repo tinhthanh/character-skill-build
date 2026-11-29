@@ -220,4 +220,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const s = this.s;
     return { door: +(s.cageDoor49a || 0).toFixed(3), freeL: +(s.free49aL || 0).toFixed(3), freeR: +(s.free49aR || 0).toFixed(3), moves: Math.round(s.cageMove49a || 0) };
   }
+}, {
+  lists: { EXCHANGE: ['putInCage', 'takeOutOfCage'] },      // đợt 49 A — cần một con vật và một chuồng (`cageFront`)
+  keep: ['cageMove49a'],      // con vật đã đưa vào / ra chuồng thì ở chỗ mới
 });

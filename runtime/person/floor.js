@@ -426,4 +426,7 @@ export default (RigSVG) => mix(RigSVG, class {
              ankles: lay ? null : [at(legs.L.ankle), at(legs.R.ankle)], items, pick: this.pick42e || null };
   }
 
+}, {
+  lists: { STANCE: ['sitOnFloor', 'lieDown'], EXCHANGE: ['pickUp'] },      // đợt 42 E — ngồi bệt / nằm (thế giữ tới `standUp`); nhặt đồ (kết thúc với món đồ trong tay)
+  keep: ['floor42e', 'lie42e', 'lieDir42e', 'lieLift42e', 'nap42e', 'picked42e'],      // ngồi bệt, nằm, ngủ, đồ đã nhặt — thế giữ
 });

@@ -602,4 +602,8 @@ export default (RigSVG) => mix(RigSVG, class {
     return (k, x, y) => this._armTo(k, x, y, this._shoulderX(k), sy);
   }
 
+}, {
+  // đợt 42 F — tắm, đánh răng, lau khô: con vật đọc kênh của người (`petWet42f`, `petDry42f`…, RigThu._veBath); đã tắm thì còn ướt, đã lau thì còn khô bông.
+  lists: { DONG_TAC: ['bathPet', 'brushTeeth', 'towelDry'] },
+  keep: ['leash', 'petWet42f', 'petDry42f'],      // đang dắt thú thì vẫn dắt
 });

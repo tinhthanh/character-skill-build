@@ -42,8 +42,8 @@ import species from './pet/species.js';
 import tricks from './pet/tricks.js';
 import mood from './pet/mood.js';
 import grooming from './pet/grooming.js';
-import leash49c from './pet/leash49c.js';
-import exam50a from './pet/exam50a.js';
+import leash from './pet/leash.js';
+import exam from './pet/exam.js';
 // đợt 52 B: đặc điểm giống, dáng tròn
 import breeds52b from './pet/breeds52b.js';
 import { breedParts52b, dauMeo52b, checkBreed52b } from './pet/breeds52b.js';
@@ -1168,9 +1168,5 @@ export class RigThu {
   }
 
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming]) install(RigThu);
-leash49c(RigThu);       // đợt 49 C
-exam50a(RigThu);        // đợt 50 A
-cuddle52(RigThu);       // đợt 52 A
-breeds52b(RigThu);      // đợt 52 B
-RigThu.STANCE.push('lieOnSide'); RigThu.TEN_DONG_TAC.lieOnSide = 'Nằm nghiêng';      // đợt 50 A: thế giữ của cả ba loài (`standUp` để dậy)
+// Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b]) install(RigThu);

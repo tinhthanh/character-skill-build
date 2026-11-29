@@ -375,4 +375,6 @@ export default (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
+}, {
+  keep: ['petDrop'],      // con vật đã nhận thì đặt xuống ở chỗ mới (`takePet`, đợt 30)
 });

@@ -1,6 +1,6 @@
 """Đợt 51 — GÓC NHÌN CẦM ĐIỆN THOẠI (POV): `"view": { "phone": { … } }` trên một lượt (hay trên một mục `together`) cắt sang góc nhìn của
 người cầm máy suốt lượt ấy rồi cắt về: máy quay ở mắt họ (`set.eyeOf`), họ được ẩn (`set.hide`), bàn tay + điện thoại + giao diện HTML phủ
-lên khung (`VGCharacter.phoneView`, runtime/phone51.js). Lượt của người cầm máy không có "do" thì tự là `["readPhone", <độ dài luồng>]`.
+lên khung (`VGCharacter.phoneView`, runtime/phone-view.js). Lượt của người cầm máy không có "do" thì tự là `["readPhone", <độ dài luồng>]`.
 
 Các bước, theo thứ tự chạy: `prepare` (trước khi lượt được viết ra: kiểm, gắn bước đọc máy), `view` (từ views.view_of: góc máy của lượt),
 `page_code` (timeline.py: phần tử, kiểu, mã dựng + máy quay + ẩn người), `moments` (output.py: mốc cho tools/acting_check.py)."""
@@ -14,7 +14,7 @@ EYE_KEYS = ('yaw', 'pitch', 'ahead', 'lens')
 SCREENS = ('lock', 'home', 'chat')
 STEP_NAMES = ('wait', 'banner', 'open', 'tap', 'typing', 'message', 'reply', 'chip', 'choose', 'scroll', 'screen')
 LABEL_KEYS = ('now', 'typing', 'input', 'online', 'today', 'app')
-ASPECT, BEZEL = 0.47, 0.034                     # runtime/phone51.js: bề ngang / chiều cao thân máy, viền màn hình (phần bề ngang máy)
+ASPECT, BEZEL = 0.47, 0.034                     # runtime/phone-view.js: bề ngang / chiều cao thân máy, viền màn hình (phần bề ngang máy)
 NEAR = 160                                      # suốt góc nhìn: tấm hình nào cách mắt máy dưới chừng ấy px thì ẩn (quá sát ống kính)
 
 
@@ -42,7 +42,7 @@ def caption_band(st):
 
 
 def phone_box(st, spec):
-    """Khung thân máy và màn hình (px) như runtime/phone51.js tính — để kiểm vùng an toàn lúc dựng."""
+    """Khung thân máy và màn hình (px) như runtime/phone-view.js tính — để kiểm vùng an toàn lúc dựng."""
     width, height = st.width, st.height
     portrait = height > width
     size = float(spec.get('size', 0.52 if portrait else 0.86))

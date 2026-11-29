@@ -36,14 +36,15 @@ import stance from './person/stance.js';
 import speech from './person/speech.js';
 import cage from './person/cage.js';
 import grooming from './person/grooming.js';
-import exam50a from './person/exam50a.js';
-import leash49c from './person/leash49c.js';
+import exam from './person/exam.js';
+import leashWalk from './person/leash.js';
 // đợt 50 B: cửa hàng thú cưng, quầy thu ngân
-import shop50b from './person/shop50b.js';
+import shop from './person/shop.js';
 // đợt 50 C
-import feed50c from './person/feed50c.js';
+import feeding from './person/feeding.js';
 // đợt 51
-import phone51 from './person/phone51.js';
+import phone from './person/phone.js';
+// đợt 52 A
 import cuddle52 from './person/cuddle52.js';
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
@@ -84,11 +85,9 @@ export class RigSVG {
   // Động tác cần ĐANG CẦM một món đồ (điện thoại): không có thì báo lỗi, nên cũng không chạy trơn như `DONG_TAC`.
   static WITH_ITEM = ['showPhone', 'tapPhone', 'phoneUp', 'inject', 'putDown', 'leash', 'unleash', 'notify', 'readChart', 'takeOffGloves',
                        'takeSelfie'];       // đợt 39 C — `phoneUp` cũng là một THẾ GIỮ (xem STANCE)
-  static { this.DONG_TAC.push('wipeCounter'); this.EXCHANGE.push('giveChange', 'takeChange', 'takeCard'); this.WITH_ITEM.push('payByQR', 'payByCard', 'stampCard', 'pourDrink'); }       // đợt 39 A
-  static { this.EXCHANGE.push('pullToy'); }       // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
-  static { this.DONG_TAC.push('jump', 'dance'); this.DI_NGANG.push('run'); }       // đợt 42 D — nhảy lên, nhảy múa (tại chỗ); chạy (dời `x`, quay ngang)
-  static { this.STANCE.push('sitOnFloor', 'lieDown'); this.EXCHANGE.push('pickUp'); }       // đợt 42 E — ngồi bệt / nằm (thế giữ tới `standUp`); nhặt đồ (kết thúc với món đồ trong tay)
-  static { this.WITH_ITEM.push('walkOnLeash'); }       // đợt 49 C — dắt chó đi dạo: cần con vật (nó `walkOnLeash` cùng lúc) — có bài kiểm riêng
+  // Các danh sách trên là phần lõi (tới đợt 39 C). Nhóm động tác về sau tự thêm động tác của mình vào đây lúc cài (`mix(…, { lists })`,
+  // runtime/mix.js), cùng các khoá trạng thái `_khep` phải GIỮ NGUYÊN sau động tác (`keep` → `KEEP`: bát đã đặt, găng đã đeo, lông đã tỉa…).
+  static KEEP = [];
   /** Gieo hạt cho mọi thứ ngẫu nhiên (chớp mắt, khẩu hình, cử chỉ). `null` = trả về `Math.random`. */
   static gieo(hat) { gieoHat(hat); }
   static luuNgau() { return luuHat(); }
@@ -2036,21 +2035,13 @@ export class RigSVG {
     const so = {};
     for (const k in this.NGHI) if (typeof this.NGHI[k] === 'number' && k !== 'x') so[k] = this.NGHI[k];
     so.seat = this.s.seat; so.huong = this.s.huong; so.kneel = this.s.kneel; so.ride = this.s.ride;
-    for (const k of ['floor42e', 'lie42e', 'lieDir42e', 'lieLift42e', 'nap42e', 'picked42e']) so[k] = this.s[k];      // đợt 42 E: ngồi bệt, nằm, ngủ, đồ đã nhặt — thế giữ
     so.itemL = this.s.itemL; so.itemR = this.s.itemR;          // đồ vật đã cất thì vẫn cất
     so.phoneL = this.s.phoneL; so.phoneR = this.s.phoneR;      // đang áp điện thoại thì vẫn áp
     so.om = this.s.om; so.omRise = this.s.omRise;              // đang bế thú thì vẫn bế
     so.omSlot = this.s.omSlot;                                 // … và vẫn là lần bế ấy (đợt 37)
-    so.petDrop = this.s.petDrop;                               // con vật đã nhận thì đặt xuống ở chỗ mới (`takePet`, đợt 30)
-    so.leash = this.s.leash;                                   // đang dắt thú thì vẫn dắt
-    so.leashRope49c = this.s.leashRope49c;                     // đợt 49 C: … và dây vẫn võng theo độ dài thật của nó
-    so.leashPet49c = this.s.leashPet49c;                       // … và vẫn là con vật ấy
-    so.petWrap = this.s.petWrap; so.petCone = this.s.petCone;  // băng đã quấn, loa đã đeo cho con vật thì vẫn còn trên nó (đợt 35)
-    so.gloveL = this.s.gloveL; so.gloveR = this.s.gloveR;      // găng đã đeo thì vẫn đeo (đợt 38 B)
-    so.petWet42f = this.s.petWet42f; so.petDry42f = this.s.petDry42f;      // đợt 42 F: con vật đã tắm thì còn ướt, đã lau thì còn khô bông
-    so.cageMove49a = this.s.cageMove49a;                       // đợt 49 A: con vật đã đưa vào / ra chuồng thì ở chỗ mới
-    so.bowl50c = this.s.bowl50c; so.bowlFill50c = this.s.bowlFill50c; so.carrier50c = this.s.carrier50c;      // đợt 50 C: bát đã đặt thì còn đó (đầy), lồng ở chỗ mới
-    so.petShag49b = this.s.petShag49b; so.petCutT49b = this.s.petCutT49b; so.petCutDur49b = this.s.petCutDur49b; so.petTrimStart49b = this.s.petTrimStart49b; so.petTrimEnd49b = this.s.petTrimEnd49b;      // đợt 49 B: lông đã tỉa thì còn gọn
+    // … và những gì nhóm động tác đã khai là phải giữ (`RigSVG.KEEP`, runtime/mix.js): dây dắt, băng / loa, găng, lông ướt / khô / đã tỉa,
+    // con vật trong chuồng, bát, lồng… — quên khai thì trạng thái ấy lặng lẽ bật về như cũ sau động tác kế tiếp.
+    for (const k of RigSVG.KEEP) so[k] = this.s[k];
     // Tay ĐÃ CẤT ĐỒ thì buông lỏng: tư thế nghỉ của nhân vật cầm đồ là cánh tay gập giữ cái cốc — cất cốc rồi
     // mà tay vẫn gập nắm như thế là bàn tay nắm vào không khí.
     const target = { ...so, ...giu }, hands = { tayL: this.NGHI.tayL, tayR: this.NGHI.tayR };
@@ -2192,35 +2183,9 @@ export class RigSVG {
   }
 
   /* ------------------------------------------------------------ động tác */
-
-  // ĐỢT 42 F — TẮM, ĐÁNH RĂNG, LAU KHÔ cho con vật (dịch vụ grooming / spa). Như đợt 38 A: quay gần nghiêng hẳn về con vật (`_care38`), hai tay
-  // cùng vươn ra trước; dụng cụ chỉ hiện trong tay (gadget 40 vòi sen, 41 bàn chải đánh răng, 42 khăn tắm; 14 bọt trên bàn tay khi xoa dầu tắm).
-  // Việc bàn tay làm lên con vật là kênh của người (`petWet42f`, `petFoam42f`, `petDry42f`, `petTowel42f`, `petRub42f`, `petMood42f`, `petGape42f`,
-  // `petLick42f`) — con vật đọc lại khi vẽ (RigThu._veBath): gọi thẳng hay qua `sequence()` đều đúng nhịp. Con vật trong chậu tắm: đạo cụ `tub`
-  // + `pet.inTub42f(rim)` (tools/scene.py: `"inTub": true`).
-  static { this.DONG_TAC.push('bathPet', 'brushTeeth', 'towelDry'); }      // đợt 42 F
-  // ĐỢT 49 A — CHUỒNG LƯU TRÚ: đặt con vật vào chuồng / bế ra (runtime/person/cage.js) — cần một con vật và một chuồng (`cageFront`).
-  static { this.EXCHANGE.push('putInCage', 'takeOutOfCage'); }      // đợt 49 A
-  // ĐỢT 49 B — SẤY LÔNG (`blowDry`: vòi máy sấy, gadget 43) và TỈA LÔNG (`trimFur`: kéo 44 / tông-đơ 45) — runtime/person/grooming.js; con vật đọc
-  // `petBlow49b`, `petShag49b`, `petCutT49b` (runtime/pet/grooming.js), lông ướt → khô bông qua kênh đợt 42 F.
-  static { this.DONG_TAC.push('blowDry', 'trimFur'); }      // đợt 49 B
-  // ĐỢT 50 B — CỬA HÀNG THÚ CƯNG & QUẦY THU NGÂN: lấy hàng trên kệ (`takeFromShelf`: kiễng chân / với / ngồi xổm, xoay món hàng đọc nhãn — kết thúc với
-  // món hàng trong tay) và quét mã vạch (`scanBarcode`: máy quét cầm tay gadget 50, tia đỏ, "bíp", thẻ giá — cần một món hàng) — runtime/person/shop50b.js.
-  static { this.EXCHANGE.push('takeFromShelf', 'scanBarcode'); }      // đợt 50 B
-  // ĐỢT 50 C — CHO ĂN và LỒNG VẬN CHUYỂN (runtime/person/feed50c.js): đặt bát (`serveBowl`, dụng cụ đổ 55 muỗng hạt / 56 ca nước), cho vào lồng / thả ra,
-  // xách lồng / đặt lồng xuống — cần một con vật hay một lồng (`carrierFront`).
-  static { this.EXCHANGE.push('serveBowl', 'putInCarrier', 'takeOutOfCarrier', 'pickUpCarrier', 'putDownCarrier'); }      // đợt 50 C
 }
-for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming]) install(RigSVG);
-exam50a(RigSVG);       // đợt 50 A
-// ĐỢT 50 A — PHÒNG KHÁM: sờ nắn bụng / sườn (`palpate`), siêu âm (`useUltrasound`: con vật nằm nghiêng, gel, đầu dò 46, lọ gel 47, thẻ ảnh), soi kính hiển vi
-// (`lookMicroscope`) — runtime/person/exam50a.js; con vật đọc `petSide50a`, `petPress50a`, `petGel50a`… (runtime/pet/exam50a.js).
-RigSVG.DONG_TAC.push('palpate', 'useUltrasound', 'lookMicroscope');      // đợt 50 A
-leash49c(RigSVG);       // đợt 49 C
-shop50b(RigSVG);       // đợt 50 B
-feed50c(RigSVG);        // đợt 50 C
-phone51(RigSVG);        // đợt 51
-cuddle52(RigSVG);       // đợt 52 A
-// ĐỢT 51 — ĐỌC ĐIỆN THOẠI (`readPhone`, runtime/person/phone51.js): dáng nối với góc nhìn cầm điện thoại (runtime/phone51.js) — cần một điện thoại.
-RigSVG.WITH_ITEM.push('readPhone');      // đợt 51
+// Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
+// THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
+for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
+                       exam, leashWalk, shop, feeding, phone, cuddle52]) install(RigSVG);
 export { veKhuonMat, beRongTaiY, veChanMay };

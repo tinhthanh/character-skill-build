@@ -304,4 +304,6 @@ export default (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
+}, {
+  lists: { DONG_TAC: ['jump', 'dance'], DI_NGANG: ['run'] },      // đợt 42 D — nhảy lên, nhảy múa (tại chỗ); chạy (dời `x`, quay ngang)
 });

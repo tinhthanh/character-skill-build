@@ -126,6 +126,7 @@
     { "label": "shine (pet)", "steps": [["shine", "@pet", 2]], "pet": "cat" },
     { "label": "sitDown → carry → explain (pet on the lap)", "steps": ["sitDown", ["carry", "@pet"], ["explain", "Bé ngoan lắm, chờ chút nhé.", 2]], "pet": "cat", "petOnFloor": true },
     { "label": "carry → putDown (pet)", "steps": [["carry", "@pet"], "nod", "putDown"], "pet": "cat" },
+    { "label": "carry → handOverPet (pet → person)", "steps": [["carry", "@pet"], ["handOverPet", "@person"]], "pet": "cat", "person": "owner_woman", "personSteps": [["idle", 1.65], ["takePet", "@self"]], "personGap": 120 },
     { "label": "examine ears (pet)", "steps": [["examine", "@pet", "ears"]], "pet": "dog" },
     { "label": "examine teeth (pet)", "steps": [["examine", "@pet", "teeth"]], "pet": "dog" },
     { "label": "giveTreat (pet)", "steps": [["giveTreat", "@pet"]], "pet": "dog" },

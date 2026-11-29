@@ -1,11 +1,11 @@
-// runtime/person/exam50a.js — đợt 50 A: the exam room — feel the pet's belly / flanks (`palpate`), an ultrasound scan with the pet lying on its side
+// runtime/person/exam.js — đợt 50 A: the exam room — feel the pet's belly / flanks (`palpate`), an ultrasound scan with the pet lying on its side
 // (`useUltrasound`), look into a microscope at the lab bench (`lookMicroscope`).
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
 // Như đợt 38 A / 49 B: quay nghiêng về con vật (`_care38`), dụng cụ CHỈ HIỆN trong tay gần — 46 đầu dò siêu âm (dây cáp cong ra sau), 47 lọ gel. Hai hình
 // ấy KHÔNG có sẵn trong markup của người: `_drawExam50a` dựng chúng vào ngăn `gadgetL/R` lần đầu kênh `gadget` của tay ấy là 46 / 47; THẺ ẢNH SIÊU ÂM
 // (`scan50a`, như thẻ số đo của `weigh` / `takeTemp`: hình minh hoạ chung chung — không số đo, không chữ chẩn đoán) dựng ở gốc SVG lần đầu hiện.
-// Việc tay làm lên con vật là kênh của người, con vật đọc lại khi vẽ (runtime/pet/exam50a.js): `petSide50a` nằm nghiêng, `petPress50a` bị ấn,
+// Việc tay làm lên con vật là kênh của người, con vật đọc lại khi vẽ (runtime/pet/exam.js): `petSide50a` nằm nghiêng, `petPress50a` bị ấn,
 // `petFlinch50a` giật mình khẽ, `petCalm50a` lim dim dễ chịu, `petGel50a` / `petGelU50a` lớp gel trên bụng; con mèo / thỏ đang ngồi đứng dậy cho sờ
 // bụng qua kênh `petStand49b` của đợt 49 B.
 
@@ -399,4 +399,6 @@ export default (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.4, total - 0.4, { ...keep });
     return t;
   }
+}, {
+  lists: { DONG_TAC: ['palpate', 'useUltrasound', 'lookMicroscope'] },      // đợt 50 A
 });

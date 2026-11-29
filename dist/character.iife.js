@@ -3,6 +3,49 @@ var VGCharacter = (function () {
 'use strict';
 const __m = {};
 
+/* ───── runtime/mix.js ───── */
+__m['runtime/mix.js'] = (function () {
+// mix.js — installs an action group onto a rig class (people: runtime/person/*.js, pets: runtime/pet/*.js).
+//
+//   export default (RigSVG) => mix(RigSVG, class { serveBowl(pet) { … } }, {
+//     lists: { EXCHANGE: ['serveBowl'] },        // which action list(s) of the rig each new action joins
+//     keep: ['bowl50c', 'bowlFill50c'],          // state keys `_khep` (back to rest) must leave as they are
+//     labels: { lieOnSide: 'Nằm nghiêng' },      // pets: display names (RigThu.TEN_DONG_TAC)
+//   });
+//
+// A group says here what it adds, next to its code, instead of the rig file keeping hand-written lists. Groups are
+// installed in a fixed order (the install loop at the end of rig-svg.js / rig-thu.js), so the lists keep a stable order.
+
+/**
+ * Copy the methods (and static members) of an action-group class onto the rig class, then register what the group
+ * declares in `reg`. A name that already exists is an error: two groups defining the same action would otherwise
+ * silently depend on the install order. So is a list or a kept key the rig does not have.
+ */
+function mix(Target, Source, reg = {}) {
+  for (const [to, from, skip] of [[Target.prototype, Source.prototype, ['constructor']], [Target, Source, ['length', 'name', 'prototype']]])
+    for (const key of Object.getOwnPropertyNames(from)) {
+      if (skip.includes(key)) continue;
+      if (Object.prototype.hasOwnProperty.call(to, key)) throw new Error(`[character] ${Target.name}: "${key}" is defined twice (action groups)`);
+      Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
+    }
+  for (const key of Object.keys(reg)) if (!['lists', 'keep', 'labels'].includes(key)) throw new Error(`[character] ${Target.name}: unknown group registration key "${key}"`);
+  for (const [list, names] of Object.entries(reg.lists || {})) {
+    if (!Array.isArray(Target[list])) throw new Error(`[character] ${Target.name}: no action list "${list}"`);
+    for (const name of names) {
+      if (typeof Target.prototype[name] !== 'function') throw new Error(`[character] ${Target.name}: "${name}" is listed in ${list} but has no method`);
+      Target[list].push(name);
+    }
+  }
+  if (reg.keep) {
+    if (!Array.isArray(Target.KEEP)) throw new Error(`[character] ${Target.name}: has no KEEP list`);
+    for (const key of reg.keep) if (!Target.KEEP.includes(key)) Target.KEEP.push(key);
+  }
+  if (reg.labels) Object.assign(Target.TEN_DONG_TAC, reg.labels);
+}
+
+return { mix };
+})();
+
 /* ───── runtime/marks.js ───── */
 __m['runtime/marks.js'] = (function () {
 // DẤU CẢM XÚC kiểu truyện tranh trên đầu nhân vật / con vật: ! ? tim zzz giọt mồ hôi gân giận nốt nhạc.
@@ -1081,6 +1124,7 @@ __m['runtime/person/shared.js'] = (function () {
 // runtime/person/shared.js — module-level constants and helpers of `RigSVG` (split out of runtime/rig-svg.js).
 // Every name is exported: the core class (runtime/rig-svg.js) and the action groups next to this file import what they use.
 
+const { mix } = __m['runtime/mix.js'];
 const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
 const { attachShade, outlinePoints } = __m['runtime/shading.js'];
 const { toy42e, bowl42e, leash, toyShape42e, bowlShape42e } = __m['runtime/parts.js'];
@@ -1153,8 +1197,8 @@ const NGHI = Object.freeze({
   // (gadget 44), `buzz49bL/R` 0…1 tông-đơ chạy (gadget 45), `groomT49b` đồng hồ của động tác (gió chảy, lông gợn); con vật đọc `petBlow49b` gió vào lông,
   // `petStand49b` 0…1 con vật đứng dậy (mèo / thỏ đang ngồi), `petShag49b` lông dài chưa tỉa (GIỮ), `petCutT49b` / `petCutDur49b` giây đã tỉa / giây tỉa hết lưng, `petTrimStart49b` / `petTrimEnd49b` chỗ đầu / cuối đường tỉa (GIỮ) — runtime/pet/grooming.js.
   air49bL: 0, air49bR: 0, snip49bL: 0, snip49bR: 0, buzz49bL: 0, buzz49bR: 0, groomT49b: 0, petStand49b: 0, petBlow49b: 0, petShag49b: 0, petCutT49b: 0, petCutDur49b: 0, petTrimStart49b: 0, petTrimEnd49b: 0,
-  // ĐỢT 50 A — phòng khám (runtime/person/exam50a.js): con vật đọc `petSide50a` nằm nghiêng, `petPress50a` bị ấn, `petFlinch50a` giật mình khẽ, `petCalm50a`
-  // lim dim, `petGel50a` / `petGelU50a` lớp gel trên bụng (runtime/pet/exam50a.js); `gelDrop50a` 0…1 giọt gel rơi từ lọ (gadget 47), `scan50a` 0…1 thẻ ảnh
+  // ĐỢT 50 A — phòng khám (runtime/person/exam.js): con vật đọc `petSide50a` nằm nghiêng, `petPress50a` bị ấn, `petFlinch50a` giật mình khẽ, `petCalm50a`
+  // lim dim, `petGel50a` / `petGelU50a` lớp gel trên bụng (runtime/pet/exam.js); `gelDrop50a` 0…1 giọt gel rơi từ lọ (gadget 47), `scan50a` 0…1 thẻ ảnh
   // siêu âm, `scanT50a` đồng hồ vạch quét, `scanDir50a` ±1 thẻ lệch về phía ấy; `micro50a` 0…1 đang cúi vào kính hiển vi, `knob50a` số nấc đã vặn núm.
   petSide50a: 0, petPress50a: 0, petFlinch50a: 0, petCalm50a: 0, petGel50a: 0, petGelU50a: 0, gelDrop50a: 0, scan50a: 0, scanT50a: 0, scanDir50a: 0, micro50a: 0, knob50a: 0,
   petCone: 0,                   // 0…1 LOA chống liếm đã đeo vào cổ con vật (`putCone`, đợt 35) — như `petWrap`
@@ -1194,7 +1238,7 @@ const NGHI = Object.freeze({
   // ĐỢT 49 A — CHUỒNG LƯU TRÚ (`putInCage`, `takeOutOfCage`): `cageDoor49a` 0 đóng … 1 mở cửa chuồng người này đang mở; `cageMove49a` số lần người này đã
   // dời con vật vào / ra chuồng (lần thứ n đã dời khi `cageMove49a` > n − 0,5 — RigThu.dropX; GIỮ như `picked42e`); `free49aL/R` 1 = tay ấy rời con vật đang bế (mở cửa).
   cageDoor49a: 0, cageMove49a: 0, free49aL: 0, free49aR: 0,
-  // ĐỢT 50 B — CỬA HÀNG & QUẦY THU NGÂN (runtime/person/shop50b.js): `spin50bL/R` 1 = món hàng trong tay ấy đang quay MẶT SAU (mã vạch), 0 = mặt nhãn;
+  // ĐỢT 50 B — CỬA HÀNG & QUẦY THU NGÂN (runtime/person/shop.js): `spin50bL/R` 1 = món hàng trong tay ấy đang quay MẶT SAU (mã vạch), 0 = mặt nhãn;
   // `beam50bL/R` độ dài tia đỏ của máy quét mã vạch (gadget 50) trong tay ấy (đơn vị khung bàn tay, 0 = tắt), `scanT50b` đồng hồ của tia (rung nhẹ);
   // `beep50b` 0…1 "bíp" (ô kính loé xanh, hai cung âm thanh); `tiptoe50b` 0…1 kiễng chân (bàn chân xoay, người nhấc lên bằng `lift42d`).
   spin50bL: 0, spin50bR: 0, beam50bL: 0, beam50bR: 0, scanT50b: 0, beep50b: 0, tiptoe50b: 0,
@@ -1916,18 +1960,7 @@ const ngauNhien = () => ngau();
 const luuHat = () => hatHienTai;
 const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
 
-/**
- * Copy the methods (and static members) of an action-group class onto the rig class. A name that already exists is an
- * error: two groups defining the same action would otherwise silently depend on the install order.
- */
-function mix(Target, Source) {
-  for (const [to, from, skip] of [[Target.prototype, Source.prototype, ['constructor']], [Target, Source, ['length', 'name', 'prototype']]])
-    for (const key of Object.getOwnPropertyNames(from)) {
-      if (skip.includes(key)) continue;
-      if (Object.prototype.hasOwnProperty.call(to, key)) throw new Error(`[character] ${Target.name}: "${key}" is defined twice (action groups)`);
-      Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
-    }
-}
+// `mix` (installing an action group onto the rig) lives in runtime/mix.js — one copy for people and pets.
 
 return { veKhuonMat, beRongTaiY, veChanMay, KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, RHUBARB, KHAU, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, SHOW_POSE, TAP_POSE, TYPE_POSE, LOOK_DOWN, CLAP_POSE, WAI_POSE, COUNT_BEAT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, FLOOR42E, SQUAT42E, LIE42E, BANDAGE_LOOP, CONE_GRIP, CHART_POSE, CHART_FRONT, CHART_NOD_PITCH, CHART_FLIP_ZOOM, CHART_TILT, CHART_DOWN, CHART_NOD, XRAY_TURN, XRAY_LISTEN, XRAY_FACE_HOLD, COUNT_POSE, WATCH_POSE, SHAKE_POSE, FACE_HANDS_POSE, PONDER_POSE, HUG_ARM_POSE, FOLD_POSE, HIPS_POSE, CHEST_POSE, HAIL_POSE, STARTLE_POSE, STOP_POSE, WAG_POSE, BECKON_POSE, HEART_POSE, VSIGN_POSE, NAPE_POSE, HANDOVER_AT, KNEEL_SHIN, CARRY_ZOOM, UPRIGHT_HANDS, HANDS_39, LAUGH_BELLY, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, WASH_POSE, GLOVE_POSE, clamp, chuanHoaGoc, gieoHat, nhieu, RAD, mem, pha, napTayAo, gauTayAo, gauDemVai, boGocTrong, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, HEX_COLOR, assertColors, NV_MAC_DINH, CHI_TIM, ONG_TIM, MANH_CHI, rongGau, AO_KHOAC, SUON_KHOAC, chiMay, tuiNgucKhoac, tuiHongKhoac, NHANH_TAI, ongNghe, NV_BAC_SI_THU_Y, ngauNhien, luuHat, traHat, mix };
 })();
@@ -3126,6 +3159,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
+}, {
+  lists: { DONG_TAC: ['wipeCounter'], EXCHANGE: ['giveChange', 'takeChange', 'takeCard'], WITH_ITEM: ['payByQR', 'payByCard', 'stampCard', 'pourDrink'] },      // đợt 39 A
 });
 
 return { default: __default };
@@ -4248,6 +4283,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
+}, {
+  lists: { DONG_TAC: ['jump', 'dance'], DI_NGANG: ['run'] },      // đợt 42 D — nhảy lên, nhảy múa (tại chỗ); chạy (dời `x`, quay ngang)
 });
 
 return { default: __default };
@@ -5375,6 +5412,10 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return (k, x, y) => this._armTo(k, x, y, this._shoulderX(k), sy);
   }
 
+}, {
+  // đợt 42 F — tắm, đánh răng, lau khô: con vật đọc kênh của người (`petWet42f`, `petDry42f`…, RigThu._veBath); đã tắm thì còn ướt, đã lau thì còn khô bông.
+  lists: { DONG_TAC: ['bathPet', 'brushTeeth', 'towelDry'] },
+  keep: ['leash', 'petWet42f', 'petDry42f'],      // đang dắt thú thì vẫn dắt
 });
 
 return { default: __default };
@@ -6327,6 +6368,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
+}, {
+  keep: ['petWrap', 'petCone', 'gloveL', 'gloveR'],      // băng đã quấn, loa đã đeo vẫn còn trên con vật (đợt 35); găng đã đeo thì vẫn đeo (đợt 38 B)
 });
 
 return { default: __default };
@@ -6711,6 +6754,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
+}, {
+  keep: ['petDrop'],      // con vật đã nhận thì đặt xuống ở chỗ mới (`takePet`, đợt 30)
 });
 
 return { default: __default };
@@ -7332,6 +7377,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
   // xuống đúng tới chỗ chân chạm sàn (`_floorContactDrop`); nằm: cả người xoay quanh hông (`lie42e`), chỗ thấp nhất đặt lên mặt sàn (`_floorLay`).
   // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
+}, {
+  lists: { EXCHANGE: ['pullToy'] },      // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
 });
 
 return { default: __default };
@@ -7767,6 +7814,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
              ankles: lay ? null : [at(legs.L.ankle), at(legs.R.ankle)], items, pick: this.pick42e || null };
   }
 
+}, {
+  lists: { STANCE: ['sitOnFloor', 'lieDown'], EXCHANGE: ['pickUp'] },      // đợt 42 E — ngồi bệt / nằm (thế giữ tới `standUp`); nhặt đồ (kết thúc với món đồ trong tay)
+  keep: ['floor42e', 'lie42e', 'lieDir42e', 'lieLift42e', 'nap42e', 'picked42e'],      // ngồi bệt, nằm, ngủ, đồ đã nhặt — thế giữ
 });
 
 return { default: __default };
@@ -8731,6 +8781,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const s = this.s;
     return { door: +(s.cageDoor49a || 0).toFixed(3), freeL: +(s.free49aL || 0).toFixed(3), freeR: +(s.free49aR || 0).toFixed(3), moves: Math.round(s.cageMove49a || 0) };
   }
+}, {
+  lists: { EXCHANGE: ['putInCage', 'takeOutOfCage'] },      // đợt 49 A — cần một con vật và một chuồng (`cageFront`)
+  keep: ['cageMove49a'],      // con vật đã đưa vào / ra chuồng thì ở chỗ mới
 });
 
 return { default: __default };
@@ -8994,21 +9047,24 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, U + 1.4, { ...c.keep, ...(c.pet ? { petShag49b: 1, petCutT49b: hold + RigSVG.TRIM_FALL49B, petCutDur49b: hold, petTrimStart49b: V0, petTrimEnd49b: V1 } : { petShag49b: 0, petCutT49b: 0, petCutDur49b: 0 }) });
     return t;
   }
+}, {
+  lists: { DONG_TAC: ['blowDry', 'trimFur'] },      // đợt 49 B — con vật đọc `petBlow49b`, `petShag49b`, `petCutT49b` (runtime/pet/grooming.js)
+  keep: ['petShag49b', 'petCutT49b', 'petCutDur49b', 'petTrimStart49b', 'petTrimEnd49b'],      // lông đã tỉa thì còn gọn
 });
 
 return { default: __default };
 })();
 
-/* ───── runtime/person/exam50a.js ───── */
-__m['runtime/person/exam50a.js'] = (function () {
-// runtime/person/exam50a.js — đợt 50 A: the exam room — feel the pet's belly / flanks (`palpate`), an ultrasound scan with the pet lying on its side
+/* ───── runtime/person/exam.js ───── */
+__m['runtime/person/exam.js'] = (function () {
+// runtime/person/exam.js — đợt 50 A: the exam room — feel the pet's belly / flanks (`palpate`), an ultrasound scan with the pet lying on its side
 // (`useUltrasound`), look into a microscope at the lab bench (`lookMicroscope`).
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
 // Như đợt 38 A / 49 B: quay nghiêng về con vật (`_care38`), dụng cụ CHỈ HIỆN trong tay gần — 46 đầu dò siêu âm (dây cáp cong ra sau), 47 lọ gel. Hai hình
 // ấy KHÔNG có sẵn trong markup của người: `_drawExam50a` dựng chúng vào ngăn `gadgetL/R` lần đầu kênh `gadget` của tay ấy là 46 / 47; THẺ ẢNH SIÊU ÂM
 // (`scan50a`, như thẻ số đo của `weigh` / `takeTemp`: hình minh hoạ chung chung — không số đo, không chữ chẩn đoán) dựng ở gốc SVG lần đầu hiện.
-// Việc tay làm lên con vật là kênh của người, con vật đọc lại khi vẽ (runtime/pet/exam50a.js): `petSide50a` nằm nghiêng, `petPress50a` bị ấn,
+// Việc tay làm lên con vật là kênh của người, con vật đọc lại khi vẽ (runtime/pet/exam.js): `petSide50a` nằm nghiêng, `petPress50a` bị ấn,
 // `petFlinch50a` giật mình khẽ, `petCalm50a` lim dim dễ chịu, `petGel50a` / `petGelU50a` lớp gel trên bụng; con mèo / thỏ đang ngồi đứng dậy cho sờ
 // bụng qua kênh `petStand49b` của đợt 49 B.
 
@@ -9402,14 +9458,16 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.4, total - 0.4, { ...keep });
     return t;
   }
+}, {
+  lists: { DONG_TAC: ['palpate', 'useUltrasound', 'lookMicroscope'] },      // đợt 50 A
 });
 
 return { default: __default };
 })();
 
-/* ───── runtime/person/leash49c.js ───── */
-__m['runtime/person/leash49c.js'] = (function () {
-// runtime/person/leash49c.js — đợt 49 C: walk a dog (or a cat on a harness) on a leash, in one step (`walkOnLeash`).
+/* ───── runtime/person/leash.js ───── */
+__m['runtime/person/leash.js'] = (function () {
+// runtime/person/leash.js — đợt 49 C: walk a dog (or a cat on a harness) on a leash, in one step (`walkOnLeash`).
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
 // Đi cặp với `walkOnLeash(person, steps, distance)` của rig con vật, CÙNG LÚC (tools/scene.py tự thêm phần của con vật):
@@ -9519,19 +9577,22 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const y = Math.min((a.y + b.y) / 2 + 2 * clamp(d, 0, 90), (4 * RigSVG.LEASH_FLOOR_49C - a.y - b.y) / 2);
     return { x: (a.x + b.x) / 2, y: Math.max(y, (a.y + b.y) / 2) };
   }
+}, {
+  lists: { WITH_ITEM: ['walkOnLeash'] },      // đợt 49 C — cần con vật (nó `walkOnLeash` cùng lúc)
+  keep: ['leashRope49c', 'leashPet49c'],      // dây vẫn võng theo độ dài thật của nó, và vẫn là con vật ấy
 });
 
 return { default: __default };
 })();
 
-/* ───── runtime/shop50b-items.js ───── */
-__m['runtime/shop50b-items.js'] = (function () {
-// shop50b-items.js — ĐỢT 50 B: ba MÓN HÀNG của cửa hàng thú cưng cầm trong tay (lấy trên kệ — `takeFromShelf`, quét mã — `scanBarcode`):
+/* ───── runtime/shop-items.js ───── */
+__m['runtime/shop-items.js'] = (function () {
+// shop-items.js — ĐỢT 50 B: ba MÓN HÀNG của cửa hàng thú cưng cầm trong tay (lấy trên kệ — `takeFromShelf`, quét mã — `scanBarcode`):
 // túi hạt (`foodBag`), hộp bánh thưởng (`treatBox`), lon pate (`can`). Nhãn chung chung, không thương hiệu (dữ liệu giả).
 //
 // Hệ toạ độ như các món đồ khác của parts.js: hệ CỔ TAY, lòng bàn tay ở (0, 10); nhóm món hàng xoay 90° (−y là phía trên khi đứng thẳng).
 // Mỗi món có HAI MẶT: mặt trước có nhãn (`data-side50b="front"`) và mặt sau / cạnh hộp (`data-side50b="back"`, ẩn) — rig lật sang mặt sau lúc vừa
-// lấy khỏi kệ rồi XOAY về mặt nhãn để đọc (kênh `spin50bL/R`, runtime/person/shop50b.js). `data-shop50b` = loại món (rig nhận ra món hàng), có một
+// lấy khỏi kệ rồi XOAY về mặt nhãn để đọc (kênh `spin50bL/R`, runtime/person/shop.js). `data-shop50b` = loại món (rig nhận ra món hàng), có một
 // điểm `data-code50b` ở giữa vạch mã vạch (máy quét chĩa vào đó).
 
 const SIZE50B = 1.4;                   // món hàng to hơn đồ cầm thường (đọc được ở cảnh trung)
@@ -9608,14 +9669,14 @@ const SHOP50B = {
 return { foodBag50b, treatBox50b, can50b, SHOP50B };
 })();
 
-/* ───── runtime/person/shop50b.js ───── */
-__m['runtime/person/shop50b.js'] = (function () {
-// runtime/person/shop50b.js — đợt 50 B: the pet shop and the POS counter — take a product off a shelf (`takeFromShelf`), scan its barcode
+/* ───── runtime/person/shop.js ───── */
+__m['runtime/person/shop.js'] = (function () {
+// runtime/person/shop.js — đợt 50 B: the pet shop and the POS counter — take a product off a shelf (`takeFromShelf`), scan its barcode
 // (`scanBarcode`). Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
 // ĐỢT 50 B — CỬA HÀNG THÚ CƯNG & QUẦY THU NGÂN.
 // • LẤY HÀNG TRÊN KỆ: quay nghiêng về kệ, với tay tới tầng hàng (`level`: 'high' — kiễng chân với lên, 'middle' — ngang ngực, 'low' — ngồi xổm,
-//   đổ lưng như `pickUp`), nắm lấy món hàng (túi hạt / hộp bánh thưởng / lon pate — runtime/shop50b-items.js), đưa về trước ngực, XOAY nó về mặt
+//   đổ lưng như `pickUp`), nắm lấy món hàng (túi hạt / hộp bánh thưởng / lon pate — runtime/shop-items.js), đưa về trước ngực, XOAY nó về mặt
 //   nhãn để đọc (mặt sau → mặt trước: kênh `spin50bL/R` 1 → 0), gật nhẹ, rồi giữ món hàng (như `pickUp`: món đồ thành đồ cầm ở tay ấy, sẵn cho `handOver`).
 //   Tay ấy chưa có đồ thì rig tự cho nó món hàng (đang cất) — như `pickUp` (`autoItem50b`).
 // • QUÉT MÃ VẠCH: máy quét cầm tay (gadget 50 — dựng vào markup lần đầu dùng, nhân vật chưa từng quét thì SVG y như trước đợt này) chĩa vào món hàng
@@ -9627,7 +9688,7 @@ __m['runtime/person/shop50b.js'] = (function () {
 //   chạm sàn — vẽ sau bước vẽ chân (`_drawShopTools50b`), chỉ khi kênh > 0.
 
 const { HONG, DOI_Y, DAI, KHUNG, SQUAT42E, clamp, chuanHoaGoc, RAD, mix } = __m['runtime/person/shared.js'];
-const { SHOP50B } = __m['runtime/shop50b-items.js'];
+const { SHOP50B } = __m['runtime/shop-items.js'];
 
 const SCANNER_WINDOW50B = 32;          // ô kính đầu máy quét cách cổ tay chừng ấy theo bàn tay (gadget 50): tia đỏ bắt đầu ở đây
 const SCAN_FAN50B = 6.5;               // tia loe ra tới nửa bề ngang chừng ấy ở cuối (đơn vị khung bàn tay) — vạch quét nằm ngang trên món hàng
@@ -9988,14 +10049,16 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, end, { ...keep, huong: was, spin50bL: 0, spin50bR: 0 });
     return t;
   }
+}, {
+  lists: { EXCHANGE: ['takeFromShelf', 'scanBarcode'] },      // đợt 50 B — kết thúc với món hàng trong tay / cần một món hàng
 });
 
 return { default: __default };
 })();
 
-/* ───── runtime/person/feed50c.js ───── */
-__m['runtime/person/feed50c.js'] = (function () {
-// runtime/person/feed50c.js — đợt 50 C: feeding and the pet carrier — serve a bowl of food / water (`serveBowl`), put a pet into a carrier
+/* ───── runtime/person/feeding.js ───── */
+__m['runtime/person/feeding.js'] = (function () {
+// runtime/person/feeding.js — đợt 50 C: feeding and the pet carrier — serve a bowl of food / water (`serveBowl`), put a pet into a carrier
 // (`putInCarrier`), let it out (`takeOutOfCarrier`), pick the carrier up by its handle (`pickUpCarrier`) and set it down (`putDownCarrier`).
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
@@ -10688,15 +10751,18 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return { held: !!now.held, hand: side, pet: now.held && now.held.pet ? now.held.pet : null, node, door: +clamp(+s.carrierDoor50c || 0, 0, 1).toFixed(3),
              events: Math.round(s.carrier50c || 0), open: [...now.open.entries()].filter(([, v]) => v > 0.5).map(([front]) => front) };
   }
+}, {
+  lists: { EXCHANGE: ['serveBowl', 'putInCarrier', 'takeOutOfCarrier', 'pickUpCarrier', 'putDownCarrier'] },      // đợt 50 C — cần một con vật hay một lồng (`carrierFront`)
+  keep: ['bowl50c', 'bowlFill50c', 'carrier50c'],      // bát đã đặt thì còn đó (đầy), lồng ở chỗ mới
 });
 
 return { default: __default };
 })();
 
-/* ───── runtime/person/phone51.js ───── */
-__m['runtime/person/phone51.js'] = (function () {
-// runtime/person/phone51.js — đợt 51: reading a phone held in front of the chest (`readPhone`) — the third-person half of the
-// first-person phone shot (runtime/phone51.js, tools/scene.py `"view": { "phone": … }`).
+/* ───── runtime/person/phone.js ───── */
+__m['runtime/person/phone.js'] = (function () {
+// runtime/person/phone.js — đợt 51: reading a phone held in front of the chest (`readPhone`) — the third-person half of the
+// first-person phone shot (runtime/phone-view.js, tools/scene.py `"view": { "phone": … }`).
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
 // ĐỌC ĐIỆN THOẠI: đưa máy lên trước ngực, MẶT LƯNG quay ra ngoài (màn hình hướng vào người đọc — người xem chỉ thấy lưng máy, như ngoài
@@ -10734,6 +10800,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.45, 0.45 + hold, keep ? { ['bat' + k]: TAP_POSE.hold[0], ['cang' + k]: TAP_POSE.hold[1], ['itemZoom' + k]: 1.35, ['itemBack' + k]: 1, ['carry' + k]: 0 } : {});
     return t;
   }
+}, {
+  lists: { WITH_ITEM: ['readPhone'] },      // đợt 51 — cần một điện thoại
 });
 
 return { default: __default };
@@ -10909,14 +10977,15 @@ const stance = __m['runtime/person/stance.js'].default;
 const speech = __m['runtime/person/speech.js'].default;
 const cage = __m['runtime/person/cage.js'].default;
 const grooming = __m['runtime/person/grooming.js'].default;
-const exam50a = __m['runtime/person/exam50a.js'].default;
-const leash49c = __m['runtime/person/leash49c.js'].default;
+const exam = __m['runtime/person/exam.js'].default;
+const leashWalk = __m['runtime/person/leash.js'].default;
 // đợt 50 B: cửa hàng thú cưng, quầy thu ngân
-const shop50b = __m['runtime/person/shop50b.js'].default;
+const shop = __m['runtime/person/shop.js'].default;
 // đợt 50 C
-const feed50c = __m['runtime/person/feed50c.js'].default;
+const feeding = __m['runtime/person/feeding.js'].default;
 // đợt 51
-const phone51 = __m['runtime/person/phone51.js'].default;
+const phone = __m['runtime/person/phone.js'].default;
+// đợt 52 A
 const cuddle52 = __m['runtime/person/cuddle52.js'].default;
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
@@ -10957,11 +11026,9 @@ class RigSVG {
   // Động tác cần ĐANG CẦM một món đồ (điện thoại): không có thì báo lỗi, nên cũng không chạy trơn như `DONG_TAC`.
   static WITH_ITEM = ['showPhone', 'tapPhone', 'phoneUp', 'inject', 'putDown', 'leash', 'unleash', 'notify', 'readChart', 'takeOffGloves',
                        'takeSelfie'];       // đợt 39 C — `phoneUp` cũng là một THẾ GIỮ (xem STANCE)
-  static { this.DONG_TAC.push('wipeCounter'); this.EXCHANGE.push('giveChange', 'takeChange', 'takeCard'); this.WITH_ITEM.push('payByQR', 'payByCard', 'stampCard', 'pourDrink'); }       // đợt 39 A
-  static { this.EXCHANGE.push('pullToy'); }       // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
-  static { this.DONG_TAC.push('jump', 'dance'); this.DI_NGANG.push('run'); }       // đợt 42 D — nhảy lên, nhảy múa (tại chỗ); chạy (dời `x`, quay ngang)
-  static { this.STANCE.push('sitOnFloor', 'lieDown'); this.EXCHANGE.push('pickUp'); }       // đợt 42 E — ngồi bệt / nằm (thế giữ tới `standUp`); nhặt đồ (kết thúc với món đồ trong tay)
-  static { this.WITH_ITEM.push('walkOnLeash'); }       // đợt 49 C — dắt chó đi dạo: cần con vật (nó `walkOnLeash` cùng lúc) — có bài kiểm riêng
+  // Các danh sách trên là phần lõi (tới đợt 39 C). Nhóm động tác về sau tự thêm động tác của mình vào đây lúc cài (`mix(…, { lists })`,
+  // runtime/mix.js), cùng các khoá trạng thái `_khep` phải GIỮ NGUYÊN sau động tác (`keep` → `KEEP`: bát đã đặt, găng đã đeo, lông đã tỉa…).
+  static KEEP = [];
   /** Gieo hạt cho mọi thứ ngẫu nhiên (chớp mắt, khẩu hình, cử chỉ). `null` = trả về `Math.random`. */
   static gieo(hat) { gieoHat(hat); }
   static luuNgau() { return luuHat(); }
@@ -12909,21 +12976,13 @@ class RigSVG {
     const so = {};
     for (const k in this.NGHI) if (typeof this.NGHI[k] === 'number' && k !== 'x') so[k] = this.NGHI[k];
     so.seat = this.s.seat; so.huong = this.s.huong; so.kneel = this.s.kneel; so.ride = this.s.ride;
-    for (const k of ['floor42e', 'lie42e', 'lieDir42e', 'lieLift42e', 'nap42e', 'picked42e']) so[k] = this.s[k];      // đợt 42 E: ngồi bệt, nằm, ngủ, đồ đã nhặt — thế giữ
     so.itemL = this.s.itemL; so.itemR = this.s.itemR;          // đồ vật đã cất thì vẫn cất
     so.phoneL = this.s.phoneL; so.phoneR = this.s.phoneR;      // đang áp điện thoại thì vẫn áp
     so.om = this.s.om; so.omRise = this.s.omRise;              // đang bế thú thì vẫn bế
     so.omSlot = this.s.omSlot;                                 // … và vẫn là lần bế ấy (đợt 37)
-    so.petDrop = this.s.petDrop;                               // con vật đã nhận thì đặt xuống ở chỗ mới (`takePet`, đợt 30)
-    so.leash = this.s.leash;                                   // đang dắt thú thì vẫn dắt
-    so.leashRope49c = this.s.leashRope49c;                     // đợt 49 C: … và dây vẫn võng theo độ dài thật của nó
-    so.leashPet49c = this.s.leashPet49c;                       // … và vẫn là con vật ấy
-    so.petWrap = this.s.petWrap; so.petCone = this.s.petCone;  // băng đã quấn, loa đã đeo cho con vật thì vẫn còn trên nó (đợt 35)
-    so.gloveL = this.s.gloveL; so.gloveR = this.s.gloveR;      // găng đã đeo thì vẫn đeo (đợt 38 B)
-    so.petWet42f = this.s.petWet42f; so.petDry42f = this.s.petDry42f;      // đợt 42 F: con vật đã tắm thì còn ướt, đã lau thì còn khô bông
-    so.cageMove49a = this.s.cageMove49a;                       // đợt 49 A: con vật đã đưa vào / ra chuồng thì ở chỗ mới
-    so.bowl50c = this.s.bowl50c; so.bowlFill50c = this.s.bowlFill50c; so.carrier50c = this.s.carrier50c;      // đợt 50 C: bát đã đặt thì còn đó (đầy), lồng ở chỗ mới
-    so.petShag49b = this.s.petShag49b; so.petCutT49b = this.s.petCutT49b; so.petCutDur49b = this.s.petCutDur49b; so.petTrimStart49b = this.s.petTrimStart49b; so.petTrimEnd49b = this.s.petTrimEnd49b;      // đợt 49 B: lông đã tỉa thì còn gọn
+    // … và những gì nhóm động tác đã khai là phải giữ (`RigSVG.KEEP`, runtime/mix.js): dây dắt, băng / loa, găng, lông ướt / khô / đã tỉa,
+    // con vật trong chuồng, bát, lồng… — quên khai thì trạng thái ấy lặng lẽ bật về như cũ sau động tác kế tiếp.
+    for (const k of RigSVG.KEEP) so[k] = this.s[k];
     // Tay ĐÃ CẤT ĐỒ thì buông lỏng: tư thế nghỉ của nhân vật cầm đồ là cánh tay gập giữ cái cốc — cất cốc rồi
     // mà tay vẫn gập nắm như thế là bàn tay nắm vào không khí.
     const target = { ...so, ...giu }, hands = { tayL: this.NGHI.tayL, tayR: this.NGHI.tayR };
@@ -13065,37 +13124,11 @@ class RigSVG {
   }
 
   /* ------------------------------------------------------------ động tác */
-
-  // ĐỢT 42 F — TẮM, ĐÁNH RĂNG, LAU KHÔ cho con vật (dịch vụ grooming / spa). Như đợt 38 A: quay gần nghiêng hẳn về con vật (`_care38`), hai tay
-  // cùng vươn ra trước; dụng cụ chỉ hiện trong tay (gadget 40 vòi sen, 41 bàn chải đánh răng, 42 khăn tắm; 14 bọt trên bàn tay khi xoa dầu tắm).
-  // Việc bàn tay làm lên con vật là kênh của người (`petWet42f`, `petFoam42f`, `petDry42f`, `petTowel42f`, `petRub42f`, `petMood42f`, `petGape42f`,
-  // `petLick42f`) — con vật đọc lại khi vẽ (RigThu._veBath): gọi thẳng hay qua `sequence()` đều đúng nhịp. Con vật trong chậu tắm: đạo cụ `tub`
-  // + `pet.inTub42f(rim)` (tools/scene.py: `"inTub": true`).
-  static { this.DONG_TAC.push('bathPet', 'brushTeeth', 'towelDry'); }      // đợt 42 F
-  // ĐỢT 49 A — CHUỒNG LƯU TRÚ: đặt con vật vào chuồng / bế ra (runtime/person/cage.js) — cần một con vật và một chuồng (`cageFront`).
-  static { this.EXCHANGE.push('putInCage', 'takeOutOfCage'); }      // đợt 49 A
-  // ĐỢT 49 B — SẤY LÔNG (`blowDry`: vòi máy sấy, gadget 43) và TỈA LÔNG (`trimFur`: kéo 44 / tông-đơ 45) — runtime/person/grooming.js; con vật đọc
-  // `petBlow49b`, `petShag49b`, `petCutT49b` (runtime/pet/grooming.js), lông ướt → khô bông qua kênh đợt 42 F.
-  static { this.DONG_TAC.push('blowDry', 'trimFur'); }      // đợt 49 B
-  // ĐỢT 50 B — CỬA HÀNG THÚ CƯNG & QUẦY THU NGÂN: lấy hàng trên kệ (`takeFromShelf`: kiễng chân / với / ngồi xổm, xoay món hàng đọc nhãn — kết thúc với
-  // món hàng trong tay) và quét mã vạch (`scanBarcode`: máy quét cầm tay gadget 50, tia đỏ, "bíp", thẻ giá — cần một món hàng) — runtime/person/shop50b.js.
-  static { this.EXCHANGE.push('takeFromShelf', 'scanBarcode'); }      // đợt 50 B
-  // ĐỢT 50 C — CHO ĂN và LỒNG VẬN CHUYỂN (runtime/person/feed50c.js): đặt bát (`serveBowl`, dụng cụ đổ 55 muỗng hạt / 56 ca nước), cho vào lồng / thả ra,
-  // xách lồng / đặt lồng xuống — cần một con vật hay một lồng (`carrierFront`).
-  static { this.EXCHANGE.push('serveBowl', 'putInCarrier', 'takeOutOfCarrier', 'pickUpCarrier', 'putDownCarrier'); }      // đợt 50 C
 }
-for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming]) install(RigSVG);
-exam50a(RigSVG);       // đợt 50 A
-// ĐỢT 50 A — PHÒNG KHÁM: sờ nắn bụng / sườn (`palpate`), siêu âm (`useUltrasound`: con vật nằm nghiêng, gel, đầu dò 46, lọ gel 47, thẻ ảnh), soi kính hiển vi
-// (`lookMicroscope`) — runtime/person/exam50a.js; con vật đọc `petSide50a`, `petPress50a`, `petGel50a`… (runtime/pet/exam50a.js).
-RigSVG.DONG_TAC.push('palpate', 'useUltrasound', 'lookMicroscope');      // đợt 50 A
-leash49c(RigSVG);       // đợt 49 C
-shop50b(RigSVG);       // đợt 50 B
-feed50c(RigSVG);        // đợt 50 C
-phone51(RigSVG);        // đợt 51
-cuddle52(RigSVG);       // đợt 52 A
-// ĐỢT 51 — ĐỌC ĐIỆN THOẠI (`readPhone`, runtime/person/phone51.js): dáng nối với góc nhìn cầm điện thoại (runtime/phone51.js) — cần một điện thoại.
-RigSVG.WITH_ITEM.push('readPhone');      // đợt 51
+// Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
+// THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
+for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
+                       exam, leashWalk, shop, feeding, phone, cuddle52]) install(RigSVG);
 
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
@@ -13105,6 +13138,7 @@ __m['runtime/pet/shared.js'] = (function () {
 // runtime/pet/shared.js — module-level constants and helpers of `RigThu` (split out of runtime/rig-thu.js).
 // Every name is exported: the core class (runtime/rig-thu.js) and the action groups next to this file import what they use.
 
+const { mix } = __m['runtime/mix.js'];
 const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
 const { attachShade, outlinePoints } = __m['runtime/shading.js'];
 
@@ -13535,18 +13569,7 @@ const ngauNhien = () => ngau();
 const luuHat = () => hatHienTai;
 const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
 
-/**
- * Copy the methods (and static members) of an action-group class onto the rig class. A name that already exists is an
- * error: two groups defining the same action would otherwise silently depend on the install order.
- */
-function mix(Target, Source) {
-  for (const [to, from, skip] of [[Target.prototype, Source.prototype, ['constructor']], [Target, Source, ['length', 'name', 'prototype']]])
-    for (const key of Object.getOwnPropertyNames(from)) {
-      if (skip.includes(key)) continue;
-      if (Object.prototype.hasOwnProperty.call(to, key)) throw new Error(`[character] ${Target.name}: "${key}" is defined twice (action groups)`);
-      Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
-    }
-}
+// `mix` (installing an action group onto the rig) lives in runtime/mix.js — one copy for people and pets.
 
 return { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, BUILDS, ROUND_BUILD, ROUND_DROP_KNEE52B, ngauNhien, luuHat, traHat, mix };
 })();
@@ -15549,9 +15572,9 @@ const __default = (RigThu) => mix(RigThu, class {
 return { default: __default };
 })();
 
-/* ───── runtime/pet/leash49c.js ───── */
-__m['runtime/pet/leash49c.js'] = (function () {
-// runtime/pet/leash49c.js — đợt 49 C: walked on a leash (`walkOnLeash`) beside the person holding it.
+/* ───── runtime/pet/leash.js ───── */
+__m['runtime/pet/leash.js'] = (function () {
+// runtime/pet/leash.js — đợt 49 C: walked on a leash (`walkOnLeash`) beside the person holding it.
 // Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
 
 const { clamp, mem, mix } = __m['runtime/pet/shared.js'];
@@ -15649,10 +15672,10 @@ const __default = (RigThu) => mix(RigThu, class {
 return { default: __default };
 })();
 
-/* ───── runtime/pet/exam50a.js ───── */
-__m['runtime/pet/exam50a.js'] = (function () {
-// runtime/pet/exam50a.js — đợt 50 A: the exam room, the pet's side — lying on its side (`lieOnSide`, also for the ultrasound), being felt
-// (`palpate`: a mild flinch, ears), the ultrasound gel on its belly. The person's side is runtime/person/exam50a.js.
+/* ───── runtime/pet/exam.js ───── */
+__m['runtime/pet/exam.js'] = (function () {
+// runtime/pet/exam.js — đợt 50 A: the exam room, the pet's side — lying on its side (`lieOnSide`, also for the ultrasound), being felt
+// (`palpate`: a mild flinch, ears), the ultrasound gel on its belly. The person's side is runtime/person/exam.js.
 // Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
 //
 // Như đợt 38 A / 49 B: con vật đọc kênh của NGƯỜI đang làm (tập `heldBy38`) mỗi lần vẽ — `petSide50a` 0…1 nằm nghiêng cho siêu âm, `petPress50a`
@@ -15774,6 +15797,9 @@ const __default = (RigThu) => mix(RigThu, class {
              side: r3(Math.max(L.side, clamp(+this.s.side50a || 0, 0, 1))), press: r3(L.press), flinch: r3(L.flinch), gelLevel: r3(L.gel),
              ears: r3(v.taiL), eyes: r3(v.matY), low: r3(v.truocY) };
   }
+}, {
+  lists: { STANCE: ['lieOnSide'] },      // đợt 50 A: thế giữ của cả ba loài (`standUp` để dậy)
+  labels: { lieOnSide: 'Nằm nghiêng' },
 });
 
 return { default: __default };
@@ -16073,8 +16099,8 @@ const species = __m['runtime/pet/species.js'].default;
 const tricks = __m['runtime/pet/tricks.js'].default;
 const mood = __m['runtime/pet/mood.js'].default;
 const grooming = __m['runtime/pet/grooming.js'].default;
-const leash49c = __m['runtime/pet/leash49c.js'].default;
-const exam50a = __m['runtime/pet/exam50a.js'].default;
+const leash = __m['runtime/pet/leash.js'].default;
+const exam = __m['runtime/pet/exam.js'].default;
 // đợt 52 B: đặc điểm giống, dáng tròn
 const breeds52b = __m['runtime/pet/breeds52b.js'].default;
 const { breedParts52b, dauMeo52b, checkBreed52b } = __m['runtime/pet/breeds52b.js'];
@@ -17199,12 +17225,8 @@ class RigThu {
   }
 
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming]) install(RigThu);
-leash49c(RigThu);       // đợt 49 C
-exam50a(RigThu);        // đợt 50 A
-cuddle52(RigThu);       // đợt 52 A
-breeds52b(RigThu);      // đợt 52 B
-RigThu.STANCE.push('lieOnSide'); RigThu.TEN_DONG_TAC.lieOnSide = 'Nằm nghiêng';      // đợt 50 A: thế giữ của cả ba loài (`standUp` để dậy)
+// Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b]) install(RigThu);
 
 return { RigThu };
 })();
@@ -21994,9 +22016,9 @@ const __default = [receptionist, barista, granny, grandpa, clerk, girl, boy, man
 return { default: __default };
 })();
 
-/* ───── runtime/phone51.js ───── */
-__m['runtime/phone51.js'] = (function () {
-// phone51.js — ĐỢT 51: GÓC NHÌN THỨ NHẤT "CẦM ĐIỆN THOẠI" (POV). Bàn tay của chính nhân vật cầm một chiếc điện thoại ở giữa — dưới
+/* ───── runtime/phone-view.js ───── */
+__m['runtime/phone-view.js'] = (function () {
+// phone-view.js — ĐỢT 51: GÓC NHÌN THỨ NHẤT "CẦM ĐIỆN THOẠI" (POV). Bàn tay của chính nhân vật cầm một chiếc điện thoại ở giữa — dưới
 // khung, màn hình quay về người xem với GIAO DIỆN THẬT bằng HTML (chữ nét, sửa được, dịch được): màn hình khoá + thông báo trượt
 // vào, chạm mở → khung chat (bong bóng tin từng cái, dấu "đang soạn", câu trả lời, nút trả lời nhanh), màn hình chính biểu tượng chung.
 //
@@ -22545,7 +22567,7 @@ const { card, stampcard, cash } = __m['runtime/parts.js'];
 // đợt 42 E: quả bóng đồ chơi, bát ăn (nhặt dưới sàn lên — `pickUp`)
 const { toy42e, bowl42e } = __m['runtime/parts.js'];
 // đợt 50 B: món hàng của cửa hàng thú cưng (túi hạt, hộp bánh thưởng, lon pate — `takeFromShelf`, `scanBarcode`)
-const { foodBag50b, treatBox50b, can50b } = __m['runtime/shop50b-items.js'];
+const { foodBag50b, treatBox50b, can50b } = __m['runtime/shop-items.js'];
 // đợt 50 C
 const { carrier50c } = __m['runtime/parts.js'];
 const { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS, definitionToInternal, definitionToPublic, configToInternal, stateToInternal, DRAWING_SLOTS, DEFINITION_KEYS } = __m['runtime/schema.js'];
@@ -22553,7 +22575,7 @@ const { createSet, OVERVIEW, CAMERA_LIMITS } = __m['runtime/set3d.js'];
 const { COMBOS, isCombo, expandCombo, combo } = __m['runtime/combos.js'];
 const CUSTOM_CHARACTERS = __m['characters/index.js'].default;
 // đợt 51: góc nhìn cầm điện thoại (bàn tay + điện thoại + giao diện HTML)
-const { createPhoneView, phoneSteps51 } = __m['runtime/phone51.js'];
+const { createPhoneView, phoneSteps51 } = __m['runtime/phone-view.js'];
 
 const VERSION = '0.87.0';
 /** Tên biến toàn cục của bản dựng IIFE. */
@@ -23572,7 +23594,7 @@ for (const character of CUSTOM_CHARACTERS) registerCharacter(character);
 
 /**
  * ĐỢT 51 — GÓC NHÌN CẦM ĐIỆN THOẠI (POV): bàn tay của người cầm (màu da, tay áo theo `holder`) giữ một điện thoại giữa — dưới khung,
- * màn hình là giao diện HTML thật (màn hình khoá + thông báo, khung chat, màn hình chính). Xem runtime/phone51.js.
+ * màn hình là giao diện HTML thật (màn hình khoá + thông báo, khung chat, màn hình chính). Xem runtime/phone-view.js.
  *   const pov = VGCharacter.phoneView($('pov'), { width: 1080, height: 1920, holder: chu, from: 'PHÒNG KHÁM THÚ Y MẪU', messages: ['…'] });
  *   tl.add(pov.play(), 4); tl.add(set.cut(set.eyeOf(chu)), 4); tl.add(set.hide(chu, pov.duration), 4);
  */

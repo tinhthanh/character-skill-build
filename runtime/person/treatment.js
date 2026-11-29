@@ -943,4 +943,6 @@ export default (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
+}, {
+  keep: ['petWrap', 'petCone', 'gloveL', 'gloveR'],      // băng đã quấn, loa đã đeo vẫn còn trên con vật (đợt 35); găng đã đeo thì vẫn đeo (đợt 38 B)
 });

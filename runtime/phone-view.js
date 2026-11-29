@@ -1,4 +1,4 @@
-// phone51.js — ĐỢT 51: GÓC NHÌN THỨ NHẤT "CẦM ĐIỆN THOẠI" (POV). Bàn tay của chính nhân vật cầm một chiếc điện thoại ở giữa — dưới
+// phone-view.js — ĐỢT 51: GÓC NHÌN THỨ NHẤT "CẦM ĐIỆN THOẠI" (POV). Bàn tay của chính nhân vật cầm một chiếc điện thoại ở giữa — dưới
 // khung, màn hình quay về người xem với GIAO DIỆN THẬT bằng HTML (chữ nét, sửa được, dịch được): màn hình khoá + thông báo trượt
 // vào, chạm mở → khung chat (bong bóng tin từng cái, dấu "đang soạn", câu trả lời, nút trả lời nhanh), màn hình chính biểu tượng chung.
 //

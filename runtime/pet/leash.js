@@ -1,4 +1,4 @@
-// runtime/pet/leash49c.js — đợt 49 C: walked on a leash (`walkOnLeash`) beside the person holding it.
+// runtime/pet/leash.js — đợt 49 C: walked on a leash (`walkOnLeash`) beside the person holding it.
 // Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
 
 import { clamp, mem, mix } from './shared.js';

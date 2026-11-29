@@ -1,9 +1,9 @@
-// runtime/person/shop50b.js — đợt 50 B: the pet shop and the POS counter — take a product off a shelf (`takeFromShelf`), scan its barcode
+// runtime/person/shop.js — đợt 50 B: the pet shop and the POS counter — take a product off a shelf (`takeFromShelf`), scan its barcode
 // (`scanBarcode`). Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
 // ĐỢT 50 B — CỬA HÀNG THÚ CƯNG & QUẦY THU NGÂN.
 // • LẤY HÀNG TRÊN KỆ: quay nghiêng về kệ, với tay tới tầng hàng (`level`: 'high' — kiễng chân với lên, 'middle' — ngang ngực, 'low' — ngồi xổm,
-//   đổ lưng như `pickUp`), nắm lấy món hàng (túi hạt / hộp bánh thưởng / lon pate — runtime/shop50b-items.js), đưa về trước ngực, XOAY nó về mặt
+//   đổ lưng như `pickUp`), nắm lấy món hàng (túi hạt / hộp bánh thưởng / lon pate — runtime/shop-items.js), đưa về trước ngực, XOAY nó về mặt
 //   nhãn để đọc (mặt sau → mặt trước: kênh `spin50bL/R` 1 → 0), gật nhẹ, rồi giữ món hàng (như `pickUp`: món đồ thành đồ cầm ở tay ấy, sẵn cho `handOver`).
 //   Tay ấy chưa có đồ thì rig tự cho nó món hàng (đang cất) — như `pickUp` (`autoItem50b`).
 // • QUÉT MÃ VẠCH: máy quét cầm tay (gadget 50 — dựng vào markup lần đầu dùng, nhân vật chưa từng quét thì SVG y như trước đợt này) chĩa vào món hàng
@@ -15,7 +15,7 @@
 //   chạm sàn — vẽ sau bước vẽ chân (`_drawShopTools50b`), chỉ khi kênh > 0.
 
 import { HONG, DOI_Y, DAI, KHUNG, SQUAT42E, clamp, chuanHoaGoc, RAD, mix } from './shared.js';
-import { SHOP50B } from '../shop50b-items.js';
+import { SHOP50B } from '../shop-items.js';
 
 const SCANNER_WINDOW50B = 32;          // ô kính đầu máy quét cách cổ tay chừng ấy theo bàn tay (gadget 50): tia đỏ bắt đầu ở đây
 const SCAN_FAN50B = 6.5;               // tia loe ra tới nửa bề ngang chừng ấy ở cuối (đơn vị khung bàn tay) — vạch quét nằm ngang trên món hàng
@@ -376,4 +376,6 @@ export default (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, end, { ...keep, huong: was, spin50bL: 0, spin50bR: 0 });
     return t;
   }
+}, {
+  lists: { EXCHANGE: ['takeFromShelf', 'scanBarcode'] },      // đợt 50 B — kết thúc với món hàng trong tay / cần một món hàng
 });

@@ -1,4 +1,4 @@
-// runtime/person/leash49c.js — đợt 49 C: walk a dog (or a cat on a harness) on a leash, in one step (`walkOnLeash`).
+// runtime/person/leash.js — đợt 49 C: walk a dog (or a cat on a harness) on a leash, in one step (`walkOnLeash`).
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 //
 // Đi cặp với `walkOnLeash(person, steps, distance)` của rig con vật, CÙNG LÚC (tools/scene.py tự thêm phần của con vật):
@@ -108,4 +108,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const y = Math.min((a.y + b.y) / 2 + 2 * clamp(d, 0, 90), (4 * RigSVG.LEASH_FLOOR_49C - a.y - b.y) / 2);
     return { x: (a.x + b.x) / 2, y: Math.max(y, (a.y + b.y) / 2) };
   }
+}, {
+  lists: { WITH_ITEM: ['walkOnLeash'] },      // đợt 49 C — cần con vật (nó `walkOnLeash` cùng lúc)
+  keep: ['leashRope49c', 'leashPet49c'],      // dây vẫn võng theo độ dài thật của nó, và vẫn là con vật ấy
 });

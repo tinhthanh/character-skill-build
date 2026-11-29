@@ -9,7 +9,7 @@ from .schema import CAT_BREEDS
 from .util import fail, js
 
 LEASH_NAME = 'walkOnLeash'
-AHEAD = 0.4                  # runtime/pet/leash49c.js LEASH_AHEAD_49C: tâm con vật dừng cách giữa người chừng ấy × chiều cao người (× 0,96: hình người trong host)
+AHEAD = 0.4                  # runtime/pet/leash.js LEASH_AHEAD_49C: tâm con vật dừng cách giữa người chừng ấy × chiều cao người (× 0,96: hình người trong host)
 TRAIL, TRAIL_FROM = 0.32, 0.12      # runtime LEASH_TRAIL_49C, LEASH_TRAIL_FROM_49C: theo sau người chừng ấy khi bắt đầu ở phía sau hướng đi
 CLIP_REACH = 0.45            # con vật xa giữa người hơn chừng ấy × chiều cao host thì đi tới cạnh người trước (móc dây cần nó ở gần)
 CLIP_SPOT = 0.3              # … tới chỗ cách giữa người chừng ấy × chiều cao host, về phía sắp đi

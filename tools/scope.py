@@ -31,7 +31,7 @@ ROOT = os.path.dirname(HERE)
 CORE = [
     'runtime/rig-svg.js', 'runtime/rig-thu.js', 'runtime/index.js', 'runtime/schema.js', 'runtime/set3d.js', 'runtime/shading.js',
     'runtime/lighting.js', 'runtime/marks.js', 'runtime/props.js', 'runtime/parts.js', 'runtime/hair.js', 'runtime/bodies.js',
-    'runtime/characters.js', 'runtime/person/shared.js', 'runtime/pet/shared.js',
+    'runtime/characters.js', 'runtime/mix.js', 'runtime/person/shared.js', 'runtime/pet/shared.js',
     'configs/*', 'vendor/*', '.github/*', 'characters/_template.js',
     'tools/scene.py', 'tools/scenelib/*', 'tools/acting_check.py', 'tools/chrome_run.py', 'tools/chrome.sh', 'tools/serve.py',
     'tools/build.py', 'tools/check.sh', 'tools/check_scene.py', 'tools/check_report.py', 'tools/check.html', 'tools/scope.py',

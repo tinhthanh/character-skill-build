@@ -22,7 +22,7 @@ import { card, stampcard, cash } from './parts.js';
 // đợt 42 E: quả bóng đồ chơi, bát ăn (nhặt dưới sàn lên — `pickUp`)
 import { toy42e, bowl42e } from './parts.js';
 // đợt 50 B: món hàng của cửa hàng thú cưng (túi hạt, hộp bánh thưởng, lon pate — `takeFromShelf`, `scanBarcode`)
-import { foodBag50b, treatBox50b, can50b } from './shop50b-items.js';
+import { foodBag50b, treatBox50b, can50b } from './shop-items.js';
 // đợt 50 C
 import { carrier50c } from './parts.js';
 import { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS,
@@ -31,7 +31,7 @@ import { createSet, OVERVIEW, CAMERA_LIMITS } from './set3d.js';
 import { COMBOS, isCombo, expandCombo, combo } from './combos.js';
 import CUSTOM_CHARACTERS from '../characters/index.js';
 // đợt 51: góc nhìn cầm điện thoại (bàn tay + điện thoại + giao diện HTML)
-import { createPhoneView, phoneSteps51 } from './phone51.js';
+import { createPhoneView, phoneSteps51 } from './phone-view.js';
 
 export const VERSION = '0.87.0';
 /** Tên biến toàn cục của bản dựng IIFE. */
@@ -1051,7 +1051,7 @@ export { RigSVG, RigThu, createProp, createSet, OVERVIEW, CAMERA_LIMITS, COMBOS,
 
 /**
  * ĐỢT 51 — GÓC NHÌN CẦM ĐIỆN THOẠI (POV): bàn tay của người cầm (màu da, tay áo theo `holder`) giữ một điện thoại giữa — dưới khung,
- * màn hình là giao diện HTML thật (màn hình khoá + thông báo, khung chat, màn hình chính). Xem runtime/phone51.js.
+ * màn hình là giao diện HTML thật (màn hình khoá + thông báo, khung chat, màn hình chính). Xem runtime/phone-view.js.
  *   const pov = VGCharacter.phoneView($('pov'), { width: 1080, height: 1920, holder: chu, from: 'PHÒNG KHÁM THÚ Y MẪU', messages: ['…'] });
  *   tl.add(pov.play(), 4); tl.add(set.cut(set.eyeOf(chu)), 4); tl.add(set.hide(chu, pov.duration), 4);
  */

@@ -1,9 +1,9 @@
-// shop50b-items.js — ĐỢT 50 B: ba MÓN HÀNG của cửa hàng thú cưng cầm trong tay (lấy trên kệ — `takeFromShelf`, quét mã — `scanBarcode`):
+// shop-items.js — ĐỢT 50 B: ba MÓN HÀNG của cửa hàng thú cưng cầm trong tay (lấy trên kệ — `takeFromShelf`, quét mã — `scanBarcode`):
 // túi hạt (`foodBag`), hộp bánh thưởng (`treatBox`), lon pate (`can`). Nhãn chung chung, không thương hiệu (dữ liệu giả).
 //
 // Hệ toạ độ như các món đồ khác của parts.js: hệ CỔ TAY, lòng bàn tay ở (0, 10); nhóm món hàng xoay 90° (−y là phía trên khi đứng thẳng).
 // Mỗi món có HAI MẶT: mặt trước có nhãn (`data-side50b="front"`) và mặt sau / cạnh hộp (`data-side50b="back"`, ẩn) — rig lật sang mặt sau lúc vừa
-// lấy khỏi kệ rồi XOAY về mặt nhãn để đọc (kênh `spin50bL/R`, runtime/person/shop50b.js). `data-shop50b` = loại món (rig nhận ra món hàng), có một
+// lấy khỏi kệ rồi XOAY về mặt nhãn để đọc (kênh `spin50bL/R`, runtime/person/shop.js). `data-shop50b` = loại món (rig nhận ra món hàng), có một
 // điểm `data-code50b` ở giữa vạch mã vạch (máy quét chĩa vào đó).
 
 const SIZE50B = 1.4;                   // món hàng to hơn đồ cầm thường (đọc được ở cảnh trung)

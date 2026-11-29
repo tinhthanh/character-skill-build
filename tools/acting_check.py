@@ -3631,7 +3631,7 @@ def check_opaque50c(folder, c, scales, label):
 
 # ═══════════════════════════════════════════════ ĐỢT 51 — GÓC NHÌN CẦM ĐIỆN THOẠI (`"view": { "phone": … }`)
 # Mốc `pov51` trong moments.json (tools/scenelib/phone51.py): lúc đầu / cuối góc nhìn, người cầm máy, các dải phụ đề phải tránh. Trang của
-# cảnh có `window.__pov51` (probe() của runtime/phone51.js: thân máy, màn hình, chữ đang hiện, hai lớp tay, đầu ngón cái — px của khung).
+# cảnh có `window.__pov51` (probe() của runtime/phone-view.js: thân máy, màn hình, chữ đang hiện, hai lớp tay, đầu ngón cái — px của khung).
 POV_EDGE51 = 2           # chữ / máy lấn ra ngoài khung hay vào dải phụ đề ≤ chừng ấy px
 POV_TAP51 = 0.07         # đầu ngón cái cách đích lúc chạm ≤ chừng ấy × bề ngang máy
 POV_COVER51 = 0.03       # chữ trên màn hình nằm dưới các ngón bám mép ≤ chừng ấy diện tích (ngón cái chạm thì được che)
