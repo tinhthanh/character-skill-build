@@ -28,7 +28,7 @@ itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, y
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase
 the tail (dogs), knead (cats), lick a held-out hand or the face of whoever carries them, run and hide behind someone, nibble a
 carrot (the rabbit), and wear a recovery cone or a leg bandage; people can wear a mask, exam gloves and a surgical cap. 3D sets include outdoor places (`park`,
-`street`). Pets: dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`; cats `cat`, `orange_cat`, `black_cat`,
+`street`). Pets: dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`, `poodle_brown`, `pomeranian`, `chihuahua`, `golden`; cats `cat`, `orange_cat`, `black_cat`,
 `white_cat`, `calico`, `tuxedo`, `american_shorthair`, `russian_blue`, `norwegian_forest`, `siamese`, `persian`, `maine_coon`, `ragdoll`,
 `bengal`, `scottish_fold`, `american_curl`; and a `rabbit` that hops. Any pet can take `build: "round"` (chibi).
 

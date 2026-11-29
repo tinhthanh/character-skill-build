@@ -244,6 +244,10 @@ Dogs, cats and the rabbit use a separate rig; they are configured, not defined t
 | `poodle` | light apricot, slim, tightly curled tail |
 | `husky` | grey and white, pointed ears, blue eyes |
 | `black_dog` | plain black |
+| `poodle_brown` | brown toy poodle: curly coat all round, a curly topknot, puff ears (wave 53) |
+| `pomeranian` | "phốc sóc": orange, a round ruff, small pointed ears, short muzzle, plume tail over the back |
+| `chihuahua` | fawn, big upright ears, big eyes, short muzzle, small head-heavy body |
+| `golden` | Golden Retriever: long golden coat, feathered ears; a big dog — not carried in the arms (kneel and stroke) |
 | `cat` | grey tabby |
 | `orange_cat` | orange tabby |
 | `black_cat` | plain black, yellow eyes |
@@ -261,6 +265,8 @@ Dogs, cats and the rabbit use a separate rig; they are configured, not defined t
 | `scottish_fold` | cream tabby, small folded ears, round head |
 | `american_curl` | white, ears curled back, gold eyes |
 | `rabbit` | grey and white, long ears, hops |
+
+Every dog breed has `loai: 'dog'` and every cat breed `loai: 'cat'`, and so every action of that kind. Dog breeds (wave 53) say how the head is drawn — `ears: 'big' | 'small' | 'puff' | 'feathered'`, `ruff`, `coat: 'curly'`, `muzzle: 'short'`, `eyes: 'big'`, `blaze: false` (`runtime/pet/dogs53.js`); a dog with none of these keeps the plain dog head. Dog script words: `poodle nâu`, `phốc sóc` / `phốc`, `chihuahua`, `golden`.
 
 Every cat breed has `loai: 'cat'` and so every cat action. Script words (`tools/script.py`): the id, or the Vietnamese name as the
 code — `xiêm`, `ba tư`, `xanh nga`, `rừng na uy`, `mỹ lông ngắn`, `mèo bò`, `mèo báo`, `tai cụp`, `tai xoăn`, `maine coon`.

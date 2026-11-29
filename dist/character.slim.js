@@ -9416,6 +9416,27 @@ LOAI.american_curl = {
   ...MEO, ten: 'Mèo — tai xoăn Mỹ', ears: 'curl', pattern: 'solid',
   mau: { ...MEO.mau, long: '#f8f6f1', longToi: '#dcd7ce', dom: '#f8f6f1', longSang: '#ffffff', taiTrong: '#f2aab6', mat: '#cdb53b', vongCo: '#2f9e8f' },
 };
+const CHO = LOAI.dog;
+LOAI.poodle_brown = {
+  ...CHO, ten: 'Chó — poodle nâu', ears: 'puff', coat: 'curly', blaze: false, fluff: 1.1,
+  shape: { headSize: 1.04, legLength: 1.04, bodyLength: 0.92, bodyThickness: 0.96 }, duoi: { ...CHO.duoi, dai: 30, rong: 15, cong: 0.5, goc: 72 },
+  mau: { ...CHO.mau, long: '#9a5f3b', longToi: '#7c4a2b', longSang: '#b97a50', mui: '#3a2420', ma: '#d98c86', vongCo: '#d6453d' },
+};
+LOAI.pomeranian = {
+  ...CHO, ten: 'Chó — phốc sóc', ears: 'small', coat: 'long', ruff: true, fluff: 1.4, muzzle: 'short', blaze: false, mom: { y: 12.5, co: 0.8 },
+  shape: { headSize: 1.02, legLength: 0.72, bodyLength: 0.82, bodyThickness: 1.06 }, duoi: { ...CHO.duoi, dai: 36, rong: 16, cong: 1.7, goc: 80 },
+  mau: { ...CHO.mau, long: '#ec9a43', longToi: '#c97a2a', longSang: '#fbe0b8', bom: '#fde9c9', vongCo: '#2f6fd0' },
+};
+LOAI.chihuahua = {
+  ...CHO, ten: 'Chó — Chihuahua', ears: 'big', muzzle: 'short', eyes: 'big', taiTam: [24, -26], taiGoc: 12, mom: { y: 12.5, co: 0.8 },
+  shape: { headSize: 1.12, legLength: 0.9, bodyLength: 0.86, bodyThickness: 0.8 }, duoi: { ...CHO.duoi, dai: 40, rong: 9, cong: 1.0 },
+  mau: { ...CHO.mau, long: '#d9a066', longToi: '#b37c45', longSang: '#f8e7cc', taiTrong: '#f0b3a8', mat: '#2a1a10', vongCo: '#d6453d' },
+};
+LOAI.golden = {
+  ...CHO, ten: 'Chó — Golden', ears: 'feathered', coat: 'long', fluff: 1.05,
+  shape: { headSize: 1.02, legLength: 1.1, bodyLength: 1.12, bodyThickness: 1.12 }, duoi: { ...CHO.duoi, dai: 54, rong: 14, cong: 0.45 },
+  mau: { ...CHO.mau, long: '#e0a453', longToi: '#bd8236', longSang: '#f6dcae', vongCo: '#2f9e8f' },
+};
 const SHAPE_RANGE = {
   headSize: [0.7, 1.4], bodyLength: [0.7, 1.5], bodyThickness: [0.7, 1.4], legLength: [0.6, 1.5],
   tailLength: [0.3, 1.8], tailCurl: [-1, 1], earSize: [0.6, 1.6],
@@ -9673,7 +9694,7 @@ __m['runtime/pet/cuddle52.js'] = (function () {
 const { DAT, clamp, mix } = __m['runtime/pet/shared.js'];
 const __default = (RigThu) => mix(RigThu, class {
   static CUDDLE52 = { lift: 6, fwd: 0.18, back: 0.04, drop: 0.2, sink: 12, paw: 22, tuck: 0.3, tuckY: 2, tail: -150, tailCurl: 1.1, ears: 2.2, earWide: 1.12, crown: 1.4, wide: 1.32 };
-  static TOO_BIG52 = ['husky', 'black_dog'];
+  static TOO_BIG52 = ['husky', 'black_dog', 'golden'];      // đợt 53: + golden
   static CUDDLE_BULK52 = 1.3;
   static CUDDLE_ABS52 = ['truocY', 'sauY', 'tnX', 'txX', 'snX', 'sxX'];
   _cuddle52() {
@@ -11089,8 +11110,79 @@ const __default = (RigThu) => mix(RigThu, class {
 });
 return { default: __default };
 })();
+__m['runtime/pet/dogs53.js'] = (function () {
+const { chinhSang, lanhMat, nhanMat } = __m['runtime/pet/shared.js'];
+const DOG_EARS53 = ['big', 'small', 'puff', 'feathered'];
+function hasDog53(nv) {
+  return nv.loai === 'dog' && !!(DOG_EARS53.includes(nv.ears) || nv.coat || nv.ruff || nv.muzzle || nv.eyes || nv.blaze === false);
+}
+const f2 = (v) => v.toFixed(2);
+const tufts = (cx, cy, rx, ry, a0, a1, n, k) => {
+  const pt = (a, r) => `${f2(cx + Math.cos(a) * rx * r)} ${f2(cy + Math.sin(a) * ry * r)}`, step = (a1 - a0) / n;
+  let d = `M ${pt(a0, 1)}`;
+  for (let i = 0; i < n; i++) { const a = a0 + step * i; d += ` Q ${pt(a + step * 0.55, 1 + k)} ${pt(a + step, 1)}`; }
+  return d;
+};
+const curls = (list, fill) => list.map(([x, y, r]) => `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="${fill}" stroke="${chinhSang(fill, -0.16)}" stroke-width="1.300"/>`).join('');
+function dauCho53(p, m, nv) {
+  const short = nv.muzzle === 'short', big = nv.eyes === 'big', curly = nv.coat === 'curly', fl = nv.fluff || 1;
+  const ear = (b) => {
+    const g = b === 'L' ? -1 : 1;
+    if (nv.ears === 'big') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 36} -6 Q ${g * 52} -30 ${g * 50} -62 Q ${g * 26} -52 ${g * 10} -31 Z" fill="${m.long}" stroke="${m.long}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 34} -14 Q ${g * 45} -32 ${g * 44} -53 Q ${g * 28} -46 ${g * 17} -31 Z" fill="${m.taiTrong || m.ma}"/></g>`;
+    if (nv.ears === 'small') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 30} -24 L ${g * 27} -52 L ${g * 10} -34 Z" fill="${m.long}" stroke="${m.long}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 26} -30 L ${g * 25} -45 L ${g * 16} -35 Z" fill="${m.longSang}"/></g>`;
+    if (nv.ears === 'puff') return `
+  <g id="${p}-tai${b}">${curls([[g * 34, -22, 11], [g * 42, -10, 12], [g * 45, 4, 12.5], [g * 42, 18, 11], [g * 34, 26, 9]], m.longToi)}</g>`;
+    if (nv.ears === 'feathered') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 20} -31 Q ${g * 52} -37 ${g * 52} 4 Q ${g * 54} 12 ${g * 49} 14 Q ${g * 50} 20 ${g * 44} 19 Q ${g * 42} 25 ${g * 37} 20 Q ${g * 32} 14 ${g * 32} 6 Q ${g * 30} -10 ${g * 15} -24 Z" fill="${m.longToi}"/>
+    <path d="M ${g * 40} -4 Q ${g * 44} 6 ${g * 42} 14 M ${g * 35} -8 Q ${g * 38} 4 ${g * 37} 12" stroke="${chinhSang(m.longToi, -0.18)}" stroke-width="1.500" fill="none" stroke-linecap="round"/></g>`;
+    if (nv.ears === 'pointed') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 37} -12 L ${g * 33} -54 L ${g * 6} -31 Z" fill="${m.long}" stroke="${m.long}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 31.500} -20 L ${g * 30} -44 L ${g * 14} -30 Z" fill="${m.longSang}"/></g>`;
+    return `
+  <g id="${p}-tai${b}"><path d="M ${g * 20} -31 Q ${g * 50} -36 ${g * 50} 0 Q ${g * 47} 15 ${g * 36} 8 Q ${g * 30} -10 ${g * 15} -24 Z" fill="${m.longToi}"/></g>`;
+  };
+  const ruff = nv.ruff ? `
+  <path d="${tufts(0, 6, 40 + 5 * Math.min(1.6, fl), 37 + 5 * Math.min(1.6, fl), -0.5 * Math.PI, 1.5 * Math.PI, 16, 0.12)} Z" fill="${m.long}"/>
+  <path d="${tufts(0, 28, 26, 15, 0.05 * Math.PI, 0.95 * Math.PI, 6, 0.16)} Z" fill="${m.bom || m.longSang}"/>` : '';
+  const topknot = curly ? curls([[-20, -30, 11], [20, -30, 11], [-10, -38, 13], [10, -38, 13], [0, -42, 13]], m.long) : '';
+  const blaze = nv.blaze === false ? '' : `
+  <path d="M -8 -35 Q 0 -20 -3 -4 Q 0 0 3 -4 Q 0 -20 8 -35 Q 0 -37.500 -8 -35 Z" fill="${m.longSang}"/>`;
+  const muzzle = short ? `<ellipse cx="0" cy="13" rx="18" ry="13.500" fill="${m.longSang}"/>` : `<ellipse cx="0" cy="15" rx="23" ry="17.500" fill="${m.longSang}"/>`;
+  const ex = big ? 17 : 16, ey = big ? -5 : -4, erx = big ? 7.8 : 6.4, ery = big ? 8.8 : 7.6;
+  const nose = short ? `<path d="M -5 3.500 Q 0 1.200 5 3.500 Q 4.200 8.800 0 10 Q -4.200 8.800 -5 3.500 Z" fill="${m.mui}"/>
+  <ellipse cx="-1.400" cy="4.400" rx="1.800" ry="0.900" fill="#fff" opacity=".45"/>` : `<path d="M -6.500 4 Q 0 1.200 6.500 4 Q 5.500 10.500 0 12 Q -5.500 10.500 -6.500 4 Z" fill="${m.mui}"/>
+  <ellipse cx="-1.800" cy="5.200" rx="2.200" ry="1.100" fill="#fff" opacity=".45"/>`;
+  const earsFirst = nv.ears !== 'small';
+  return `
+  ${earsFirst ? ['L', 'R'].map(ear).join('') + ruff : ruff + ['L', 'R'].map(ear).join('')}
+  <ellipse rx="40" ry="36" fill="${m.long}"/>${topknot}${blaze}
+  ${muzzle}
+  ${nv.blaze === false ? '' : `<ellipse cx="-15.500" cy="-18" rx="4.600" ry="3" fill="${m.longSang}"/><ellipse cx="15.500" cy="-18" rx="4.600" ry="3" fill="${m.longSang}"/>`}
+  <ellipse cx="-25" cy="11" rx="6" ry="3.600" fill="${m.ma}" opacity=".5"/><ellipse cx="25" cy="11" rx="6" ry="3.600" fill="${m.ma}" opacity=".5"/>
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
+  <g id="${p}-mat${b}" transform="translate(${g * ex} ${ey})">
+    <ellipse rx="${erx}" ry="${ery}" fill="${m.mat}"/>
+    <g id="${p}-nguoi${b}"><circle cx="-2" cy="-2.800" r="${big ? 2.8 : 2.3}" fill="#fff"/><circle cx="2.200" cy="2.600" r="1.100" fill="#fff" opacity=".8"/>${lanhMat(p, b, erx, ery)}</g>
+  </g>${nhanMat(p, b, g * ex, ey)}`; }).join('')}
+  <g id="${p}-mom">
+    <path id="${p}-jaw" fill="${m.longSang}"/>
+    <path id="${p}-ham" fill="${m.mieng}"/>
+    <path id="${p}-luoi" fill="${m.luoi}"/>
+    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
+    <path id="${p}-moi" stroke="${m.mui}" stroke-width="1.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  ${nose}`;
+}
+return { DOG_EARS53, hasDog53, dauCho53 };
+})();
 __m['runtime/pet/breeds52b.js'] = (function () {
 const { chinhSang, lanhMat, nhanMat, clamp, pha, BUILDS, mix } = __m['runtime/pet/shared.js'];
+const { DOG_EARS53 } = __m['runtime/pet/dogs53.js'];
 const EARS52B = ['fold', 'curl', 'tuft'];
 const PATTERNS52B = ['mackerel', 'classic', 'spotted', 'ticked', 'solid'];
 const ROUND_VAN52B = { mid: 4, squeeze: 0.62 };     // dáng tròn: vằn thân dồn quanh x = mid, nén theo squeeze (dải sườn còn thấy)
@@ -11099,8 +11191,9 @@ function hasBreed52b(nv) {
 }
 function checkBreed52b(nv, where) {
   const bad = [];
-  if (nv.ears !== undefined && nv.ears !== 'pointed' && !EARS52B.includes(nv.ears)) bad.push(`ears: ${JSON.stringify(nv.ears)} (fold, curl, tuft${nv.loai === 'dog' ? ', pointed' : ''})`);
-  if (nv.coat !== undefined && nv.coat !== 'long' && nv.coat !== 'short') bad.push(`coat: ${JSON.stringify(nv.coat)} (long, short)`);
+  const ears = nv.loai === 'dog' ? ['pointed', ...DOG_EARS53] : EARS52B, coats = nv.loai === 'dog' ? ['long', 'short', 'curly'] : ['long', 'short'];      // đợt 53: tai, lông của chó
+  if (nv.ears !== undefined && !ears.includes(nv.ears)) bad.push(`ears: ${JSON.stringify(nv.ears)} (${ears.join(', ')})`);
+  if (nv.coat !== undefined && !coats.includes(nv.coat)) bad.push(`coat: ${JSON.stringify(nv.coat)} (${coats.join(', ')})`);
   if (nv.face !== undefined && nv.face !== 'flat') bad.push(`face: ${JSON.stringify(nv.face)} (flat)`);
   if (nv.pattern !== undefined && !PATTERNS52B.includes(nv.pattern)) bad.push(`pattern: ${JSON.stringify(nv.pattern)} (${PATTERNS52B.join(', ')})`);
   if (nv.points && !nv.mau.diem) bad.push('points: true needs a "diem" (point) colour');
@@ -11185,7 +11278,8 @@ function breedParts52b(p, m, nv) {
     if (pt) { parts.tail = m.diem; parts.tailTip = chinhSang(m.diem, -0.15); }
     else if (nv.pattern === 'solid') parts.tailTip = m.long;
     if (pt && !nv.mitts) parts.paw = m.diem;
-    if (nv.coat === 'long') {
+    if (nv.loai === 'dog') parts.tailTip = m.long;      // đợt 53: chó theo giống — đuôi một màu
+    if (nv.coat === 'long' || nv.coat === 'curly') {
       parts.tailUnder = `<path id="${p}-tailFluff52b" stroke="${parts.tail}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
       parts.bodyUnder = `<path id="${p}-fringe52b" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round"/>`;
     }
@@ -11198,7 +11292,7 @@ function breedParts52b(p, m, nv) {
   const dark = m.dom, s = (x, y, l) => `<path d="M ${X(x)} ${f2(y)} q 3.500 ${f2(l * 0.5)} 0.500 ${f2(l)}" stroke="${dark}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
   const fillIn = chinhSang(m.long, -0.14);
   const rosette = (x, y, rx, ry, w = 2.2) => `<ellipse cx="${x}" cy="${f2(y)}" rx="${rx}" ry="${ry}" fill="${fillIn}" stroke="${dark}" stroke-width="${w}" stroke-dasharray="${f2(rx * 1.15)} ${f2(rx * 0.5)}"/>`;
-  const kind = !on ? (m.dom !== m.long ? 'default' : 'solid') : nv.pattern === 'solid' || pt ? 'solid' : nv.pattern || 'default';
+  const kind = !on ? (m.dom !== m.long ? 'default' : 'solid') : nv.pattern === 'solid' || pt || (nv.loai !== 'cat' && !nv.pattern) ? 'solid' : nv.pattern || 'default';      // đợt 53: chó không vằn
   if (kind === 'solid') parts.van = '';
   else if (kind === 'mackerel') parts.van = [-24, -13, -2, 9, 20].map((x) => s(x, -d + 1, d * 0.62)).join('');
   else if (kind === 'classic') parts.van = `<path d="M ${X(-26)} ${f2(-d * 0.9)} Q ${X(-2)} ${f2(-d * 1.04)} ${X(22)} ${f2(-d * 0.9)}" stroke="${dark}" stroke-width="3.600" fill="none" stroke-linecap="round"/>
@@ -11247,7 +11341,8 @@ const __default = (RigThu) => mix(RigThu, class {
     }
     if (b.fringe) {
       const rx = +e.thanE.getAttribute('rx'), ry = +e.thanE.getAttribute('ry'), k = 0.17 * fl * (1 - 0.6 * clamp(s.nam || 0, 0, 1));
-      b.fringe.setAttribute('d', 'M 0 0 L ' + tuftPath(zigzag(0, 0, rx, ry, 0.12 * Math.PI, 1.28 * Math.PI, 11, k * 0.5, 0.96)) + ' Z');
+      b.fringe.setAttribute('d', nv.coat === 'curly' ? 'M ' + tuftPath(zigzag(0, 0, rx, ry, 0, 2 * Math.PI, 16, k * 0.45, 1)) + ' Z'
+        : 'M 0 0 L ' + tuftPath(zigzag(0, 0, rx, ry, 0.12 * Math.PI, 1.28 * Math.PI, 11, k * 0.5, 0.96)) + ' Z');
       b.fringe.setAttribute('transform', e.thanE.getAttribute('transform'));
     }
     if (b.bib) {
@@ -11297,6 +11392,7 @@ const leash = __m['runtime/pet/leash.js'].default;
 const exam = __m['runtime/pet/exam.js'].default;
 const breeds52b = __m['runtime/pet/breeds52b.js'].default;
 const { breedParts52b, dauMeo52b, checkBreed52b } = __m['runtime/pet/breeds52b.js'];
+const { hasDog53, dauCho53 } = __m['runtime/pet/dogs53.js'];
 class RigThu {
   static KHUNG = KHUNG;
   static NGHI = NGHI;
@@ -11448,7 +11544,7 @@ class RigThu {
       <g id="${p}-cone" style="display:none"><ellipse rx="70" ry="63" fill="#e6f3fa" fill-opacity=".78" stroke="#8fb8cf" stroke-width="3"/>
         <ellipse rx="50" ry="45" fill="none" stroke="#8fb8cf" stroke-width="1.6" opacity=".55"/>
         <path d="M -70 0 Q -66 -30 -40 -50 M 66 22 Q 58 44 36 56" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>
-      ${(B.on && nv.loai === 'cat' ? dauMeo52b : nv.veDau)(p, m, nv)}
+      ${(B.on && nv.loai === 'cat' ? dauMeo52b : hasDog53(nv) ? dauCho53 : nv.veDau)(p, m, nv)}
       <g id="${p}-ballM" style="display:none" transform="translate(0 ${(nv.mom.y + 7).toFixed(1)})"><circle r="10" fill="#d6e84a" stroke="#7d8a1c" stroke-width="1.4"/>
         <path d="M -9 -3 Q 0 4 9 -3 M -9 4 Q 0 -3 9 4" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".9"/></g>
       ${carrotSVG(p)}
@@ -16319,6 +16415,9 @@ Object.assign(BUILT_IN_NAMES, {       // đợt 52 B — 11 giống mèo
   tuxedo: 'Cat (tuxedo)', american_shorthair: 'Cat (American Shorthair)', russian_blue: 'Cat (Russian Blue)', norwegian_forest: 'Cat (Norwegian Forest)',
   siamese: 'Cat (Siamese)', persian: 'Cat (Persian)', maine_coon: 'Cat (Maine Coon)', ragdoll: 'Cat (Ragdoll)', bengal: 'Cat (Bengal)',
   scottish_fold: 'Cat (Scottish Fold)', american_curl: 'Cat (American Curl)',
+});
+Object.assign(BUILT_IN_NAMES, {       // đợt 53 — 4 giống chó
+  poodle_brown: 'Dog (brown poodle)', pomeranian: 'Dog (Pomeranian)', chihuahua: 'Dog (Chihuahua)', golden: 'Dog (Golden Retriever)',
 });
 const displayName = (id, definition) => BUILT_IN_NAMES[id] || definition.ten || id;
 function list() {

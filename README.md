@@ -8,7 +8,7 @@ An agent skill for **building custom 2D characters** and **reusing them in
 Characters are 100% SVG, animated with GSAP. A character is a small JavaScript definition
 on top of a shared skeleton, so every new character can already wave, talk, point, sit,
 react, walk in, walk out and a dozen other things. Dogs and cats come with their own
-actions (wag, bark, beg; meow, stretch, hiss…), twenty-three breeds across dogs, cats and a rabbit, and adjustable body shape.
+actions (wag, bark, beg; meow, stretch, hiss…), twenty-seven breeds across dogs, cats and a rabbit, and adjustable body shape.
 
 What a definition can say, beyond face, hair and colours:
 
@@ -23,10 +23,10 @@ What a definition can say, beyond face, hair and colours:
 
 And what a scene can do with them:
 
-- **Pets** — dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`,
+- **Pets** — dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`, `poodle_brown`, `pomeranian`, `chihuahua`, `golden`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`,
   `calico`, `tuxedo`, `american_shorthair`, `russian_blue`, `norwegian_forest`, `siamese`, `persian`, `maine_coon`, `ragdoll`,
   `bengal`, `scottish_fold`, `american_curl`; a `rabbit`. Breed looks (folded / curled / tufted ears, long coat, flat face,
-  colourpoints, tabby patterns, tuxedo white) are data in the species table, and any pet can take `build: 'round'` — a chibi
+  colourpoints, tabby patterns, tuxedo white; for dogs big / small / curly-puff / feathered ears, a ruff, a curly coat, a short muzzle) are data in the species table, and any pet can take `build: 'round'` — a chibi
   build with a bigger head, a round body and short legs (`references/slots.md`).
 - **Hold a stance** — `sitDown`, `standUp`, `face(otherCharacter)`: a character speaks,
   nods and waves while seated or turned toward someone. Pets do the same.
@@ -50,7 +50,7 @@ And what a scene can do with them:
   the core action lists. The actions live in one file per group — `runtime/person/` (`basic`, `gestures`, `counter`,
   `presenter`, `motion`, `care`, `treatment`, `look-carry`, `pairs`, `floor`, `stance`, `speech`, `cage`, `grooming`, `exam`,
   `leash`, `shop`, `feeding`, `phone`, `cuddle52` — the compact hold of a pet in the arms) and `runtime/pet/` (`poses`, `play`, `basic`, `species`, `tricks`, `mood`, `grooming`,
-  `leash`, `exam`, `cuddle52`, `breeds52b` — breed features and the round build) — each one `export default (Rig) => mix(Rig, class { … }, { lists, keep })`, installed onto the rig
+  `leash`, `exam`, `cuddle52`, `breeds52b` — breed features and the round build; `dogs53.js` draws the dog heads by breed) — each one `export default (Rig) => mix(Rig, class { … }, { lists, keep })`, installed onto the rig
   class by the install loop at the end of the rig file; module-level constants and helpers are in `person/shared.js` /
   `pet/shared.js`, and `mix` itself in `runtime/mix.js`.
   A new action goes in the group file it belongs to (or a new group file added at the END of the install loop). The

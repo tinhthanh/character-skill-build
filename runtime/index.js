@@ -324,6 +324,9 @@ Object.assign(BUILT_IN_NAMES, {       // đợt 52 B — 11 giống mèo
   siamese: 'Cat (Siamese)', persian: 'Cat (Persian)', maine_coon: 'Cat (Maine Coon)', ragdoll: 'Cat (Ragdoll)', bengal: 'Cat (Bengal)',
   scottish_fold: 'Cat (Scottish Fold)', american_curl: 'Cat (American Curl)',
 });
+Object.assign(BUILT_IN_NAMES, {       // đợt 53 — 4 giống chó
+  poodle_brown: 'Dog (brown poodle)', pomeranian: 'Dog (Pomeranian)', chihuahua: 'Dog (Chihuahua)', golden: 'Dog (Golden Retriever)',
+});
 const displayName = (id, definition) => BUILT_IN_NAMES[id] || definition.ten || id;
 
 /** Liệt kê nhân vật đang có và động tác của từng loại. */
