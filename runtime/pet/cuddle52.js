@@ -24,7 +24,7 @@ export default (RigThu) => mix(RigThu, class {
   // (người bế đặt cả đỉnh tai dưới cằm mình, không chỉ đỉnh đầu).
   // CHÓ TO không bế ôm như mèo (đợt 52 A): `carry` từ chối, gợi ý quỳ xuống vuốt ve. Hai giống to có sẵn, cộng mọi con có cỡ thân
   // (dài thân + bề dày + chiều cao chân, sau các núm hình dáng) lớn hơn `CUDDLE_BULK52` × cỡ của chó cún vàng.
-  static TOO_BIG52 = ['husky', 'black_dog'];
+  static TOO_BIG52 = ['husky', 'black_dog', 'golden'];      // đợt 53: + golden
   static CUDDLE_BULK52 = 1.3;
 
   // Khoá nào lấy TUYỆT ĐỐI (thay cho trạng thái của nó — dáng nằm `LIE` ghi chính các khoá này) và khoá nào CỘNG thêm (vùng vẫy

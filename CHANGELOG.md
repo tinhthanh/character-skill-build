@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**Four dog breeds common in Vietnam** (wave 53).
+
+- **New species** (`loai: 'dog'`, every dog action):
+  - `poodle_brown`: brown toy poodle with a curly coat all round, a curly topknot and puff ears;
+  - `pomeranian` ("phốc sóc"): a round ruff, small ears, a short muzzle and a plume tail;
+  - `chihuahua`: big upright ears, big eyes and a short muzzle;
+  - `golden`: Golden Retriever with a long coat and feathered ears.
+- **Dog head by breed** (`runtime/pet/dogs53.js`), set as data on the species:
+  - `ears`: `big`, `small`, `puff` or `feathered`;
+  - `ruff`, `coat: 'curly'`, `muzzle: 'short'`, `eyes: 'big'`, `blaze: false`.
+  - The curly and long coat of the body use the wave 52 B body pieces.
+  - A dog with none of these keeps the plain dog head: every earlier species and action is unchanged (golden markup compared).
+- **The round build** works on all four.
+- **Carrying**: the Golden is a big dog, so `carry` and the scene tool refuse it like a husky.
+- **Script words**: "poodle nâu", "phốc sóc" / "phốc", "chihuahua", "golden".
+- **Checks**: CI `tools/ci/w53.py` covers the scene and acting check, the breed features, the script words and the Golden refusal. A wrong dog ear or coat is refused.
+
 **Pets held in the arms, cat breeds, and a round pet build** (wave 52).
 
 - **Compact "cuddle" hold** (52 A). Every action that holds a pet in the arms uses it: `carry`, `weigh`, `offerCheek`,

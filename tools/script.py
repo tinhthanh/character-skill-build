@@ -106,6 +106,10 @@ PET_SPECIES = PET_SPECIES + ('tuxedo', 'american_shorthair', 'russian_blue', 'no
 PET_WORDS_52B = {'mèo bò': 'tuxedo', 'đen trắng': 'tuxedo', 'mỹ lông ngắn': 'american_shorthair', 'xanh nga': 'russian_blue', 'nga mắt xanh': 'russian_blue',
                  'nga': 'russian_blue', 'rừng na uy': 'norwegian_forest', 'na uy': 'norwegian_forest', 'xiêm': 'siamese', 'ba tư': 'persian',
                  'maine coon': 'maine_coon', 'mèo báo': 'bengal', 'tai cụp': 'scottish_fold', 'tai xoăn': 'american_curl'}
+# ĐỢT 53 — 4 giống chó: "chó Bông (phốc sóc)", "chó (poodle nâu, dáng tròn)".
+PET_SPECIES = PET_SPECIES + ('poodle_brown', 'pomeranian', 'chihuahua', 'golden')
+PET_WORDS_52B.update({'poodle nâu': 'poodle_brown', 'phốc sóc': 'pomeranian', 'phốc': 'pomeranian', 'pom': 'pomeranian', 'chihuahua': 'chihuahua',
+                      'chi hua hua': 'chihuahua', 'golden': 'golden', 'golden retriever': 'golden'})
 BUILD_WORDS_52B = {'dáng tròn': 'round', 'tròn': 'round', 'chibi': 'round', 'dáng thường': 'normal'}
 PRESETS = {'phòng khám': 'exam', 'khám': 'exam', 'lễ tân': 'reception', 'quầy lễ tân': 'reception', 'nhà thuốc': 'pharmacy', 'quầy thuốc': 'pharmacy',
            'công viên': 'park', 'đường phố': 'street', 'phố': 'street', 'phòng khách': 'living-room', 'nhà': 'living-room'}

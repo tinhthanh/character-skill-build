@@ -346,6 +346,32 @@ LOAI.american_curl = {
   mau: { ...MEO.mau, long: '#f8f6f1', longToi: '#dcd7ce', dom: '#f8f6f1', longSang: '#ffffff', taiTrong: '#f2aab6', mat: '#cdb53b', vongCo: '#2f9e8f' },
 };
 
+/* ───────────────────────────────────────────────────────── ĐỢT 53 — 4 GIỐNG CHÓ hay gặp ở Việt Nam
+ * Đầu theo giống vẽ ở runtime/pet/dogs53.js (`ears` big / small / puff / feathered, `ruff`, `muzzle: 'short'`, `eyes: 'big'`,
+ * `blaze: false`); thân lông dài / xoăn (`coat: 'long' | 'curly'`, `fluff`) dùng bộ vẽ thân của đợt 52 B. Cỡ trong cảnh là `height` của
+ * nhân vật; Golden là chó TO (bế ôm bị từ chối như husky — runtime/pet/cuddle52.js `TOO_BIG52`). */
+const CHO = LOAI.dog;
+LOAI.poodle_brown = {
+  ...CHO, ten: 'Chó — poodle nâu', ears: 'puff', coat: 'curly', blaze: false, fluff: 1.1,
+  shape: { headSize: 1.04, legLength: 1.04, bodyLength: 0.92, bodyThickness: 0.96 }, duoi: { ...CHO.duoi, dai: 30, rong: 15, cong: 0.5, goc: 72 },
+  mau: { ...CHO.mau, long: '#9a5f3b', longToi: '#7c4a2b', longSang: '#b97a50', mui: '#3a2420', ma: '#d98c86', vongCo: '#d6453d' },
+};
+LOAI.pomeranian = {
+  ...CHO, ten: 'Chó — phốc sóc', ears: 'small', coat: 'long', ruff: true, fluff: 1.4, muzzle: 'short', blaze: false, mom: { y: 12.5, co: 0.8 },
+  shape: { headSize: 1.02, legLength: 0.72, bodyLength: 0.82, bodyThickness: 1.06 }, duoi: { ...CHO.duoi, dai: 36, rong: 16, cong: 1.7, goc: 80 },
+  mau: { ...CHO.mau, long: '#ec9a43', longToi: '#c97a2a', longSang: '#fbe0b8', bom: '#fde9c9', vongCo: '#2f6fd0' },
+};
+LOAI.chihuahua = {
+  ...CHO, ten: 'Chó — Chihuahua', ears: 'big', muzzle: 'short', eyes: 'big', taiTam: [24, -26], taiGoc: 12, mom: { y: 12.5, co: 0.8 },
+  shape: { headSize: 1.12, legLength: 0.9, bodyLength: 0.86, bodyThickness: 0.8 }, duoi: { ...CHO.duoi, dai: 40, rong: 9, cong: 1.0 },
+  mau: { ...CHO.mau, long: '#d9a066', longToi: '#b37c45', longSang: '#f8e7cc', taiTrong: '#f0b3a8', mat: '#2a1a10', vongCo: '#d6453d' },
+};
+LOAI.golden = {
+  ...CHO, ten: 'Chó — Golden', ears: 'feathered', coat: 'long', fluff: 1.05,
+  shape: { headSize: 1.02, legLength: 1.1, bodyLength: 1.12, bodyThickness: 1.12 }, duoi: { ...CHO.duoi, dai: 54, rong: 14, cong: 0.45 },
+  mau: { ...CHO.mau, long: '#e0a453', longToi: '#bd8236', longSang: '#f6dcae', vongCo: '#2f9e8f' },
+};
+
 /* ───────────────────────────────────────────────────────── HÌNH DÁNG chỉnh được
  * Bảy núm, đều là hệ số so với hình thể gốc của giống (1 = như gốc), riêng `tailCurl` là
  * lượng CỘNG vào độ cuộn đuôi. Khoảng hợp lệ để `setShape` kẹp lại.

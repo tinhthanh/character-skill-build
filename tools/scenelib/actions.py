@@ -219,4 +219,4 @@ GROOM_TAIL_50C = {'blowDry': 0.2, 'trimFur': 0.2}
 # ĐỢT 52 A — BẾ ÔM GỌN: các bước bế con vật lên tay (và động tác dựng trên `carry`); chó TO thì runtime từ chối (`RigThu.TOO_BIG52`) —
 # tools/scene.py báo ngay lúc dựng, cùng một lời khuyên (quỳ xuống vuốt ve).
 CARRY_STEPS52 = ('carry', 'weigh', 'putInCage', 'takeOutOfCage', 'putInCarrier')
-BIG_PETS52 = ('husky', 'black_dog')
+BIG_PETS52 = ('husky', 'black_dog', 'golden')           # đợt 53: + golden

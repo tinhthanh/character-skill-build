@@ -6,6 +6,7 @@
 // Hình vẽ theo phong cách của bộ: màu phẳng, viền nâu của bộ lọc viền nhóm (`vien`), một tông bóng.
 
 import { chinhSang, lanhMat, nhanMat, clamp, pha, BUILDS, mix } from './shared.js';
+import { DOG_EARS53 } from './dogs53.js';
 
 const EARS52B = ['fold', 'curl', 'tuft'];
 const PATTERNS52B = ['mackerel', 'classic', 'spotted', 'ticked', 'solid'];
@@ -19,8 +20,9 @@ export function hasBreed52b(nv) {
 /** Kiểm các khoá đặc điểm của một giống — sai thì báo rõ (lúc dựng rig). */
 export function checkBreed52b(nv, where) {
   const bad = [];
-  if (nv.ears !== undefined && nv.ears !== 'pointed' && !EARS52B.includes(nv.ears)) bad.push(`ears: ${JSON.stringify(nv.ears)} (fold, curl, tuft${nv.loai === 'dog' ? ', pointed' : ''})`);
-  if (nv.coat !== undefined && nv.coat !== 'long' && nv.coat !== 'short') bad.push(`coat: ${JSON.stringify(nv.coat)} (long, short)`);
+  const ears = nv.loai === 'dog' ? ['pointed', ...DOG_EARS53] : EARS52B, coats = nv.loai === 'dog' ? ['long', 'short', 'curly'] : ['long', 'short'];      // đợt 53: tai, lông của chó
+  if (nv.ears !== undefined && !ears.includes(nv.ears)) bad.push(`ears: ${JSON.stringify(nv.ears)} (${ears.join(', ')})`);
+  if (nv.coat !== undefined && !coats.includes(nv.coat)) bad.push(`coat: ${JSON.stringify(nv.coat)} (${coats.join(', ')})`);
   if (nv.face !== undefined && nv.face !== 'flat') bad.push(`face: ${JSON.stringify(nv.face)} (flat)`);
   if (nv.pattern !== undefined && !PATTERNS52B.includes(nv.pattern)) bad.push(`pattern: ${JSON.stringify(nv.pattern)} (${PATTERNS52B.join(', ')})`);
   if (nv.points && !nv.mau.diem) bad.push('points: true needs a "diem" (point) colour');
@@ -122,7 +124,8 @@ export function breedParts52b(p, m, nv) {
     if (pt) { parts.tail = m.diem; parts.tailTip = chinhSang(m.diem, -0.15); }
     else if (nv.pattern === 'solid') parts.tailTip = m.long;
     if (pt && !nv.mitts) parts.paw = m.diem;
-    if (nv.coat === 'long') {
+    if (nv.loai === 'dog') parts.tailTip = m.long;      // đợt 53: chó theo giống — đuôi một màu
+    if (nv.coat === 'long' || nv.coat === 'curly') {
       parts.tailUnder = `<path id="${p}-tailFluff52b" stroke="${parts.tail}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
       parts.bodyUnder = `<path id="${p}-fringe52b" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round"/>`;
     }
@@ -138,7 +141,7 @@ export function breedParts52b(p, m, nv) {
   const dark = m.dom, s = (x, y, l) => `<path d="M ${X(x)} ${f2(y)} q 3.500 ${f2(l * 0.5)} 0.500 ${f2(l)}" stroke="${dark}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
   const fillIn = chinhSang(m.long, -0.14);
   const rosette = (x, y, rx, ry, w = 2.2) => `<ellipse cx="${x}" cy="${f2(y)}" rx="${rx}" ry="${ry}" fill="${fillIn}" stroke="${dark}" stroke-width="${w}" stroke-dasharray="${f2(rx * 1.15)} ${f2(rx * 0.5)}"/>`;
-  const kind = !on ? (m.dom !== m.long ? 'default' : 'solid') : nv.pattern === 'solid' || pt ? 'solid' : nv.pattern || 'default';
+  const kind = !on ? (m.dom !== m.long ? 'default' : 'solid') : nv.pattern === 'solid' || pt || (nv.loai !== 'cat' && !nv.pattern) ? 'solid' : nv.pattern || 'default';      // đợt 53: chó không vằn
   if (kind === 'solid') parts.van = '';
   else if (kind === 'mackerel') parts.van = [-24, -13, -2, 9, 20].map((x) => s(x, -d + 1, d * 0.62)).join('');
   else if (kind === 'classic') parts.van = `<path d="M ${X(-26)} ${f2(-d * 0.9)} Q ${X(-2)} ${f2(-d * 1.04)} ${X(22)} ${f2(-d * 0.9)}" stroke="${dark}" stroke-width="3.600" fill="none" stroke-linecap="round"/>
@@ -202,7 +205,9 @@ export default (RigThu) => mix(RigThu, class {
     if (b.fringe) {
       // Viền lông xù: răng cưa quanh nửa dưới thân và vòng ra sau mông; nằm thì bớt xù (lông ép xuống sàn).
       const rx = +e.thanE.getAttribute('rx'), ry = +e.thanE.getAttribute('ry'), k = 0.17 * fl * (1 - 0.6 * clamp(s.nam || 0, 0, 1));
-      b.fringe.setAttribute('d', 'M 0 0 L ' + tuftPath(zigzag(0, 0, rx, ry, 0.12 * Math.PI, 1.28 * Math.PI, 11, k * 0.5, 0.96)) + ' Z');
+      // Đợt 53: lông XOĂN (poodle) — túm tròn đều quanh cả thân, không chỉ nửa dưới.
+      b.fringe.setAttribute('d', nv.coat === 'curly' ? 'M ' + tuftPath(zigzag(0, 0, rx, ry, 0, 2 * Math.PI, 16, k * 0.45, 1)) + ' Z'
+        : 'M 0 0 L ' + tuftPath(zigzag(0, 0, rx, ry, 0.12 * Math.PI, 1.28 * Math.PI, 11, k * 0.5, 0.96)) + ' Z');
       b.fringe.setAttribute('transform', e.thanE.getAttribute('transform'));
     }
     if (b.bib) {
