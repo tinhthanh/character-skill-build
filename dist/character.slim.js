@@ -10925,6 +10925,7 @@ __m['runtime/pet/breeds52b.js'] = (function () {
 const { chinhSang, lanhMat, nhanMat, clamp, pha, BUILDS, mix } = __m['runtime/pet/shared.js'];
 const EARS52B = ['fold', 'curl', 'tuft'];
 const PATTERNS52B = ['mackerel', 'classic', 'spotted', 'ticked', 'solid'];
+const ROUND_VAN52B = { mid: 4, squeeze: 0.62 };     // dáng tròn: vằn thân dồn quanh x = mid, nén theo squeeze (dải sườn còn thấy)
 function hasBreed52b(nv) {
   return !!(EARS52B.includes(nv.ears) || nv.coat || nv.face || nv.pattern || nv.points || nv.mitts || nv.bicolor || nv.blaze || nv.tailRings);
 }
@@ -11009,33 +11010,49 @@ function dauMeo52b(p, m, nv) {
         stroke="${pt && !blaze ? '#f4ece0' : '#ffffff'}" stroke-width="0.900" stroke-linecap="round" opacity=".85"/>`;
 }
 function breedParts52b(p, m, nv) {
-  const on = hasBreed52b(nv), d = nv.dayThan, pt = !!nv.points;
-  const parts = { on, tail: m.long, tailTip: nv.loai === 'cat' ? m.dom : m.longSang, paw: m.longSang, tailUnder: '', tailOver: '', bodyUnder: '', bodyOver: '', van: null, sock: () => '' };
-  if (!on) return parts;
-  if (pt) { parts.tail = m.diem; parts.tailTip = chinhSang(m.diem, -0.15); }
-  else if (nv.pattern === 'solid') parts.tailTip = m.long;
-  if (pt && !nv.mitts) parts.paw = m.diem;
-  const long = nv.coat === 'long';
-  if (long) {
-    parts.tailUnder = `<path id="${p}-tailFluff52b" stroke="${parts.tail}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    parts.bodyUnder = `<path id="${p}-fringe52b" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round"/>`;
+  const on = hasBreed52b(nv), d = nv.dayThan, pt = !!nv.points, round = nv.build === 'round';
+  const parts = { on, round: false, tail: m.long, tailTip: nv.loai === 'cat' ? m.dom : m.longSang, paw: m.longSang, tailUnder: '', tailOver: '', bodyUnder: '', bodyOver: '', van: null, thigh: '', sock: () => '' };
+  if (!on && !(round && nv.loai === 'cat')) return parts;
+  if (on) {
+    if (pt) { parts.tail = m.diem; parts.tailTip = chinhSang(m.diem, -0.15); }
+    else if (nv.pattern === 'solid') parts.tailTip = m.long;
+    if (pt && !nv.mitts) parts.paw = m.diem;
+    if (nv.coat === 'long') {
+      parts.tailUnder = `<path id="${p}-tailFluff52b" stroke="${parts.tail}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      parts.bodyUnder = `<path id="${p}-fringe52b" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round"/>`;
+    }
+    if (nv.tailRings && !pt) parts.tailOver = `<path id="${p}-tailRing52b" stroke="${m.dom}" fill="none" stroke-linecap="butt"/>`;
+    if (nv.bicolor) parts.bodyOver = `<ellipse id="${p}-bib52b" fill="${m.longSang}"/>`;
+    const sockColour = nv.mitts || nv.bicolor ? m.longSang : pt ? m.diem : null;
+    if (sockColour) parts.sock = (k, c) => `<path id="${p}-${k}Sock52b" stroke="${sockColour}" stroke-width="${c.rong}" fill="none" stroke-linecap="round"/>`;
   }
-  if (nv.tailRings && !pt) parts.tailOver = `<path id="${p}-tailRing52b" stroke="${m.dom}" fill="none" stroke-linecap="butt"/>`;
-  if (nv.bicolor) parts.bodyOver = `<ellipse id="${p}-bib52b" fill="${m.longSang}"/>`;
-  const sockColour = nv.mitts || nv.bicolor ? m.longSang : pt ? m.diem : null;
-  if (sockColour) parts.sock = (k, c) => `<path id="${p}-${k}Sock52b" stroke="${sockColour}" stroke-width="${c.rong}" fill="none" stroke-linecap="round"/>`;
-  const dark = m.dom, s = (x, y, l) => `<path d="M ${x} ${f2(y)} q 3.500 ${f2(l * 0.5)} 0.500 ${f2(l)}" stroke="${dark}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
-  if (nv.pattern === 'solid' || pt) parts.van = '';
-  else if (nv.pattern === 'mackerel') parts.van = [-24, -13, -2, 9, 20].map((x) => s(x, -d + 1, d * 0.62)).join('');
-  else if (nv.pattern === 'classic') parts.van = `<path d="M -26 ${f2(-d * 0.9)} Q -2 ${f2(-d * 1.04)} 22 ${f2(-d * 0.9)}" stroke="${dark}" stroke-width="3.600" fill="none" stroke-linecap="round"/>
-        <ellipse cx="-7" cy="${f2(d * 0.02)}" rx="11" ry="${f2(d * 0.34)}" fill="none" stroke="${dark}" stroke-width="3.400"/><ellipse cx="-7" cy="${f2(d * 0.02)}" rx="3.800" ry="${f2(d * 0.12)}" fill="${dark}"/>
+  const X = round ? (x) => f2(ROUND_VAN52B.mid + x * ROUND_VAN52B.squeeze) : (x) => x;
+  const dark = m.dom, s = (x, y, l) => `<path d="M ${X(x)} ${f2(y)} q 3.500 ${f2(l * 0.5)} 0.500 ${f2(l)}" stroke="${dark}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
+  const fillIn = chinhSang(m.long, -0.14);
+  const rosette = (x, y, rx, ry, w = 2.2) => `<ellipse cx="${x}" cy="${f2(y)}" rx="${rx}" ry="${ry}" fill="${fillIn}" stroke="${dark}" stroke-width="${w}" stroke-dasharray="${f2(rx * 1.15)} ${f2(rx * 0.5)}"/>`;
+  const kind = !on ? (m.dom !== m.long ? 'default' : 'solid') : nv.pattern === 'solid' || pt ? 'solid' : nv.pattern || 'default';
+  if (kind === 'solid') parts.van = '';
+  else if (kind === 'mackerel') parts.van = [-24, -13, -2, 9, 20].map((x) => s(x, -d + 1, d * 0.62)).join('');
+  else if (kind === 'classic') parts.van = `<path d="M ${X(-26)} ${f2(-d * 0.9)} Q ${X(-2)} ${f2(-d * 1.04)} ${X(22)} ${f2(-d * 0.9)}" stroke="${dark}" stroke-width="3.600" fill="none" stroke-linecap="round"/>
+        <ellipse cx="${X(-7)}" cy="${f2(d * 0.02)}" rx="${round ? 8 : 11}" ry="${f2(d * 0.34)}" fill="none" stroke="${dark}" stroke-width="3.400"/><ellipse cx="${X(-7)}" cy="${f2(d * 0.02)}" rx="3.800" ry="${f2(d * 0.12)}" fill="${dark}"/>
         ${s(13, -d * 0.86, d * 0.55)}${s(20, -d * 0.82, d * 0.45)}`;
-  else if (nv.pattern === 'spotted') {
-    const fillIn = chinhSang(m.long, -0.14);
-    parts.van = [[-22, -0.5], [-9, -0.62], [5, -0.5], [17, -0.6], [-16, 0.02], [-1, -0.04], [12, 0.02], [-6, 0.42], [8, 0.42]].map(([x, y], i) =>
-      `<ellipse cx="${x}" cy="${f2(d * y)}" rx="${i > 6 ? 3 : 4.400}" ry="${i > 6 ? 2.2 : 3.300}" fill="${fillIn}" stroke="${dark}" stroke-width="2.200" stroke-dasharray="5 2.400"/>`).join('');
-  } else if (nv.pattern === 'ticked') parts.van = `<ellipse cx="-1" cy="${f2(-d * 0.62)}" rx="26" ry="${f2(d * 0.3)}" fill="${chinhSang(m.long, -0.12)}"/>
-        ${[-18, -9, 0, 9, 16].map((x, i) => `<path d="M ${x} ${f2(-d * (0.4 - (i % 2) * 0.1))} l 1.400 3" stroke="${chinhSang(m.long, -0.3)}" stroke-width="1.400" stroke-linecap="round"/>`).join('')}`;
+  else if (kind === 'spotted') parts.van = (round
+    ? [[-16, -0.52], [0, -0.6], [15, -0.5], [-9, 0], [7, -0.04], [-2, 0.42], [13, 0.4]]
+    : [[-22, -0.5], [-9, -0.62], [5, -0.5], [17, -0.6], [-16, 0.02], [-1, -0.04], [12, 0.02], [-6, 0.42], [8, 0.42]]).map(([x, y], i, all) =>
+      rosette(X(x), d * y, i >= all.length - 2 ? 3 : 4.4, i >= all.length - 2 ? 2.2 : 3.3)).join('');
+  else if (kind === 'ticked') parts.van = `<ellipse cx="${X(-1)}" cy="${f2(-d * 0.62)}" rx="${round ? 18 : 26}" ry="${f2(d * 0.3)}" fill="${chinhSang(m.long, -0.12)}"/>
+        ${[-18, -9, 0, 9, 16].map((x, i) => `<path d="M ${X(x)} ${f2(-d * (0.4 - (i % 2) * 0.1))} l 1.400 3" stroke="${chinhSang(m.long, -0.3)}" stroke-width="1.400" stroke-linecap="round"/>`).join('')}`;
+  else if (kind === 'default' && round) parts.van = (m.patch ? `<ellipse cx="${X(-14)}" cy="${(-d * 0.35).toFixed(1)}" rx="12" ry="${(d * 0.55).toFixed(1)}" fill="${m.patch}"/><ellipse cx="${X(16)}" cy="${(-d * 0.5).toFixed(1)}" rx="8" ry="${(d * 0.4).toFixed(1)}" fill="${m.dom}"/>` : '')
+      + [-17, -2, 13].map((x) => `<path d="M ${X(x)} ${-d + 1} q 4 7 1 14" stroke="${m.dom}" stroke-width="3.400" fill="none" stroke-linecap="round"/>`).join('');
+  if (round && kind !== 'solid' && kind !== 'ticked') {
+    const r = nv.chanS.dui, bar = (x) => `<path d="M ${f2(x * r)} ${f2(-r * 0.8)} q ${f2(r * 0.16)} ${f2(r * 0.25)} 0 ${f2(r * 0.5)}" stroke="${dark}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    const marks = kind === 'spotted' ? [[-0.42, -0.4], [0.2, -0.5], [-0.62, 0.12], [-0.1, 0.05], [0.5, -0.02], [-0.35, 0.55], [0.25, 0.5]].map(([x, y], i) => rosette(f2(x * r), y * r, i % 3 === 2 ? 4 : 5, i % 3 === 2 ? 3 : 3.8, 2.7)).join('')
+      : m.patch ? `<path d="M ${f2(-r * 0.75)} ${f2(-r * 0.2)} Q ${f2(-r * 0.6)} ${f2(-r * 0.8)} ${f2(r * 0.05)} ${f2(-r * 0.7)} Q ${f2(r * 0.4)} ${f2(-r * 0.3)} ${f2(-r * 0.1)} ${f2(r * 0.05)} Q ${f2(-r * 0.5)} ${f2(r * 0.2)} ${f2(-r * 0.75)} ${f2(-r * 0.2)} Z" fill="${dark}"/>`      // tam thể: một mảng màu, không sọc
+      : kind === 'classic' ? `<ellipse cx="${f2(r * 0.05)}" cy="${f2(r * 0.05)}" rx="${f2(r * 0.5)}" ry="${f2(r * 0.42)}" fill="none" stroke="${dark}" stroke-width="3.200"/><ellipse cx="${f2(r * 0.05)}" cy="${f2(r * 0.05)}" rx="${f2(r * 0.16)}" ry="${f2(r * 0.13)}" fill="${dark}"/>`
+      : [-0.42, 0, 0.42].map(bar).join('');
+    parts.thigh = `<g id="${p}-thigh52b">${marks}</g>`;
+  }
+  parts.round = round && !!(parts.thigh || parts.van);
   return parts;
 }
 const legPts = (el) => {
@@ -11070,6 +11087,7 @@ const __default = (RigThu) => mix(RigThu, class {
       b.bib.setAttribute('transform', `translate(${f2(S.x + 7)} ${f2(S.y + 5)})`);
       b.bib.setAttribute('rx', f2(r * 0.72)); b.bib.setAttribute('ry', f2(r * 0.86));
     }
+    if (b.thigh) b.thigh.setAttribute('transform', e.duiN.getAttribute('transform'));      // vằn đùi đi theo đùi gần
     if (b.socks) {
       const from = nv.mitts ? 0.72 : nv.bicolor ? 0.78 : 0.3;
       for (const [k, el] of b.socks) {
@@ -11086,9 +11104,9 @@ const __default = (RigThu) => mix(RigThu, class {
     return { x: R.x + Math.sign(dx || 1) * Math.sqrt(L * L - dy * dy), y: T.y };
   }
   _bind52b() {
-    if (!this._parts52b || !this._parts52b.on) { this._b52 = null; return; }
+    if (!this._parts52b || !(this._parts52b.on || this._parts52b.round)) { this._b52 = null; return; }
     const q = (n) => this.svg.querySelector('#' + this.id + '-' + n);
-    this._b52 = { tailFluff: q('tailFluff52b'), tailRing: q('tailRing52b'), fringe: q('fringe52b'), bib: q('bib52b'),
+    this._b52 = { tailFluff: q('tailFluff52b'), tailRing: q('tailRing52b'), fringe: q('fringe52b'), bib: q('bib52b'), thigh: q('thigh52b'),
       socks: ['tn', 'tx', 'sn', 'sx'].map((k) => [k, q(k + 'Sock52b')]).filter(([, el]) => el) };
     if (!this._b52.socks.length) this._b52.socks = null;
   }
@@ -11235,7 +11253,7 @@ class RigThu {
     <!-- ĐỢT 42 F: BỌT DẦU TẮM trên lưng (\`bathPet\` của người) — bọt trắng, không qua bộ lọc viền -->
     <g id="${p}-foam42f" style="display:none">${Array.from({ length: 18 }, () => `<circle fill="#ffffff" fill-opacity=".95" stroke="#a8cbe2" stroke-width="1.100"/>`).join('')}</g>
     <g id="${p}-chanGan"${V}>
-      <circle id="${p}-duiN" r="${nv.chanS.dui}" fill="${m.long}"/>
+      <circle id="${p}-duiN" r="${nv.chanS.dui}" fill="${m.long}"/>${B.thigh}
       ${chan('sn', m.long, nv.chanS)}${chan('tn', m.long, nv.chanT)}
       <!-- BĂNG CHÂN (wear('bandage')): băng thú y màu XANH NHẠT quấn ống chân trước phía người xem, hai vạch quấn trắng —
            băng trắng thì lẫn vào bàn chân trắng của mèo (Gemini, đợt 5). -->

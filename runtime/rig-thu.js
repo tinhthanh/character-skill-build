@@ -195,7 +195,7 @@ export class RigThu {
     <!-- ĐỢT 42 F: BỌT DẦU TẮM trên lưng (\`bathPet\` của người) — bọt trắng, không qua bộ lọc viền -->
     <g id="${p}-foam42f" style="display:none">${Array.from({ length: 18 }, () => `<circle fill="#ffffff" fill-opacity=".95" stroke="#a8cbe2" stroke-width="1.100"/>`).join('')}</g>
     <g id="${p}-chanGan"${V}>
-      <circle id="${p}-duiN" r="${nv.chanS.dui}" fill="${m.long}"/>
+      <circle id="${p}-duiN" r="${nv.chanS.dui}" fill="${m.long}"/>${B.thigh}
       ${chan('sn', m.long, nv.chanS)}${chan('tn', m.long, nv.chanT)}
       <!-- BĂNG CHÂN (wear('bandage')): băng thú y màu XANH NHẠT quấn ống chân trước phía người xem, hai vạch quấn trắng —
            băng trắng thì lẫn vào bàn chân trắng của mèo (Gemini, đợt 5). -->
