@@ -35,6 +35,7 @@ import { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, chinhSang, assert
 import { freshMark, attachMark, drawMark } from './marks.js';
 import { attachShade, outlinePoints } from './shading.js';
 import poses from './pet/poses.js';
+import cuddle52 from './pet/cuddle52.js';
 import play from './pet/play.js';
 import basic from './pet/basic.js';
 import species from './pet/species.js';
@@ -249,10 +250,11 @@ export class RigThu {
   _view() {
     if (!(this.svg && this.svg.ownerSVGElement)) return this._careView(this.s);       // đợt 38 A: cộng phần người đang giữ nó làm
     const s = this.s;
-    // Khoá nào có trong HELD thì lấy dáng bế; riêng đầu (dauY) CỘNG thêm để con vật vẫn gật / nghiêng đầu được.
+    // Khoá nào có trong dáng ôm thì lấy dáng ấy (tuyệt đối hay cộng thêm — `_cuddleView52`), để con vật vẫn gật đầu, vẫy đuôi, vùng vẫy được.
     // `heldBlend` (đợt 35, lượt bốn): người bế đặt theo độ nhấc lên — dáng đứng chuyển DẦN sang dáng cuộn trong tay, không bật một khung.
     const k = typeof this.heldBlend === 'number' ? clamp(this.heldBlend, 0, 1) : 1;
-    return new Proxy(s, { get: (o, key) => (key === 'ngoi' ? o.ngoi * (1 - k) : key === 'dauY' ? o[key] + HELD.dauY * k : key in HELD ? pha(o[key], HELD[key], k) : o[key]) });
+    // Đợt 52 A: dáng ÔM GỌN (runtime/pet/cuddle52.js) thay cho dáng nằm ngang `HELD` cũ.
+    return new Proxy(s, { get: (o, key) => this._cuddleView52(o, key, k) });
   }
 
   _khung() {
@@ -1149,7 +1151,9 @@ export class RigThu {
     const headX = 200 + (S.x + d.dx - 200) * k + s.x, headY = S.y + d.dy + s.y;
     if (kind === 'face') return { x: headX - 66, y: headY - 64, width: 132, height: 132 };
     if (kind !== 'chest' && kind !== 'full') throw new Error(`[character] no shot "${kind}" (available: face, chest, full)`);
-    const top = headY - 72, bottom = DAT + 10;
+    // Đợt 52 A: đang được bế (dáng ôm gọn) — đáy khung là đáy BỌC, không phải mặt nền (chân co dưới bụng, không chạm đất).
+    const held = this.isCarried() ? clamp(typeof this.heldBlend === 'number' ? this.heldBlend : 1, 0, 1) : 0;
+    const top = headY - 72, bottom = held ? pha(DAT + 10, this.cuddlePose52().box.y1 + 8, held) : DAT + 10;
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 
@@ -1157,4 +1161,5 @@ export class RigThu {
 for (const install of [poses, play, basic, species, tricks, mood, grooming]) install(RigThu);
 leash49c(RigThu);       // đợt 49 C
 exam50a(RigThu);        // đợt 50 A
+cuddle52(RigThu);       // đợt 52 A
 RigThu.STANCE.push('lieOnSide'); RigThu.TEN_DONG_TAC.lieOnSide = 'Nằm nghiêng';      // đợt 50 A: thế giữ của cả ba loài (`standUp` để dậy)

@@ -215,3 +215,8 @@ RESTRAIN_PAIRS = {}           # id(bước restrain) → (người làm cùng l�
 # ĐỢT 50 C — sửa đợt 49 B: sấy / tỉa lông con thỏ dưới sàn — người quỳ ở PHÍA ĐUÔI nó (tools/scenelib/approach.py): đuôi cách giữa thân chừng ấy ×
 # chiều cao host của nó.
 GROOM_TAIL_50C = {'blowDry': 0.2, 'trimFur': 0.2}
+
+# ĐỢT 52 A — BẾ ÔM GỌN: các bước bế con vật lên tay (và động tác dựng trên `carry`); chó TO thì runtime từ chối (`RigThu.TOO_BIG52`) —
+# tools/scene.py báo ngay lúc dựng, cùng một lời khuyên (quỳ xuống vuốt ve).
+CARRY_STEPS52 = ('carry', 'weigh', 'putInCage', 'takeOutOfCage', 'putInCarrier')
+BIG_PETS52 = ('husky', 'black_dog')

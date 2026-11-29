@@ -44,6 +44,7 @@ import shop50b from './person/shop50b.js';
 import feed50c from './person/feed50c.js';
 // đợt 51
 import phone51 from './person/phone51.js';
+import cuddle52 from './person/cuddle52.js';
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
 // đổi màu / dáng, tư thế nghỉ, và các bảng tên động tác.
@@ -936,14 +937,18 @@ export class RigSVG {
     // Chỉ coi là tay xa khi quay hẳn 3/4 (> 0,3): trong bối cảnh 3D góc máy bù hướng nhân vật một chút (≈ 0,1), và
     // ngưỡng 0,1 thường lệ đẩy tay trái ra sau con vật — người bế chỉ còn một tay.
     const farHug = ah > 0.3 ? xa : null;
+    // Đợt 52 A: đang bế thì lớp phụ kiện vắt vai (ống nghe) nằm SAU con vật — ngay trước ngăn `om`; ống nghe vẽ đè ngang mặt con vật.
+    // Tay gần ôm con vật thì chèn ngay SAU ngăn `om` (không trước lớp phụ kiện như lúc không bế — lớp ấy giờ nằm sau con vật).
+    const hug52 = s.om >= 0.5;
+    if (hug52 && e.phuKienTren.nextElementSibling !== e.om) e.tren.insertBefore(e.phuKienTren, e.om);
     if (s.om >= 0.5) for (const ben of ['L', 'R']) {
       const arm = e['bat' + ben];
       if (arm.parentNode !== e.tren) continue;
       const before = !!(arm.compareDocumentPosition(e.om) & Node.DOCUMENT_POSITION_FOLLOWING);
-      if (ben === farHug && !before) e.tren.insertBefore(arm, e.om);
-      else if (ben !== farHug && before) e.tren.insertBefore(arm, e.phuKienTren);
+      if (ben === farHug && !before) e.tren.insertBefore(arm, e.phuKienTren);
+      else if (ben !== farHug && before) e.tren.insertBefore(arm, e.om.nextSibling);
     }
-    if (e.tren.lastElementChild !== e.phuKienTren) e.tren.appendChild(e.phuKienTren);
+    if (!hug52 && e.tren.lastElementChild !== e.phuKienTren) e.tren.appendChild(e.phuKienTren);
     // Tay vòng ra SAU ĐẦU (gãi gáy): cánh tay ấy vẽ ngay trước nhóm đầu trong `tren` — đầu che bàn tay.
     // Hết gãi gáy thì cánh tay về lại TRƯỚC đầu (trước lớp phụ kiện vắt vai).
     for (const ben of ['L', 'R']) {
@@ -952,7 +957,7 @@ export class RigSVG {
       const beforeHead = !!(arm.compareDocumentPosition(e.dau) & Node.DOCUMENT_POSITION_FOLLOWING);
       const back = s['sauDau' + ben] >= 0.5 || this._pillowArm() === ben;          // đợt 42 E: tay kê dưới đầu lúc nằm — đầu tựa lên nó
       if (back && !beforeHead) e.tren.insertBefore(arm, e.dau);
-      else if (!back && beforeHead) e.tren.insertBefore(arm, e.phuKienTren);
+      else if (!back && beforeHead) e.tren.insertBefore(arm, hug52 ? e.om.nextSibling : e.phuKienTren);      // đợt 52 A
     }
     e.phuKienTren.style.display = ah > 0.12 ? 'none' : '';
     const gan = h > 0 ? e.hongL : e.hongR;                  // chân gần vẽ sau cùng (nằm trên)
@@ -1364,8 +1369,9 @@ export class RigSVG {
     const cradle = clamp(s.omRise, 0, 1) * (1 - clamp(s.omGive || 0, 0, 1));
     if (cradle) for (const [side, sign] of [['L', 1], ['R', -1]]) {
       const hug = cradle * (1 - clamp(s['free49a' + side] || 0, 0, 1));          // đợt 49 A: tay ấy rời con vật (mở cửa chuồng), tay kia vẫn ôm
-      rotation['bat' + side] += (sign * CRADLE[0] - rotation['bat' + side]) * hug;
-      rotation['cang' + side] += (sign * CRADLE[1] - rotation['cang' + side]) * hug;
+      const [c0, c1] = this._cradle52();      // đợt 52 A: `CRADLE`, hay góc hạ thấp cho người tay ngắn (bé trai) — runtime/person/cuddle52.js
+      rotation['bat' + side] += (sign * c0 - rotation['bat' + side]) * hug;
+      rotation['cang' + side] += (sign * c1 - rotation['cang' + side]) * hug;
     }
     // đợt 40 C — con vật trong tay VÙNG VẪY (`struggle` của rig thú ghi `vung` −1…1): hai cánh tay giữ chặt mà lắc theo từng cú giật —
     // cùng quét sang một phía (`swing`) và siết vào mỗi lần giật (`squeeze`). Đọc từ trạng thái con vật mỗi lần vẽ, nên gọi thẳng hay qua `sequence()` như nhau.
@@ -2214,6 +2220,7 @@ leash49c(RigSVG);       // đợt 49 C
 shop50b(RigSVG);       // đợt 50 B
 feed50c(RigSVG);        // đợt 50 C
 phone51(RigSVG);        // đợt 51
+cuddle52(RigSVG);       // đợt 52 A
 // ĐỢT 51 — ĐỌC ĐIỆN THOẠI (`readPhone`, runtime/person/phone51.js): dáng nối với góc nhìn cầm điện thoại (runtime/phone51.js) — cần một điện thoại.
 RigSVG.WITH_ITEM.push('readPhone');      // đợt 51
 export { veKhuonMat, beRongTaiY, veChanMay };
