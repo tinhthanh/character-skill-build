@@ -106,19 +106,19 @@ def main():
         // on one floor, the person drawn in front at `personAt` — as in tools/actions.html (a 230 px cell, person 225 px tall).
         const k = personH / 225, x0 = {WIDTH} / 2 - 130 * k, floor = personY + personH * 458 / 470, petH = personH * 0.43;
         const host = add('pet', `left:${{x0 + 20 * k}}px;top:${{floor - petH * 292 / 330}}px;width:${{petH * 400 / 330}}px;height:${{petH}}px`);
-        rig = VGCharacter.createPet(host, {{ species: id, wear: entry.wear || [] }}).rig; parts.push(host);
+        rig = VGCharacter.createPet(host, {{ species: id, wear: entry.wear || [], build: entry.build || null }}).rig; parts.push(host);
         const personHost = add('host', `left:${{x0 + (entry.personAt || 150) * k - personW / 2}}px;top:${{personY}}px;width:${{personW}}px;height:${{personH}}px`);
         person = VGCharacter.createCharacter(personHost, {{ id: entry.person }}).rig; parts.push(personHost);
       }} else if (isPet) {{
         const h = personH * 0.6, w = h * 300 / 248;
         const host = add('pet', `left:${{{WIDTH} / 2 - w / 2}}px;top:${{{HEIGHT} * 0.86 - h}}px;width:${{w}}px;height:${{h}}px`);
-        rig = VGCharacter.createPet(host, {{ species: id, wear: entry.wear || [] }}).rig; parts.push(host);
+        rig = VGCharacter.createPet(host, {{ species: id, wear: entry.wear || [], build: entry.build || null }}).rig; parts.push(host);
       }} else {{
         if (entry.pet) {{
           const w = personW * 0.5, h = personH * 0.35, left = personX + personW * 0.55, top = personY + personH * 0.46;
           const table = add('table', `left:${{left - w * 0.15}}px;top:${{top + h * 0.93}}px;width:${{w * 1.3}}px;height:${{personY + personH - top - h * 0.93}}px`);
           const petHost = add('pet', `left:${{left}}px;top:${{top}}px;width:${{w}}px;height:${{h}}px`);
-          pet = VGCharacter.createPet(petHost, {{ species: entry.pet, wear: entry.wear || [] }}).rig; parts.push(table, petHost);
+          pet = VGCharacter.createPet(petHost, {{ species: entry.pet, wear: entry.wear || [], build: entry.build || null }}).rig; parts.push(table, petHost);
           // đợt 42 F — "tub": con vật trong chậu tắm cùng đơn vị với nó (host cao × 470 / 330, chung sàn), vẽ trước nó trong HTML.
           if (entry.tub) {{ const fit = pet.tubFit42f(), th = h * 470 / 330, tub = add('host', `left:${{left + w / 2 - th * 200 / 470}}px;top:${{top + h * 292 / 330 - th * 458 / 470}}px;width:${{th * 400 / 470}}px;height:${{th}}px`);
             petHost.parentNode.insertBefore(tub, petHost); VGCharacter.createProp(tub, 'tub', {{ width: fit.length, height: fit.rim }}); pet.inTub42f(fit.rim); parts.push(tub); }}

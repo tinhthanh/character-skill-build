@@ -1,5 +1,5 @@
 {
-  "_about": "Every action as a ready demo, shared by tools/actions.sh (review sheet) and tools/reel.py (video reel / clips). Each entry: label, steps (as in sequence(); \"@pet\" is the demo pet), optional items (createCharacter items), itemsHidden, pet (species placed in reach, on a table), wear (pet accessories: cone, bandage), species (pets: only for that species), person (pets: a person of that id standing beside the pet, \"@person\" in the steps; personSteps: what the person does at the same time, \"@pet\" is the pet; personAt: the person's centre in px of the cell, default 150). People rows may have a second person too (wave 38 C — two people together): person, personSteps (\"@self\" is the row's character), personGap (centre to centre in px of a 235 px tall cell, default 84), personScale (0.75 for a child), personItems / personItemsHidden (what the second person holds), personStart (seconds into the row at which personSteps begin, default 0). A combo's own `with` steps (a pet opening its mouth, a nurse holding the pet) run on their own through partnerLines(); personSteps must not overlap them. Points are in the 400 × 470 frame.",
+  "_about": "Every action as a ready demo, shared by tools/actions.sh (review sheet) and tools/reel.py (video reel / clips). Each entry: label, steps (as in sequence(); \"@pet\" is the demo pet), optional items (createCharacter items), itemsHidden, pet (species placed in reach, on a table), wear (pet accessories: cone, bandage), species (pets: only for that species), build (đợt 52 B: \"round\" — the demo pet, or the pet of a people row, in the round build), person (pets: a person of that id standing beside the pet, \"@person\" in the steps; personSteps: what the person does at the same time, \"@pet\" is the pet; personAt: the person's centre in px of the cell, default 150). People rows may have a second person too (wave 38 C — two people together): person, personSteps (\"@self\" is the row's character), personGap (centre to centre in px of a 235 px tall cell, default 84), personScale (0.75 for a child), personItems / personItemsHidden (what the second person holds), personStart (seconds into the row at which personSteps begin, default 0). A combo's own `with` steps (a pet opening its mouth, a nurse holding the pet) run on their own through partnerLines(); personSteps must not overlap them. Points are in the 400 × 470 frame.",
   "people": [
     { "label": "idle", "steps": [["idle", 1.6]] },
     { "label": "wave", "steps": ["wave"] },
@@ -233,7 +233,8 @@
     { "label": "combo partyTime", "steps": ["partyTime"] },
     { "label": "combo lazyAfternoon (pet)", "steps": [["lazyAfternoon", "@pet"]], "pet": "cat", "petOnFloor": true },
     { "label": "combo rushToPet (pet)", "steps": [["rushToPet", "@pet"]], "pet": "dog", "petOnFloor": true },
-    { "label": "combo tidyUp (pet's toy → person)", "steps": [["tidyUp", "@pet", "@person"]], "pet": "dog", "petOnFloor": true, "person": "mother", "personItems": { "R": "toy" }, "personItemsHidden": true, "personSteps": [["idle", 2.5], ["take", "@self"]], "personGap": 110 }
+    { "label": "combo tidyUp (pet's toy → person)", "steps": [["tidyUp", "@pet", "@person"]], "pet": "dog", "petOnFloor": true, "person": "mother", "personItems": { "R": "toy" }, "personItemsHidden": true, "personSteps": [["idle", 2.5], ["take", "@self"]], "personGap": 110 },
+    { "label": "carry → putDown (round ragdoll)", "steps": [["carry", "@pet"], "nod", "putDown"], "pet": "ragdoll", "build": "round" }
   ],
   "pets": [
     { "label": "idle", "steps": [["idle", 1.6]] },
@@ -328,6 +329,9 @@
     { "label": "combo zoomies", "steps": ["zoomies"], "species": "dog" },
     { "label": "combo sleepyPet", "steps": ["sleepyPet"], "species": "dog" },
     { "label": "cat: combo sleepyPet", "steps": ["sleepyPet"], "species": "cat" },
-    { "label": "combo scaredPet (person)", "steps": [["scaredPet", "@person"]], "person": "grandpa", "personAt": 150 }
+    { "label": "combo scaredPet (person)", "steps": [["scaredPet", "@person"]], "person": "grandpa", "personAt": 150 },
+    { "label": "round build: idle → walk", "steps": [["idle", 1], ["walk", 3]], "build": "round" },
+    { "label": "round build: sitDown → eat", "steps": ["sitDown", ["eat", 1.4]], "build": "round" },
+    { "label": "round build: lieDown → sleep", "steps": ["lieDown", ["sleep", 2]], "build": "round" }
   ]
 }
