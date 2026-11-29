@@ -585,6 +585,8 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         for step in turn.get('do', []) if isinstance(turn, dict) else []:
             if isinstance(step, list) and step and step[0] == 'pickUp':
                 picked[turn.get('who')] = next((a['item'] for a in step[1:] if isinstance(a, dict) and isinstance(a.get('item'), str)), 'toy')
+            if step == 'takeFromShelf' or (isinstance(step, list) and step and step[0] == 'takeFromShelf'):          # đợt 52 B: món hàng lấy trên kệ (tư vấn sản phẩm)
+                picked[turn.get('who')] = next((a['item'] for a in (step[1:] if isinstance(step, list) else []) if isinstance(a, dict) and isinstance(a.get('item'), str)), 'foodBag')
             if not (isinstance(step, list) and len(step) > 1 and step[0] == 'handOver' and isinstance(step[1], str) and step[1].startswith('@')): continue
             giver = next((c for c in characters if c['name'] == turn.get('who')), None)
             taker = next((c for c in characters if c['name'] == step[1][1:]), None)

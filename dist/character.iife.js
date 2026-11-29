@@ -20909,6 +20909,119 @@ const COMBOS = {
       "wave"
     ],
     "vi": ["tính tiền món hàng", "quét mã tính tiền", "thanh toán món hàng"]
+  },
+  "abdominalExam": {
+    "params": ["pet"],
+    "about": "an abdominal check: feel the belly with both hands (the pet flinches a little, then settles), an ultrasound scan (it lies on its side, gel, the probe, a scan picture), then a nod",
+    "steps": [
+      ["palpate", "$pet"],
+      ["useUltrasound", "$pet"],
+      "nod"
+    ],
+    "vi": ["khám bụng siêu âm", "khám siêu âm bụng", "kiểm tra ổ bụng"]
+  },
+  "labTest": {
+    "params": [],
+    "about": "a lab test: put on exam gloves, look into the microscope (the set's microscope if there is one, mimed in front otherwise), thumbs up — the gloves stay on",
+    "steps": [
+      "putOnGloves",
+      "lookMicroscope",
+      "thumbsUp"
+    ],
+    "vi": ["làm xét nghiệm", "xét nghiệm mẫu", "soi mẫu xét nghiệm"]
+  },
+  "woundCare": {
+    "params": ["pet"],
+    "about": "care for a wound: bandage the front leg, put a recovery cone on, thumbs up — the bandage and the cone stay on the pet (no stroke at the end: the hand would hide its head in the cone)",
+    "steps": [
+      ["bandage", "$pet"],
+      ["putCone", "$pet"],
+      "thumbsUp"
+    ],
+    "vi": ["chăm sóc vết thương", "băng bó đeo loa", "xử lý vết thương"]
+  },
+  "morningWalk": {
+    "params": ["pet"],
+    "about": "a walk on the leash (dog, or a cat on a harness): clip the leash and walk together (the pet trots ahead and sniffs), unclip it, give a treat",
+    "steps": [
+      ["walkOnLeash", "$pet", 4, 260],
+      "unleash",
+      ["giveTreat", "$pet"]
+    ],
+    "vi": ["dắt đi dạo buổi sáng", "đi dạo cùng thú", "dạo bộ cùng thú"]
+  },
+  "boardingCheckIn": {
+    "params": ["pet", "cage"],
+    "about": "boarding check-in: pick the pet up, set it in the cage and close the door, then wave to it",
+    "steps": [
+      ["putInCage", "$pet", "$cage"],
+      "wave"
+    ],
+    "vi": ["gửi thú lưu chuồng", "nhận thú lưu trú", "cho thú vào lưu trú"]
+  },
+  "boardingCheckOut": {
+    "params": ["pet", "cage", "owner"],
+    "about": "boarding check-out: take the pet out of its cage, hand it to the owner (who takes it), wave goodbye",
+    "steps": [
+      ["takeOutOfCage", "$pet", "$cage"],
+      ["handOverPet", "$owner"],
+      "wave"
+    ],
+    "vi": ["trả thú lưu trú", "đón thú lưu trú về", "trả thú sau lưu trú"]
+  },
+  "phoneBooking": {
+    "params": [],
+    "about": "book a visit by phone: take the phone out, a reminder pops up, read it, call and listen (small nods), an OK sign, put the phone away (a phone is given put away)",
+    "steps": [
+      "showItem",
+      ["notify", "Nhắc lịch tái khám"],
+      "readPhone",
+      ["call", null, 2.2],
+      "okSign",
+      "hideItem"
+    ],
+    "vi": ["gọi đặt lịch khám", "đặt lịch qua điện thoại", "gọi điện đặt lịch"]
+  },
+  "shopAdvice": {
+    "params": ["customer"],
+    "about": "advise a customer in the shop: take a bag of food off a shelf to the person's left (mimed) and read its label, present it, hand it to the customer (they take it) — stand the customer on the person's right, so the bag is in the hand nearer them",
+    "steps": [
+      ["takeFromShelf", "left"],
+      "present",
+      { "step": ["handOver", "$customer"], "with": { "$customer": [["take", "$self"]] } }
+    ],
+    "vi": ["tư vấn sản phẩm", "tư vấn mua hàng", "giới thiệu sản phẩm"]
+  },
+  "endOfShift": {
+    "params": [],
+    "about": "the end of a shift: wash the hands, a big yawn and stretch, wave goodbye",
+    "steps": [
+      "washHands",
+      "yawnStretch",
+      "wave"
+    ],
+    "vi": ["hết ca", "tan ca", "kết thúc ca làm"]
+  },
+  "afterBath": {
+    "params": [],
+    "about": "a dog just out of the bath: shakes the water off, chases its tail twice, pants happily",
+    "steps": [
+      "shakeOff",
+      ["chaseTail", 2],
+      ["pant", 1.4]
+    ],
+    "vi": ["vừa tắm xong", "tắm xong vui vẻ", "chó tắm xong"]
+  },
+  "waitingForOwner": {
+    "params": [],
+    "about": "a pet waiting for its owner: dozes off lying down, tilts its head at a sound, stands up and greets",
+    "steps": [
+      ["sleep", 2.4],
+      "tiltHead",
+      "standUp",
+      "greet"
+    ],
+    "vi": ["chờ chủ về", "đợi chủ", "ngóng chủ"]
   }
 };
 // END COMBOS

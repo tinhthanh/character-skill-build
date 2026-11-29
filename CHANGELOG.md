@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+**Combos for the wave 49–51 actions** (wave 52 B). Eleven new combos (48 in all). Each has script words, a catalog row and
+a CI case (`tools/ci/w52b.py`: a scene per combo through `acting_check`, plus the script words).
+
+| Combo | Steps | Script words |
+|---|---|---|
+| `abdominalExam(pet)` | `palpate`, `useUltrasound`, `nod` | khám bụng siêu âm |
+| `labTest` | `putOnGloves`, `lookMicroscope`, `thumbsUp` | làm xét nghiệm |
+| `woundCare(pet)` | `bandage`, `putCone`, `thumbsUp` | chăm sóc vết thương, băng bó đeo loa |
+| `morningWalk(pet)` | `walkOnLeash(pet, 4, 260)`, `unleash`, `giveTreat` | dắt đi dạo buổi sáng, đi dạo cùng thú |
+| `boardingCheckIn(pet, cage)` | `putInCage`, `wave` | gửi thú lưu chuồng |
+| `boardingCheckOut(pet, cage, owner)` | `takeOutOfCage`, `handOverPet`, `wave` | trả thú lưu trú |
+| `phoneBooking` | `showItem`, `notify`, `readPhone`, `call` (listening), `okSign`, `hideItem` | gọi đặt lịch khám |
+| `shopAdvice(customer)` | `takeFromShelf('left')`, `present`, `handOver` (the customer's `take` at the same time) | tư vấn sản phẩm |
+| `endOfShift` | `washHands`, `yawnStretch`, `wave` | hết ca, tan ca |
+| `afterBath` (dog) | `shakeOff`, `chaseTail(2)`, `pant` | vừa tắm xong |
+| `waitingForOwner` (pets) | `sleep(2.4)`, `tiltHead`, `standUp`, `greet` | chờ chủ về, ngóng chủ |
+
+- **Script:** someone handed a product taken off a shelf gets the same product, put away, to take it with, as
+  `pickUp` already did. Without it, `take` threw. "dắt thú đi dạo" still means one `walkOnLeash`; the combo uses other
+  words.
+- **Found while building these** (not fixed here; the combos avoid both):
+  - A nurse bandaging a cat on the exam table: the hand never touches the cat (`acting_check`, on `main` too). The vet
+    and a corgi pass, as in the wave 35 `care` case.
+  - `takeFromShelf` → `handOver` in a 3D scene, with the person turned toward someone on their right: the product is
+    in the far hand, the arm does not reach, and the product jumps across. `shopAdvice` takes from the left, so the
+    product ends in the near hand.
+
 **Cleanup: action groups register themselves** (wave 52 A). No action, pose or drawing changes. The action lists and
 `list()` are identical to `main`, in the same order. So is the markup of every catalog row, sampled at six moments, for
 all 12 pets and 7 people (`vet`, `nurse`, `surgeon`, `barista`, `boy`, `granny`, `pharmacist`). The one exception is
