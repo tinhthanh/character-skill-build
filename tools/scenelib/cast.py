@@ -6,6 +6,7 @@ from .sets import ROOM_DEFAULTS
 from .util import PERSON, PET, fail, js, known, slug
 from . import leash49c          # đợt 49 C
 from . import shop50b          # đợt 50 B
+from .schema import PET_BUILDS          # đợt 52 B
 
 
 def place_cast(st):
@@ -58,6 +59,9 @@ def place_cast(st):
         if not who.get('enter'): who.pop('enter', None)
         if late.get(name) is True: late[name] = nearer
         if pet and who.get('voice'): fail(f'character "{name}": a pet cannot have a "voice"')
+        if 'build' in who:          # đợt 52 B
+            if not pet: fail(f'character "{name}": "build" is for a pet (its body build) — "{name}" is a person')
+            if who['build'] not in PET_BUILDS: fail(f'character "{name}": "build" must be one of {", ".join(PET_BUILDS)} — got {js(who["build"])}')
         # NGƯỜI CẦM LÁI (`rides`: tên một cutout xe máy): ngồi trên yên từ khung đầu, đi cùng xe; "getOff" trong lượt của mình
         # thì bước xuống cạnh xe. Chỗ đứng (x, z) lấy theo xe — không cần ghi.
         if 'rides' in who:

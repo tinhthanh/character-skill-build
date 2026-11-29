@@ -355,7 +355,7 @@ viewer. `walk` with a negative distance turns the animal round first.
 | `enter` | `(from = 'left', distance)` | run in from outside the frame on the `'left'` or the `'right'`, stop at its own spot | 2.6 |
 | `exit` | `(to = 'right', distance)` | turn that way and run out past the edge of the frame — **ends hidden** | 2.4 |
 
-**Cats** (`cat`, `orange_cat`, `black_cat`, `white_cat`, `calico`) rest **sitting**; actions that need them standing
+**Cats** (`cat`, `orange_cat`, `black_cat`, `white_cat`, `calico` and the 11 breeds of wave 52 B — `tuxedo`, `siamese`, `persian` …) rest **sitting**; actions that need them standing
 stand them up first:
 
 | Action | Arguments | What it does | ≈ seconds |

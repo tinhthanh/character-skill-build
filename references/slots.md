@@ -249,9 +249,23 @@ Dogs, cats and the rabbit use a separate rig; they are configured, not defined t
 | `black_cat` | plain black, yellow eyes |
 | `white_cat` | white, blue eyes |
 | `calico` | white with orange and black patches |
+| `tuxedo` | black with a white chest, muzzle and paws (wave 52 B) |
+| `american_shorthair` | silver classic tabby (swirl on the flank), ringed tail, blue eyes |
+| `russian_blue` | solid blue-grey, large ears, green eyes |
+| `norwegian_forest` | brown tabby and white, long coat, lynx-tufted ears |
+| `siamese` | cream with seal-brown points (mask, ears, legs, tail), blue eyes |
+| `persian` | white long coat, flat round face, small ears, blue eyes |
+| `maine_coon` | big brown tabby, long coat with a ruff, tufted ears, ringed tail |
+| `ragdoll` | white colourpoint, mask with a white blaze, white mitts, long coat, blue eyes |
+| `bengal` | golden with dark rosettes, ringed tail |
+| `scottish_fold` | cream tabby, small folded ears, round head |
+| `american_curl` | white, ears curled back, gold eyes |
 | `rabbit` | grey and white, long ears, hops |
 
-Config: `{ shape: { … }, colors: { … } }`.
+Every cat breed has `loai: 'cat'` and so every cat action. Script words (`tools/script.py`): the id, or the Vietnamese name as the
+code — `xiêm`, `ba tư`, `xanh nga`, `rừng na uy`, `mỹ lông ngắn`, `mèo bò`, `mèo báo`, `tai cụp`, `tai xoăn`, `maine coon`.
+
+Config: `{ shape: { … }, colors: { … }, build }`.
 
 - `shape` — `headSize`, `bodyLength`, `bodyThickness`, `legLength`, `tailLength`, `earSize`
   (multipliers, 1 = the breed's own) and `tailCurl` (−1…1, added to the curl). Values are
@@ -260,3 +274,29 @@ Config: `{ shape: { … }, colors: { … } }`.
   from `fur`) · `stripes` (cats) · `iris` · `nose` · `collar` · `tag` · `earInner`.
 
 A new breed is an entry added to the species table (`LOAI`) in `runtime/pet/shared.js`.
+
+### Build (wave 52 B)
+
+`build: 'round'` is a chibi look for any species (dogs, cats, the rabbit): a bigger head for the body, a shorter, rounder body,
+shorter and chunkier legs, a thicker tail. The default `'normal'` is the original drawing. Set it with
+`createPet(host, { species, build: 'round' })`, a config `{ "build": "round" }`, `rig.setBuild('round')` (live; `rig.build` reads it),
+`"build": "round"` on a pet in a scene's `characters[]`, or the script option `dáng tròn` (`mèo (xiêm, dáng tròn)`). Every action, floor
+contact, the bowl dip of eat / drink, carrying and the care points (`carePoint`) follow the drawn geometry, so they stay right.
+
+### Breed features (wave 52 B)
+
+Optional keys of a `LOAI` entry, all data — a new breed needs no code. A breed that sets none of them draws exactly as before.
+
+| Key | Values | Look |
+|---|---|---|
+| `ears` | `'fold'` · `'curl'` · `'tuft'` (cats; dogs keep `'pointed'`) | folded forward (Scottish Fold) · tips curled back (American Curl) · lynx tufts (Maine Coon, Norwegian) |
+| `coat` | `'long'` (+ `fluff`, default 1) | soft fringe under the belly and round the rump, a ruff round the cheeks, a chest bib (`colors.bom`), a fluffy tail |
+| `face` | `'flat'` | rounder head, short nose set high, bigger round eyes (Persian) |
+| `pattern` | `'mackerel'` · `'classic'` · `'spotted'` · `'ticked'` · `'solid'` | thin stripes · flank swirl + spine line · rosettes · darker back with ticking (agouti) · no stripes. Unset = the original three stripes |
+| `points` | `true` (+ colour `diem`) | mask, ears, lower legs, tail in the point colour (Siamese, Ragdoll) |
+| `mitts` | `true` | white paws |
+| `bicolor` | `true` | white chest bib, muzzle with a white nose stripe, white paws (tuxedo) |
+| `blaze` | `true` | white inverted V down the face |
+| `tailRings` | `true` | dark rings along the tail |
+
+The eye colour is `colors.iris` (`mat`). Example: `LOAI.my_cat = { ...LOAI.cat, ten: 'Mèo — …', ears: 'fold', coat: 'long', pattern: 'ticked', mau: { …LOAI.cat.mau, long: '#c98f5a' } }`.

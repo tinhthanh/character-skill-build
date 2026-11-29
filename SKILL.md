@@ -29,7 +29,8 @@ mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go 
 the tail (dogs), knead (cats), lick a held-out hand or the face of whoever carries them, run and hide behind someone, nibble a
 carrot (the rabbit), and wear a recovery cone or a leg bandage; people can wear a mask, exam gloves and a surgical cap. 3D sets include outdoor places (`park`,
 `street`). Pets: dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`; cats `cat`, `orange_cat`, `black_cat`,
-`white_cat`, `calico`; and a `rabbit` that hops.
+`white_cat`, `calico`, `tuxedo`, `american_shorthair`, `russian_blue`, `norwegian_forest`, `siamese`, `persian`, `maine_coon`, `ragdoll`,
+`bengal`, `scottish_fold`, `american_curl`; and a `rabbit` that hops. Any pet can take `build: "round"` (chibi).
 
 There are two jobs. Do the one you were asked for; most videos need both.
 
@@ -44,7 +45,7 @@ output. (The two rig source files and the studio's UI are Vietnamese; you need n
 | Kind | Built in | Customisable |
 |---|---|---|
 | People | `default`, `vet`, `surgeon`, `nurse`, `doctor`; samples `receptionist`, `barista`, `granny`, `grandpa`, `clerk`, `girl`, `boy`, `manager`, `owner_woman`, `owner_man`, `mother`, `pharmacist` | everything: face, hair, hat, beard, glasses, outfit, accessories, colours, proportions, rest pose |
-| Pets | dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`, `calico`; `rabbit` | body shape (seven dials) and colours |
+| Pets | dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`, `calico` + 11 breeds (`siamese`, `persian`, `maine_coon` … — references/slots.md); `rabbit` | body shape (seven dials), `build: "round"`, colours, breed features |
 
 `docs/characters.png` shows them all; `sh tools/gallery.sh out.png` regenerates it.
 

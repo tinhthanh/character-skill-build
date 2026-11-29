@@ -23,6 +23,11 @@ What a definition can say, beyond face, hair and colours:
 
 And what a scene can do with them:
 
+- **Pets** — dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`,
+  `calico`, `tuxedo`, `american_shorthair`, `russian_blue`, `norwegian_forest`, `siamese`, `persian`, `maine_coon`, `ragdoll`,
+  `bengal`, `scottish_fold`, `american_curl`; a `rabbit`. Breed looks (folded / curled / tufted ears, long coat, flat face,
+  colourpoints, tabby patterns, tuxedo white) are data in the species table, and any pet can take `build: 'round'` — a chibi
+  build with a bigger head, a round body and short legs (`references/slots.md`).
 - **Hold a stance** — `sitDown`, `standUp`, `face(otherCharacter)`: a character speaks,
   nods and waves while seated or turned toward someone. Pets do the same.
 - **Furniture** — `createProp(host, 'chair' | 'stool' | 'table' | 'counter', { for: rig })`
@@ -44,7 +49,7 @@ And what a scene can do with them:
   `rig-svg.js` (people) and `rig-thu.js` (pets): building the SVG, drawing (`apDung`), colours, shape, rest pose and
   the action lists. The actions live in one file per group — `runtime/person/` (`basic`, `gestures`, `counter`,
   `presenter`, `motion`, `care`, `treatment`, `look-carry`, `pairs`, `floor`, `stance`, `speech`, `cage`, `grooming`, `shop50b`, `feed50c`, `phone51`) and `runtime/pet/`
-  (`poses`, `play`, `basic`, `species`, `tricks`, `mood`, `grooming`) — each one `export default (Rig) => mix(Rig, class { … })`,
+  (`poses`, `play`, `basic`, `species`, `tricks`, `mood`, `grooming`, `breeds52b` — breed features and the round build) — each one `export default (Rig) => mix(Rig, class { … })`,
   installed onto the rig class; module-level constants and helpers are in `person/shared.js` / `pet/shared.js`.
   A new action goes in the group file it belongs to (or a new group file added to the install list at the end of the
   rig file); `mix` refuses a name that is already defined.

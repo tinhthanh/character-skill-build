@@ -9249,12 +9249,65 @@ LOAI.black_cat = {
   mau: { ...LOAI.cat.mau, long: '#2f2d35', longToi: '#211f26', dom: '#2f2d35', longSang: '#4b4853', taiTrong: '#6b5560',
          mui: '#4a3f47', mat: '#f1c232', vongCo: '#8a5ad6' },
 };
+const MEO = LOAI.cat;
+LOAI.tuxedo = {
+  ...MEO, ten: 'Mèo — đen trắng (tuxedo)', pattern: 'solid', bicolor: true,
+  mau: { ...MEO.mau, long: '#2c2b31', longToi: '#1d1c21', dom: '#2c2b31', longSang: '#fbfaf6', taiTrong: '#6a5560', mui: '#e58b96', mat: '#d8c454', vongCo: '#d6453d' },
+};
+LOAI.american_shorthair = {
+  ...MEO, ten: 'Mèo — Mỹ lông ngắn', pattern: 'classic', tailRings: true,
+  mau: { ...MEO.mau, long: '#c4c9d0', longToi: '#9ca3ad', dom: '#4c525d', longSang: '#ffffff', mat: '#5aa7dc', vongCo: '#d6453d' },
+};
+LOAI.russian_blue = {
+  ...MEO, ten: 'Mèo — xanh Nga', pattern: 'solid', shape: { earSize: 1.1 },
+  mau: { ...MEO.mau, long: '#8590a1', longToi: '#6b7586', dom: '#8590a1', longSang: '#a5aebb', taiTrong: '#c8a0ab', mui: '#5f6674', mat: '#7cc24a', vongCo: '#f1c232' },
+};
+LOAI.norwegian_forest = {
+  ...MEO, ten: 'Mèo — rừng Na Uy', ears: 'tuft', coat: 'long', pattern: 'mackerel', bicolor: true, blaze: true,
+  shape: { bodyThickness: 1.08, tailLength: 1.05 }, duoi: { ...MEO.duoi, rong: 12 },
+  mau: { ...MEO.mau, long: '#cf9a5f', longToi: '#a87642', dom: '#8f5f31', longSang: '#fffaf2', bom: '#fffaf2', mat: '#c9a227', vongCo: '#2f9e8f' },
+};
+LOAI.siamese = {
+  ...MEO, ten: 'Mèo — Xiêm', pattern: 'solid', points: true, shape: { earSize: 1.12, bodyThickness: 0.94 },
+  mau: { ...MEO.mau, long: '#efe3cd', longToi: '#d5c4a8', dom: '#efe3cd', longSang: '#f9f2e6', diem: '#5b4034', taiTrong: '#8a6a5e', mui: '#3e2c26', mat: '#4b93dc', vongCo: '#d6453d' },
+};
+LOAI.persian = {
+  ...MEO, ten: 'Mèo — Ba Tư', coat: 'long', face: 'flat', pattern: 'solid', fluff: 1.3, mom: { y: 12.5, co: 0.62 },
+  shape: { headSize: 1.06, earSize: 0.66, legLength: 0.86, bodyThickness: 1.1 }, duoi: { ...MEO.duoi, rong: 13, dai: 70 },
+  mau: { ...MEO.mau, long: '#fbf9f5', longToi: '#e2ddd4', dom: '#fbf9f5', longSang: '#ffffff', bom: '#ffffff', taiTrong: '#f2b1bc', mui: '#efa0aa', mat: '#3f90d8', vongCo: '#8a5ad6' },
+};
+LOAI.maine_coon = {
+  ...MEO, ten: 'Mèo — Maine Coon', ears: 'tuft', coat: 'long', pattern: 'mackerel', tailRings: true, fluff: 1.2,
+  shape: { headSize: 1.04, bodyLength: 1.1, bodyThickness: 1.12, legLength: 1.05, earSize: 1.08 }, duoi: { ...MEO.duoi, rong: 13 },
+  mau: { ...MEO.mau, long: '#9c6b3f', longToi: '#7a5230', dom: '#4f321c', longSang: '#dcbc92', bom: '#c9a070', taiTrong: '#d79a8e', mui: '#7a4a3c', mat: '#94b04a', vongCo: '#d6453d' },
+};
+LOAI.ragdoll = {
+  ...MEO, ten: 'Mèo — Ragdoll', coat: 'long', pattern: 'solid', points: true, mitts: true, blaze: true, fluff: 0.85,
+  shape: { bodyThickness: 1.08 }, duoi: { ...MEO.duoi, rong: 11 },
+  mau: { ...MEO.mau, long: '#f6f1ea', longToi: '#dcd4c9', dom: '#f6f1ea', longSang: '#ffffff', bom: '#ffffff', diem: '#8c7a70', taiTrong: '#c99ea3', mui: '#e39aa3', mat: '#4f9de2', vongCo: '#2f6fd0' },
+};
+LOAI.bengal = {
+  ...MEO, ten: 'Mèo — Bengal (mèo báo)', pattern: 'spotted', tailRings: true, shape: { bodyLength: 1.06, legLength: 1.04 },
+  mau: { ...MEO.mau, long: '#d99a50', longToi: '#b47a38', dom: '#4b2e18', longSang: '#fbebd3', mat: '#b6a83c', vongCo: '#2f9e8f' },
+};
+LOAI.scottish_fold = {
+  ...MEO, ten: 'Mèo — tai cụp Scotland', ears: 'fold', shape: { headSize: 1.06 },
+  mau: { ...MEO.mau, long: '#f2cf98', longToi: '#d7ae74', dom: '#dca25a', longSang: '#fff8ec', mat: '#4b9bd8', vongCo: '#d6453d' },
+};
+LOAI.american_curl = {
+  ...MEO, ten: 'Mèo — tai xoăn Mỹ', ears: 'curl', pattern: 'solid',
+  mau: { ...MEO.mau, long: '#f8f6f1', longToi: '#dcd7ce', dom: '#f8f6f1', longSang: '#ffffff', taiTrong: '#f2aab6', mat: '#cdb53b', vongCo: '#2f9e8f' },
+};
 const SHAPE_RANGE = {
   headSize: [0.7, 1.4], bodyLength: [0.7, 1.5], bodyThickness: [0.7, 1.4], legLength: [0.6, 1.5],
   tailLength: [0.3, 1.8], tailCurl: [-1, 1], earSize: [0.6, 1.6],
 };
 const DEFAULT_SHAPE = Object.freeze({ headSize: 1, bodyLength: 1, bodyThickness: 1, legLength: 1, tailLength: 1, tailCurl: 0, earSize: 1 });
-function shapedSpecies(base, shape) {
+const BUILDS = ['normal', 'round'];
+const ROUND_DROP_KNEE52B = 20;        // vai / hông hạ quá chừng này (đơn vị khung) thì dáng tròn nén phần dư (xem roundSpecies52b)
+const ROUND_BUILD = Object.freeze({ head: 1.3, body: 0.76, thick: 1.12, leg: 0.66, legMin: 0.45, legWide: 1.2, tail: 0.86, tailWide: 1.3, ear: 0.92 });
+function shapedSpecies(base, shape, build = 'normal') {
+  if (build === 'round') return roundSpecies52b(base, shape);
   const half = (base.S0.x - base.H0.x) / 2, mid = (base.S0.x + base.H0.x) / 2;
   const leg = (c) => ({ ...c, a: c.a * shape.legLength, b: c.b * shape.legLength, rong: c.rong * (0.5 + 0.5 * shape.bodyThickness),
                         ...(c.dui ? { dui: c.dui * shape.bodyThickness } : {}) });
@@ -9269,6 +9322,17 @@ function shapedSpecies(base, shape) {
     duoi: { ...base.duoi, dai: base.duoi.dai * shape.tailLength, cong: base.duoi.cong + shape.tailCurl * 0.6 },
     headScale: shape.headSize, earScale: shape.earSize,
   };
+}
+function roundSpecies52b(base, shape) {
+  const R = ROUND_BUILD;
+  const out = shapedSpecies(base, { ...shape, headSize: shape.headSize * R.head, bodyLength: shape.bodyLength * R.body, bodyThickness: shape.bodyThickness * R.thick,
+    legLength: Math.max(R.legMin, shape.legLength * R.leg), tailLength: shape.tailLength * R.tail, earSize: shape.earSize * R.ear });
+  const wide = (c) => ({ ...c, rong: c.rong * R.legWide, ...(c.dui ? { dui: c.dui * 1.08 } : {}) });
+  const normal = shapedSpecies(base, shape), knee = ROUND_DROP_KNEE52B;
+  const fat = out.dayThan - normal.dayThan;            // thân dày hơn: hạ ít hơn chừng ấy để bụng chạm sàn ở cùng chỗ
+  const k = (y0n, y0r, full) => clamp((y0n + full - fat - y0r - knee) / (full - knee), 0.2, 1);
+  return { ...out, chanT: wide(out.chanT), chanS: wide(out.chanS), duoi: { ...out.duoi, rong: out.duoi.rong * R.tailWide }, build: 'round',
+           drop52b: { knee, S: k(normal.S0.y, out.S0.y, LIE.truocY), H: k(normal.H0.y, out.H0.y, LIE.sauY) } };
 }
 function khop(R, T, a, b, raTruoc) {
   let dx = T.x - R.x, dy = T.y - R.y, d = Math.hypot(dx, dy) || 1e-6;
@@ -9297,7 +9361,7 @@ function mix(Target, Source) {
       Object.defineProperty(to, key, Object.getOwnPropertyDescriptor(from, key));
     }
 }
-return { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, ngauNhien, luuHat, traHat, mix };
+return { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, BUILDS, ROUND_BUILD, ROUND_DROP_KNEE52B, ngauNhien, luuHat, traHat, mix };
 })();
 __m['runtime/pet/poses.js'] = (function () {
 const { LIE, DAT, clamp, RAD, pha, nhieu, ngauNhien, mix } = __m['runtime/pet/shared.js'];
@@ -10857,6 +10921,180 @@ const __default = (RigThu) => mix(RigThu, class {
 });
 return { default: __default };
 })();
+__m['runtime/pet/breeds52b.js'] = (function () {
+const { chinhSang, lanhMat, nhanMat, clamp, pha, BUILDS, mix } = __m['runtime/pet/shared.js'];
+const EARS52B = ['fold', 'curl', 'tuft'];
+const PATTERNS52B = ['mackerel', 'classic', 'spotted', 'ticked', 'solid'];
+function hasBreed52b(nv) {
+  return !!(EARS52B.includes(nv.ears) || nv.coat || nv.face || nv.pattern || nv.points || nv.mitts || nv.bicolor || nv.blaze || nv.tailRings);
+}
+function checkBreed52b(nv, where) {
+  const bad = [];
+  if (nv.ears !== undefined && nv.ears !== 'pointed' && !EARS52B.includes(nv.ears)) bad.push(`ears: ${JSON.stringify(nv.ears)} (fold, curl, tuft${nv.loai === 'dog' ? ', pointed' : ''})`);
+  if (nv.coat !== undefined && nv.coat !== 'long' && nv.coat !== 'short') bad.push(`coat: ${JSON.stringify(nv.coat)} (long, short)`);
+  if (nv.face !== undefined && nv.face !== 'flat') bad.push(`face: ${JSON.stringify(nv.face)} (flat)`);
+  if (nv.pattern !== undefined && !PATTERNS52B.includes(nv.pattern)) bad.push(`pattern: ${JSON.stringify(nv.pattern)} (${PATTERNS52B.join(', ')})`);
+  if (nv.points && !nv.mau.diem) bad.push('points: true needs a "diem" (point) colour');
+  if (bad.length) throw new Error(`[character] ${where}: bad breed feature — ${bad.join('; ')}`);
+}
+const f2 = (v) => v.toFixed(2);
+const zigzag = (cx, cy, rx, ry, a0, a1, n, k, inner = 0.96) => {
+  const pt = (a, r) => `${f2(cx + Math.cos(a) * rx * r)} ${f2(cy + Math.sin(a) * ry * r)}`, step = (a1 - a0) / n;
+  const pts = [pt(a0, inner)];
+  for (let i = 0; i < n; i++) { const a = a0 + step * i; pts.push(`Q ${pt(a + step * 0.62, inner + k * 2)} ${pt(a + step, inner)}`); }
+  return pts;
+};
+const tuftPath = (pts) => pts[0] + ' ' + pts.slice(1).join(' ');
+function dauMeo52b(p, m, nv) {
+  const pt = !!nv.points, flat = nv.face === 'flat', long = nv.coat === 'long', solid = nv.pattern === 'solid' || pt;
+  const fl = nv.fluff || 1, earFill = pt ? m.diem : m.long, earIn = m.taiTrong;
+  const hx = flat ? 39.5 : 37, hy = flat ? 34 : 32;
+  const ear = (b) => {
+    const g = b === 'L' ? -1 : 1;
+    if (nv.ears === 'fold') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 9} -28 Q ${g * 13} -38 ${g * 24} -38 Q ${g * 33} -37 ${g * 33} -29 Q ${g * 31} -25 ${g * 27} -24 Q ${g * 26} -29 ${g * 21} -29 Q ${g * 15} -29 ${g * 9} -28 Z" fill="${earFill}" stroke="${earFill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 16} -31 Q ${g * 25} -34 ${g * 30} -28" stroke="${chinhSang(earFill, -0.22)}" stroke-width="1.600" fill="none" stroke-linecap="round"/></g>`;
+    if (nv.ears === 'curl') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 33} -12 L ${g * 35} -37 Q ${g * 39} -41 ${g * 42} -44 Q ${g * 40} -52 ${g * 31} -50 Q ${g * 22} -47 ${g * 5} -29 Z" fill="${earFill}" stroke="${earFill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 28} -19 L ${g * 30} -38 Q ${g * 33} -44 ${g * 37} -45 Q ${g * 30} -47 ${g * 25} -42 L ${g * 12} -28 Z" fill="${earIn}"/>
+    <path d="M ${g * 31} -47 Q ${g * 37} -46 ${g * 40} -43" stroke="${chinhSang(earFill, -0.2)}" stroke-width="1.400" fill="none" stroke-linecap="round"/></g>`;
+    if (nv.ears === 'tuft') return `
+  <g id="${p}-tai${b}"><path d="M ${g * 34} -12 L ${g * 30} -54 L ${g * 5} -29 Z" fill="${earFill}" stroke="${earFill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 28.5} -19 L ${g * 27} -44 L ${g * 12} -28 Z" fill="${earIn}"/>
+    <path d="M ${g * 30} -53 l ${g * 0.8} -5.500 M ${g * 29.5} -52 l ${-g * 2.2} -4.500" stroke="${chinhSang(earFill, -0.3)}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M ${g * 14} -28 l ${g * 7} -8 M ${g * 18} -26 l ${g * 8} -10 M ${g * 22} -24 l ${g * 6} -10" stroke="${m.longSang}" stroke-width="1.500" fill="none" stroke-linecap="round" opacity=".9"/></g>`;
+    return `
+  <g id="${p}-tai${b}"><path d="M ${g * 33} -12 L ${g * 29} -49 L ${g * 5} -29 Z" fill="${earFill}" stroke="${earFill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 28} -19 L ${g * 26.500} -40 L ${g * 12} -28 Z" fill="${earIn}"/></g>`;
+  };
+  const ruff = long ? `
+  <path d="M 0 14 L ${tuftPath(zigzag(0, 20, 26 * Math.min(1.25, fl), 22 * Math.min(1.25, fl), 0.08 * Math.PI, 0.92 * Math.PI, 6, 0.1))} Z" fill="${m.bom || m.longSang}"/>
+  <path d="M 0 0 L ${tuftPath(zigzag(0, 1, hx, hy, -0.06 * Math.PI, 1.06 * Math.PI, 11, 0.055 * fl, 0.97))} Z" fill="${m.long}"/>` : '';
+  const stripes = solid ? '' : nv.pattern === 'ticked' ? `
+  <path d="M 0 -31 v 7 M -8 -30 l 2 6 M 8 -30 l -2 6" stroke="${m.dom}" stroke-width="2.400" stroke-linecap="round" opacity=".8"/>` : `
+  <path d="M 0 -31 v 9 M -9 -30 l 2 8 M 9 -30 l -2 8" stroke="${m.dom}" stroke-width="3.200" stroke-linecap="round"/>
+  <path d="M -36 -2 l 9 1.500 M -35 7 l 8 -0.500 M 36 -2 l -9 1.500 M 35 7 l -8 -0.500" stroke="${m.dom}" stroke-width="2.600" stroke-linecap="round"/>`
+    + (nv.pattern === 'spotted' ? `
+  <path d="M -20 -20 l 3 0.5 M 20 -20 l -3 0.5 M -27 -12 l 2.500 1 M 27 -12 l -2.500 1" stroke="${m.dom}" stroke-width="3" stroke-linecap="round"/>` : '');
+  const mask = pt ? `
+  ${nv.blaze ? `<ellipse cx="0" cy="-1" rx="27" ry="14" fill="${m.diem}"/>` : `<path d="M 0 -14 C 15 -14 27 -4 26 6 C 25 18 14 27 0 27 C -14 27 -25 18 -26 6 C -27 -4 -15 -14 0 -14 Z" fill="${m.diem}"/>`}` : '';
+  const blaze = nv.blaze || nv.bicolor ? `
+  <path d="M 0 -${nv.bicolor && !nv.blaze ? 12 : 22} C -2 -9 -8 2 -17 10 Q 0 31 17 10 C 8 2 2 -9 0 -${nv.bicolor && !nv.blaze ? 12 : 22} Z" fill="${m.longSang}"/>` : '';
+  const muzzle = pt && !blaze ? '' : flat ? `
+  <ellipse cx="0" cy="14" rx="13.500" ry="9.500" fill="${m.longSang}"/>` : `
+  <ellipse cx="0" cy="17" rx="${nv.bicolor ? 18.5 : 16}" ry="${nv.bicolor ? 13.5 : 12}" fill="${m.longSang}"/>`;
+  const ex = flat ? 15.5 : 15, ey = flat ? 0 : -2, erx = flat ? 8.6 : 7.8, ery = flat ? 9 : 8.6;
+  return `
+  ${ruff}${['L', 'R'].map(ear).join('')}
+  <ellipse rx="${hx}" ry="${hy}" fill="${m.long}"/>
+  ${m.patch ? `<path d="M -36 -6 Q -38 -28 -14 -31 Q -4 -32 -2 -24 Q -6 -12 -18 -8 Q -28 -2 -36 -6 Z" fill="${m.patch}"/>` : ''}${stripes}${mask}${blaze}${muzzle}
+  <ellipse cx="-24" cy="12" rx="5.500" ry="3.200" fill="${m.ma}" opacity="${pt ? '.2' : '.45'}"/><ellipse cx="24" cy="12" rx="5.500" ry="3.200" fill="${m.ma}" opacity="${pt ? '.2' : '.45'}"/>
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
+  <g id="${p}-mat${b}" transform="translate(${g * ex} ${ey})">
+    <ellipse rx="${erx}" ry="${ery}" fill="${m.mat}" stroke="${m.vienNet}" stroke-width="1.400"/>
+    <g id="${p}-nguoi${b}"><ellipse id="${p}-dongTu${b}" rx="2.600" ry="${flat ? 7 : 6.8}" fill="#17110c"/>
+      <circle cx="-2.400" cy="-3.200" r="2" fill="#fff"/>${lanhMat(p, b, erx, ery)}</g>
+  </g>${nhanMat(p, b, g * ex, ey)}`; }).join('')}
+  <g id="${p}-mom">
+    <path id="${p}-jaw" fill="${pt && !blaze ? m.diem : m.longSang}"/>
+    <path id="${p}-ham" fill="${m.mieng}"/>
+    <path id="${p}-luoi" fill="${m.luoi}"/>
+    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="0.800" fill="none" stroke-linecap="round"/>
+    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
+    <path id="${p}-moi" stroke="${m.vienNet}" stroke-width="1.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  ${flat ? `<path d="M -3.400 6.500 Q 0 5.200 3.400 6.500 Q 2.200 9.800 0 10.400 Q -2.200 9.800 -3.400 6.500 Z" fill="${m.mui}"/>`
+    : `<path d="M -4 9 Q 0 7.500 4 9 Q 2.500 13 0 13.800 Q -2.500 13 -4 9 Z" fill="${m.mui}"/>`}
+  <path d="M -13 14 l -19 -4 M -13 17 l -20 1 M -13 20 l -18 6 M 13 14 l 19 -4 M 13 17 l 20 1 M 13 20 l 18 6"
+        stroke="${pt && !blaze ? '#f4ece0' : '#ffffff'}" stroke-width="0.900" stroke-linecap="round" opacity=".85"/>`;
+}
+function breedParts52b(p, m, nv) {
+  const on = hasBreed52b(nv), d = nv.dayThan, pt = !!nv.points;
+  const parts = { on, tail: m.long, tailTip: nv.loai === 'cat' ? m.dom : m.longSang, paw: m.longSang, tailUnder: '', tailOver: '', bodyUnder: '', bodyOver: '', van: null, sock: () => '' };
+  if (!on) return parts;
+  if (pt) { parts.tail = m.diem; parts.tailTip = chinhSang(m.diem, -0.15); }
+  else if (nv.pattern === 'solid') parts.tailTip = m.long;
+  if (pt && !nv.mitts) parts.paw = m.diem;
+  const long = nv.coat === 'long';
+  if (long) {
+    parts.tailUnder = `<path id="${p}-tailFluff52b" stroke="${parts.tail}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    parts.bodyUnder = `<path id="${p}-fringe52b" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round"/>`;
+  }
+  if (nv.tailRings && !pt) parts.tailOver = `<path id="${p}-tailRing52b" stroke="${m.dom}" fill="none" stroke-linecap="butt"/>`;
+  if (nv.bicolor) parts.bodyOver = `<ellipse id="${p}-bib52b" fill="${m.longSang}"/>`;
+  const sockColour = nv.mitts || nv.bicolor ? m.longSang : pt ? m.diem : null;
+  if (sockColour) parts.sock = (k, c) => `<path id="${p}-${k}Sock52b" stroke="${sockColour}" stroke-width="${c.rong}" fill="none" stroke-linecap="round"/>`;
+  const dark = m.dom, s = (x, y, l) => `<path d="M ${x} ${f2(y)} q 3.500 ${f2(l * 0.5)} 0.500 ${f2(l)}" stroke="${dark}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
+  if (nv.pattern === 'solid' || pt) parts.van = '';
+  else if (nv.pattern === 'mackerel') parts.van = [-24, -13, -2, 9, 20].map((x) => s(x, -d + 1, d * 0.62)).join('');
+  else if (nv.pattern === 'classic') parts.van = `<path d="M -26 ${f2(-d * 0.9)} Q -2 ${f2(-d * 1.04)} 22 ${f2(-d * 0.9)}" stroke="${dark}" stroke-width="3.600" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-7" cy="${f2(d * 0.02)}" rx="11" ry="${f2(d * 0.34)}" fill="none" stroke="${dark}" stroke-width="3.400"/><ellipse cx="-7" cy="${f2(d * 0.02)}" rx="3.800" ry="${f2(d * 0.12)}" fill="${dark}"/>
+        ${s(13, -d * 0.86, d * 0.55)}${s(20, -d * 0.82, d * 0.45)}`;
+  else if (nv.pattern === 'spotted') {
+    const fillIn = chinhSang(m.long, -0.14);
+    parts.van = [[-22, -0.5], [-9, -0.62], [5, -0.5], [17, -0.6], [-16, 0.02], [-1, -0.04], [12, 0.02], [-6, 0.42], [8, 0.42]].map(([x, y], i) =>
+      `<ellipse cx="${x}" cy="${f2(d * y)}" rx="${i > 6 ? 3 : 4.400}" ry="${i > 6 ? 2.2 : 3.300}" fill="${fillIn}" stroke="${dark}" stroke-width="2.200" stroke-dasharray="5 2.400"/>`).join('');
+  } else if (nv.pattern === 'ticked') parts.van = `<ellipse cx="-1" cy="${f2(-d * 0.62)}" rx="26" ry="${f2(d * 0.3)}" fill="${chinhSang(m.long, -0.12)}"/>
+        ${[-18, -9, 0, 9, 16].map((x, i) => `<path d="M ${x} ${f2(-d * (0.4 - (i % 2) * 0.1))} l 1.400 3" stroke="${chinhSang(m.long, -0.3)}" stroke-width="1.400" stroke-linecap="round"/>`).join('')}`;
+  return parts;
+}
+const legPts = (el) => {
+  const n = (el.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g);
+  return n && n.length >= 6 ? n.slice(0, 6).map(Number) : null;
+};
+const __default = (RigThu) => mix(RigThu, class {
+  static BUILDS = BUILDS;
+  get build() { return this.nv.build || 'normal'; }
+  setBuild(build = 'normal') {
+    if (!BUILDS.includes(build)) throw new Error(`[character] build: ${JSON.stringify(build)} must be one of ${BUILDS.join(', ')}`);
+    this._build52b = build;
+    this.setShape({});
+    return this;
+  }
+  _veBreed52b(s, H, S) {
+    const e = this.el, nv = this.nv, b = this._b52;
+    if (!b) return;
+    const fl = nv.fluff || 1;
+    if (b.tailFluff || b.tailRing) {
+      const d = e.duoi.getAttribute('d'), w = +e.duoi.getAttribute('stroke-width') || nv.duoi.rong;
+      if (b.tailFluff) { b.tailFluff.setAttribute('d', d); b.tailFluff.setAttribute('stroke-width', f2(w * (1 + 0.38 * fl))); b.tailFluff.setAttribute('stroke-dasharray', `0 ${f2(w * 0.62)}`); }
+      if (b.tailRing) { b.tailRing.setAttribute('d', d); b.tailRing.setAttribute('stroke-width', f2(w)); b.tailRing.setAttribute('stroke-dasharray', `${f2(w * 0.38)} ${f2(w * 0.72)}`); }
+    }
+    if (b.fringe) {
+      const rx = +e.thanE.getAttribute('rx'), ry = +e.thanE.getAttribute('ry'), k = 0.17 * fl * (1 - 0.6 * clamp(s.nam || 0, 0, 1));
+      b.fringe.setAttribute('d', 'M 0 0 L ' + tuftPath(zigzag(0, 0, rx, ry, 0.12 * Math.PI, 1.28 * Math.PI, 11, k * 0.5, 0.96)) + ' Z');
+      b.fringe.setAttribute('transform', e.thanE.getAttribute('transform'));
+    }
+    if (b.bib) {
+      const r = nv.dayThan;
+      b.bib.setAttribute('transform', `translate(${f2(S.x + 7)} ${f2(S.y + 5)})`);
+      b.bib.setAttribute('rx', f2(r * 0.72)); b.bib.setAttribute('ry', f2(r * 0.86));
+    }
+    if (b.socks) {
+      const from = nv.mitts ? 0.72 : nv.bicolor ? 0.78 : 0.3;
+      for (const [k, el] of b.socks) {
+        const q = legPts(e[k]);
+        if (!q) continue;
+        const [, , jx, jy, bx, by] = q;
+        el.setAttribute('d', `M ${f2(pha(jx, bx, from))} ${f2(pha(jy, by, from))} L ${f2(bx)} ${f2(by)}`);
+      }
+    }
+  }
+  _reach52b(R, T, c) {
+    const L = c.a + c.b - 0.6, dx = T.x - R.x, dy = T.y - R.y;
+    if (Math.hypot(dx, dy) <= L || Math.abs(dy) >= L) return T;      // (vai nằm sát / dưới sàn: dy âm — vẫn dời theo sàn)
+    return { x: R.x + Math.sign(dx || 1) * Math.sqrt(L * L - dy * dy), y: T.y };
+  }
+  _bind52b() {
+    if (!this._parts52b || !this._parts52b.on) { this._b52 = null; return; }
+    const q = (n) => this.svg.querySelector('#' + this.id + '-' + n);
+    this._b52 = { tailFluff: q('tailFluff52b'), tailRing: q('tailRing52b'), fringe: q('fringe52b'), bib: q('bib52b'),
+      socks: ['tn', 'tx', 'sn', 'sx'].map((k) => [k, q(k + 'Sock52b')]).filter(([, el]) => el) };
+    if (!this._b52.socks.length) this._b52.socks = null;
+  }
+});
+return { hasBreed52b, checkBreed52b, dauMeo52b, breedParts52b, default: __default };
+})();
 __m['runtime/rig-thu.js'] = (function () {
 const { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, chinhSang, assertColors, NGHI, carrotSVG, toyShapeSVG, toyMouthSVG, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, luuHat, traHat, mix } = __m['runtime/pet/shared.js'];
 const { freshMark, attachMark, drawMark } = __m['runtime/marks.js'];
@@ -10870,6 +11108,8 @@ const mood = __m['runtime/pet/mood.js'].default;
 const grooming = __m['runtime/pet/grooming.js'].default;
 const leash49c = __m['runtime/pet/leash49c.js'].default;
 const exam50a = __m['runtime/pet/exam50a.js'].default;
+const breeds52b = __m['runtime/pet/breeds52b.js'].default;
+const { breedParts52b, dauMeo52b, checkBreed52b } = __m['runtime/pet/breeds52b.js'];
 class RigThu {
   static KHUNG = KHUNG;
   static NGHI = NGHI;
@@ -10901,7 +11141,8 @@ class RigThu {
     this.host = host;
     this.base = nv;                               // hình thể gốc của giống — setShape tính lại từ đây
     this.shape = { ...DEFAULT_SHAPE, ...(nv.shape || {}) };          // giống có dáng riêng (corgi chân ngắn) — `setShape` chỉnh tiếp từ đó
-    this.nv = shapedSpecies(nv, this.shape);
+    this._build52b = nv.build || 'normal';                          // đợt 52 B: dáng 'normal' / 'round' (`setBuild`)
+    this.nv = shapedSpecies(nv, this.shape, this._build52b);
     this.mauKhai = { ...nv.mau };
     this.mau = this.nv.mau = RigThu._withAliases(this.mauKhai);
     this.DONG_TAC = RigThu.DONG_TAC[nv.loai];
@@ -10938,12 +11179,15 @@ class RigThu {
     Object.assign(this.el, Object.fromEntries(['fluff42f', 'wetG42f', 'foam42f', 'towel42f', 'tubClip42f'].map((n) => [n, q(n)])));      // đợt 42 F
     this.markEl = attachMark(this.el.dau, [this.nv.loai === 'rabbit' ? -30 : -26, this.nv.loai === 'rabbit' ? -78 : -66], 1.25);
     this.shadeEl = attachShade(this.svg, this.el.goc);      // đổ bóng trên thân theo hướng sáng (shading.js; bối cảnh 3D đặt)
+    this._bind52b();                                        // đợt 52 B: phần tử đặc điểm giống (không có thì null)
     this.apDung();
   }
   _dungSVG() {
     const p = this.id, m = this.mau, nv = this.nv, V = ` filter="url(#${p}-vien)"`;
+    checkBreed52b(nv, this.publicId || 'pet');
+    const B = this._parts52b = breedParts52b(p, m, nv);      // đợt 52 B: đặc điểm giống — chuỗi rỗng / màu cũ khi giống không khai gì
     const chan = (k, mau, c) => `<path id="${p}-${k}" stroke="${mau}" stroke-width="${c.rong}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <ellipse id="${p}-${k}Ban" rx="${(c.rong * 0.68).toFixed(1)}" ry="${(c.rong * 0.44).toFixed(1)}" fill="${m.longSang}"/>`;
+        ${B.sock(k, c)}<ellipse id="${p}-${k}Ban" rx="${(c.rong * 0.68).toFixed(1)}" ry="${(c.rong * 0.44).toFixed(1)}" fill="${B.paw}"/>`;
     return `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${KHUNG.w} ${KHUNG.h}" width="100%" height="100%" style="display:block;overflow:visible">
   <defs>
@@ -10969,9 +11213,9 @@ class RigThu {
       <circle id="${p}-duiX" r="${nv.chanS.dui * 0.9}" fill="${m.longToi}"/>
       ${chan('sx', m.longToi, nv.chanS)}${chan('tx', m.longToi, nv.chanT)}
     </g>
-    <g${V}><path id="${p}-duoi" stroke="${m.long}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path id="${p}-duoiDau" stroke="${nv.loai === 'cat' ? m.dom : m.longSang}" fill="none" stroke-linecap="round"/></g>
-    <g id="${p}-than"${V}>
+    <g${V}>${B.tailUnder}<path id="${p}-duoi" stroke="${B.tail}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="${p}-duoiDau" stroke="${B.tailTip}" fill="none" stroke-linecap="round"/>${B.tailOver}</g>
+    <g id="${p}-than"${V}>${B.bodyUnder}
       <path id="${p}-phong" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round" style="display:none"/>
       <path id="${p}-fluff42f" fill="${m.long}" stroke="${m.long}" stroke-width="1.500" stroke-linejoin="round" style="display:none"/>
       <circle id="${p}-mong" r="${nv.dayThan + 1}" fill="${m.long}"/>
@@ -10982,9 +11226,9 @@ class RigThu {
       <circle id="${p}-nguc" r="${nv.dayThan}" fill="${m.long}"/>
       <ellipse id="${p}-bung" fill="${m.longSang}"/>
       <circle id="${p}-ucSang" r="${nv.dayThan * 0.6}" fill="${m.longSang}"/>
-      <g id="${p}-van">${nv.loai === 'cat'
+      <g id="${p}-van">${B.van !== null ? B.van : nv.loai === 'cat'
         ? (m.patch ? `<ellipse cx="-14" cy="${(-nv.dayThan * 0.35).toFixed(1)}" rx="15" ry="${(nv.dayThan * 0.55).toFixed(1)}" fill="${m.patch}"/><ellipse cx="16" cy="${(-nv.dayThan * 0.5).toFixed(1)}" rx="9" ry="${(nv.dayThan * 0.4).toFixed(1)}" fill="${m.dom}"/>` : '')
-          + [-17, -2, 13].map((x) => `<path d="M ${x} ${-nv.dayThan + 1} q 4 7 1 14" stroke="${m.dom}" stroke-width="3.400" fill="none" stroke-linecap="round"/>`).join('') : ''}</g>
+          + [-17, -2, 13].map((x) => `<path d="M ${x} ${-nv.dayThan + 1} q 4 7 1 14" stroke="${m.dom}" stroke-width="3.400" fill="none" stroke-linecap="round"/>`).join('') : ''}</g>${B.bodyOver}
       <!-- ĐỢT 42 F: lông ƯỚT bết thành từng túm (vệt tối dọc lưng, sườn) — \`apDung\` đặt theo thân -->
       <g id="${p}-wetG42f" style="display:none">${[0, 1, 2, 3, 4, 5, 6].map(() => `<path fill="none" stroke="${chinhSang(m.long, -0.42)}" stroke-width="2.600" stroke-linecap="round"/>`).join('')}</g>
     </g>
@@ -11017,7 +11261,7 @@ class RigThu {
       <g id="${p}-cone" style="display:none"><ellipse rx="70" ry="63" fill="#e6f3fa" fill-opacity=".78" stroke="#8fb8cf" stroke-width="3"/>
         <ellipse rx="50" ry="45" fill="none" stroke="#8fb8cf" stroke-width="1.6" opacity=".55"/>
         <path d="M -70 0 Q -66 -30 -40 -50 M 66 22 Q 58 44 36 56" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g>
-      ${nv.veDau(p, m, nv)}
+      ${(B.on && nv.loai === 'cat' ? dauMeo52b : nv.veDau)(p, m, nv)}
       <g id="${p}-ballM" style="display:none" transform="translate(0 ${(nv.mom.y + 7).toFixed(1)})"><circle r="10" fill="#d6e84a" stroke="#7d8a1c" stroke-width="1.4"/>
         <path d="M -9 -3 Q 0 4 9 -3 M -9 4 Q 0 -3 9 4" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".9"/></g>
       ${carrotSVG(p)}
@@ -11050,9 +11294,10 @@ class RigThu {
   }
   _khung() {
     const s = this._view(), nv = this.nv, ng = mem(s.ngoi);
-    const H = { x: nv.H0.x + 22 * ng + s.sauX, y: pha(nv.H0.y, DAT - nv.dayThan + 3, ng) + s.sauY };
+    const D = nv.drop52b, drop = D ? (v, k) => (v > D.knee ? D.knee + (v - D.knee) * k : v) : null;      // đợt 52 B: dáng tròn nén phần hạ lớn
+    const H = { x: nv.H0.x + 22 * ng + s.sauX, y: pha(nv.H0.y, DAT - nv.dayThan + 3, ng) + (D ? drop(s.sauY, D.H) : s.sauY) };
     const T = nv.chanT, vaiNgoi = Math.min(nv.S0.y, DAT - T.rong * 0.36 - 4 - 0.96 * (T.a + T.b));
-    const S = { x: nv.S0.x - 9 * ng + s.truocX, y: pha(nv.S0.y, vaiNgoi, ng) + s.truocY };
+    const S = { x: nv.S0.x - 9 * ng + s.truocX, y: pha(nv.S0.y, vaiNgoi, ng) + (D ? drop(s.truocY, D.S) : s.truocY) };
     return { H, S, ng };
   }
   apDung() {
@@ -11092,6 +11337,7 @@ class RigThu {
         const treo = { x: R.x + dai * Math.sin(g), y: R.y + dai * Math.cos(g) };
         dich = { x: pha(dich.x, treo.x, nh), y: pha(dich.y, treo.y, nh) };
       }
+      if (nv.drop52b) dich = this._reach52b(R, dich, c);       // đợt 52 B: dáng tròn chân ngắn — điểm đặt quá tầm thì lùi về chỗ xa nhất trên sàn, không lún
       const { J, T: ban } = khop(R, dich, c.a, c.b, !truoc);
       if (k === 'tn') this._legNear = { J, ban };
       e[k].setAttribute('d', `M ${fx(R.x)} ${fx(R.y)} L ${fx(J.x)} ${fx(J.y)} L ${fx(ban.x)} ${fx(ban.y)}`);
@@ -11176,6 +11422,7 @@ class RigThu {
     this._veBath(s, H, S);             // đợt 42 F: ướt / bọt / khăn / lông bông / chậu tắm
     this._veGroom49b(s, H, S);         // đợt 49 B: lông gợn trong gió máy sấy, túm lông dài / rụng khi tỉa, lông gọn sau khi tỉa
     this._veExam50a(s, H, S);          // đợt 50 A: bụng lộ ra khi nằm nghiêng, gel siêu âm trên bụng, thân lún khi bị ấn
+    if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
     if (held && this.carrier && !this._dongBo && (+s.vung || 0) !== this._vungCu) {
       this._vungCu = +s.vung || 0; this._dongBo = true;
@@ -11345,7 +11592,7 @@ class RigThu {
       this.shape[key] = clamp(value, SHAPE_RANGE[key][0], SHAPE_RANGE[key][1]);
     }
     const palette = this.nv.mau;
-    this.nv = shapedSpecies(this.base, this.shape);
+    this.nv = shapedSpecies(this.base, this.shape, this._build52b);       // đợt 52 B: giữ dáng tròn / thường
     this.nv.mau = palette;
     this._dungLai();
     return { ...this.shape };
@@ -11722,6 +11969,7 @@ class RigThu {
 for (const install of [poses, play, basic, species, tricks, mood, grooming]) install(RigThu);
 leash49c(RigThu);       // đợt 49 C
 exam50a(RigThu);        // đợt 50 A
+breeds52b(RigThu);      // đợt 52 B
 RigThu.STANCE.push('lieOnSide'); RigThu.TEN_DONG_TAC.lieOnSide = 'Nằm nghiêng';      // đợt 50 A: thế giữ của cả ba loài (`standUp` để dậy)
 return { RigThu };
 })();
@@ -15730,9 +15978,10 @@ function validateConfig(config, kind = 'person') {
   const pet = kind === 'pet';
   const numberGroups = pet ? { shape: PET_SHAPE_KEYS } : Object.fromEntries(Object.entries(CONFIG_GROUPS).map(([g, [, table]]) => [g, Object.keys(table)]));
   const stateKeys = pet ? PET_STATE_KEYS : PERSON_STATE_KEYS;
-  const allowed = [...Object.keys(numberGroups), ...(pet ? [] : ['restPose']), 'colors'];
+  const allowed = [...Object.keys(numberGroups), ...(pet ? ['build'] : ['restPose']), 'colors'];      // đợt 52 B: thú có `build`
   for (const [group, value] of Object.entries(config)) {
     if (!allowed.includes(group)) { problems.push(`unknown group "${group}" (valid: ${allowed.join(', ')})`); continue; }
+    if (group === 'build') { if (!RigThu.BUILDS.includes(value)) problems.push(`build: ${JSON.stringify(value)} must be one of ${RigThu.BUILDS.join(', ')}`); continue; }      // đợt 52 B
     if (!value || typeof value !== 'object' || Array.isArray(value)) { problems.push(`"${group}" must be an object`); continue; }
     for (const [key, v] of Object.entries(value)) {
       if (group === 'colors') {
@@ -15820,7 +16069,8 @@ function applyConfig(rig, config) {
   if (!pet) applyInternalPersonConfig(rig, internal);
   else {
     if (internal.mau) rig.doiMau(internal.mau);
-    if (internal.shape) rig.setShape(internal.shape);
+    if (internal.build) rig._build52b = internal.build;       // đợt 52 B: dáng tròn — `setShape` dưới đây (hay ngay sau) dựng lại theo nó
+    if (internal.shape || internal.build) rig.setShape(internal.shape || {});
     rig.datNghi();
   }
   return rig;
@@ -15851,7 +16101,7 @@ function createCharacter(host, { id = 'vet', config, items = null, itemsHidden =
   for (const kind of Array.isArray(wear) ? wear : [wear]) rig.wear(kind);      // phụ kiện đeo sẵn: 'mask', 'gloves', 'cap'
   return { rig, id };
 }
-function createPet(host, { species = 'dog', config, wear = [] } = {}) {
+function createPet(host, { species = 'dog', config, wear = [], build = null } = {}) {
   if (!RigThu.LOAI[species]) throw new Error(`[character] no species "${species}" (available: ${Object.keys(RigThu.LOAI).join(', ')})`);
   if (config === undefined) config = bakedConfigs[species] || null;
   assertConfig(config, 'pet', species);
@@ -15859,6 +16109,7 @@ function createPet(host, { species = 'dog', config, wear = [] } = {}) {
   const rig = new RigThu(host, species);
   rig.publicId = species;
   applyConfig(rig, config);
+  if (build !== null && build !== undefined) rig.setBuild(build);       // đợt 52 B
   for (const kind of Array.isArray(wear) ? wear : [wear]) rig.wear(kind);      // phụ kiện đeo sẵn: 'cone', 'bandage'
   return { rig, id: species };
 }
@@ -15869,6 +16120,11 @@ const BUILT_IN_NAMES = {
   corgi: 'Dog (corgi)', poodle: 'Dog (poodle)', husky: 'Dog (husky)', black_dog: 'Dog (black)', white_cat: 'Cat (white)', calico: 'Cat (calico)',
   rabbit: 'Rabbit',
 };
+Object.assign(BUILT_IN_NAMES, {       // đợt 52 B — 11 giống mèo
+  tuxedo: 'Cat (tuxedo)', american_shorthair: 'Cat (American Shorthair)', russian_blue: 'Cat (Russian Blue)', norwegian_forest: 'Cat (Norwegian Forest)',
+  siamese: 'Cat (Siamese)', persian: 'Cat (Persian)', maine_coon: 'Cat (Maine Coon)', ragdoll: 'Cat (Ragdoll)', bengal: 'Cat (Bengal)',
+  scottish_fold: 'Cat (Scottish Fold)', american_curl: 'Cat (American Curl)',
+});
 const displayName = (id, definition) => BUILT_IN_NAMES[id] || definition.ten || id;
 function list() {
   return {
