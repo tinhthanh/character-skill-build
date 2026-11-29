@@ -269,6 +269,17 @@ Vietnamese script line (`tools/script.py`). `VGCharacter.list().combos` lists th
 | `tidyUp` | `(pet, person)` | `pickUp` (the toy by the pet), `handOver(person)` — the person takes it only with the same item put away (`"holds": "toy", "holdsHidden": true`; `tools/script.py` gives it) | nhặt đồ đưa, nhặt đồ chơi đưa |
 | `scaredPet` (dog, cat) | `(person)` | `tremble(1.5)`, `hide(person)` — it stays there. In a 3D set stand it ~120 further back (z) than the person | thú sợ hãi, sợ nấp sau |
 | `shopCheckout` | `(customer)` | `scanBarcode(customer, { put: 'keep' })` (the customer's `handOver` at the same time), `idle(2.6)` while the customer's `payByQR` runs, `handOver(customer)` (the customer's `take`), `wave` — the customer took the product off a shelf first (`takeFromShelf`) and has a phone put away | tính tiền món hàng, quét mã tính tiền |
+| `abdominalExam` | `(pet)` | `palpate` (belly), `useUltrasound` (the pet lies on its side; the set's `ultrasound_cart` picture if there is exactly one), `nod` | khám bụng siêu âm, kiểm tra ổ bụng |
+| `labTest` | — | `putOnGloves` (they stay on), `lookMicroscope` (the set's microscope picture if there is exactly one, mimed in front otherwise), `thumbsUp` | làm xét nghiệm, xét nghiệm mẫu |
+| `woundCare` | `(pet)` | `bandage`, `putCone`, `thumbsUp` — the bandage and the cone stay on the pet (no stroke: the hand would hide the head in the cone). A pet on the floor: the person kneels for the bandage (`tools/scene.py` adds it) | chăm sóc vết thương, băng bó đeo loa |
+| `morningWalk` (dog, cat) | `(pet)` | `walkOnLeash(pet, 4, 260)` (the pet walks with the person — `tools/scene.py` adds its part — and the leash handle is given), `unleash`, `giveTreat` | dắt đi dạo buổi sáng, đi dạo cùng thú |
+| `boardingCheckIn` | `(pet, cage)` | `putInCage(pet, cage)`, `wave` — `cage` is a `set.cutouts` cage by name (`"@chuong"`) | gửi thú lưu chuồng, nhận thú lưu trú |
+| `boardingCheckOut` | `(pet, cage, owner)` | `takeOutOfCage(pet, cage)`, `handOverPet(owner)` (the owner takes it), `wave` — a pet that starts in the cage: `"inCage": "<cage name>"` | trả thú lưu trú, đón thú lưu trú về |
+| `phoneBooking` | — | `showItem`, `notify('Nhắc lịch tái khám')`, `readPhone`, `call(null, 2.2)` (listening, small nods), `okSign`, `hideItem` — a put-away phone (`tools/script.py` gives it) | gọi đặt lịch khám, đặt lịch qua điện thoại |
+| `shopAdvice` | `(customer)` | `takeFromShelf('left')` (a food bag off a mimed shelf to the person's left — it ends in the right hand), `present`, `handOver(customer)` (the customer's `take` at the same time — they need the same product put away; `tools/script.py` gives it). Stand the customer on the person's RIGHT (the bag is in the hand nearer them) and both out from behind a counter (it hides the hands) | tư vấn sản phẩm, tư vấn mua hàng |
+| `endOfShift` | — | `washHands`, `yawnStretch`, `wave` | hết ca, tan ca |
+| `afterBath` (dog) | — | `shakeOff`, `chaseTail(2)`, `pant(1.4)` | vừa tắm xong, chó tắm xong |
+| `waitingForOwner` (dog, cat, rabbit) | — | `sleep(2.4)`, `tiltHead`, `standUp`, `greet` | chờ chủ về, ngóng chủ |
 
 What each step needs still applies: `fullCheckup` reads a held clipboard, `vaccinationVisit`
 injects with a held syringe (`items: { R: 'syringe' }`, `itemsHidden: true`), `checkoutCounter` needs a cashier holding cash and a stamp card and a customer with a phone, and the pet must be
