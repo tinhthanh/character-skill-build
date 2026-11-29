@@ -1706,8 +1706,12 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           set.update();
           return { props, pets, people };
         };
+        // Sau đợt 53: con vật trong chủ thể TRỌN trong khung của máy `c` (như `whole` ở cuối hàm) — `edgeCuts44b` / `framing` chỉ đếm con vật bị
+        // mép cắt dở, nên dời máy 160 đơn vị đẩy hẳn con mèo ra ngoài khung vẫn được nhận (góc cận con mèo chỉ còn cái TV).
+        const petsInside = (c) => { const span = (H * c.distance) / k, half = (W / 2) * c.distance / k;
+          return shots.filter((m) => !m.person).every((m) => m.base >= c.y - 0.43 * span - span * 0.01 && m.top <= c.y + 0.57 * span + span * 0.01 && m.x0 >= c.x - half - span * 0.01 && m.x1 <= c.x + half + span * 0.01); };
         for (let round = 0; round < 2; round++) {
-          const start = test(cam), bottom = cam.y - 0.43 * H * cam.distance / k;
+          const start = test(cam), bottom = cam.y - 0.43 * H * cam.distance / k, inside = petsInside(cam);
           if (!start.props && !start.people) break;
           const score = (r) => r.props + 10 * r.people;                                  // người bị mép cắt dở (khung chụp lộ 20…80 %) nặng như đồ quan trọng
           let found = null;
@@ -1721,7 +1725,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
               for (const sign of [1, -1]) {
                 if (grow === 1 && !d) continue;
                 const distance = Math.max(250, cam.distance * grow), c = { ...cam, x: cam.x + sign * d, y: bottom + 0.43 * H * distance / k, distance }, r = test(c);
-                if (score(r) < score(start) && r.pets <= start.pets && r.people <= start.people) { found = c; set.ruleLog.push({ rule: 'realNudge44b', by: sign * d, grow, props: [start.props, r.props], x: +c.x.toFixed(1), distance: +c.distance.toFixed(1), y: +c.y.toFixed(1) }); break; }
+                if (score(r) < score(start) && r.pets <= start.pets && r.people <= start.people && (petsInside(c) || !inside)) { found = c; set.ruleLog.push({ rule: 'realNudge44b', by: sign * d, grow, props: [start.props, r.props], x: +c.x.toFixed(1), distance: +c.distance.toFixed(1), y: +c.y.toFixed(1) }); break; }
               }
               if (found) break;
             }

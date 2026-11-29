@@ -14,9 +14,7 @@ SCENE53 = {'id': 'dogs53', 'camera': 'auto', 'set': {'preset': 'living-room'},
                           {'name': 'nau', 'species': 'poodle_brown', 'build': 'round', 'x': -40, 'z': -560},
                           {'name': 'chihua', 'species': 'chihuahua', 'build': 'round', 'x': 140, 'z': -560},
                           {'name': 'vang', 'species': 'golden', 'x': 340, 'z': -560}],
-           # Bế TRƯỚC rồi mới nói: máy quay tự động giữ một cảnh ít nhất 2,5 s, nên bế ngay sau một câu nói thì cảnh trung của người nói
-           # còn giữ, con vật dưới sàn ra ngoài khung (lỗi có sẵn của `set.direct`, không thuộc đợt 53).
-           'script': [{'who': 'chi', 'do': [['carry', '@phoc']]}, {'who': 'chi', 'say': 'Cả nhà cún đây!', 'dur': 1.6}, {'who': 'chi', 'do': ['putDown']},
+           'script': [{'who': 'chi', 'say': 'Cả nhà cún đây!', 'dur': 1.6}, {'who': 'chi', 'do': [['carry', '@phoc']]}, {'who': 'chi', 'do': ['putDown']},
                       {'who': 'nau', 'do': [['wagTail']]}, {'who': 'chihua', 'do': [['bark']]}, {'who': 'vang', 'do': [['sitDown']]}]}
 
 # Mỗi giống mới có phần tử đặc điểm của nó; chó cũ không có phần nào của đợt 52 B / 53.

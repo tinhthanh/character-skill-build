@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Auto camera and a pet lifted from the floor** (fix after wave 53).
+
+- **Lifting a pet changes the shot early**: a beat where someone lifts a pet (`carry`, `weigh`, `putInCage`,
+  `putInCarrier`) now changes the shot after 1 s, like a beat where someone walks. Not on the first turn of a scene:
+  the opening wide shot already shows the pet.
+  - Before, the medium shot of the line before held for 2.5 s, so the pet on the floor was out of the frame while the
+    holder bent down.
+- **A pet's close view keeps the pet in it**: the camera nudge that takes the whole TV into a pet's close view
+  (`realNudge44b`) now only accepts a position where the pets of the shot stay whole in the frame.
+  - Before, it could move the camera 160 units and push the cat out of its own close view.
+- **Checks**: CI `tools/ci/w53b.py` builds a scene where a girl speaks, picks the dog up straight away, then the cat
+  reacts; it must pass acting_check. `w53.py` uses the same order (speak, then carry).
+
 **Four dog breeds common in Vietnam** (wave 53).
 
 - **New species** (`loai: 'dog'`, every dog action):
