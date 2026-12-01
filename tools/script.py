@@ -122,6 +122,9 @@ BOXES = {'exam': {'table': (100, -480, 200, 160)}, 'reception': {'counter': (-52
          'living-room': {'sofa': (-560, -860, 520, 180), 'coffee-table': (80, -700, 220, 120)}, 'street': {}}       # x, z, rộng, sâu
 COUNTER_STAFF_IDS = {'pharmacist', 'clerk', 'receptionist', 'barista'}       # đợt 44 A: người đứng sau quầy nhà thuốc
 PHARMACY_STAFF_SPOT, PHARMACY_GUEST_SPOT = (0, -620), (150, -380)          # quầy x −260…260, z −420…−550; chỗ gợi ý của preset (màn hình x −230 — đợt 44 B)
+# Sảnh lễ tân: quầy x −520…−80, z −430…−570. Mọi người đứng TRƯỚC quầy, cùng một độ sâu (trao đồ qua quầy không tới — tay chỉ với người cùng độ sâu);
+# lễ tân ở đầu quầy, khách bắt đầu từ bên phải quầy. Không có ai là lễ tân: cả hàng dời sang phải, người đầu đứng ở đầu quầy.
+RECEPTION_Z, RECEPTION_STAFF_X, RECEPTION_GUEST_X = -380, -380, 120
 ON_WORDS = {'bàn': ('table', 'coffee-table', 'counter'), 'quầy': ('counter',), 'ghế': ('bench', 'sofa'), 'sofa': ('sofa',), 'ghế đá': ('bench',)}
 PERSON_MOODS = {'vui': 'happy', 'buồn': 'sad', 'ngạc nhiên': 'surprised', 'giận': 'angry', 'tức giận': 'angry', 'suy nghĩ': 'thinking', 'cười': 'laughing',
                 'cười lớn': 'laughing', 'lo': 'worried', 'lo lắng': 'worried', 'bối rối': 'confused', 'mệt': 'tired', 'khóc': 'crying', 'ngượng': 'embarrassed',
@@ -426,6 +429,14 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         staff = [c for c in floor if str(c.get('id', '')).lower() in COUNTER_STAFF_IDS]
         for n, c in enumerate(staff): c['x'], c['z'] = PHARMACY_STAFF_SPOT[0] - 220 * n, PHARMACY_STAFF_SPOT[1]
         for n, c in enumerate(c for c in floor if c not in staff): c['x'], c['z'] = PHARMACY_GUEST_SPOT[0] + 250 * n, PHARMACY_GUEST_SPOT[1]
+    elif preset == 'reception':
+        # Trước đây rơi vào nhánh chung (x ±150, z −560): người bên trái đứng lọt trong hộp quầy, máy cắt quầy ở mép khung.
+        staff = [c for c in floor if str(c.get('id', '')).lower() in COUNTER_STAFF_IDS]
+        for n, c in enumerate(staff): c['x'], c['z'] = RECEPTION_STAFF_X - 260 * n, RECEPTION_Z
+        x = RECEPTION_GUEST_X if staff else RECEPTION_STAFF_X
+        for c in (c for c in floor if c not in staff):
+            c['x'], c['z'] = x, RECEPTION_Z
+            x += 300 if 'id' in c else 240
     else:
         step = 300
         for n, c in enumerate(floor): c['x'] = round((n - (len(floor) - 1) / 2) * step)
