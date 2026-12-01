@@ -2,7 +2,7 @@
 the signature drawn), printReceipt (a receipt out of the printer on the counter, torn off, kept and handed over), vaccineCard (the booklet opened,
 the finger on the next date) and the combo checkoutWithInvoice. A reception scene with all four builds and passes acting_check (the receptionist is
 given one put-away "deskKit" with the three items, the customer a put-away clipboard and receipt, a printer is put on the counter, the customer
-takes the receipt with the hand that holds it); the combo builds and passes; the Vietnamese words work in a text script; wrong steps are refused."""
+takes the receipt with the hand that holds it); the combo builds and passes; the Vietnamese words work in a text script (and nobody stands inside the counter); wrong steps are refused."""
 from .common import *
 
 
@@ -71,7 +71,12 @@ def desk54(work, problems, part):
         open(text, 'w', encoding='utf-8').write(TEXT54)
         done = subprocess.run([sys.executable, os.path.join(HERE, 'script.py'), text, '--no-build'], capture_output=True, text=True)
         if done.returncode != 0: problems.append('script.py desk54: ' + (done.stderr or done.stdout).strip()[-300:]); return
-        steps = [turn.get('do', [[None]])[0] for turn in json.load(open(os.path.join(work, 'desk54.scene.json'), encoding='utf-8'))['script'] if turn.get('do')]
+        made = json.load(open(os.path.join(work, 'desk54.scene.json'), encoding='utf-8'))
+        steps = [turn.get('do', [[None]])[0] for turn in made['script'] if turn.get('do')]
+        # Chỗ đứng ở sảnh lễ tân: không ai dưới sàn lọt vào hộp quầy (x −520…−80, z −430…−570); lễ tân và khách cùng một độ sâu.
+        for c in made['characters']:
+            if 'on' not in c and -520 <= c['x'] <= -80 and -570 <= c['z'] <= -430: problems.append(f'script.py desk54: {c["name"]} stands inside the counter at ({c["x"]}, {c["z"]})')
+        if len({c['z'] for c in made['characters']}) != 1: problems.append(f'script.py desk54: the receptionist and the customer stand at different depths: {[(c["name"], c["z"]) for c in made["characters"]]}')
         want = [['showScreen', '@khach', {'screen': 'calendar'}], ['signForm', '@le_tan'], ['vaccineCard', '@khach'], ['printReceipt', '@khach'], ['handOver', '@khach']]
         if steps != want: problems.append(f'script.py desk54: the steps are {steps}, want {want}')
     if part == 'bad54':

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Fix: where people stand at the reception** (text scripts, `bối cảnh: lễ tân`). Everyone used to be spread at x ±150,
+z −560, so the person on the left stood inside the counter box and the camera cut the counter at the frame edge. Now
+everyone stands in front of the counter at one depth (z −380, so hand-overs reach): a receptionist, clerk or cashier at
+the end of the counter (x −380, a second one 260 further left), the others from x 120 to the right (300 apart, pets 240).
+With no staff, the row starts at x −380. A pet "trên quầy" still sets its own layout. `tools/ci/w54.py` (words54)
+checks that nobody stands inside the counter.
+
 **The front desk and the software screen** (wave 54). Four new person actions, a combo, four held items and a prop.
 
 - **New actions** (`runtime/person/desk54.js`):
