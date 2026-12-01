@@ -686,11 +686,28 @@ DRAW.carrierBack = ({ w, height, door = 'right', dark }) => carrierBackSvg50c(ca
 DRAW.carrierFront = ({ w, height, door = 'right', color, dark }) => carrierFrontSvg50c(carrierShape50c({ w, height, door }), { color, dark });
 DEFAULT_COLOR.carrierBack = '#5bb5a2'; DEFAULT_COLOR.carrierFront = '#5bb5a2';      // nắp nhựa xanh ngọc, khay dưới tối hơn; cửa lưới inox sáng
 
+// ĐỢT 54 — MÁY IN HOÁ ĐƠN nhỏ (in nhiệt) trên mặt bàn / quầy cao `on`: thân trắng xám, nắp tối, KHE RA GIẤY ở mép trên (`PRINTER54_SLOT`), một mẩu giấy
+// ló ra và đèn xanh. Tờ hoá đơn trồi lên từ khe do NGƯỜI in vẽ (`printReceipt(prop.slot)` — runtime/person/desk54.js).
+const PRINTER54_SLOT = (top) => ({ x: 200, y: top - 27 });
+DRAW.printer = ({ on = 150, color, dark, line }) => {
+  const top = PROP_FRAME.floor - on, slot = PRINTER54_SLOT(top);
+  return `
+    <rect x="172" y="${top - 4}" width="56" height="4" rx="2" fill="${dark}" opacity=".55"/>
+    <path d="M 174 ${top - 2} L 176 ${top - 24} Q 176 ${top - 28} 180 ${top - 28} H 220 Q 224 ${top - 28} 224 ${top - 24} L 226 ${top - 2} Z" fill="${color}" stroke="${line}" stroke-width="1.300" stroke-linejoin="round"/>
+    <path d="M 178 ${top - 28} H 222 L 220 ${top - 20} H 180 Z" fill="${dark}" stroke="${line}" stroke-width="1" stroke-linejoin="round"/>
+    <rect x="${slot.x - 15}" y="${slot.y - 1.2}" width="30" height="2.4" rx="1" fill="#1d2128"/>
+    <path d="M ${slot.x - 11} ${slot.y} L ${slot.x - 11} ${slot.y - 4} L ${slot.x + 11} ${slot.y - 4} L ${slot.x + 11} ${slot.y} Z" fill="#fffdf6" stroke="${line}" stroke-width=".7"/>
+    <circle cx="216" cy="${top - 11}" r="2" fill="#38c172" stroke="${line}" stroke-width=".6"/>
+    <path d="M 182 ${top - 11} h 18" stroke="${dark}" stroke-width="1.6" stroke-linecap="round"/>
+    <circle data-printer54-slot="1" cx="${slot.x}" cy="${slot.y}" r="0.6" fill="none"/>`;
+};
+DEFAULT_COLOR.printer = '#e9edf2';
+
 const PROP_KINDS = Object.keys(DRAW);
 
 /**
  * Dựng một đạo cụ vào `host`.
- *   kind     'chair' | 'stool' | 'table' | 'counter' | 'plant' | 'laptop' | 'monitor' | 'bowl' | 'scale' | 'carrier' | 'tree' | 'lamp' | 'floorlamp' | 'tv' | 'scooter' | 'xray' | 'paystand' | 'tub'
+ *   kind     'chair' | 'stool' | 'table' | 'counter' | 'plant' | 'laptop' | 'monitor' | 'bowl' | 'scale' | 'carrier' | 'tree' | 'lamp' | 'floorlamp' | 'tv' | 'scooter' | 'xray' | 'paystand' | 'printer' | 'tub'
  *   options  { for, color, width, height, back, on, image, facing, fill, reading, spot }
  *     spot     đèn đọc phim (`xray`): chỗ chỉ trên phim, [0…1, 0…1] tính từ góc trên trái tấm phim (mặc định [0.675, 0.74])
  *     for      rig NGƯỜI sẽ ngồi lên (ghế, ghế đẩu) — mặt ghế tự khớp chiều cao ngồi của nhân vật ấy
@@ -754,6 +771,7 @@ function createProp(host, kind, options = {}) {
     const g = xrayFrame(o.w || XRAY_W), at = o.spot || XRAY_SPOT;
     prop.spot = { x: +(g.fx + at[0] * g.fw).toFixed(1), y: +(g.fy + at[1] * g.fh).toFixed(1) };
   }
+  if (kind === 'printer') prop.slot = PRINTER54_SLOT(PROP_FRAME.floor - (o.on === undefined ? 150 : o.on));      // đợt 54: khe ra giấy — đích của `printReceipt`
   if (kind === 'paystand') {
     // Đợt 39 A: mã QR và màn hình máy quẹt thẻ trong khung 400 × 470 — đích của `payByQR` / `payByCard` cho người cùng cỡ host.
     const top = PROP_FRAME.floor - (o.on === undefined ? 150 : o.on);
@@ -806,7 +824,7 @@ function notifyOn(svg, kind, message, { hold = 2.5 } = {}) {
   return tl;
 }
 
-return { PROP_FRAME, cageShape49a, carrierShape50c, carrierBackSvg50c, carrierFrontSvg50c, PROP_KINDS, createProp };
+return { PROP_FRAME, cageShape49a, carrierShape50c, carrierBackSvg50c, carrierFrontSvg50c, PRINTER54_SLOT, PROP_KINDS, createProp };
 })();
 
 /* ───── runtime/parts.js ───── */
@@ -1247,6 +1265,11 @@ const NGHI = Object.freeze({
   // 0 đóng … 1 mở cửa lưới của đạo cụ thứ `carrierDoorN50c` − 1 trong `carrierProps50c`.
   bowl50c: 0, bowlFill50c: 0, pour50c: 0, feedT50c: 0, carrier50c: 0, carrierDoor50c: 0, carrierDoorN50c: 0,
   omFront50c: 0,          // 1 = con vật đang bế vẽ trước hai cánh tay (lúc hạ nó vào lồng — `putInCarrier`)
+  // ĐỢT 54 — QUẦY LỄ TÂN (runtime/person/desk54.js): `sign54L/R` 0…1 nét chữ ký trên tờ giấy / máy tính bảng tay ấy đã ký tới đâu (GIỮ); `open54L/R` 1 = sổ
+  // tiêm trong tay ấy đang mở; `feed54` 0…1 tờ hoá đơn đã trồi lên khỏi khe máy in; `printer54` 0…1 máy in tự vẽ (không có đạo cụ `printer`) hiện.
+  // `front54` 1 = lớp phụ kiện vắt vai (ống nghe) vẽ dưới hai cánh tay — lúc món đồ / bìa kẹp ở trước ngực.
+  // `kit54L/R` món đang hiện của bộ quầy (`deskKit`) trong tay ấy: 0 máy tính bảng, 1 sổ tiêm, 2 tờ hoá đơn (GIỮ).
+  sign54L: 0, sign54R: 0, open54L: 0, open54R: 0, feed54: 0, printer54: 0, front54: 0, kit54L: 0, kit54R: 0,
 });
 
 const MAU_MAC_DINH = {
@@ -2594,7 +2617,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
    * ở trạng thái đã cất — `createCharacter(host, { id, items: { R: 'cup' }, itemsHidden: true })`, hoặc sau `hideItem`.
    */
   take(source = null, side = 'auto') {
-    const s = this.s, stored = ['R', 'L'].filter((k) => this.holds[k] && s['item' + k] <= 0.5), k = side === 'auto' ? stored[0] : side;
+    const s = this.s, stored = ['R', 'L'].filter((k) => this.holds[k] && s['item' + k] <= 0.5);
+    // Đợt 54: người đưa đang cầm tờ hoá đơn / sổ tiêm mà mình cất nhiều món — nhận bằng tay đang cất ĐÚNG món ấy (không thì tay phải: điện thoại vừa trả tiền).
+    const k = side === 'auto' ? (stored.length > 1 && this._takeMatch54(source, stored)) || stored[0] : side;
     if (!k || !stored.includes(k)) throw new Error('[character] take: this character has no put-away item to receive' + (side === 'auto' ? '' : ` in hand ${side}`) + ' — create it with createCharacter(host, { id, items: { R: "cup" }, itemsHidden: true })');
     const t = this.tl(), dir = this._towards(source, k);
     this._stage(t, [k]);
@@ -10937,6 +10962,556 @@ const __default = (RigSVG) => mix(RigSVG, class {
 return { default: __default };
 })();
 
+/* ───── runtime/desk54-items.js ───── */
+__m['runtime/desk54-items.js'] = (function () {
+// desk54-items.js — ĐỢT 54: món đồ của QUẦY LỄ TÂN cầm trong tay — máy tính bảng (`tablet`: hồ sơ, lịch hẹn, phim X-quang, phiếu ký tên),
+// tờ HOÁ ĐƠN vừa in (`receipt`) và SỔ TIÊM PHÒNG (`vaccineCard`: gập / mở, dòng hẹn tiêm nhắc tô vàng). Chữ chung chung, dữ liệu giả, không giao diện
+// của sản phẩm thật nào.
+//
+// Hệ toạ độ như các món đồ khác của parts.js: hệ CỔ TAY, lòng bàn tay ở (0, 10); nhóm món đồ xoay 90° (−y là phía trên khi đứng thẳng).
+// `data-desk54` = loại món (rig nhận ra món đồ — runtime/person/desk54.js). Điểm `data-spot54` là chỗ tay kia chỉ vào (`showScreen`, `vaccineCard`);
+// nét `data-sign54` là chữ ký (ẩn, rig vẽ dần theo kênh `sign54L/R` — `signForm`). Sổ tiêm có hai mặt: `data-face54="closed"` (bìa) và "open" (hai
+// trang mở — kênh `open54L/R`).
+
+const lineOf = (c) => c.lineStroke || c.topShadow || '#3a3f4a';
+const text54 = (x, y, size, words, fill = '#16303a', weight = 700, anchor = 'middle') => `<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" data-layout-ignore="">${words}</text>`;
+const paw54 = (x, y, r, fill) => `<g fill="${fill}"><ellipse cx="${x}" cy="${y + r * 0.35}" rx="${r * 0.62}" ry="${r * 0.5}"/>${[[-0.62, -0.32], [-0.22, -0.7], [0.22, -0.7], [0.62, -0.32]].map(([dx, dy]) => `<circle cx="${(x + dx * r).toFixed(2)}" cy="${(y + dy * r).toFixed(2)}" r="${(r * 0.24).toFixed(2)}"/>`).join('')}</g>`;
+// Ngón cái đè lên mặt trước ở mép dưới (như bìa hồ sơ của parts.js) — không che màn hình / trang.
+const thumb54 = (c, { reach = 11, from = -2, x = 1 } = {}) => {
+  const line = lineOf(c);
+  return `<g data-grip="1"><rect x="${x - 2.9}" y="${from}" width="5.8" height="${reach}" rx="2.9" fill="${c.skin}" stroke="${line}" stroke-width=".9" transform="rotate(-14 ${x} ${from})"/></g>`;
+};
+// Bốn ngón nắm mép trên tờ hoá đơn (tờ giấy treo dưới nắm tay).
+const fingers54 = (c, { reach = 11, from = -8 } = {}) => {
+  const line = lineOf(c), band = (x, len) => `<rect x="${x - 2.2}" y="${from}" width="4.4" height="${len}" rx="2.2" fill="${c.skin}" stroke="${line}" stroke-width=".9"/>`;
+  return `<g data-grip="1">${band(-6.6, reach - 2)}${band(-2.2, reach)}${band(2.2, reach - 0.5)}${band(6.6, reach - 3)}</g>`;
+};
+
+/** NÉT CHỮ KÝ trong một ô (góc trái `x`, đường kẻ `y`, rộng `w`): một nét liền, ẩn — rig vẽ dần (stroke-dashoffset). */
+function signature54(x, y, w) {
+  const u = w / 24, p = (dx, dy) => `${(x + dx * u).toFixed(2)} ${(y + dy * u).toFixed(2)}`;
+  const d = `M ${p(0, -1)} C ${p(1.5, -7)} ${p(4, -7)} ${p(3.5, -1)} S ${p(6, 1)} ${p(8, -4)} S ${p(10, -6)} ${p(11, -1)} S ${p(14, 0)} ${p(15.5, -3)} S ${p(18, -2)} ${p(19, -1.5)} L ${p(24, -2.5)}`;
+  return `<path data-sign54="1" d="${d}" pathLength="100" stroke="#1f3f9a" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100" style="display:none"/>`;
+}
+
+// Màn hình máy tính bảng (trong khung x −14,5…14,5, y −43…1): giao diện chung chung theo `screen`; điểm chỉ `data-spot54`.
+const SCREENS54 = {
+  // Hồ sơ thú cưng: ảnh đại diện (dấu chân), vài dòng, một dòng tô vàng (chỗ chỉ).
+  record: () => `<rect x="-14.5" y="-43" width="29" height="7" fill="#2a9d8f"/>${text54(0, -38, 4.2, 'HỒ SƠ', '#ffffff')}
+          <circle cx="-8" cy="-29" r="4.6" fill="#dff1ee" stroke="#2a9d8f" stroke-width=".8"/>${paw54(-8, -29.6, 2.8, '#2a9d8f')}
+          <path d="M -1.5 -31 h 12 M -1.5 -26.5 h 8" stroke="#8a98a6" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M -11 -18 h 22 M -11 -6 h 18 M -11 -1.5 h 20" stroke="#c3ccd5" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="-12.5" y="-14.6" width="25" height="5.4" rx="1.2" fill="#ffe08a"/><path d="M -10.5 -11.9 h 14" stroke="#7a5a12" stroke-width="1.5" stroke-linecap="round"/>
+          <circle data-spot54="1" cx="7" cy="-11.9" r="0.6" fill="none"/>`,
+  // Lịch hẹn: lưới ngày 5 × 3, một ô tô màu (chỗ chỉ).
+  calendar: () => {
+    const cells = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+      const x = -12.5 + c * 5.2, y = -30 + r * 7.2, on = r === 1 && c === 3;
+      cells.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="4.4" height="6" rx="1" fill="${on ? '#2a9d8f' : '#e7edf2'}"/>`);
+    }
+    return `<rect x="-14.5" y="-43" width="29" height="7" fill="#2a9d8f"/>${text54(0, -38, 4.2, 'LỊCH HẸN', '#ffffff')}
+          <path d="M -12 -33 h 24" stroke="#8a98a6" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3.2"/>${cells.join('')}
+          <path d="M -11 -3 h 14" stroke="#c3ccd5" stroke-width="1.5" stroke-linecap="round"/>
+          <circle data-spot54="1" cx="5.3" cy="-19.8" r="0.6" fill="none"/>`;
+  },
+  // Phim X-quang trên màn hình (nền tối, xương chân nhìn ngang, vòng đỏ quanh chỗ chỉ).
+  xray: () => `<rect x="-14.5" y="-43" width="29" height="44" fill="#10202b"/>
+          <path d="M -9 -38 Q -6 -24 -7 -10 Q -7.5 -4 -10 0 M 6 -38 Q 4 -26 5 -14 Q 6 -6 9 -1" stroke="#e9f2fa" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/>
+          <path d="M -7 -24 L 5 -22 M -7.2 -16 L 5 -15" stroke="#9fb6cc" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+          <circle cx="5" cy="-14" r="3.8" fill="none" stroke="#ff5a5a" stroke-width="1.1"/>
+          <circle data-spot54="1" cx="5" cy="-14" r="0.6" fill="none"/>`,
+  // Phiếu ký tên (giấy đồng ý / phiếu thanh toán): tiêu đề, vài dòng, ô ký có đường kẻ — nét chữ ký `data-sign54`.
+  sign: () => `<rect x="-14.5" y="-43" width="29" height="7" fill="#2a9d8f"/>${text54(0, -38, 4.2, 'XÁC NHẬN', '#ffffff')}
+          <path d="M -11 -31 h 22 M -11 -26.5 h 18 M -11 -22 h 20" stroke="#c3ccd5" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="-12" y="-16" width="24" height="13" rx="1.4" fill="#f4f8fb" stroke="#9aa9b6" stroke-width=".6" stroke-dasharray="1.6 1.2"/>
+          <path d="M -10 -5.5 h 20" stroke="#9aa9b6" stroke-width=".8"/>${signature54(-9.5, -6.5, 19)}
+          <circle data-spot54="1" cx="0" cy="-8" r="0.6" fill="none"/>`,
+};
+const TABLET_SCREENS54 = Object.keys(SCREENS54);
+
+/**
+ * MÁY TÍNH BẢNG cầm dọc ở mép dưới: viền đen, màn hình sáng với giao diện chung chung theo `screen` ('record' hồ sơ · 'calendar' lịch hẹn ·
+ * 'xray' phim X-quang · 'sign' phiếu ký tên). `image`: ảnh của bạn thay cho giao diện vẽ sẵn (điểm chỉ ở giữa màn hình). Có sẵn điểm chỉ
+ * `data-spot54`; phiếu ký tên có nét chữ ký `data-sign54`.
+ */
+function tablet54(c, { screen = 'record', image = null, color = '#2a2f38', grip = true } = {}) {
+  if (!SCREENS54[screen]) throw new Error(`[character] tablet: screen must be one of ${TABLET_SCREENS54.map((k) => `'${k}'`).join(', ')}, got ${JSON.stringify(screen)}`);
+  const line = lineOf(c), clip = 'vgTablet54Clip' + (tabletClipCount++);
+  const shot = image ? `<clipPath id="${clip}"><rect x="-14.5" y="-43" width="29" height="44" rx="1.5"/></clipPath>
+          <image href="${String(image).replace(/"/g, '&quot;')}" x="-14.5" y="-43" width="29" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>
+          <circle data-spot54="1" cx="0" cy="-21" r="0.6" fill="none"/>` : SCREENS54[screen]();
+  return `
+        <g data-desk54="tablet" data-screen54="${image ? 'image' : screen}" transform="translate(2 10) rotate(90)">
+          <rect x="-17" y="-46" width="34" height="50" rx="4" fill="${color}" stroke="${line}" stroke-width="1.100"/>
+          <rect x="-14.5" y="-43" width="29" height="44" rx="1.500" fill="#f6fbff"/>${shot}
+          <circle cx="0" cy="2.6" r="0.9" fill="#5b6470"/>
+        </g>${grip ? thumb54(c) : ''}`;
+}
+let tabletClipCount = 0;
+
+/** TỜ HOÁ ĐƠN vừa in (giấy in nhiệt): cầm ở mép trên, tờ giấy treo dưới nắm tay — tiêu đề, vài dòng, dòng tổng `total` (giá giả). */
+function receipt54(c, { total = '350.000đ', grip = true } = {}) {
+  // Mép dưới răng cưa (chỗ xé): từ phải sang trái, 8 răng.
+  const line = lineOf(c), teeth = Array.from({ length: 8 }, (_, n) => `L ${(9 - (n + 0.5) * 2.25).toFixed(2)} 46 L ${(9 - (n + 1) * 2.25).toFixed(2)} 44`).join(' ');
+  return `
+        <g data-desk54="receipt" transform="translate(0 10) rotate(90)">
+          <path d="M -9 -2 L 9 -2 L 9 44 ${teeth} Z" fill="#fffdf6" stroke="${line}" stroke-width=".9" stroke-linejoin="round"/>
+          ${text54(0, 6, 3.6, 'HOÁ ĐƠN')}
+          <path d="M -6 10.5 h 12" stroke="#c3ccd5" stroke-width=".7" stroke-dasharray="1.2 1"/>
+          <path d="M -6.5 14.5 h 7 M 3 14.5 h 3.5 M -6.5 19 h 8 M 3 19 h 3.5 M -6.5 23.5 h 6 M 3 23.5 h 3.5" stroke="#8a98a6" stroke-width="1.1" stroke-linecap="round"/>
+          <path d="M -6 28 h 12" stroke="#c3ccd5" stroke-width=".7" stroke-dasharray="1.2 1"/>
+          ${text54(-6.5, 34, 3.1, 'Tổng', '#16303a', 700, 'start')}${text54(6.6, 34, 3.1, total, '#16303a', 700, 'end')}
+          <rect x="-5" y="37.5" width="10" height="3.6" fill="#1d2128" opacity=".75"/>
+        </g>${grip ? fingers54(c) : ''}`;
+}
+
+/**
+ * SỔ TIÊM PHÒNG cầm ở mép dưới: BÌA (`data-face54="closed"`: màu `color`, dấu chân, "SỔ TIÊM") và hai TRANG MỞ (`data-face54="open"`, ẩn —
+ * kênh `open54L/R`): các mũi đã tiêm có dấu tick, dòng HẸN TIÊM NHẮC `next` tô vàng (điểm chỉ `data-spot54`). Ngày là dữ liệu giả.
+ */
+function vaccineCard54(c, { next = '15/12', color = '#2f8fbf', grip = true } = {}) {
+  const line = lineOf(c);
+  const tick = (x, y) => `<path d="M ${x} ${y} l 1.4 1.5 l 2.6 -3" stroke="#2fbf71" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const row = (x, y, w) => `<path d="M ${x} ${y} h ${w}" stroke="#8a98a6" stroke-width="1.1" stroke-linecap="round"/>`;
+  return `
+        <g data-desk54="card" transform="translate(2 10) rotate(90)">
+          <g data-face54="closed"><rect x="-13" y="-38" width="26" height="40" rx="2.4" fill="${color}" stroke="${line}" stroke-width="1.100"/>
+            <rect x="-10.5" y="-35" width="21" height="34" rx="1.4" fill="none" stroke="#ffffff" stroke-width=".6" opacity=".6"/>
+            ${paw54(0, -21, 6, '#ffffff')}${text54(0, -7, 4.4, 'SỔ TIÊM', '#ffffff')}</g>
+          <g data-face54="open" style="display:none">
+            <rect x="-27" y="-38" width="54" height="40" rx="2.4" fill="${color}" stroke="${line}" stroke-width="1.100"/>
+            <rect x="-25" y="-36" width="24.4" height="36" fill="#fffdf6"/><rect x="0.6" y="-36" width="24.4" height="36" fill="#fffdf6"/>
+            <path d="M 0 -36 V 0" stroke="${line}" stroke-width=".7" opacity=".5"/>
+            ${text54(-12.8, -30.5, 3.4, 'Mũi đã tiêm')}${tick(-22.5, -24)}${row(-17.5, -24.5, 13)}${tick(-22.5, -18)}${row(-17.5, -18.5, 11)}${tick(-22.5, -12)}${row(-17.5, -12.5, 12)}
+            ${text54(12.8, -30.5, 3.4, 'Lịch hẹn')}${row(3.5, -24.5, 18)}
+            <rect x="2.4" y="-18.4" width="21" height="7.6" rx="1.2" fill="#ffe08a" stroke="#c99a1e" stroke-width=".5"/>${text54(12.9, -13, 3.6, 'Hẹn ' + next, '#6b4a06')}
+            ${row(3.5, -5, 15)}
+            <circle data-spot54="1" cx="12.9" cy="-14.6" r="0.6" fill="none"/>
+          </g>
+        </g>${grip ? thumb54(c, { reach: 10 }) : ''}`;
+}
+
+/**
+ * BỘ QUẦY (`deskKit`): cả ba món trong MỘT tay — máy tính bảng, sổ tiêm, tờ hoá đơn — mỗi lúc hiện một món theo kênh `kit54L/R` (0 máy tính bảng,
+ * 1 sổ tiêm, 2 tờ hoá đơn). Món đồ là markup cố định suốt cảnh, nên người lễ tân dùng cả ba (khoe lịch hẹn, đưa sổ tiêm, in hoá đơn) cầm bộ này;
+ * mỗi động tác tự chọn món của nó lúc bắt đầu. Tuỳ chọn như của từng món: `screen`, `image`, `next`, `total`.
+ */
+const KIT54 = ['tablet', 'card', 'receipt'];
+function deskKit54(c, { screen = 'record', image = null, next = '15/12', total = '350.000đ', grip = true } = {}) {
+  return `<g data-deskkit54="1"><g data-kit54="tablet">${tablet54(c, { screen, image, grip })}</g><g data-kit54="card" style="display:none">${vaccineCard54(c, { next, grip })}</g><g data-kit54="receipt" style="display:none">${receipt54(c, { total, grip })}</g></g>`;
+}
+
+const DESK54_ITEMS = { tablet: tablet54, receipt: receipt54, vaccineCard: vaccineCard54, deskKit: deskKit54 };
+
+return { signature54, TABLET_SCREENS54, tablet54, receipt54, vaccineCard54, KIT54, deskKit54, DESK54_ITEMS };
+})();
+
+/* ───── runtime/person/desk54.js ───── */
+__m['runtime/person/desk54.js'] = (function () {
+// runtime/person/desk54.js — đợt 54: the front desk and the software screen — show a tablet screen and point at it (`showScreen`), sign a form on a
+// clipboard / tablet (`signForm`), print and tear off a receipt (`printReceipt`), show the vaccination booklet and the next date (`vaccineCard`).
+// Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
+//
+// ĐỢT 54 — QUẦY LỄ TÂN & MÀN HÌNH PHẦN MỀM.
+// • KHOE MÀN HÌNH / SỔ TIÊM (`_present54`): món đồ (máy tính bảng / sổ tiêm — runtime/desk54-items.js) đưa lên trước ngực, phóng to cho đọc được,
+//   người hơi quay về người nghe; NGÓN TRỎ tay kia chỉ TRÚNG điểm `data-spot54` trên món đồ (đo bằng hình thật lúc dựng — `_deskSpot`), chạm hai nhịp,
+//   mắt nhìn sang người nghe rồi về màn hình. Sổ tiêm mở ra (kênh `open54L/R`: bìa → hai trang) trước khi chỉ, gập lại lúc xong.
+// • KÝ TÊN (`signForm`): bìa kẹp / máy tính bảng trước ngực, BÚT (dụng cụ 54 — dựng vào markup lần đầu dùng) trong tay kia đi dọc ô ký, nét chữ ký
+//   hiện dần (kênh `sign54L/R` 0…1 → stroke-dashoffset của `data-sign54`; nét ấy được thêm vào bìa kẹp lần đầu ký). Chữ ký GIỮ sau động tác.
+// • IN HOÁ ĐƠN (`printReceipt`): tờ giấy trồi lên từ khe máy in (đạo cụ `printer` — `prop.slot`; không có thì người này tự vẽ một máy in nhỏ trên
+//   quầy, chỉ trong lúc in), tay nắm mép trên, giật nhẹ để xé — tờ giấy thành món đồ trong tay (`receipt`, rig tự cho nếu tay ấy chưa có), đưa lên liếc
+//   qua rồi giữ (sẵn cho `handOver`). Tờ giấy đang trồi và máy in tự vẽ nằm ở lớp trên cùng của SVG người này (hệ gốc, như thẻ số đo).
+
+const { HONG, DOI_Y, clamp, mix } = __m['runtime/person/shared.js'];
+const { receipt54, vaccineCard54, signature54, KIT54 } = __m['runtime/desk54-items.js'];
+
+const SHOW_ZOOM54 = 2;              // máy tính bảng / sổ tiêm phóng to lúc khoe (chữ đọc được ở góc trung)
+const SIGN_ZOOM54 = 1.6;            // bìa kẹp / máy tính bảng lúc ký (to hơn thì che tới cằm)
+const RECEIPT_ZOOM54 = 1.45;        // tờ hoá đơn lúc liếc qua
+const FINGER54 = 27;                // ngón trỏ duỗi (`tay` 'chi' — rig-svg.js: ngón tới y 38 của bàn tay): đầu ngón cách lòng bàn tay (y 10) chừng ấy đơn vị bàn tay
+const PEN_TIP54 = 30;               // bút (dụng cụ 54): ngòi cách cổ tay chừng ấy đơn vị bàn tay theo +y
+const FEED54 = 34;                  // tờ hoá đơn trồi lên khỏi khe chừng ấy đơn vị khung (× coThan) khi in xong
+const PRINT_SECONDS54 = 1.15;       // giây máy in đẩy giấy ra
+const TEAR54 = 1.75;                // giây (từ đầu bước) xé tờ giấy
+
+// BÚT (hệ cổ tay: lòng bàn tay ở (0, 10), bút chĩa theo +y): thân xanh đậm trong nắm tay, kẹp bút, ngòi bạc ở mũi.
+const PEN54 = `<g data-gadget="54"><rect x="-2.2" y="-6" width="4.4" height="${PEN_TIP54 - 6}" rx="2" fill="#24407a" stroke="#14254a" stroke-width=".9"/>
+        <rect x="1.6" y="-4" width="1.6" height="10" rx=".8" fill="#c9ced6"/>
+        <path d="M -2.2 ${PEN_TIP54 - 6} L 2.2 ${PEN_TIP54 - 6} L 0 ${PEN_TIP54} Z" fill="#c9ced6" stroke="#5b6470" stroke-width=".7" stroke-linejoin="round"/>
+        <circle data-tip54="1" cx="0" cy="${PEN_TIP54}" r=".5" fill="#1f3f9a"/></g>`;
+
+// MÁY IN TỰ VẼ (khi không có đạo cụ `printer`): tâm khe ra giấy ở (0, 0) — như đạo cụ, nhỏ hơn.
+const OWN_PRINTER54 = `<g data-own54="1"><rect x="-24" y="23" width="48" height="4" rx="2" fill="#9aa3ad" opacity=".5"/>
+      <path d="M -22 25 L -20 4 Q -20 0 -16 0 H 16 Q 20 0 20 4 L 22 25 Z" fill="#e9edf2" stroke="#5b6470" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M -18 0 H 18 L 16 7 H -16 Z" fill="#a9b2bc" stroke="#5b6470" stroke-width=".9" stroke-linejoin="round"/>
+      <rect x="-13" y="-1" width="26" height="2.2" rx="1" fill="#1d2128"/><circle cx="14" cy="15" r="1.8" fill="#38c172"/></g>`;
+
+const __default = (RigSVG) => mix(RigSVG, class {
+  // ── VẼ (gọi trong `_drawHeldItems`): bút trong tay; nét chữ ký; mặt sổ tiêm (bìa / trang mở); tờ hoá đơn đang trồi + máy in tự vẽ.
+  _drawDesk54() {
+    const e = this.el, s = this.s, n2 = (v) => v.toFixed(2);
+    for (const side of ['L', 'R']) {
+      const box = e['gadget' + side], kind = Math.round(s['gadget' + side]);
+      if (box && kind === 54 && ![...box.children].some((child) => +child.getAttribute('data-gadget') === 54)) {
+        box.insertAdjacentHTML('beforeend', PEN54);
+        box.lastElementChild.style.display = '';
+      }
+      const item = this.holds[side] && e['item' + side];
+      if (!item) continue;
+      const kit = item.querySelector('[data-deskkit54]');
+      if (kit) {
+        const want = KIT54[clamp(Math.round(+s['kit54' + side] || 0), 0, 2)];
+        for (const part of kit.children) { const hide = part.getAttribute('data-kit54') !== want; if ((part.style.display === 'none') !== hide) part.style.display = hide ? 'none' : ''; }
+      }
+      const sign = item.querySelector('[data-sign54]');
+      if (sign) {
+        const k = clamp(+s['sign54' + side] || 0, 0, 1), on = k > 0.001;
+        if ((sign.style.display === 'none') === on) sign.style.display = on ? '' : 'none';
+        if (on) sign.setAttribute('stroke-dashoffset', n2(100 * (1 - k)));
+      }
+      const card = item.querySelector('[data-desk54="card"]');
+      if (card) {
+        const open = (+s['open54' + side] || 0) >= 0.5;
+        for (const face of card.querySelectorAll('[data-face54]')) {
+          const hide = (face.getAttribute('data-face54') === 'open') !== open;
+          if ((face.style.display === 'none') !== hide) face.style.display = hide ? 'none' : '';
+        }
+      }
+    }
+    // TỜ HOÁ ĐƠN ĐANG TRỒI LÊN (hệ gốc của SVG, chỗ khe `this.print54`) và máy in tự vẽ.
+    const p = this.print54, feed = clamp(+s.feed54 || 0, 0, 1), own = clamp(+s.printer54 || 0, 0, 1);
+    let layer = e.print54;
+    if (!layer && p && (feed > 0.001 || own > 0.001) && e.readout && e.readout.parentNode) {
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-print54="1"><g data-ownwrap54="1">${OWN_PRINTER54}</g>
+        <g data-strip54="1"><path data-paper54="1" fill="#fffdf6" stroke="#5b6470" stroke-width=".8" stroke-linejoin="round"/><path data-ink54="1" stroke="#8a98a6" stroke-width="1.1" stroke-linecap="round" fill="none"/></g></g>`);
+      layer = e.print54 = e.readout.parentNode.lastElementChild;
+    }
+    if (!layer) return;
+    if (!p || (feed <= 0.001 && own <= 0.001)) { if (layer.style.display !== 'none') layer.style.display = 'none'; return; }
+    layer.style.display = '';
+    layer.setAttribute('transform', `translate(${n2(p.x)} ${n2(p.y)}) scale(${n2(p.scale)})`);
+    const wrap = layer.querySelector('[data-ownwrap54]');
+    wrap.style.display = p.own && own > 0.001 ? '' : 'none';
+    if (p.own) wrap.style.opacity = Math.min(1, own * 1.5).toFixed(2);
+    const strip = layer.querySelector('[data-strip54]'), L = FEED54 * feed;
+    strip.style.display = L > 0.5 ? '' : 'none';
+    if (L > 0.5) {
+      // Tờ giấy hơi cong về phía trước ở mép trên; các dòng chữ hiện theo phần đã ra khỏi khe.
+      const curl = Math.min(3, L * 0.08);
+      strip.querySelector('[data-paper54]').setAttribute('d', `M -10 0 L -10 ${n2(-L + curl)} Q -10 ${n2(-L)} -7 ${n2(-L - curl * 0.4)} L 10 ${n2(-L - curl * 0.4)} L 10 0 Z`);
+      let ink = '';
+      for (let y = -5; y > -L + 4; y -= 4.5) ink += `M -6.5 ${n2(y)} h ${(y / 4.5) % 2 ? 9 : 12} `;
+      strip.querySelector('[data-ink54]').setAttribute('d', ink);
+    }
+  }
+
+  /** Số đo (đợt 54 — tools/check.html, tools/acting_check.py qua `set.careProbe()` → `c54`): món đồ trong tay, điểm chỉ, đầu ngón trỏ, bút, chữ ký, tờ in. */
+  desk54Probe() {
+    const e = this.el, s = this.s;
+    const at = (el, x, y) => { const m = el && el.getScreenCTM && el.getScreenCTM(); if (!m) return null; const q = new DOMPoint(x, y).matrixTransform(m); return { x: q.x, y: q.y, px: true }; };
+    const shown = (k) => this.holds[k] && s['item' + k] > 0.5 && e['item' + k];
+    const visible = (k) => shown(k) ? [...e['item' + k].querySelectorAll('[data-desk54], [data-clipboard]')].find((el) => !el.closest('[data-kit54]') || el.closest('[data-kit54]').style.display !== 'none') || null : null;
+    const side = ['L', 'R'].find((k) => visible(k)) || null;
+    const item = side ? visible(side) : null;
+    const kind = item ? item.getAttribute('data-desk54') || 'clipboard' : null;
+    const spotEl = item ? [...item.querySelectorAll('[data-spot54]')].find((el) => el.closest('[data-face54]') ? el.closest('[data-face54]').style.display !== 'none' : true) : null;
+    const o = side === 'L' ? 'R' : 'L', pen = side ? Math.round(s['gadget' + o]) === 54 : false;
+    const penEl = pen ? [...e['gadget' + o].children].find((child) => +child.getAttribute('data-gadget') === 54) : null;
+    const sign = item ? item.querySelector('[data-sign54]') : null;
+    const strip = e.print54 && e.print54.style.display !== 'none' ? e.print54.querySelector('[data-strip54]') : null;
+    return { item, kind, side, spot: spotEl ? at(spotEl, +spotEl.getAttribute('cx'), +spotEl.getAttribute('cy')) : null,
+             // đầu ngón trỏ của tay kia (`tay` 'chi'): FINGER54 đơn vị bàn tay quá lòng bàn tay, dọc bàn tay
+             tip: side && s['tay' + o] === 'chi' ? at(e['coTay' + o], 0, 10 + FINGER54) : null, pointSide: side && s['tay' + o] === 'chi' ? o : null,
+             pen: penEl ? at(penEl.querySelector('[data-tip54]'), 0, PEN_TIP54) : null, sign: sign && sign.style.display !== 'none' ? sign : null,
+             signed: +clamp(+s['sign54' + (side || 'R')] || 0, 0, 1).toFixed(3), open: side ? (+s['open54' + side] || 0) >= 0.5 : false,
+             strip: strip && strip.style.display !== 'none' ? strip : null, feed: +clamp(+s.feed54 || 0, 0, 1).toFixed(3), slot: this.print54 ? { x: this.print54.x, y: this.print54.y, root: true } : null,
+             hand: side ? at(e['coTay' + side], 0, 10) : null, handR: at(e.coTayR, 0, 10), handL: at(e.coTayL, 0, 10) };
+  }
+
+  // Tay đang cầm món đồ `kind` của đợt 54 ('tablet', 'card', 'receipt') hay bìa kẹp ('clipboard'): đang hiện trước, rồi đang cất (`stowed`).
+  _desk54Hand(kinds, side = 'auto', stowed = true) {
+    const has = (k) => this.holds[k] && this.el['item' + k] && kinds.some((kind) => this.el['item' + k].querySelector(kind === 'clipboard' ? '[data-clipboard]' : `[data-desk54="${kind}"]`));
+    if (side === 'L' || side === 'R') return has(side) && (stowed || this.s['item' + side] > 0.5) ? side : null;
+    return ['R', 'L'].find((k) => has(k) && this.s['item' + k] > 0.5) || (stowed ? ['R', 'L'].find((k) => has(k)) : null) || null;
+  }
+
+  // `take` (basic.js): người đưa `source` có tờ hoá đơn / sổ tiêm (món riêng hay trong bộ quầy — xét theo món CÓ, không theo trạng thái lúc dựng: trong
+  // `together` / combo, người đưa có thể đã dựng xong bước của mình) mà mình đang cất đúng món ấy ở một trong các tay `stored` — tay ấy, hay null.
+  _takeMatch54(source, stored) {
+    const from = source && source.live ? source.live : source;
+    if (!(from instanceof RigSVG) || typeof from._deskEl54 !== 'function') return null;
+    for (const kind of ['receipt', 'card']) {
+      if (!['L', 'R'].some((h) => from.holds[h] && from._deskEl54(h, kind))) continue;
+      const k = stored.find((h) => { const el = this._deskEl54(h, kind); return el && !el.closest('[data-kit54]'); });
+      if (k) return k;
+    }
+    return null;
+  }
+
+  // Phần tử món `kind` ('tablet', 'card', 'receipt', 'clipboard') trong tay `k` — món riêng, hay món ấy trong bộ quầy.
+  _deskEl54(k, kind) {
+    const item = this.el['item' + k];
+    return item ? item.querySelector(kind === 'clipboard' ? '[data-clipboard]' : `[data-desk54="${kind}"]`) : null;
+  }
+  // Bộ quầy trong tay `k`: chọn món `kind` từ đầu động tác. Trả bản vá trạng thái ({} nếu không phải bộ quầy) — các phép đo lúc dựng (`_deskSpot`) đặt
+  // nó tạm lên trạng thái; KHÔNG gán thẳng (`sequence()` dựng mỗi bước hai lần — gán thẳng thì lần dựng thật thấy món của lần nháp).
+  _useKit54(t, k, kind, at = 0) {
+    if (!(this.el['item' + k] && this.el['item' + k].querySelector('[data-deskkit54]'))) return {};
+    const n = KIT54.indexOf(kind), key = 'kit54' + k;
+    t.set(this.s, { [key]: n }, at);
+    return { [key]: n };
+  }
+
+  // Cho tay `k` món đồ `draw` (đang cất) nếu tay ấy chưa có — giữ nguyên dáng (như `_giveGoods50b`).
+  _give54(k, draw, kind) {
+    const s = this.s, keepArms = Object.fromEntries(['batL', 'cangL', 'tayL', 'batR', 'cangR', 'tayR', 'itemL', 'itemR'].map((key) => [key, s[key]]));
+    this.setItem(k, draw, { shown: false });
+    Object.assign(this.s, keepArms); this.apDung();
+    this.autoItem54 = { ...(this.autoItem54 || {}), [k]: kind };
+  }
+  _auto54(k, kind) { return !!(this.autoItem54 && this.autoItem54[k] === kind && this._desk54Hand([kind], k)); }
+
+  // Dáng tay CHỈ: lòng bàn tay tay `o` lùi khỏi điểm `spot` (hệ `_aimOf`) chừng `reach` đơn vị bàn tay theo hướng vai → điểm — rồi ĐO đầu ngón trỏ / ngòi
+  // bút thật (`_deskSpot` với dáng ấy và `patch` của động tác) và dời đích theo chỗ lệch, ba lượt: cẳng tay không thẳng hàng với hướng vai → điểm.
+  _pointPose54(o, spot, geo, reach = FINGER54, patch = null) {
+    const sh = geo[o], hs = this._handScale50b(o), solve = (p) => { const dx = p.x - sh.x, dy = p.y - sh.y, len = Math.hypot(dx, dy) || 1; return this._palmTo(o, { x: p.x - dx / len * reach * hs, y: p.y - dy / len * reach * hs }, geo, true); };
+    let aim = spot, pose = solve(aim);
+    if (!patch) return pose;
+    const miss = (q) => { const tip = this._deskSpot({ ...patch, ['aim' + o]: 1, ['carry' + o]: 0, ['bat' + o]: q.bat, ['cang' + o]: q.cang }, this.el['coTay' + o], [0, 10 + reach]); return tip ? { dx: spot.x - tip.x, dy: spot.y - tip.y, d: Math.hypot(spot.x - tip.x, spot.y - tip.y) } : null; };
+    let err = miss(pose);
+    // Chỉ nhận lượt dời làm chỗ lệch NHỎ ĐI, mỗi lượt dời ≤ 12 đơn vị khung, và dáng mới không gập khác hẳn (cẳng tay đổi ≤ 40°): một lời giải
+    // khác của khớp khuỷu làm bút / ngón nhảy giữa hai dáng khi tween nội suy.
+    for (let n = 0; n < 3 && err && err.d >= 0.6; n++) {
+      const k = Math.min(1, 12 / err.d), next = { x: aim.x + err.dx * k, y: aim.y + err.dy * k }, q = solve(next), e = miss(q);
+      if (!e || e.d >= err.d || Math.abs(q.cang - pose.cang) > 40 || Math.abs(q.bat - pose.bat) > 40) break;
+      aim = next; pose = q; err = e;
+    }
+    return pose;
+  }
+
+  // KHOE + CHỈ (máy tính bảng / sổ tiêm): xem đầu tệp. Trả { t, end } — người gọi khép.
+  _present54(k, target, hold, zoom, { open = false } = {}) {
+    const s = this.s, N = this.NGHI, c = this.nv.coThan || 1, o = k === 'L' ? 'R' : 'L', m = k === 'L' ? -1 : 1;
+    if (s.om >= 0.5) throw new Error('[character] the character is carrying a pet — putDown() first (one hand holds the screen, the other points)');
+    const t = this.tl(), stowed = s['item' + k] <= 0.5, stash = this.holds[o] && s['item' + o] > 0.5, kit = this._useKit54(t, k, open ? 'card' : 'tablet');
+    // Quay nhẹ về người nghe CHỈ KHI tay chỉ là tay GẦN ở hướng ấy (quay phải → tay trái gần): tay chỉ thành tay xa thì nó vẽ sau thân — đứng thẳng.
+    const toward = target ? this._towards(target, k) : m, near = toward > 0 ? 'L' : 'R', huong = target && o === near ? clamp(toward * 0.12, -0.12, 0.12) : 0;
+    const geo = this._poseGeo({ huong }), sy = this._shoulderY();
+    // Món đồ trước ngực phía tay cầm, ngang ngực trên — tay kia vươn qua chỉ vào nó.
+    const pk = this._palmTo(k, { x: HONG.x + m * 30 * c, y: sy + 46 * c }, geo, true);
+    const patch = { huong, ...kit, ['aim' + k]: 1, ['carry' + k]: 0, ['item' + k]: 1, ['bat' + k]: pk.bat, ['cang' + k]: pk.cang, ['itemZoom' + k]: zoom, ['itemTilt' + k]: 0, ...(open ? { ['open54' + k]: 1 } : {}) };
+    const spotEl = () => { const host = this._deskEl54(k, open ? 'card' : 'tablet'), all = host ? [...host.querySelectorAll('[data-spot54]')] : []; return open ? all.find((el) => el.closest('[data-face54="open"]')) : all[0]; };
+    const el = spotEl();
+    const spot = (el && this._deskSpot(patch, el, [+el.getAttribute('cx'), +el.getAttribute('cy')])) || { x: HONG.x + m * 26 * c, y: sy + 10 * c };
+    const po = this._pointPose54(o, spot, geo, FINGER54, patch);
+    if (stash) t.to(s, { ['item' + o]: 0, ['carry' + o]: 0, duration: 0.15 }, 0);
+    if (stowed) { t.set(s, { ['tay' + k]: 'nam' }, 0); t.to(s, { ['item' + k]: 1, duration: 0.15 }, 0); }
+    this._stage(t, [k, o]);
+    t.set(s, { front54: 1 }, 0.1);
+    // 1. Đưa món đồ lên trước ngực, phóng to; hơi quay về người nghe; mắt xuống món đồ.
+    t.to(s, { huong, ['carry' + k]: 0, ['bat' + k]: pk.bat, ['cang' + k]: pk.cang, ['itemZoom' + k]: zoom, ['itemTilt' + k]: 0, cuoi: 0.6, mayL: 0.35, mayR: 0.35, duration: 0.5, ease: 'power2.inOut' }, 0);
+    this._lookTo(t, spot, 0.1, { d: 0.4, huong });
+    // 2. Sổ tiêm: mở ra (bìa → hai trang) với một cái lắc nhẹ.
+    let P = 0.55;
+    if (open) {
+      t.to(s, { ['itemTilt' + k]: -m * 8, duration: 0.15, ease: 'sine.out' }, 0.5);
+      t.to(s, { ['open54' + k]: 1, duration: 0.02 }, 0.62);
+      t.to(s, { ['itemTilt' + k]: 0, duration: 0.2, ease: 'sine.inOut' }, 0.66);
+      P = 0.8;
+    }
+    // 3. Ngón trỏ tay kia chỉ trúng điểm, chạm hai nhịp; mắt sang người nghe giữa hai nhịp rồi về món đồ.
+    t.set(s, { ['tay' + o]: 'chi', ['carry' + o]: 0 }, P);
+    t.to(s, { ['bat' + o]: po.bat, ['cang' + o]: po.cang, duration: 0.4, ease: 'power2.out' }, P);
+    const T1 = P + 0.45, T2 = T1 + Math.max(0.55, hold * 0.5), end = T1 + hold;
+    for (const a of [T1, T2]) t.to(s, { ['cang' + o]: po.cang + (o === 'R' ? 2.5 : -2.5), duration: 0.1, ease: 'power2.out', yoyo: true, repeat: 1 }, a);          // chạm nhẹ: ngón không trượt khỏi điểm
+    t.to(s, { cuoi: 0.9, mayL: 0.55, mayR: 0.55, mieng: 0.15, duration: 0.3 }, T1 + 0.2);
+    const face = target ? this._lookPoint(target) : null;
+    if (face) { this._lookTo(t, face, T1 + 0.3, { d: 0.35, huong }); this._lookTo(t, spot, T2 - 0.35, { d: 0.3, huong }); this._lookTo(t, face, end - 0.25, { d: 0.3, huong }); }
+    this._chop(t, T1 + 0.75);
+    // 4. Tay chỉ hạ xuống; sổ tiêm gập lại.
+    t.to(s, { ['bat' + o]: N['bat' + o], ['cang' + o]: N['cang' + o], mieng: 0, duration: 0.35, ease: 'power2.inOut' }, end);
+    t.set(s, { ['tay' + o]: 'mo' }, end + 0.2);
+    if (open) t.to(s, { ['open54' + k]: 0, duration: 0.02 }, end + 0.15);
+    if (stash) t.set(s, { ['tay' + o]: 'nam' }, end + 0.35);
+    t.set(s, { front54: 0 }, end + 0.5);
+    return { t, end: end + 0.25, stowed, stash, o, face, kit };
+  }
+
+  /**
+   * KHOE MÀN HÌNH máy tính bảng đang cầm (`items: { L: 'tablet' }` — hay { kind: 'tablet', screen: 'record' | 'calendar' | 'xray' | 'sign', image }):
+   * đưa lên trước ngực, phóng to, hơi quay về người nghe `target` (rig, phần tử, 'left' / 'right' — hay bỏ trống), NGÓN TRỎ tay kia chỉ trúng chỗ
+   * cần xem trên màn hình (dòng tô vàng của hồ sơ, ngày hẹn, chỗ khoanh trên phim), chạm hai nhịp, nhìn sang người nghe rồi về màn hình; `hold`
+   * giây chỉ. Đang cất máy (`itemsHidden`) thì lấy ra rồi cất lại; tay kia đang cầm đồ thì cất tạm.
+   */
+  showScreen(target = null, { hold = 2, side = 'auto', zoom = SHOW_ZOOM54 } = {}) {
+    if (!(Number.isFinite(hold) && hold >= 0.5 && hold <= 8)) throw new Error(`[character] showScreen: hold must be 0.5…8 seconds, got ${JSON.stringify(hold)}`);
+    if (!(Number.isFinite(zoom) && zoom >= 1 && zoom <= 3)) throw new Error(`[character] showScreen: zoom must be 1…3, got ${JSON.stringify(zoom)}`);
+    if (side !== 'auto' && side !== 'L' && side !== 'R') throw new Error(`[character] showScreen: side must be 'auto', 'L' or 'R' (the hand with the tablet), got ${JSON.stringify(side)}`);
+    const k = this._desk54Hand(['tablet'], side);
+    if (!k) throw new Error('[character] showScreen: the character is not holding a tablet' + (side === 'auto' ? '' : ` in hand ${side}`) + ' — give it one: createCharacter(host, { id, items: { L: "tablet" } }) (or { kind: "tablet", screen: "calendar" })');
+    const { t, end, stowed, stash, o, kit } = this._present54(k, target, hold, zoom);
+    this._khep(t, 0.5, end, { ...kit, ...(stowed ? { ['item' + k]: 0 } : {}), ...(stash ? { ['item' + o]: 1 } : {}) });
+    return t;
+  }
+
+  /**
+   * SỔ TIÊM PHÒNG: lấy sổ ra (tay chưa có thì rig tự cho một cuốn — đang cất), đưa lên trước ngực, MỞ ra, ngón trỏ tay kia chỉ vào dòng HẸN TIÊM
+   * NHẮC tô vàng (`next`, ngày giả — mặc định "15/12"), nhìn sang người nghe `target`, gập sổ lại và GIỮ nó trong tay (sẵn cho `handOver`).
+   */
+  vaccineCard(target = null, { hold = 2, next = null, side = 'auto' } = {}) {
+    if (!(Number.isFinite(hold) && hold >= 0.5 && hold <= 8)) throw new Error(`[character] vaccineCard: hold must be 0.5…8 seconds, got ${JSON.stringify(hold)}`);
+    if (next !== null && !(typeof next === 'string' && /^\d{1,2}\/\d{1,2}$/.test(next))) throw new Error(`[character] vaccineCard: next must be a short date such as '15/12', got ${JSON.stringify(next)}`);
+    if (side !== 'auto' && side !== 'L' && side !== 'R') throw new Error(`[character] vaccineCard: side must be 'auto', 'L' or 'R' (the hand with the booklet), got ${JSON.stringify(side)}`);
+    let k = this._desk54Hand(['card'], side);
+    if (!k) {
+      // Tay cầm sổ: tay phía người nghe (đưa sổ cho họ sau đó) nếu rảnh, không thì tay kia.
+      const toward = target ? this._towards(target, 'R') : 1, near = toward > 0 ? 'R' : 'L', far = near === 'R' ? 'L' : 'R';
+      k = side !== 'auto' ? side : !this.holds[near] ? near : !this.holds[far] ? far : null;
+      if (!k || this.holds[k]) throw new Error('[character] vaccineCard: both hands already hold something — put an item away (hideItem) or give the character items: { R: "vaccineCard" }');
+      this._give54(k, (p, colours) => vaccineCard54(colours, next ? { next } : {}), 'card');
+    }
+    const { t, end, stash, o, kit } = this._present54(k, target, hold, SHOW_ZOOM54, { open: true });
+    this._khep(t, 0.5, end, { ...kit, ['item' + k]: 1, ['open54' + k]: 0, ...(stash ? { ['item' + o]: 1 } : {}) });
+    return t;
+  }
+
+  /**
+   * KÝ TÊN: bìa kẹp hồ sơ (`items: { R: 'clipboard' }`) hay máy tính bảng đang cầm (màn hình 'sign' có sẵn ô ký) đưa lên trước ngực, đầu cúi xuống;
+   * BÚT hiện trong tay kia, đi dọc ô ký — nét chữ ký hiện dần trong `hold` giây (0,6…4) —, nhấc bút, ngẩng lên nhìn người đưa giấy `from` (rig —
+   * hay bỏ trống) và gật đầu. Chữ ký còn lại trên tờ giấy. Đang cất bìa thì lấy ra rồi cất lại.
+   */
+  signForm(from = null, { hold = 1.4, side = 'auto' } = {}) {
+    if (!(Number.isFinite(hold) && hold >= 0.6 && hold <= 4)) throw new Error(`[character] signForm: hold must be 0.6…4 seconds, got ${JSON.stringify(hold)}`);
+    if (side !== 'auto' && side !== 'L' && side !== 'R') throw new Error(`[character] signForm: side must be 'auto', 'L' or 'R' (the hand with the clipboard / tablet), got ${JSON.stringify(side)}`);
+    const s = this.s, N = this.NGHI, c = this.nv.coThan || 1;
+    if (s.om >= 0.5) throw new Error('[character] signForm: the character is carrying a pet — putDown() first');
+    const k = this._desk54Hand(['clipboard'], side) || this._desk54Hand(['tablet'], side);          // bìa kẹp trước, rồi máy tính bảng (cả trong bộ quầy)
+    if (!k) throw new Error('[character] signForm: the character is not holding a clipboard or a tablet' + (side === 'auto' ? '' : ` in hand ${side}`) + ' — give it one: createCharacter(host, { id, items: { L: "clipboard" } })');
+    const o = k === 'L' ? 'R' : 'L', m = k === 'L' ? -1 : 1, t = this.tl(), kit = this._useKit54(t, k, 'tablet'), item = this._deskEl54(k, 'clipboard') || this._deskEl54(k, 'tablet');
+    // Ô ký: nét chữ ký có sẵn (phiếu 'sign' của máy tính bảng), không thì THÊM vào tờ giấy (lần đầu ký) — một đường kẻ và nét chữ ký ẩn.
+    let sign = item.querySelector('[data-sign54]');
+    if (!sign) {
+      const board = item, clip = item.hasAttribute('data-clipboard');
+      const [x0, y0, w] = clip ? [-9, -8, 18] : [-10, -3.5, 20];          // bìa kẹp: giữa tờ giấy (mép dưới là chỗ ngón cái — bút khuất)
+      board.insertAdjacentHTML('beforeend', `<path d="M ${x0 - 1} ${y0 + 1} h ${w + 2}" stroke="#9aa9b6" stroke-width=".7"/>${signature54(x0, y0, w)}`);
+      sign = board.querySelector('[data-sign54]');
+      sign.setAttribute('data-sign54-box', `${x0} ${y0} ${w}`);
+    }
+    const box = (sign.getAttribute('data-sign54-box') || '').split(' ').map(Number);
+    const [x0, y0, w] = box.length === 3 && box.every(Number.isFinite) ? box : [-9.5, -6.5, 19];
+    const was = s.huong, stowed = s['item' + k] <= 0.5, stash = this.holds[o] && s['item' + o] > 0.5;
+    const huong = clamp(s.huong, -0.08, 0.08), geo = this._poseGeo({ huong }), sy = this._shoulderY();
+    const pk = this._palmTo(k, { x: HONG.x + m * 22 * c, y: sy + 66 * c }, geo, true);          // bìa trước ngực dưới: mặt không bị che
+    const patch = { huong, ...kit, ['aim' + k]: 1, ['carry' + k]: 0, ['item' + k]: 1, ['bat' + k]: pk.bat, ['cang' + k]: pk.cang, ['itemZoom' + k]: SIGN_ZOOM54, ['itemTilt' + k]: 0 };
+    const a = this._deskSpot(patch, sign, [x0, y0 - 2]) || { x: HONG.x + m * 8 * c, y: sy + 40 * c };
+    const b = this._deskSpot(patch, sign, [x0 + w, y0 - 2]) || { x: a.x + 14 * c, y: a.y };
+    // Bút chĩa dọc bàn tay (dụng cụ không xoay): ngòi chạm điểm khi lòng bàn tay lùi lại PEN_TIP54 − 10 đơn vị bàn tay theo hướng vai → điểm.
+    const along = (f) => this._pointPose54(o, { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f + (f * 10 % 2 < 1 ? -1.2 : 1.2) * c }, geo, PEN_TIP54 - 10, patch);
+    if (stash) t.to(s, { ['item' + o]: 0, ['carry' + o]: 0, duration: 0.15 }, 0);
+    if (stowed) { t.set(s, { ['tay' + k]: 'nam' }, 0); t.to(s, { ['item' + k]: 1, duration: 0.15 }, 0); }
+    this._stage(t, [k, o]);
+    t.set(s, { front54: 1 }, 0.1);
+    // 1. Bìa lên trước ngực, đầu cúi xuống ô ký; bút hiện trong tay kia.
+    t.to(s, { huong, ['carry' + k]: 0, ['bat' + k]: pk.bat, ['cang' + k]: pk.cang, ['itemZoom' + k]: SIGN_ZOOM54, ['itemTilt' + k]: 0, cuoi: 0.3, duration: 0.5, ease: 'power2.inOut' }, 0);
+    this._lookTo(t, a, 0.1, { d: 0.4, huong });
+    const p0 = along(0);
+    t.set(s, { ['gadget' + o]: 54, ['gadgetTurn' + o]: 0, ['tay' + o]: 'nam', ['carry' + o]: 0 }, 0.3);
+    t.to(s, { ['bat' + o]: p0.bat, ['cang' + o]: p0.cang, duration: 0.4, ease: 'power2.out' }, 0.3);
+    // 2. KÝ: bút đi từ đầu tới cuối ô ký, nhấp nhô theo nét; nét chữ ký hiện dần.
+    const S0 = 0.75, steps = Math.max(4, Math.round(hold / 0.2));
+    for (let i = 1; i <= steps; i++) { const q = along(i / steps); t.to(s, { ['bat' + o]: q.bat, ['cang' + o]: q.cang, duration: hold / steps, ease: 'sine.inOut' }, S0 + (i - 1) * hold / steps); }
+    t.fromTo(s, { ['sign54' + k]: 0 }, { ['sign54' + k]: 1, duration: hold, ease: 'none', immediateRender: false }, S0);
+    this._lookTo(t, b, S0 + hold * 0.5, { d: hold * 0.5, huong });
+    // 3. Nhấc bút, ngẩng lên nhìn người đưa giấy, cười, gật.
+    const U = S0 + hold + 0.1;
+    t.to(s, { ['bat' + o]: N['bat' + o], ['cang' + o]: N['cang' + o], duration: 0.4, ease: 'power2.inOut' }, U);
+    t.set(s, { ['gadget' + o]: 0, ['tay' + o]: stash ? 'nam' : 'mo' }, U + 0.3);
+    const face = from ? this._lookPoint(from) : null;
+    this._lookTo(t, face, U, { d: 0.35, huong });
+    t.to(s, { cuoi: 0.9, mayL: 0.55, mayR: 0.55, duration: 0.3 }, U + 0.1);
+    t.to(s, { headPitch: s.headPitch + 0.3, duration: 0.25, ease: 'sine.inOut', yoyo: true, repeat: 1 }, U + 0.45);
+    const end = U + 1.05;
+    t.set(s, { front54: 0 }, end + 0.3);
+    this._khep(t, 0.5, end, { ...kit, ['sign54' + k]: 1, huong: was, ...(stowed ? { ['item' + k]: 0 } : {}), ...(stash ? { ['item' + o]: 1 } : {}) });
+    return t;
+  }
+
+  /**
+   * IN HOÁ ĐƠN cho người nhận `to` (rig, mỏ neo — hay bỏ trống): tờ giấy trồi lên từ khe máy in `printer` (`createProp(host, 'printer').slot`,
+   * `set.targetPoint(…)`, { x, y } trong khung 400 × 470 — bỏ trống: một máy in nhỏ tự vẽ trên quầy cạnh người, chỉ trong lúc in), người nhìn xuống
+   * chờ; tay nắm mép trên tờ giấy, giật nhẹ để xé, đưa lên liếc qua (dòng tổng `total`, giá giả), nhìn sang người nhận, rồi GIỮ tờ hoá đơn (sẵn cho
+   * `handOver(to)`). Tay chưa có tờ hoá đơn thì rig tự cho (đang cất) — tay phía người nhận. `top`: mặt quầy (như `giveChange`) cho máy in tự vẽ.
+   */
+  printReceipt(to = null, { printer = null, total = null, top = null, side = 'auto' } = {}) {
+    if (total !== null && !(typeof total === 'string' && total.trim() && total.length <= 14)) throw new Error(`[character] printReceipt: total must be a short text (up to 14 characters) such as '350.000đ', got ${JSON.stringify(total)}`);
+    if (side !== 'auto' && side !== 'L' && side !== 'R') throw new Error(`[character] printReceipt: side must be 'auto', 'L' or 'R', got ${JSON.stringify(side)}`);
+    const s = this.s, N = this.NGHI, c = this.nv.coThan || 1;
+    if (s.om >= 0.5) throw new Error('[character] printReceipt: the character is carrying a pet — putDown() first');
+    if (to && to.live) to = to.live;
+    if (to !== null && !(typeof to === 'object' && (typeof to.centerX === 'function' || to.getBoundingClientRect))) throw new Error(`[character] printReceipt(to): to is the person who gets the receipt — a rig (or leave it out), got ${JSON.stringify(to)}`);
+    if (s.seat > 0.5 || s.lie42e > 0.5 || s.floor42e > 0.5) throw new Error('[character] printReceipt: stand up first (standUp) — the receipt is torn off standing at the counter');
+    // Tay xé: tay đang có tờ hoá đơn (cất), không thì tay rảnh phía người nhận (đưa cho họ sau đó) — rig cho nó tờ hoá đơn.
+    let k = this._desk54Hand(['receipt'], side);
+    const inKit = (h) => !!(this._deskEl54(h, 'receipt') && this._deskEl54(h, 'receipt').closest('[data-kit54]'));
+    if (k && s['item' + k] > 0.5 && !this._auto54(k, 'receipt') && (!inKit(k) || Math.round(+s['kit54' + k] || 0) === 2)) throw new Error('[character] printReceipt: the character already holds a receipt in hand ' + k + ' — hand it over first');
+    if (!k) {
+      const toward = to ? this._towards(to, 'R') : 1, near = toward > 0 ? 'R' : 'L', far = near === 'R' ? 'L' : 'R';
+      const free = (h) => !this.holds[h];
+      k = side !== 'auto' ? side : free(near) ? near : free(far) ? far : null;
+      if (!k || this.holds[k]) throw new Error('[character] printReceipt: no free hand to take the receipt — put an item away first, or give the character items: { R: "receipt" }, itemsHidden: ["R"]');
+      this._give54(k, (p, colours) => receipt54(colours, total ? { total } : {}), 'receipt');
+    }
+    const m = k === 'L' ? -1 : 1, own = printer === null || printer === undefined;
+    let slot = own ? null : this._lookPoint(printer);
+    if (!own && !slot) throw new Error('[character] printReceipt: { printer } must be the slot of a printer prop (createProp(host, "printer").slot), set.targetPoint(…), { x, y } in the 400 × 470 frame, or null');
+    if (own) {
+      const counter = top ? this._lookPoint(top) : null;
+      slot = { x: HONG.x + m * 62 * c, y: (counter ? counter.y : HONG.y + 4 * c) - 27 * c };
+    }
+    // Chỗ khe trong hệ gốc của SVG (vẽ tờ giấy) — như thẻ số đo.
+    this.print54 = { x: slot.x + (s.x || 0), y: slot.y + (s.y || 0) + DOI_Y, own, scale: c };
+    const t = this.tl(), kit = this._useKit54(t, k, 'receipt', TEAR54 + 0.04), was = s.huong,          // tờ hoá đơn chỉ hiện lúc xé — chọn món ngay trước đó (ở mốc 0 thì trạng thái đầu bước đã là "cầm hoá đơn")
+    dir = slot.x >= HONG.x ? 1 : -1, huong = clamp(dir * 0.18, -0.18, 0.18), geo = this._poseGeo({ huong });
+    if ((this._auto54(k, 'receipt') || inKit(k)) && s['item' + k] > 0.5) t.to(s, { ['item' + k]: 0, duration: 0.01 }, 0);          // món rig tự cho / món khác của bộ quầy đang hiện: cất đi
+    this._stage(t, [k]);
+    // 1. Quay nhẹ về máy in, nhìn xuống khe; máy in tự vẽ hiện ra; giấy trồi lên.
+    t.to(s, { huong, ['carry' + k]: 0, cuoi: 0.45, duration: 0.35, ease: 'sine.inOut' }, 0);
+    this._lookTo(t, { x: slot.x, y: slot.y - FEED54 * c * 0.5 }, 0.05, { d: 0.4, huong });
+    if (own) t.to(s, { printer54: 1, duration: 0.25 }, 0);
+    t.fromTo(s, { feed54: 0 }, { feed54: 1, duration: PRINT_SECONDS54, ease: 'none', immediateRender: false }, 0.3);
+    // 2. Tay tới chờ cạnh tờ giấy, rồi nắm mép trên khi in xong.
+    const topOf = { x: slot.x, y: slot.y - FEED54 * c + 4 * c };
+    const ready = this._palmTo(k, { x: topOf.x - dir * 14 * c, y: topOf.y - 6 * c }, geo, true), grab = this._palmTo(k, topOf, geo, true);
+    t.set(s, { ['tay' + k]: 'mo' }, 0.6);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, duration: 0.45, ease: 'power2.out' }, 0.6);
+    t.to(s, { ['bat' + k]: grab.bat, ['cang' + k]: grab.cang, duration: 0.25, ease: 'power2.out' }, PRINT_SECONDS54 + 0.3);
+    t.set(s, { ['tay' + k]: 'nam' }, TEAR54 - 0.1);
+    // 3. XÉ: giật nhẹ lên và nghiêng; tờ giấy rời khe thành tờ hoá đơn trong tay.
+    const yank = this._palmTo(k, { x: topOf.x + dir * 6 * c, y: topOf.y - 9 * c }, geo, true);
+    t.to(s, { ['bat' + k]: yank.bat, ['cang' + k]: yank.cang, duration: 0.14, ease: 'power3.out' }, TEAR54);
+    t.to(s, { feed54: 0, duration: 0.02 }, TEAR54 + 0.06);
+    t.to(s, { ['item' + k]: 1, duration: 0.04 }, TEAR54 + 0.06);
+    // 4. Đưa tờ hoá đơn lên trước ngực, liếc qua, gật nhẹ; máy in tự vẽ ẩn đi.
+    const B = TEAR54 + 0.3, front = this._poseGeo({ huong: huong * 0.5 }), rd = this._palmTo(k, { x: HONG.x + m * 30 * c, y: this._shoulderY() + 14 * c }, front, true);
+    t.to(s, { huong: huong * 0.5, ['bat' + k]: rd.bat, ['cang' + k]: rd.cang, ['itemZoom' + k]: RECEIPT_ZOOM54, duration: 0.5, ease: 'power2.inOut' }, B);
+    this._lookTo(t, { x: HONG.x + m * 30 * c, y: this._shoulderY() + 40 * c }, B + 0.1, { d: 0.4, huong: huong * 0.5 });
+    t.to(s, { headPitch: s.headPitch + 0.3, cuoi: 0.85, mayL: 0.5, mayR: 0.5, duration: 0.22, ease: 'sine.inOut', yoyo: true, repeat: 1 }, B + 0.7);
+    if (own) t.to(s, { printer54: 0, duration: 0.3 }, B + 0.4);
+    const face = to ? this._lookPoint(to) : null;
+    if (face) this._lookTo(t, face, B + 1.15, { d: 0.35, huong: was });
+    const end = B + 1.3;
+    this._khep(t, 0.5, end, { ...kit, ['item' + k]: 1, huong: was, feed54: 0, printer54: 0, ...(face ? this._lookAngles(face, { huong: was }) : {}) });
+    return t;
+  }
+}, {
+  keep: ['sign54L', 'sign54R', 'kit54L', 'kit54R'],      // đợt 54: chữ ký đã ký còn trên tờ giấy; món đang hiện của bộ quầy
+  lists: { EXCHANGE: ['printReceipt', 'vaccineCard'], WITH_ITEM: ['showScreen', 'signForm'] },      // đợt 54 — kết thúc với tờ hoá đơn / sổ tiêm trong tay; cần máy tính bảng / bìa kẹp
+});
+
+return { default: __default };
+})();
+
 /* ───── runtime/rig-svg.js ───── */
 __m['runtime/rig-svg.js'] = (function () {
 // rig-svg.js — Nhân vật 2D SVG thuần, điều khiển bằng GSAP (global `gsap`).
@@ -10987,6 +11562,8 @@ const feeding = __m['runtime/person/feeding.js'].default;
 const phone = __m['runtime/person/phone.js'].default;
 // đợt 52 A
 const cuddle52 = __m['runtime/person/cuddle52.js'].default;
+// đợt 54: quầy lễ tân — khoe màn hình máy tính bảng, ký tên, in hoá đơn, sổ tiêm
+const desk54 = __m['runtime/person/desk54.js'].default;
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
 // đổi màu / dáng, tư thế nghỉ, và các bảng tên động tác.
@@ -11888,7 +12465,14 @@ class RigSVG {
       if (ben === farHug && !before) e.tren.insertBefore(arm, e.phuKienTren);
       else if (ben !== farHug && before) e.tren.insertBefore(arm, e.om.nextSibling);
     }
-    if (!hug52 && e.tren.lastElementChild !== e.phuKienTren) e.tren.appendChild(e.phuKienTren);
+    // Đợt 54: đang KHOE màn hình / sổ tiêm, KÝ trên bìa kẹp trước ngực (`front54`): lớp phụ kiện vắt vai (ống nghe) nằm DƯỚI hai cánh tay — vẽ đè
+    // lên thì dây ống nghe vắt ngang màn hình máy tính bảng.
+    const under54 = !hug52 && s.front54 >= 0.5;
+    if (!hug52 && !under54 && e.tren.lastElementChild !== e.phuKienTren) e.tren.appendChild(e.phuKienTren);
+    if (under54) {
+      const arms = [e.batL, e.batR].filter((arm) => arm.parentNode === e.tren), first = arms.find((arm) => arms.every((other) => other === arm || (arm.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)));
+      if (first && e.phuKienTren.nextElementSibling !== first) e.tren.insertBefore(e.phuKienTren, first);
+    }
     // Tay vòng ra SAU ĐẦU (gãi gáy): cánh tay ấy vẽ ngay trước nhóm đầu trong `tren` — đầu che bàn tay.
     // Hết gãi gáy thì cánh tay về lại TRƯỚC đầu (trước lớp phụ kiện vắt vai).
     for (const ben of ['L', 'R']) {
@@ -11897,7 +12481,7 @@ class RigSVG {
       const beforeHead = !!(arm.compareDocumentPosition(e.dau) & Node.DOCUMENT_POSITION_FOLLOWING);
       const back = s['sauDau' + ben] >= 0.5 || this._pillowArm() === ben;          // đợt 42 E: tay kê dưới đầu lúc nằm — đầu tựa lên nó
       if (back && !beforeHead) e.tren.insertBefore(arm, e.dau);
-      else if (!back && beforeHead) e.tren.insertBefore(arm, hug52 ? e.om.nextSibling : e.phuKienTren);      // đợt 52 A
+      else if (!back && beforeHead) e.tren.insertBefore(arm, hug52 ? e.om.nextSibling : under54 ? null : e.phuKienTren);      // đợt 52 A; đợt 54: phụ kiện dưới tay
     }
     e.phuKienTren.style.display = ah > 0.12 ? 'none' : '';
     const gan = h > 0 ? e.hongL : e.hongR;                  // chân gần vẽ sau cùng (nằm trên)
@@ -12389,6 +12973,7 @@ class RigSVG {
     this._drawGroomTools49b();                // đợt 49 B: máy sấy (luồng gió), kéo tỉa, tông-đơ — hình dựng lần đầu dùng
     this._drawExam50a();                      // đợt 50 A: đầu dò siêu âm, lọ gel (giọt gel), thẻ ảnh siêu âm — hình dựng lần đầu dùng
     this._drawShopTools50b(f);                // đợt 50 B: máy quét mã vạch (tia đỏ, bíp), mặt món hàng, kiễng chân — hình dựng lần đầu dùng
+    this._drawDesk54();                       // đợt 54: bút, nét chữ ký, mặt sổ tiêm, tờ hoá đơn đang trồi khỏi máy in — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
     this._veGang(e, s);                                       // đợt 38 B: găng trên từng tay, mép găng, đám bọt xà phòng
     const gripping = { L: false, R: false };
@@ -13128,7 +13713,7 @@ class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54]) install(RigSVG);
 
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
@@ -20952,6 +21537,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c50b = Object.fromEntries(Object.entries(rig.shop50bProbe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 54: quầy lễ tân (`rig.desk54Probe()` — món đồ, điểm chỉ, đầu ngón trỏ, ngòi bút, nét chữ ký, tờ hoá đơn đang trồi; điểm `px` → px trong `view`).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.desk54Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v && v.root ? null : v);
+        out[name].c54 = Object.fromEntries(Object.entries(rig.desk54Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 52 A: thế ôm con vật (`rig.cuddle52Probe()` — px client → px trong `view`; độ dài nhân `sx`).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
@@ -21645,6 +22237,18 @@ const COMBOS = {
       "wave"
     ],
     "vi": ["tính tiền món hàng", "quét mã tính tiền", "thanh toán món hàng"]
+  },
+  "checkoutWithInvoice": {
+    "params": ["customer"],
+    "about": "check out at the front desk with a printed receipt: type the bill in, print the receipt and tear it off, the customer pays by QR, hand the receipt over (the customer takes it at the same time), wave (đợt 54 — the customer has a phone put away)",
+    "steps": [
+      ["typing", 1.4],
+      ["printReceipt", "$customer"],
+      { "step": ["idle", 2.6], "with": { "$customer": [["payByQR"]] } },
+      { "step": ["handOver", "$customer"], "with": { "$customer": [["take", "$self"]] } },
+      "wave"
+    ],
+    "vi": ["thanh toán in hoá đơn", "in hoá đơn thanh toán", "tính tiền in hoá đơn"]
   }
 };
 // END COMBOS
@@ -22703,6 +23307,8 @@ const { toy42e, bowl42e } = __m['runtime/parts.js'];
 const { foodBag50b, treatBox50b, can50b } = __m['runtime/shop-items.js'];
 // đợt 50 C
 const { carrier50c } = __m['runtime/parts.js'];
+// đợt 54: món đồ của quầy lễ tân — máy tính bảng, tờ hoá đơn, sổ tiêm phòng
+const { DESK54_ITEMS } = __m['runtime/desk54-items.js'];
 const { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS, definitionToInternal, definitionToPublic, configToInternal, stateToInternal, DRAWING_SLOTS, DEFINITION_KEYS } = __m['runtime/schema.js'];
 const { createSet, OVERVIEW, CAMERA_LIMITS } = __m['runtime/set3d.js'];
 const { COMBOS, isCombo, expandCombo, combo } = __m['runtime/combos.js'];
@@ -22936,6 +23542,7 @@ Object.assign(kit.parts, { card, stampcard, cash });       // đợt 39 A: thẻ
 Object.assign(ITEMS, { toy: toy42e, bowl: bowl42e }); Object.assign(kit.parts, { toy: toy42e, bowl: bowl42e });       // đợt 42 E: `items: { R: 'toy' }` — đồ `pickUp` nhặt lên, `take` nhận
 Object.assign(ITEMS, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b }); Object.assign(kit.parts, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b });       // đợt 50 B: `items: { R: 'foodBag' }` — món hàng lấy trên kệ, quét mã
 Object.assign(ITEMS, { carrier: carrier50c }); Object.assign(kit.parts, { carrier: carrier50c });       // đợt 50 C: `items: { L: 'carrier' }` — lồng vận chuyển xách ở quai
+Object.assign(ITEMS, DESK54_ITEMS); Object.assign(kit.parts, DESK54_ITEMS);       // đợt 54: `items: { L: 'tablet' }` / { kind: 'tablet', screen: 'calendar' }, 'receipt', 'vaccineCard'
 
 /**
  * Dựng một nhân vật NGƯỜI vào `host`.

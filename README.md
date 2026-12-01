@@ -18,6 +18,8 @@ What a definition can say, beyond face, hair and colours:
   `ponytail`, `curly`, `spiky`…) and body presets (`kit.bodies.child`, `teen`, `tall`, `stocky`).
 - **Things in the hand** — `heldItemL` / `heldItemR` (cup, clipboard, phone, or your own SVG);
   the hand keeps its grip and one-handed gestures switch to the free hand.
+- **Front desk** — show a tablet screen and point at it (`showScreen`), sign a form (`signForm`), print and tear off a
+  receipt (`printReceipt`, with a `printer` prop), show the vaccination booklet (`vaccineCard`); combo `checkoutWithInvoice`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 

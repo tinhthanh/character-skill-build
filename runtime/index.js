@@ -25,6 +25,8 @@ import { toy42e, bowl42e } from './parts.js';
 import { foodBag50b, treatBox50b, can50b } from './shop-items.js';
 // đợt 50 C
 import { carrier50c } from './parts.js';
+// đợt 54: món đồ của quầy lễ tân — máy tính bảng, tờ hoá đơn, sổ tiêm phòng
+import { DESK54_ITEMS } from './desk54-items.js';
 import { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS,
          definitionToInternal, definitionToPublic, configToInternal, stateToInternal, DRAWING_SLOTS, DEFINITION_KEYS } from './schema.js';
 import { createSet, OVERVIEW, CAMERA_LIMITS } from './set3d.js';
@@ -259,6 +261,7 @@ Object.assign(kit.parts, { card, stampcard, cash });       // đợt 39 A: thẻ
 Object.assign(ITEMS, { toy: toy42e, bowl: bowl42e }); Object.assign(kit.parts, { toy: toy42e, bowl: bowl42e });       // đợt 42 E: `items: { R: 'toy' }` — đồ `pickUp` nhặt lên, `take` nhận
 Object.assign(ITEMS, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b }); Object.assign(kit.parts, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b });       // đợt 50 B: `items: { R: 'foodBag' }` — món hàng lấy trên kệ, quét mã
 Object.assign(ITEMS, { carrier: carrier50c }); Object.assign(kit.parts, { carrier: carrier50c });       // đợt 50 C: `items: { L: 'carrier' }` — lồng vận chuyển xách ở quai
+Object.assign(ITEMS, DESK54_ITEMS); Object.assign(kit.parts, DESK54_ITEMS);       // đợt 54: `items: { L: 'tablet' }` / { kind: 'tablet', screen: 'calendar' }, 'receipt', 'vaccineCard'
 
 /**
  * Dựng một nhân vật NGƯỜI vào `host`.

@@ -11,6 +11,7 @@ from .util import fail, js, known, slug
 from . import cage as cage49a          # đợt 49 A
 from . import exam50a          # đợt 50 A
 from . import shop50b          # đợt 50 B
+from . import desk54          # đợt 54
 from . import feed50c          # đợt 50 C
 from .actions import CARRY_STEPS52, BIG_PETS52          # đợt 52 A
 
@@ -318,6 +319,7 @@ def step_code(st, step, where, actor=None):
     if step[0] in feed50c.STEPS: return feed50c.step_code(st, step, where, actor)          # đợt 50 C: bát ăn, lồng vận chuyển
     if step[0] in cage49a.CAGE_ACTIONS: return cage49a.step_code(st, step, where, actor)          # đợt 49 A: bước gọi tên một đạo cụ của bối cảnh ("@chuong")
     if step[0] in shop50b.ACTIONS: return shop50b.step_code(st, step, where, actor)          # đợt 50 B: lấy hàng trên kệ ("@ke_hang"), quét mã vạch
+    if step[0] in desk54.ACTIONS: return desk54.step_code(st, step, where, actor)          # đợt 54: khoe màn hình, ký tên, in hoá đơn, sổ tiêm
     parts = []
     for item in step:
         if isinstance(item, str) and item.startswith('@'):

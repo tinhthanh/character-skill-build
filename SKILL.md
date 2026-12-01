@@ -213,6 +213,13 @@ clips for every voice file.
    bíp and a price card; `["scanBarcode"]` scans the product already in the other hand. Combo `["shopCheckout", "@khach"]` (scan → QR pay → hand it
    back → wave; the customer needs a put-away phone and a pay stand). Scripts: "[lấy túi hạt trên kệ cao]", "[lấy hàng]", "[quét mã vạch]",
    "thu ngân → khách: quét mã", "→ khách: tính tiền món hàng". Items `foodBag`, `treatBox`, `can` for `holds` too.
+   Front desk (đợt 54): `["showScreen", "@khach", { "screen": "record" | "calendar" | "xray" | "sign" }]` (a tablet held up, the index finger on the spot to
+   look at), `["signForm", "@le_tan"]` (a pen on a clipboard, the signature drawn), `["printReceipt", "@khach", { "total": "350.000đ" }]` (paper out of a
+   printer put on the counter for you, torn off, kept — then `["handOver", "@khach"]`), `["vaccineCard", "@khach", { "next": "15/12" }]` (the booklet
+   opened, the finger on the next date, kept for `handOver`). The items are given for you, put away (a receptionist using two or three of them gets one
+   `deskKit`). Combo `["checkoutWithInvoice", "@khach"]` (type → print → QR pay → hand the receipt → wave; the customer needs a put-away phone). Scripts:
+   "→ khách: cho xem lịch hẹn" / "cho xem màn hình" / "cho xem hồ sơ trên máy", "→ lễ tân: ký tên", "→ khách: in hoá đơn", "→ chủ: cho xem sổ tiêm",
+   "→ khách: thanh toán in hoá đơn".
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

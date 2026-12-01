@@ -625,7 +625,9 @@ export default (RigSVG) => mix(RigSVG, class {
    * ở trạng thái đã cất — `createCharacter(host, { id, items: { R: 'cup' }, itemsHidden: true })`, hoặc sau `hideItem`.
    */
   take(source = null, side = 'auto') {
-    const s = this.s, stored = ['R', 'L'].filter((k) => this.holds[k] && s['item' + k] <= 0.5), k = side === 'auto' ? stored[0] : side;
+    const s = this.s, stored = ['R', 'L'].filter((k) => this.holds[k] && s['item' + k] <= 0.5);
+    // Đợt 54: người đưa đang cầm tờ hoá đơn / sổ tiêm mà mình cất nhiều món — nhận bằng tay đang cất ĐÚNG món ấy (không thì tay phải: điện thoại vừa trả tiền).
+    const k = side === 'auto' ? (stored.length > 1 && this._takeMatch54(source, stored)) || stored[0] : side;
     if (!k || !stored.includes(k)) throw new Error('[character] take: this character has no put-away item to receive' + (side === 'auto' ? '' : ` in hand ${side}`) + ' — create it with createCharacter(host, { id, items: { R: "cup" }, itemsHidden: true })');
     const t = this.tl(), dir = this._towards(source, k);
     this._stage(t, [k]);

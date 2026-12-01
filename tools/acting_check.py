@@ -527,7 +527,7 @@ def check_seen(folder, checks, keep=None):
     """CON VẬT KHÔNG BỊ CHE (đợt 31): ở lúc được hỏi của mỗi động tác tay chạm con vật (không tính bế: trong vòng tay thì
     tay che là đúng), con vật thấy ≥ 70 % hình và ≥ 60 % đầu."""
     probe_jobs = {(c['times'][len(c['times']) // 2], c['target']) for c in checks if c['kind'] == 'takeTemp'}
-    jobs = [(c['times'][len(c['times']) // 2], c['target'], c['who']) for c in checks if c['kind'] not in ('walk', 'putDown', 'carry', 'gesture', 'reaction', 'weigh', 'look', 'pill', 'worn', 'readChart', 'showXray', 'petAct', 'care38', 'prep', 'pair', 'pairLook', 'talk39', 'motion42d', 'cage49a', 'micro50a', 'feed50c', 'carrier50c') and c.get('to') != 'hands']
+    jobs = [(c['times'][len(c['times']) // 2], c['target'], c['who']) for c in checks if c['kind'] not in ('walk', 'putDown', 'carry', 'gesture', 'reaction', 'weigh', 'look', 'pill', 'worn', 'readChart', 'showXray', 'petAct', 'care38', 'prep', 'pair', 'pairLook', 'talk39', 'motion42d', 'cage49a', 'micro50a', 'feed50c', 'carrier50c', 'shop50b', 'desk54') and c.get('to') != 'hands']
     if not jobs: return []
     found = pet_pixels_sharp(folder, jobs, keep)
     if found is None: return [{'scene': folder, 'what': 'pets in view', 'ok': None, 'note': 'needs Pillow (pip install Pillow)'}]
@@ -3056,6 +3056,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'groom49b' for key in ('air', 'ripple', 'before', 'after', 'happy', 'cut', 'shag', 'fall', 'neat') for t in c.get(key) or []]      # đợt 49 B
     tool_times += [t for c in checks if c.get('kind') in ('exam50a', 'micro50a') for key in ('press', 'flinch', 'after', 'probe', 'gel', 'lying', 'card', 'at') for t in c.get(key) or []]      # đợt 50 A
     tool_times += [t for c in checks if c.get('kind') == 'shop50b' for key in ('grab', 'read', 'held', 'beam', 'beep', 'taken') for t in c.get(key) or []]      # đợt 50 B
+    tool_times += [t for c in checks if c.get('kind') == 'desk54' for key in DESK54_KEYS for t in c.get(key) or []]      # đợt 54
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
     # NẤP (đợt 35): con vật thấy bao nhiêu, đầu bao nhiêu — đo bằng pixel ở lúc được hỏi.
@@ -3103,6 +3104,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'shop50b':          # đợt 50 B
             results.extend(check_shop50b(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'desk54':           # đợt 54
+            results.extend(check_desk54(folder, c, shots, scales))
             continue
         if c['kind'] == 'groom49b':         # đợt 49 B
             results.extend(check_groom49b(folder, c, shots, scales))
@@ -3516,6 +3520,81 @@ def check_shop50b(folder, c, shots, scales):
     return out
 
 
+
+
+# ĐỢT 54 — QUẦY LỄ TÂN (`desk54`, set3d `careProbe` → `c54`): khoe màn hình máy tính bảng / sổ tiêm (ngón trỏ chạm điểm), ký tên (ngòi bút trong ô ký, chữ ký
+# hiện), in hoá đơn (tờ giấy trồi lên, tay nắm mép trên, tờ hoá đơn trong tay). Mọi độ dài theo chiều cao người trên màn hình.
+DESK54_KEYS = ('point', 'shown', 'pen', 'signed', 'feed', 'grab', 'held')
+DESK54_TOUCH = 0.035       # đầu ngón trỏ cách điểm chỉ ≤ chừng ấy
+DESK54_SHOWN = 0.12        # món đồ khoe cao ≥ chừng ấy (đọc được ở góc trung) và trọn trong khung
+DESK54_PEN = 0.03          # ngòi bút cách khung nét chữ ký ≤ chừng ấy
+DESK54_GRAB = 0.045        # lòng bàn tay cách mép trên tờ giấy đang trồi ≤ chừng ấy lúc nắm
+DESK54_HELD = 0.08         # tâm tờ hoá đơn cách lòng bàn tay cầm nó ≤ chừng ấy (cộng nửa cỡ tờ giấy)
+
+
+def check_desk54(folder, c, shots, scales):
+    """ĐỢT 54: khoe — món đồ đúng loại trong tay, đủ to, trong khung; đầu ngón trỏ chạm điểm chỉ ở mọi lúc đo; sổ tiêm đang mở. Ký — ngòi bút trên ô ký
+    lúc ký, chữ ký hiện đủ sau đó. In — tờ giấy trồi lên ở khe; tay nắm mép trên lúc xé; tờ hoá đơn trong tay về sau."""
+    name, who_n = c['name'], c['who']
+    W, H = frame_size(folder)
+    q = lambda t: ((scales.get(('care', float(t))) or {}).get(who_n) or {}).get('c54') or {}
+    tall = lambda t: ({a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': ok, 'note': note})
+
+    def gap(p, b):
+        x0, x1, y0, y1 = b['x'] - b['w'] / 2, b['x'] + b['w'] / 2, b['y'] - b['h'] / 2, b['y'] + b['h'] / 2
+        return (max(0, x0 - p['x'], p['x'] - x1) ** 2 + max(0, y0 - p['y'], p['y'] - y1) ** 2) ** 0.5
+
+    dist = lambda a, b: ((a['x'] - b['x']) ** 2 + (a['y'] - b['y']) ** 2) ** 0.5
+    want = {'showScreen': 'tablet', 'vaccineCard': 'card', 'signForm': None, 'printReceipt': 'receipt'}[name]
+    if name in ('showScreen', 'vaccineCard'):
+        for t in c.get('shown') or []:
+            p, h = q(t), tall(t)
+            item = p.get('item')
+            if not h or not item: row(f'the {want} is held up', None if not h else False, f'not in the frame at {t:g} s' if not h else f'no {want} in hand at {t:g} s'); continue
+            inside = item['x'] - item['w'] / 2 >= 0 and item['x'] + item['w'] / 2 <= W and item['y'] - item['h'] / 2 >= 0 and item['y'] + item['h'] / 2 <= H
+            row(f'the {want} is held up, big enough to read, in the frame', p.get('kind') == want and item['h'] / h >= DESK54_SHOWN and inside,
+                f'{p.get("kind")} {item["h"] / h * 100:.0f} % of height (least {DESK54_SHOWN * 100:g} %), {"inside" if inside else "cut by"} the frame at {t:g} s' + (', open' if p.get('open') else ', closed' if want == 'card' else ''))
+            if want == 'card': row('the booklet is open', p.get('open') is True, f'{"open" if p.get("open") else "closed"} at {t:g} s')
+        worst, notes = None, []
+        for t in c.get('point') or []:
+            p, h = q(t), tall(t)
+            if not h or not p.get('tip') or not p.get('spot'): notes.append(f'{t:g} s: no finger / spot'); worst = 9.0; continue
+            d = dist(p['tip'], p['spot']) / h
+            notes.append(f'{t:g} s: {d * 100:.1f} %'); worst = d if worst is None else max(worst, d)
+        row('the index finger touches the spot on it', worst is not None and worst <= DESK54_TOUCH, f'fingertip at most {worst * 100:.1f} % of height from the spot (limit {DESK54_TOUCH * 100:g} %; {", ".join(notes)})' if worst is not None and worst < 9 else 'no finger measured — ' + ', '.join(notes))
+    elif name == 'signForm':
+        worst, notes = None, []
+        for t in c.get('pen') or []:
+            p, h = q(t), tall(t)
+            if not h or not p.get('pen') or not p.get('sign'): notes.append(f'{t:g} s: no pen / signature'); worst = 9.0; continue
+            d = gap(p['pen'], p['sign']) / h
+            notes.append(f'{t:g} s: {d * 100:.1f} %'); worst = d if worst is None else max(worst, d)
+        row('the pen nib is on the signature line while signing', worst is not None and worst <= DESK54_PEN, f'nib at most {worst * 100:.1f} % of height from the signature (limit {DESK54_PEN * 100:g} %; {", ".join(notes)})' if worst is not None and worst < 9 else 'no pen measured — ' + ', '.join(notes))
+        for t in c.get('signed') or []:
+            p = q(t)
+            row('the signature is there afterwards', p.get('signed', 0) >= 0.99 and (p.get('sign') is not None or not p.get('item')), f'signature drawn {p.get("signed", 0) * 100:.0f} % at {t:g} s' + ('' if p.get('item') else ' (form put away)'))
+    else:
+        for t in c.get('feed') or []:
+            p, h = q(t), tall(t)
+            s = p.get('strip')
+            row('the receipt comes out of the printer', bool(s) and h and s['h'] / h >= 0.02, f'paper {s["h"] / h * 100:.1f} % of height out of the slot at {t:g} s' if s and h else f'no paper at {t:g} s')
+        for t in c.get('grab') or []:
+            p, h = q(t), tall(t)
+            s = p.get('strip')
+            if not s or not h: row('the hand grips the top of the receipt', False, f'no paper at {t:g} s'); continue
+            top = {'x': s['x'], 'y': s['y'] - s['h'] / 2}
+            d = min(dist(hand, top) for hand in (p.get('handL'), p.get('handR')) if hand) / h
+            row('the hand grips the top of the receipt', d <= DESK54_GRAB, f'palm {d * 100:.1f} % of height from the top edge at {t:g} s (limit {DESK54_GRAB * 100:g} %)')
+        for t in c.get('held') or []:
+            p, h = q(t), tall(t)
+            item = p.get('item')
+            if not h or not item or p.get('kind') != 'receipt' or not p.get('hand'): row('keeps the torn receipt in hand', False, f'no receipt in hand at {t:g} s'); continue
+            d = max(0, dist(item, p['hand']) - 0.5 * max(item['w'], item['h'])) / h
+            row('keeps the torn receipt in hand', d <= DESK54_HELD, f'receipt {d * 100:.1f} % of height from the palm at {t:g} s (limit {DESK54_HELD * 100:g} %)')
+    return out
 
 
 # ĐỢT 50 C — BÁT ĂN (`serveBowl`) và LỒNG VẬN CHUYỂN (`putInCarrier`, `takeOutOfCarrier`, `pickUpCarrier`, `putDownCarrier`): số đo từ set3d `careProbe`

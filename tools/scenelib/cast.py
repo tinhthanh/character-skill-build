@@ -6,6 +6,7 @@ from .sets import ROOM_DEFAULTS
 from .util import PERSON, PET, fail, js, known, slug
 from . import leash49c          # đợt 49 C
 from . import shop50b          # đợt 50 B
+from . import desk54          # đợt 54
 from .schema import PET_BUILDS          # đợt 52 B
 
 
@@ -105,6 +106,7 @@ def place_cast(st):
         # ĐỢT 49 C: người dắt chó đi dạo (`walkOnLeash`) mà không cầm gì — có sẵn một quai dây (đang cất, lấy ra lúc bắt đầu).
         if not pet: leash49c.give_leash(who, bag_turns)
         if not pet: shop50b.give_goods(who, cast, bag_turns, stage_set, person_default)          # đợt 50 B: món hàng đang cất ở tay sẽ lấy hàng / nhận món hàng của khách
+        if not pet: desk54.give_items(who, cast, bag_turns)          # đợt 54: máy tính bảng / bìa kẹp / tờ hoá đơn / sổ tiêm đang cất ở tay sẽ dùng
         # `holds`: tên món đồ (cầm tay phải) hoặc { "L" | "R": tên }.
         if 'holds' in who or 'holdsHidden' in who:
             if pet: fail(f'character "{name}": a pet cannot hold an item')
@@ -125,7 +127,7 @@ def place_cast(st):
                 held = {side: held}
             # Một món đồ: tên, hoặc { "kind": "phone", "image": "app.png" } (ảnh trên màn hình điện thoại).
             def item_ok(item):
-                if isinstance(item, dict): return item.get('kind') in ITEM_KINDS and set(item) <= {'kind', 'image'} | DESK_OPTIONS and (not item.get('image') or item['kind'] == 'phone')
+                if isinstance(item, dict): return item.get('kind') in ITEM_KINDS and set(item) <= {'kind', 'image'} | DESK_OPTIONS | desk54.ITEM_OPTIONS and (not item.get('image') or item['kind'] in ('phone', 'tablet'))      # đợt 54: màn hình máy tính bảng, ngày hẹn, dòng tổng
                 return item in ITEM_KINDS
             if not isinstance(held, dict) or not held or any(side not in ('L', 'R') or not item_ok(item) for side, item in held.items()):
                 fail(f'character "{name}": "holds" must be one of {", ".join(ITEM_KINDS)}, an object such as {{"L": "cup"}}, or {{"R": {{"kind": "phone", "image": "app.png"}}}} — got {js(who.get("holds"))}')
@@ -186,6 +188,7 @@ def place_cast(st):
         right = float(payer['x']) >= float(box['x']) + float(box['width']) / 2
         stage_set.setdefault('cutouts', []).append({'kind': 'paystand', 'name': 'paystand', 'x': round(float(box['x']) + float(box['width']) - 70) if right else round(float(box['x']) + 70),
                                                     'z': round(float(box['z']) - 24), 'y': float(box['height'])})
+    desk54.add_printer(stage_set, names, script)          # đợt 54: máy in hoá đơn lên mặt quầy (printReceipt)
     # AI CÓ CON VẬT NẤP SAU LƯNG (đợt 35, lượt bốn): người ấy nói thì múa tay phía KIA — tay phía con vật vẽ đè lên cái đầu nó đang ló ra.
     hiders = {}
     for entry in script:
