@@ -2248,6 +2248,42 @@ try {
         }
         clerk.svg.remove(); buyer.svg.remove();
       }
+      // ĐỢT 54 — quầy lễ tân: khoe màn hình (ngón trỏ chạm điểm chỉ), sổ tiêm (mở ra, chỉ dòng hẹn, giữ lại), ký tên (bút, chữ ký còn lại), in hoá đơn (giấy
+      // trồi lên rồi thành tờ hoá đơn trong tay); bút / tờ giấy / máy in tự vẽ không có sẵn trong markup; bộ quầy chọn đúng món; đối số sai bị từ chối.
+      {
+        const host54 = (left) => spot(`left:${left}px;top:0;width:200px;height:235px`), dist54 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const owner = L.createCharacter(host54(1100), { id: 'granny' }).rig;
+        const vet = L.createCharacter(host54(900), { id: 'vet', items: { R: { kind: 'deskKit', screen: 'calendar' } }, itemsHidden: ['R'] }).rig;
+        if (vet.svg.querySelector('[data-gadget="54"], [data-print54]')) hong('signForm', 'the pen / receipt paper are built before they are used (the SVG of every character would change)');
+        const tall = vet.svg.getBoundingClientRect().height;
+        const show = L.sequence(vet, [['showScreen', owner, { hold: 2 }]]); show.time(1.25);
+        const p1 = vet.desk54Probe();
+        if (p1.kind !== 'tablet' || !p1.tip || !p1.spot || dist54(p1.tip, p1.spot) > 0.035 * tall) hong('showScreen', `the finger does not touch the spot on the tablet (${p1.kind}, ${p1.tip && p1.spot ? (dist54(p1.tip, p1.spot) / tall * 100).toFixed(1) + ' %' : 'not measured'})`);
+        show.time(show.duration()); if (vet.s.itemR > 0.5) hong('showScreen', 'a put-away tablet is not put away again'); show.kill();
+        const card = L.sequence(vet, [['vaccineCard', owner, { hold: 2 }]]); card.time(1.5);
+        const p2 = vet.desk54Probe();
+        if (p2.kind !== 'card' || !p2.open || !p2.tip || dist54(p2.tip, p2.spot) > 0.035 * tall) hong('vaccineCard', `the booklet is not open with the finger on the next date (${p2.kind}, open ${p2.open})`);
+        card.time(card.duration()); if (!(vet.s.itemR > 0.5) || vet.desk54Probe().kind !== 'card' || vet.desk54Probe().open) hong('vaccineCard', 'the closed booklet is not kept in hand afterwards'); card.kill();
+        const cashier = L.createCharacter(host54(600), { id: 'receptionist' }).rig;
+        const print = L.sequence(cashier, [['printReceipt', owner, { total: '350.000đ' }]]); print.time(1.2);
+        const p3 = cashier.desk54Probe();
+        if (!p3.strip || !(p3.feed > 0.5)) hong('printReceipt', `no paper coming out of the printer (feed ${p3.feed})`);
+        print.time(print.duration()); const p4 = cashier.desk54Probe();
+        if (p4.kind !== 'receipt' || p4.strip) hong('printReceipt', `the torn receipt is not in hand afterwards (${p4.kind}, paper still at the printer ${!!p4.strip})`); print.kill();
+        const signer = L.createCharacter(host54(400), { id: 'granny', items: { L: 'clipboard' }, itemsHidden: true }).rig;
+        const sign = L.sequence(signer, [['signForm', cashier, { hold: 1.4 }]]); sign.time(1.4);
+        const p5 = signer.desk54Probe();
+        if (!p5.pen || !p5.sign) hong('signForm', 'no pen in hand / no signature on the clipboard while signing');
+        sign.time(sign.duration());
+        if (!(signer.s.sign54L >= 0.99) || signer.s.itemL > 0.5) hong('signForm', `the signature is not kept, or the put-away clipboard not put away (${signer.s.sign54L}, ${signer.s.itemL})`); sign.kill();
+        for (const [label, fn, needle] of [['showScreen', () => owner.showScreen(), 'not holding a tablet'], ['showScreen', () => vet.showScreen(null, { hold: 30 }), 'hold must be'],
+                                           ['signForm', () => owner.signForm(), 'not holding a clipboard'], ['vaccineCard', () => vet.vaccineCard(null, { next: 'mai' }), 'next must be'],
+                                           ['printReceipt', () => cashier.printReceipt('khach'), 'to is the person'], ['printReceipt', () => cashier.printReceipt(null, { total: 9 }), 'total must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(label, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        owner.svg.remove(); vet.svg.remove(); cashier.svg.remove(); signer.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');
@@ -2838,7 +2874,7 @@ try {
       const box = prop.svg.getBoundingClientRect(), drawn = [...prop.svg.children].map((el) => el.getBoundingClientRect());
       const bottom = Math.max(...drawn.map((r) => r.bottom)) - box.top;
       // Máy tính đứng trên MẶT BÀN cao `on` (mặc định 150 — đúng mặt bàn, mặt quầy mặc định), không trên sàn.
-      const rests = ['laptop', 'monitor', 'paystand'].includes(kind) ? 458 - 150 : 458;      // đợt 39 A: quầy quét mã cũng đặt trên mặt quầy
+      const rests = ['laptop', 'monitor', 'paystand', 'printer'].includes(kind) ? 458 - 150 : 458;      // đợt 39 A: quầy quét mã cũng đặt trên mặt quầy; đợt 54: máy in hoá đơn
       if (Math.abs(bottom - rests) > 6) hong(`prop ${kind}`, `does not stand on its ${rests === 458 ? 'floor line' : 'table top'} (bottom at ${bottom.toFixed(0)}, expected ${rests})`);
       propHost.remove();
     }

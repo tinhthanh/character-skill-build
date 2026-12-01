@@ -55,6 +55,9 @@ Một tệp kịch bản:
                                        quét mã / quét mã vạch (thu ngân nhận món hàng khách đưa rồi quét: tia đỏ, bíp, giá) · combo: tính tiền món hàng
     tên: [lấy hàng] [lấy túi hạt trên kệ cao] [lấy lon pate kệ dưới] [lấy bánh thưởng]   lấy một món hàng trên kệ (kiễng chân / với / ngồi xổm), xoay đọc nhãn, cầm
                                        · [quét mã vạch] quét món hàng đang cầm (máy quét cầm tay, tia đỏ, bíp, giá)
+    tên → khách: cho xem lịch hẹn / cho xem màn hình / cho xem hồ sơ trên máy / cho xem phim trên máy   máy tính bảng trước ngực, ngón trỏ chỉ vào
+                                       chỗ cần xem · ký tên / ký giấy (bìa kẹp, bút, chữ ký hiện dần) · in hoá đơn (giấy ra từ máy in trên quầy, xé, cầm
+                                       — "đưa" sau đó trao cho khách) · cho xem sổ tiêm (mở sổ, chỉ dòng hẹn tiêm nhắc) · combo: thanh toán in hoá đơn
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -247,6 +250,16 @@ ACTIONS.update({f'lấy {goods}{place}{level}': ['takeFromShelf', {'item': item,
                 for level, height in SHELF_LEVELS_50B.items()})
 ACTIONS.update({'quét mã vạch': 'scanBarcode', 'quét mã sản phẩm': 'scanBarcode', 'quét mã hàng': 'scanBarcode', 'quét barcode': 'scanBarcode'})
 TARGETED.update({'quét mã': ('scanBarcode', None), 'quét mã vạch': ('scanBarcode', None), 'quét mã hàng': ('scanBarcode', None), 'quét mã cho': ('scanBarcode', None), 'quét barcode': ('scanBarcode', None)})
+# ĐỢT 54 — QUẦY LỄ TÂN: "lễ tân → khách: cho xem lịch hẹn" (máy tính bảng, ngón trỏ chỉ ngày hẹn), "khách → lễ tân: ký tên", "lễ tân → khách: in hoá đơn",
+# "bác sĩ → chủ: cho xem sổ tiêm" (mở sổ, chỉ dòng hẹn tiêm nhắc). Đồ cầm (máy tính bảng, bìa kẹp, tờ hoá đơn, sổ tiêm) công cụ dựng cảnh tự cho — cất sẵn.
+SCREENS_54 = {'màn hình': None, 'máy tính bảng': None, 'lịch hẹn': 'calendar', 'lịch hẹn trên máy': 'calendar', 'hồ sơ trên máy': 'record', 'hồ sơ điện tử': 'record',
+              'phim x-quang trên máy': 'xray', 'phim trên máy': 'xray', 'phiếu ký tên': 'sign'}
+WORDS_54 = {f'{verb} {thing}': ('showScreen', {'screen': screen} if screen else None) for verb in ('cho xem', 'khoe', 'chỉ') for thing, screen in SCREENS_54.items()}
+WORDS_54.update({word: ('signForm', None) for word in ('ký tên', 'ký giấy', 'ký xác nhận', 'ký phiếu', 'ký vào phiếu', 'ký giấy đồng ý')})
+WORDS_54.update({word: ('printReceipt', None) for word in ('in hoá đơn', 'in hóa đơn', 'in bill', 'in phiếu thu', 'xé hoá đơn', 'xé hóa đơn')})
+WORDS_54.update({word: ('vaccineCard', None) for word in ('cho xem sổ tiêm', 'xem sổ tiêm', 'chỉ sổ tiêm', 'dặn lịch tiêm nhắc', 'chỉ lịch tiêm nhắc', 'cho xem lịch tiêm', 'chỉ ngày tái chủng')})
+ACTIONS.update({word: [name, options] if options else name for word, (name, options) in WORDS_54.items()})
+TARGETED.update(WORDS_54)
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}

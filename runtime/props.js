@@ -392,11 +392,28 @@ DRAW.carrierBack = ({ w, height, door = 'right', dark }) => carrierBackSvg50c(ca
 DRAW.carrierFront = ({ w, height, door = 'right', color, dark }) => carrierFrontSvg50c(carrierShape50c({ w, height, door }), { color, dark });
 DEFAULT_COLOR.carrierBack = '#5bb5a2'; DEFAULT_COLOR.carrierFront = '#5bb5a2';      // nắp nhựa xanh ngọc, khay dưới tối hơn; cửa lưới inox sáng
 
+// ĐỢT 54 — MÁY IN HOÁ ĐƠN nhỏ (in nhiệt) trên mặt bàn / quầy cao `on`: thân trắng xám, nắp tối, KHE RA GIẤY ở mép trên (`PRINTER54_SLOT`), một mẩu giấy
+// ló ra và đèn xanh. Tờ hoá đơn trồi lên từ khe do NGƯỜI in vẽ (`printReceipt(prop.slot)` — runtime/person/desk54.js).
+export const PRINTER54_SLOT = (top) => ({ x: 200, y: top - 27 });
+DRAW.printer = ({ on = 150, color, dark, line }) => {
+  const top = PROP_FRAME.floor - on, slot = PRINTER54_SLOT(top);
+  return `
+    <rect x="172" y="${top - 4}" width="56" height="4" rx="2" fill="${dark}" opacity=".55"/>
+    <path d="M 174 ${top - 2} L 176 ${top - 24} Q 176 ${top - 28} 180 ${top - 28} H 220 Q 224 ${top - 28} 224 ${top - 24} L 226 ${top - 2} Z" fill="${color}" stroke="${line}" stroke-width="1.300" stroke-linejoin="round"/>
+    <path d="M 178 ${top - 28} H 222 L 220 ${top - 20} H 180 Z" fill="${dark}" stroke="${line}" stroke-width="1" stroke-linejoin="round"/>
+    <rect x="${slot.x - 15}" y="${slot.y - 1.2}" width="30" height="2.4" rx="1" fill="#1d2128"/>
+    <path d="M ${slot.x - 11} ${slot.y} L ${slot.x - 11} ${slot.y - 4} L ${slot.x + 11} ${slot.y - 4} L ${slot.x + 11} ${slot.y} Z" fill="#fffdf6" stroke="${line}" stroke-width=".7"/>
+    <circle cx="216" cy="${top - 11}" r="2" fill="#38c172" stroke="${line}" stroke-width=".6"/>
+    <path d="M 182 ${top - 11} h 18" stroke="${dark}" stroke-width="1.6" stroke-linecap="round"/>
+    <circle data-printer54-slot="1" cx="${slot.x}" cy="${slot.y}" r="0.6" fill="none"/>`;
+};
+DEFAULT_COLOR.printer = '#e9edf2';
+
 export const PROP_KINDS = Object.keys(DRAW);
 
 /**
  * Dựng một đạo cụ vào `host`.
- *   kind     'chair' | 'stool' | 'table' | 'counter' | 'plant' | 'laptop' | 'monitor' | 'bowl' | 'scale' | 'carrier' | 'tree' | 'lamp' | 'floorlamp' | 'tv' | 'scooter' | 'xray' | 'paystand' | 'tub'
+ *   kind     'chair' | 'stool' | 'table' | 'counter' | 'plant' | 'laptop' | 'monitor' | 'bowl' | 'scale' | 'carrier' | 'tree' | 'lamp' | 'floorlamp' | 'tv' | 'scooter' | 'xray' | 'paystand' | 'printer' | 'tub'
  *   options  { for, color, width, height, back, on, image, facing, fill, reading, spot }
  *     spot     đèn đọc phim (`xray`): chỗ chỉ trên phim, [0…1, 0…1] tính từ góc trên trái tấm phim (mặc định [0.675, 0.74])
  *     for      rig NGƯỜI sẽ ngồi lên (ghế, ghế đẩu) — mặt ghế tự khớp chiều cao ngồi của nhân vật ấy
@@ -460,6 +477,7 @@ export function createProp(host, kind, options = {}) {
     const g = xrayFrame(o.w || XRAY_W), at = o.spot || XRAY_SPOT;
     prop.spot = { x: +(g.fx + at[0] * g.fw).toFixed(1), y: +(g.fy + at[1] * g.fh).toFixed(1) };
   }
+  if (kind === 'printer') prop.slot = PRINTER54_SLOT(PROP_FRAME.floor - (o.on === undefined ? 150 : o.on));      // đợt 54: khe ra giấy — đích của `printReceipt`
   if (kind === 'paystand') {
     // Đợt 39 A: mã QR và màn hình máy quẹt thẻ trong khung 400 × 470 — đích của `payByQR` / `payByCard` cho người cùng cỡ host.
     const top = PROP_FRAME.floor - (o.on === undefined ? 150 : o.on);

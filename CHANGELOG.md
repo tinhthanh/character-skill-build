@@ -2,6 +2,44 @@
 
 ## Unreleased
 
+**The front desk and the software screen** (wave 54). Four new person actions, a combo, four held items and a prop.
+
+- **New actions** (`runtime/person/desk54.js`):
+  - `showScreen(target, { hold, screen })`: a tablet goes up in front of the chest, zoomed to be readable. The index
+    finger of the other hand touches the spot to look at, taps twice, and the eyes go to the listener and back.
+  - `signForm(from, { hold })`: a clipboard or a tablet goes up in front of the chest. A pen (built on first use) runs
+    along a signature line while the signature is drawn; then a look up and a nod. The signature stays.
+  - `printReceipt(to, { printer, total })`: paper rises out of a printer's slot. The hand grips the top, tears it off
+    and keeps the receipt for `handOver`.
+  - `vaccineCard(target, { next })`: the vaccination booklet is opened, the finger goes on the highlighted next
+    date, and the booklet is closed again and kept for `handOver`.
+- **Pointing is measured on the drawing**: the fingertip and the pen nib are placed by measuring the real hand
+  drawing, a few passes (within ~1 % of the person's height of the spot).
+- **Items** (`runtime/desk54-items.js`):
+  - `tablet`, with `screen`: `record`, `calendar`, `xray` or `sign` (generic screens, no real product UI);
+  - `receipt` (fake total);
+  - `vaccineCard` (fake next date);
+  - `deskKit`: all three in one hand, each action picks its own. A receptionist who uses two or three of them is
+    given one.
+- **Prop** `printer`, a small receipt printer for a counter, with `prop.slot`.
+- **Combo** `checkoutWithInvoice(customer)`: type, print, the customer pays by QR, hand the receipt over, wave.
+- **Taking an item**: `take` with several put-away items takes the receipt or the booklet with the hand that holds
+  it, when the giver has one. Every other case is unchanged.
+- **Drawing order**: while a tablet, booklet or clipboard is in front of the chest, the shoulder strap (stethoscope)
+  is drawn under the arms. Every other moment is unchanged.
+- **Scene tool** (`tools/scenelib/desk54.py`):
+  - items are given put away;
+  - a printer is put on the counter box near the person;
+  - the customer gets a put-away receipt and takes it with that hand.
+- **Script words**: "cho xem lịch hẹn" / "cho xem màn hình" / "cho xem hồ sơ trên máy", "ký tên", "in hoá đơn",
+  "cho xem sổ tiêm", "thanh toán in hoá đơn".
+- **Checks**:
+  - CI `tools/ci/w54.py`: a reception scene with all four actions and the combo scene pass acting_check; the script
+    words; wrong steps are refused;
+  - `acting_check` `desk54`: the fingertip on the spot, the pen on the signature line, the paper out of the printer,
+    the torn receipt in hand;
+  - a check page block.
+
 **Auto camera and a pet lifted from the floor** (fix after wave 53).
 
 - **Lifting a pet changes the shot early**: a beat where someone lifts a pet (`carry`, `weigh`, `putInCage`,

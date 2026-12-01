@@ -124,6 +124,11 @@ const NGHI = Object.freeze({
   // 0 đóng … 1 mở cửa lưới của đạo cụ thứ `carrierDoorN50c` − 1 trong `carrierProps50c`.
   bowl50c: 0, bowlFill50c: 0, pour50c: 0, feedT50c: 0, carrier50c: 0, carrierDoor50c: 0, carrierDoorN50c: 0,
   omFront50c: 0,          // 1 = con vật đang bế vẽ trước hai cánh tay (lúc hạ nó vào lồng — `putInCarrier`)
+  // ĐỢT 54 — QUẦY LỄ TÂN (runtime/person/desk54.js): `sign54L/R` 0…1 nét chữ ký trên tờ giấy / máy tính bảng tay ấy đã ký tới đâu (GIỮ); `open54L/R` 1 = sổ
+  // tiêm trong tay ấy đang mở; `feed54` 0…1 tờ hoá đơn đã trồi lên khỏi khe máy in; `printer54` 0…1 máy in tự vẽ (không có đạo cụ `printer`) hiện.
+  // `front54` 1 = lớp phụ kiện vắt vai (ống nghe) vẽ dưới hai cánh tay — lúc món đồ / bìa kẹp ở trước ngực.
+  // `kit54L/R` món đang hiện của bộ quầy (`deskKit`) trong tay ấy: 0 máy tính bảng, 1 sổ tiêm, 2 tờ hoá đơn (GIỮ).
+  sign54L: 0, sign54R: 0, open54L: 0, open54R: 0, feed54: 0, printer54: 0, front54: 0, kit54L: 0, kit54R: 0,
 });
 
 const MAU_MAC_DINH = {

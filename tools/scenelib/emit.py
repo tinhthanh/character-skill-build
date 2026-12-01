@@ -8,6 +8,7 @@ from .util import fail, js, known
 from .views import view_of
 from . import leash49c          # đợt 49 C
 from . import shop50b          # đợt 50 B
+from . import desk54          # đợt 54
 from . import feed50c          # đợt 50 C
 
 
@@ -91,6 +92,7 @@ def emit_turn(arms, emitted, entry, gear_ops, names, reach_notes, st, stage_set,
             giver, taker = names[entry['who']], names[name]
             side = -1 if float(giver['x']) > float(taker['x']) else 1
             pet['_drop'] = float(taker['x']) + side * (60 * taker['_unit'] + 100 * pet['_unit']) - float(pet['x'])
+        if kind == 'handOver': extra = desk54.take_side(names[entry['who']], names[name])          # đợt 54: tay đang cất tờ hoá đơn / sổ tiêm
         code = '{ together: [' + code + f", [{names[name]['name']}, [{js('take' if kind == 'handOver' else 'takePet')}, {names[entry['who']]['name']}{extra}]]] }}"
         emitted[0] += 1
     # HAI NGƯỜI (đợt 38 C): `["highFive" | "hug" | "patShoulder" | "whisper" | "handOverBag", "@người kia"]` một mình — người kia làm

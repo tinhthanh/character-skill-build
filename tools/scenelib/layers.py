@@ -161,7 +161,7 @@ def build_layers(st):
                 continue
             if item.get('kind'):
                 options = {'color': item.get('color')}
-                if item['kind'] == 'paystand': options['on'] = 0            # đợt 39 A: đứng trên mặt quầy (`y` của cutout), không trên sàn khung
+                if item['kind'] in ('paystand', 'printer'): options['on'] = 0            # đợt 39 A / 54: đứng trên mặt quầy (`y` của cutout), không trên sàn khung
                 if item['kind'] in SCREEN_KINDS:
                     # Đứng trên mặt hộp (`y`) hay trên sàn: đạo cụ tự đặt ở sàn khung của nó (on: 0), cutout lo phần nâng.
                     options['on'] = 0

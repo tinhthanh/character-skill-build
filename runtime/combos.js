@@ -422,6 +422,18 @@ export const COMBOS = {
       "wave"
     ],
     "vi": ["tính tiền món hàng", "quét mã tính tiền", "thanh toán món hàng"]
+  },
+  "checkoutWithInvoice": {
+    "params": ["customer"],
+    "about": "check out at the front desk with a printed receipt: type the bill in, print the receipt and tear it off, the customer pays by QR, hand the receipt over (the customer takes it at the same time), wave (đợt 54 — the customer has a phone put away)",
+    "steps": [
+      ["typing", 1.4],
+      ["printReceipt", "$customer"],
+      { "step": ["idle", 2.6], "with": { "$customer": [["payByQR"]] } },
+      { "step": ["handOver", "$customer"], "with": { "$customer": [["take", "$self"]] } },
+      "wave"
+    ],
+    "vi": ["thanh toán in hoá đơn", "in hoá đơn thanh toán", "tính tiền in hoá đơn"]
   }
 };
 // END COMBOS

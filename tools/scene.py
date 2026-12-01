@@ -165,6 +165,12 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                line, bíp, a price card; then sets it down / keeps it (for "handOver" back) / drops it into a put-away "bag" held in the
                scanner hand. ["scanBarcode"] alone scans the product already in the other hand. Combo ["shopCheckout", "@khach"]:
                scan (kept) → the customer pays by QR (needs a "paystand") → hand it back → wave.
+               Front desk (wave 54): ["showScreen", "@khach", { "hold": 2, "screen": "record" | "calendar" | "xray" | "sign" }] — a tablet up
+               in front of the chest, the index finger on the spot to look at; ["signForm", "@le_tan", { "hold": 1.4 }] — a pen on a clipboard,
+               the signature drawn; ["printReceipt", "@khach", { "total": "350.000đ" }] — paper out of a "printer" (put on the counter box for
+               you), torn off and kept for ["handOver", "@khach"]; ["vaccineCard", "@khach", { "next": "15/12" }] — the booklet opened, the
+               finger on the next date, kept. Items are given for you, put away. Combo ["checkoutWithInvoice", "@khach"]: type → print →
+               the customer pays by QR → hand the receipt over → wave.
                Grooming 2 (wave 49 B): ["blowDry", "@pet", { "hold": 2.4 }] (dryer nozzle aimed at its back, a visible air stream, the
                fur blown about, ears back, eyes squinting — the fur turns dry and fluffy), ["trimFur", "@pet", { "tool": "scissors" |
                "clipper", "hold": 2.4 }] (tufts fall as the tool passes along the back; the coat ends neater). A sitting pet stands up.

@@ -46,6 +46,8 @@ import feeding from './person/feeding.js';
 import phone from './person/phone.js';
 // đợt 52 A
 import cuddle52 from './person/cuddle52.js';
+// đợt 54: quầy lễ tân — khoe màn hình máy tính bảng, ký tên, in hoá đơn, sổ tiêm
+import desk54 from './person/desk54.js';
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
 // đổi màu / dáng, tư thế nghỉ, và các bảng tên động tác.
@@ -947,7 +949,14 @@ export class RigSVG {
       if (ben === farHug && !before) e.tren.insertBefore(arm, e.phuKienTren);
       else if (ben !== farHug && before) e.tren.insertBefore(arm, e.om.nextSibling);
     }
-    if (!hug52 && e.tren.lastElementChild !== e.phuKienTren) e.tren.appendChild(e.phuKienTren);
+    // Đợt 54: đang KHOE màn hình / sổ tiêm, KÝ trên bìa kẹp trước ngực (`front54`): lớp phụ kiện vắt vai (ống nghe) nằm DƯỚI hai cánh tay — vẽ đè
+    // lên thì dây ống nghe vắt ngang màn hình máy tính bảng.
+    const under54 = !hug52 && s.front54 >= 0.5;
+    if (!hug52 && !under54 && e.tren.lastElementChild !== e.phuKienTren) e.tren.appendChild(e.phuKienTren);
+    if (under54) {
+      const arms = [e.batL, e.batR].filter((arm) => arm.parentNode === e.tren), first = arms.find((arm) => arms.every((other) => other === arm || (arm.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)));
+      if (first && e.phuKienTren.nextElementSibling !== first) e.tren.insertBefore(e.phuKienTren, first);
+    }
     // Tay vòng ra SAU ĐẦU (gãi gáy): cánh tay ấy vẽ ngay trước nhóm đầu trong `tren` — đầu che bàn tay.
     // Hết gãi gáy thì cánh tay về lại TRƯỚC đầu (trước lớp phụ kiện vắt vai).
     for (const ben of ['L', 'R']) {
@@ -956,7 +965,7 @@ export class RigSVG {
       const beforeHead = !!(arm.compareDocumentPosition(e.dau) & Node.DOCUMENT_POSITION_FOLLOWING);
       const back = s['sauDau' + ben] >= 0.5 || this._pillowArm() === ben;          // đợt 42 E: tay kê dưới đầu lúc nằm — đầu tựa lên nó
       if (back && !beforeHead) e.tren.insertBefore(arm, e.dau);
-      else if (!back && beforeHead) e.tren.insertBefore(arm, hug52 ? e.om.nextSibling : e.phuKienTren);      // đợt 52 A
+      else if (!back && beforeHead) e.tren.insertBefore(arm, hug52 ? e.om.nextSibling : under54 ? null : e.phuKienTren);      // đợt 52 A; đợt 54: phụ kiện dưới tay
     }
     e.phuKienTren.style.display = ah > 0.12 ? 'none' : '';
     const gan = h > 0 ? e.hongL : e.hongR;                  // chân gần vẽ sau cùng (nằm trên)
@@ -1448,6 +1457,7 @@ export class RigSVG {
     this._drawGroomTools49b();                // đợt 49 B: máy sấy (luồng gió), kéo tỉa, tông-đơ — hình dựng lần đầu dùng
     this._drawExam50a();                      // đợt 50 A: đầu dò siêu âm, lọ gel (giọt gel), thẻ ảnh siêu âm — hình dựng lần đầu dùng
     this._drawShopTools50b(f);                // đợt 50 B: máy quét mã vạch (tia đỏ, bíp), mặt món hàng, kiễng chân — hình dựng lần đầu dùng
+    this._drawDesk54();                       // đợt 54: bút, nét chữ ký, mặt sổ tiêm, tờ hoá đơn đang trồi khỏi máy in — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
     this._veGang(e, s);                                       // đợt 38 B: găng trên từng tay, mép găng, đám bọt xà phòng
     const gripping = { L: false, R: false };
@@ -2187,5 +2197,5 @@ export class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54]) install(RigSVG);
 export { veKhuonMat, beRongTaiY, veChanMay };
