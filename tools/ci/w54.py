@@ -2,7 +2,7 @@
 the signature drawn), printReceipt (a receipt out of the printer on the counter, torn off, kept and handed over), vaccineCard (the booklet opened,
 the finger on the next date) and the combo checkoutWithInvoice. A reception scene with all four builds and passes acting_check (the receptionist is
 given one put-away "deskKit" with the three items, the customer a put-away clipboard and receipt, a printer is put on the counter, the customer
-takes the receipt with the hand that holds it); the combo builds and passes; the Vietnamese words work in a text script (and nobody stands inside the counter); wrong steps are refused."""
+takes the receipt with the hand that holds it); the combo builds and passes; the Vietnamese words work in a text script (and nobody stands inside the counter); the cashier and greeting text scripts build with nobody cut by the frame edge; wrong steps are refused."""
 from .common import *
 
 
@@ -23,6 +23,12 @@ COMBO54 = {'id': 'checkout54', 'camera': 'auto', 'set': {'preset': 'reception'},
 
 TEXT54 = ('bối cảnh: lễ tân\nlễ tân (receptionist) · khách (granny)\n\nlễ tân: Lịch hẹn của bé đây chị.\nlễ tân → khách: cho xem lịch hẹn\n'
           'khách → lễ tân: ký tên\nlễ tân → khách: cho xem sổ tiêm\nlễ tân → khách: in hoá đơn\nlễ tân → khách: đưa\n')
+
+# Sảnh lễ tân qua kịch bản chữ, dựng đủ: thu ngân thối tiền cho khách vừa quét mã (khách được cấp sẵn tiền đang cất ở tay kia — trước đây dừng với
+# "no free hand to receive the banknotes"); bác sĩ chào rồi đi tới vỗ vai bà (không ai là lễ tân — người kế đứng ở x 120; bước đi tự chèn đổi góc
+# sớm — trước đây bà bị mép phải cắt nửa người 2,4 s).
+CASHIER54 = 'bối cảnh: lễ tân\nthu ngân (receptionist) · khách (granny) · bé (boy)\n\nkhách: [quét mã]\nthu ngân → khách: thối tiền\nbé: [quẹt thẻ]\nthu ngân: [lau quầy]\n'
+GREET54 = 'bối cảnh: lễ tân\nbác sĩ (vet) · bà (granny)\n\nbác sĩ: Chào bà.\nbác sĩ → bà: an ủi\n'
 
 # Bước sai → lời báo phải có (đoạn chữ).
 BAD54 = [('a tablet screen that does not exist', ['showScreen', '@khach', {'screen': 'tv'}], 'screen must be'),
@@ -46,7 +52,7 @@ def _acting(folder, problems, tag):
     if done.returncode != 0: problems.append(f'{tag}: ' + (done.stdout.strip() or done.stderr.strip())[-900:])
 
 
-@case('desk54', parts=('scene54', 'combo54', 'words54', 'bad54'), uses=('showScreen', 'signForm', 'printReceipt', 'vaccineCard', 'checkoutWithInvoice', 'acting_check', 'script'))
+@case('desk54', parts=('scene54', 'combo54', 'words54', 'bad54', 'cashier54', 'greet54'), uses=('showScreen', 'signForm', 'printReceipt', 'vaccineCard', 'checkoutWithInvoice', 'acting_check', 'script'))
 def desk54(work, problems, part):
     if part == 'scene54':
         done = _build54(SCENE54, work, part)
@@ -79,6 +85,14 @@ def desk54(work, problems, part):
         if len({c['z'] for c in made['characters']}) != 1: problems.append(f'script.py desk54: the receptionist and the customer stand at different depths: {[(c["name"], c["z"]) for c in made["characters"]]}')
         want = [['showScreen', '@khach', {'screen': 'calendar'}], ['signForm', '@le_tan'], ['vaccineCard', '@khach'], ['printReceipt', '@khach'], ['handOver', '@khach']]
         if steps != want: problems.append(f'script.py desk54: the steps are {steps}, want {want}')
+    if part in ('cashier54', 'greet54'):
+        text = os.path.join(work, f'{part}.txt')
+        open(text, 'w', encoding='utf-8').write(CASHIER54 if part == 'cashier54' else GREET54)
+        done = subprocess.run([sys.executable, os.path.join(HERE, 'script.py'), text], capture_output=True, text=True, cwd=work)
+        if done.returncode != 0: problems.append(f'{part}: the text script does not build: ' + (done.stderr or done.stdout).strip()[-400:]); return
+        for line in done.stdout.splitlines():
+            if 'edge of the frame cuts through' in line: problems.append(f'{part}: {line.strip()}')
+        _acting(os.path.join(work, part), problems, part)
     if part == 'bad54':
         for label, step, needle in BAD54:
             spec = json.loads(json.dumps(SCENE54))

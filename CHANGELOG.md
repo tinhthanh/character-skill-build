@@ -2,11 +2,26 @@
 
 ## Unreleased
 
+**Fix: two more reception text-script bugs.**
+
+- *The customer had no free hand for the change.* "khách: [quét mã]" then "thu ngân → khách: thối tiền" stopped with "no free hand to
+  receive the banknotes": only the giver of `giveChange` / `stampCard` was given the item. `tools/script.py` now also gives the
+  receiver a put-away one (cash or a stamp card) in the left hand, next to what they already hold.
+- *The person walked to was cut by the frame edge.* When the tool inserts a step up to a PERSON (`walk_into_reach`, "steps
+  closer to": a pat on the shoulder, comfort, a hand-over) and the shot before did not have that person in it, the director now
+  changes the shot after 1 s, as a written `walk` already did (`tools/scenelib/script_turns.py`). Before, the medium shot of the
+  line before held 2.5 s while the speaker walked toward someone half out of the frame. A shot set by hand (`view`) or one that
+  already has the person is kept (the wave 50 B till scene); steps to pets, counters, shelves and cages are unchanged.
+- *Spacing with no receptionist.* Without staff the first person now stands where the receptionist would (x −380) and the next at
+  x 120, as with staff. A medium shot of someone in front of the counter takes the whole counter in, so a neighbour 300 or 400 away
+  was cut by the right edge.
+- `tools/ci/w54.py`: parts `cashier54` and `greet54` build both text scripts and require no frame-edge note.
+
 **Fix: where people stand at the reception** (text scripts, `bối cảnh: lễ tân`). Everyone used to be spread at x ±150,
 z −560, so the person on the left stood inside the counter box and the camera cut the counter at the frame edge. Now
 everyone stands in front of the counter at one depth (z −380, so hand-overs reach): a receptionist, clerk or cashier at
-the end of the counter (x −380, a second one 260 further left), the others from x 120 to the right (300 apart, pets 240).
-With no staff, the row starts at x −380. A pet "trên quầy" still sets its own layout. `tools/ci/w54.py` (words54)
+the end of the counter (x −380, a second one 260 further left), the others from x 120 to the right (400 apart, pets 240).
+With no staff, the first person stands at x −380. A pet "trên quầy" still sets its own layout. `tools/ci/w54.py` (words54)
 checks that nobody stands inside the counter.
 
 **The front desk and the software screen** (wave 54). Four new person actions, a combo, four held items and a prop.

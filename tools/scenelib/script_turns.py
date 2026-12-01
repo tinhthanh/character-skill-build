@@ -3,6 +3,7 @@
 (walking up / into reach), entry_cues.py (show, popup, lamps, power, sky, toast), moments.py (what moments.json measures) and
 emit.py (the code of the turn). A step gets what it reads as arguments (the shared lists and tables it appends to, the entry, the
 person of the turn); none returns anything — they add to `turns`, `views`, `gear_ops`… and move people (`x`) in place."""
+import re
 from .actions import CARRY_STEPS52, CONE_BACK, RUN_TO, WHOLE_BODY
 from .cage import walk_to_prop          # đợt 49 A
 from . import shop50b          # đợt 50 B
@@ -111,6 +112,16 @@ def _director_beat(beats, director, emitted, entry, first_turn, names, st):
         # đầu ở mép (cảnh thử đợt 24).
         group = entry.get('together', []) if isinstance(entry, dict) and isinstance(entry.get('together'), list) else [entry]
         if any(isinstance(step, list) and step and step[0] == 'walk' for turn in group if isinstance(turn, dict) for step in (turn.get('do') or [])): beat['move'] = True
+        # Bước LẠI GẦN MỘT NGƯỜI mà công cụ tự chèn (`walk_into_reach`: "steps closer to" — vỗ vai, an ủi, đưa đồ…) cũng vậy: giữ góc cận của câu
+        # nói trước 2,5 s thì người nói đi tới cạnh người kia trong khi người kia bị mép khung cắt nửa ("bác sĩ: Chào bà." rồi "bác sĩ → bà: an ủi"
+        # ở sảnh lễ tân). Chỉ đích là NGƯỜI: bước tới con vật, quầy, kệ, chuồng giữ như cũ (các cảnh mẫu đợt 44 B / 50 B đã chỉnh máy theo cách cũ).
+        # Góc trước đã có người ấy (máy khai sẵn — `fixed` —, hay chủ thể gồm họ: quầy thu ngân đợt 50 B) thì giữ như cũ.
+        people = {n for n in names if not names[n]['_pet']}
+        before = beats[-1] if beats else None
+        walked = before is not None and not before.get('fixed') and any(
+            (m := re.match(r'\s*// (\S+) steps closer to (\S+) for ', t[0])) and m.group(2) in people and names[m.group(2)]['name'] not in (before.get('subjects') or [])
+            for t in st.turns[first_turn:emitted[0]] if isinstance(t, tuple) and len(t) == 2 and isinstance(t[0], str))
+        if walked and beat.get('subjects') and not beat.get('fixed') and first_turn > 0: beat['move'] = True
         # ĐỢT 42 D: chạy / nhảy / múa — góc TOÀN (cả người, bàn chân), đo cả ở đỉnh cú nhảy; chạy là nhịp có người đi, chạy tới ai thì lấy cả người ấy.
         moving = [(turn, step) for turn in group if isinstance(turn, dict) and turn.get('who') in names and not names[turn['who']]['_pet']
                   for step in (turn.get('do') or []) if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in WHOLE_BODY]

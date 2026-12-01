@@ -123,7 +123,7 @@ BOXES = {'exam': {'table': (100, -480, 200, 160)}, 'reception': {'counter': (-52
 COUNTER_STAFF_IDS = {'pharmacist', 'clerk', 'receptionist', 'barista'}       # đợt 44 A: người đứng sau quầy nhà thuốc
 PHARMACY_STAFF_SPOT, PHARMACY_GUEST_SPOT = (0, -620), (150, -380)          # quầy x −260…260, z −420…−550; chỗ gợi ý của preset (màn hình x −230 — đợt 44 B)
 # Sảnh lễ tân: quầy x −520…−80, z −430…−570. Mọi người đứng TRƯỚC quầy, cùng một độ sâu (trao đồ qua quầy không tới — tay chỉ với người cùng độ sâu);
-# lễ tân ở đầu quầy, khách bắt đầu từ bên phải quầy. Không có ai là lễ tân: cả hàng dời sang phải, người đầu đứng ở đầu quầy.
+# lễ tân ở đầu quầy, khách bắt đầu từ x 120. Không có ai là lễ tân: người đầu đứng ở chỗ lễ tân.
 RECEPTION_Z, RECEPTION_STAFF_X, RECEPTION_GUEST_X = -380, -380, 120
 ON_WORDS = {'bàn': ('table', 'coffee-table', 'counter'), 'quầy': ('counter',), 'ghế': ('bench', 'sofa'), 'sofa': ('sofa',), 'ghế đá': ('bench',)}
 PERSON_MOODS = {'vui': 'happy', 'buồn': 'sad', 'ngạc nhiên': 'surprised', 'giận': 'angry', 'tức giận': 'angry', 'suy nghĩ': 'thinking', 'cười': 'laughing',
@@ -433,10 +433,14 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         # Trước đây rơi vào nhánh chung (x ±150, z −560): người bên trái đứng lọt trong hộp quầy, máy cắt quầy ở mép khung.
         staff = [c for c in floor if str(c.get('id', '')).lower() in COUNTER_STAFF_IDS]
         for n, c in enumerate(staff): c['x'], c['z'] = RECEPTION_STAFF_X - 260 * n, RECEPTION_Z
-        x = RECEPTION_GUEST_X if staff else RECEPTION_STAFF_X
-        for c in (c for c in floor if c not in staff):
+        # Không có lễ tân: người đầu đứng ở chỗ lễ tân (đầu quầy). Người kế bắt đầu ở x 120 — cách người đứng trước quầy 500: góc trung của người
+        # ấy lấy trọn cái quầy (dài 440) nên rộng hơn góc trung thường; cách 300 / 400 thì người kế lọt nửa người vào mép phải (bác sĩ chào bà).
+        guests = [c for c in floor if c not in staff]
+        if not staff and guests: guests[0]['x'], guests[0]['z'] = RECEPTION_STAFF_X, RECEPTION_Z; guests = guests[1:]
+        x = RECEPTION_GUEST_X
+        for c in guests:
             c['x'], c['z'] = x, RECEPTION_Z
-            x += 300 if 'id' in c else 240
+            x += 400 if 'id' in c else 240        # như nhánh có hộp: góc trung của người nói không lẹm nửa người bên cạnh
     else:
         step = 300
         for n, c in enumerate(floor): c['x'] = round((n - (len(floor) - 1) / 2) * step)
@@ -628,6 +632,25 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             taker = next((c for c in characters if c['name'] == step[1][1:]), None)
             kind = picked.get(turn.get('who')) or (giver.get('holds') if giver and isinstance(giver.get('holds'), str) else None)
             if kind and taker and not taker.get('holds') and not taker.get('species'): taker.update(holds=kind, holdsHidden=True)
+    # NGƯỜI NHẬN tiền thối / thẻ đóng dấu (đợt 39 A) cũng cần một món cùng loại CẤT SẴN — trước đây chỉ người đưa được cấp, nên "khách: [quét mã]"
+    # rồi "thu ngân → khách: thối tiền" dừng với "no free hand to receive the banknotes" (khách chỉ có điện thoại). Món nhận ở tay trái, món kia tay phải.
+    for turn in (t for entry in script for t in (entry.get('together', []) if isinstance(entry, dict) and 'together' in entry else [entry])):
+        for step in turn.get('do', []) if isinstance(turn, dict) else []:
+            if not (isinstance(step, list) and len(step) == 2 and step[0] in ('giveChange', 'stampCard') and isinstance(step[1], str) and step[1].startswith('@')): continue
+            kind = needs[step[0]]
+            taker = next((c for c in characters if c['name'] == step[1][1:] and not c.get('species')), None)
+            if not taker: continue
+            got, hidden = taker.get('holds'), taker.get('holdsHidden')
+            if not got: taker.update(holds=kind, holdsHidden=True); continue
+            if isinstance(got, str):
+                if got == kind: taker['holdsHidden'] = True; continue
+                taker['holds'] = {'R': got, 'L': kind}
+                taker['holdsHidden'] = True if hidden is True else ['L']
+            elif isinstance(got, dict) and kind not in [v if isinstance(v, str) else (v or {}).get('kind') for v in got.values()]:
+                free = next((side for side in ('L', 'R') if side not in got), None)
+                if not free: continue                     # hai tay đã đầy: steps.py báo lỗi như cũ
+                got[free] = kind
+                taker['holdsHidden'] = True if hidden is True else sorted(set(hidden if isinstance(hidden, list) else []) | {free})
     scene = {'id': slug(os.path.splitext(os.path.basename(base))[0]).replace('_', '-'), 'set': {'preset': preset}, 'characters': characters + [n for n in narrators if n['name'] in used], 'script': script}
     # CÂN (đợt 35): một cái cân trên sàn cạnh người cân đầu tiên, phía không có con vật, cùng độ sâu (con vật được đặt lên nó trong
     # mặt phẳng của người ấy).
