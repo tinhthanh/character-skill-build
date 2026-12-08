@@ -452,7 +452,17 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         doers = {re.split(r'\s*→', line, 1)[0].strip().lower() for _, line in lines if '→' in line}
         name_of = {v: k for k, v in labels.items()}
         floor.sort(key=lambda c: name_of.get(c['name']) not in doers)
+        # PHÒNG KHÁM (đợt 55): người thứ hai (chủ) đứng BÊN KIA bàn khám, đối diện bác sĩ qua con vật — như chỗ đứng gợi ý của bối cảnh.
+        # Trước đây ai cũng xếp dần sang trái: chủ đứng sau lưng bác sĩ cách 400, góc hai người không được — bác sĩ giơ khay test cho
+        # chủ thì máy cắt sang cận chủ đúng lúc vạch C hiện.
+        people = [c for c in floor if 'id' in c]
+        across = people[1] if preset == 'exam' and len(people) >= 2 else None
+        # Con vật trên bàn quay mặt về người làm (đứng bên trái bàn): người ấy làm ngay bên này, không vòng sang phía đầu nó — chỗ chủ đứng.
+        if across:
+            for c in characters:
+                if c.get('on') and 'species' in c and 'faces' not in c: c['faces'] = floor[0]['name']
         for c in floor:
+            if c is across: c['x'] = anchor[0] + anchor[2] + 260; continue      # xa hơn bên trái (130): góc cận người làm + con vật không lẹm nửa người chủ
             c['x'] = x
             x -= 400 if 'id' in c else 240        # đủ xa để góc trung cảnh của người bên cạnh không lẹm nửa người này (khung dọc)
     elif preset == 'pharmacy':

@@ -11815,7 +11815,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const t = this.tl(), s = this.s, c = this._care38(t, target, 'putMuzzle'), { k, o, dir } = c;
     const M = c.pet ? c.spot('mouth42f', null, 1) : c.spot('chin'), mouth = { x: c.pet ? M.x : M.x, y: c.pet ? M.y - 2 : M.y - 8 }, Hd = c.spot('crown'), Ear = c.spot('ear'), E = c.spot('eye');
     const fwd = mouth.x >= Hd.x ? 1 : -1;
-    const ahead = c.arm(k, mouth.x + fwd * 16, mouth.y + 4, MUZZLE_AT55), on = c.arm(k, mouth.x, mouth.y, MUZZLE_AT55);
+    const ahead = c.arm(k, mouth.x + fwd * 16, mouth.y + 4, MUZZLE_AT55), on = c.arm(k, mouth.x, mouth.y, MUZZLE_AT55), clear = c.arm(k, mouth.x + fwd * 22, mouth.y + 26, MUZZLE_AT55);      // thả rọ xong: tay xuống, ra khỏi mặt
     const top = c.arm(o, Hd.x, Hd.y - 2, 14), strap = [c.arm(o, Ear.x - fwd * 9, Ear.y + 7, 14), c.arm(o, Hd.x - fwd * 15, Hd.y + 11, 14)]      // sau tai, gáy: không che mặt;
     // 1. Rọ mõm hiện trong tay gần, giơ trước mõm; tay xa lên đỉnh đầu.
     t.to(s, { ['bat' + k]: ahead.bat, ['cang' + k]: ahead.cang, ['bat' + o]: top.bat, ['cang' + o]: top.cang, dauY: 8, cuoi: 0.55, chum: 0.15, mayL: 0.35, mayR: 0.35, duration: 0.55, ease: 'power2.out' }, 0.05);
@@ -11828,7 +11828,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.to(s, { ['bat' + o]: strap[0].bat, ['cang' + o]: strap[0].cang, duration: 0.3, ease: 'sine.inOut' }, 1.2);
     t.to(s, { ['bat' + o]: strap[1].bat, ['cang' + o]: strap[1].cang, duration: 0.3, ease: 'sine.inOut' }, 1.5);
     t.to(s, { ['cang' + o]: strap[1].cang + 4, duration: 0.12, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 1.82);
-    t.to(s, { ['bat' + k]: ahead.bat, ['cang' + k]: ahead.cang, duration: 0.25, ease: 'power2.out' }, 1.19);
+    t.to(s, { ['bat' + k]: clear.bat, ['cang' + k]: clear.cang, duration: 0.22, ease: 'power2.out' }, 1.19);
     if (c.pet) { t.to(s, { petShake: 0.35, duration: 0.12, ease: 'sine.inOut' }, 2.35).to(s, { petShake: -0.25, duration: 0.12 }, 2.47).to(s, { petShake: 0, duration: 0.14 }, 2.59); }
     const end = this._finish55(t, c, 2.35, E);
     this._khep(t, 0.5, end, { ...c.keep, ...(pet ? { petMuzzle55: 1, petUnmuzzle55: 0 } : { petMuzzle55: 0 }) });

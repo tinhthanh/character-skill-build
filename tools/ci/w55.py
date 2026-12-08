@@ -19,7 +19,7 @@ SCENE55 = {'id': 'clinic55', 'camera': 'auto', 'set': {'preset': 'exam'},
 
 COMBO55 = dict(SCENE55, id='visit55', script=[{'who': 'bac_si', 'do': [['bloodTestVisit', '@cho', '@chu']]}])
 
-TEXT55 = ('bối cảnh: phòng khám\nbác sĩ (vet) · chó (corgi) · chủ (owner_woman)\n\nbác sĩ → chó: lấy máu\nbác sĩ → chủ: test nhanh\nbác sĩ → chó: bơm thuốc\n'
+TEXT55 = ('bối cảnh: phòng khám\nbác sĩ (vet) · chó (corgi, trên bàn) · chủ (owner_woman)\n\nbác sĩ → chó: lấy máu\nbác sĩ → chủ: test nhanh\nbác sĩ → chó: bơm thuốc\n'
           'bác sĩ → chó: nhỏ gáy\nbác sĩ → chó: đeo rọ mõm\nbác sĩ → chó: tháo rọ mõm\nbác sĩ: [test nhanh dương tính]\n')
 WANT55 = [['drawBlood', '@cho'], ['rapidTest', '@chu'], ['oralSyringe', '@cho'], ['spotOn', '@cho'], ['putMuzzle', '@cho'], ['removeMuzzle', '@cho'], ['rapidTest', {'result': 'pos'}]]
 
@@ -76,6 +76,11 @@ def clinic55(work, problems, part):
         made = json.load(open(os.path.join(work, 'clinic55t.scene.json'), encoding='utf-8'))
         steps = [turn.get('do', [[None]])[0] for turn in made['script'] if turn.get('do')]
         if steps != WANT55: problems.append(f'script.py clinic55: the steps are {steps}, want {WANT55}')
+        # Phòng khám, con vật trên bàn: nó quay mặt về bác sĩ (bên trái bàn), chủ đứng BÊN KIA bàn — không sau lưng bác sĩ.
+        cast = {c['name']: c for c in made['characters']}
+        vet, dog, owner = cast.get('bac_si', {}), cast.get('cho', {}), cast.get('chu', {})
+        if dog.get('on') != 'table' or dog.get('faces') != 'bac_si': problems.append(f'script.py clinic55: the dog should be on the table facing the vet: {dog}')
+        if not (vet.get('x', 0) < dog.get('x', 0) < owner.get('x', 0)): problems.append(f'script.py clinic55: want vet, dog, owner from left to right — x {vet.get("x")}, {dog.get("x")}, {owner.get("x")}')
         _acting(os.path.join(work, 'clinic55t'), problems, 'words55')
     if part == 'bad55':
         for label, step, needle, extra in BAD55:

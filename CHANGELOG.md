@@ -23,6 +23,10 @@
   on and off, and the kit lines.
 - **Script words**: "lấy máu", "bơm thuốc" / "cho uống thuốc nước", "nhỏ gáy" / "nhỏ ve", "đeo rọ mõm", "tháo rọ mõm",
   "test nhanh" / "test nhanh âm tính" / "test nhanh dương tính" (with or without "→"), "bác sĩ → chó → chủ: lấy máu làm test" (combo).
+- **Exam-room text scripts** (`chó (corgi, trên bàn)`): the pet on the table faces the person who works on it, and the
+  second person (the owner) stands across the table instead of 400 behind that person. Before, the vet walked round to
+  the pet's head on the far side, and a test kit shown to the owner was cut away to a close-up of the owner.
+  `putMuzzle`: the near hand drops away from the face once the muzzle is on.
 - **Checks**: CI `tools/ci/w55.py` (an exam scene with all six, the combo and a text script pass acting_check; wrong
   steps are refused); `tools/check.html` (blood, dose and lick, mark, muzzle on/off, C/T lines, refusals).
 
