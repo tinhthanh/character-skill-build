@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+**Clinic procedures** (wave 55). Six new person actions, a combo, a held item and a pet accessory.
+
+- **New actions** (`runtime/person/clinic55.js`, the pet's side in `runtime/pet/clinic55.js`):
+  - `drawBlood(pet, { hold })`: the far hand lifts the front paw, the needle goes into the front leg (the pet winces),
+    blood rises up the syringe.
+  - `oralSyringe(pet, { hold })`: the chin tilted up, a needle-free syringe at the corner of the mouth, the dose pushed;
+    the pet licks its lips after.
+  - `spotOn(pet, { hold })`: fur parted, three drops between the shoulder blades; a wet mark stays on the scruff.
+  - `putMuzzle(pet)` / `removeMuzzle(pet)`: a basket muzzle slipped onto the snout and buckled behind the ears; it stays
+    on until removed. Dogs and cats; a rabbit, or removing a muzzle that is not on, is an error.
+  - `rapidTest(to, { result, hold })`: a test kit and a dropper, two sample drops, the wait, the kit raised. Line C
+    shows, and line T only for `result: 'pos'`. There are no diagnosis words on the kit. The result is a timeline
+    channel, so two tests on one kit show their own lines.
+- **Item** `testKit` (given put away when the person has none). **Accessory** `wear('muzzle')`, `"wears": "muzzle"`.
+- **Combo** `bloodTestVisit(pet, owner)`: draw blood, rapid test for the owner, explain, nod.
+- **Scene tool** (`tools/scenelib/clinic55.py`): steps, options and hold ranges are checked. A muzzle on a rabbit,
+  `removeMuzzle` with no muzzle on, a test with both hands full, or a pet as the test's listener is refused.
+  `tools/acting_check.py` measures the needle at the leg, the blood, the dose, the drops and the mark, the muzzle
+  on and off, and the kit lines.
+- **Script words**: "lấy máu", "bơm thuốc" / "cho uống thuốc nước", "nhỏ gáy" / "nhỏ ve", "đeo rọ mõm", "tháo rọ mõm",
+  "test nhanh" / "test nhanh âm tính" / "test nhanh dương tính" (with or without "→"), "bác sĩ → chó → chủ: lấy máu làm test" (combo).
+- **Checks**: CI `tools/ci/w55.py` (an exam scene with all six, the combo and a text script pass acting_check; wrong
+  steps are refused); `tools/check.html` (blood, dose and lick, mark, muzzle on/off, C/T lines, refusals).
+
+**Script words for 18 more person actions**: "viết" / "ghi chép" (write), "chắp tay" (wai), "ôm đầu" (headInHands),
+"giải thích" (explain), "mời" (present), "gọi điện" (call), "nhấc máy" / "đặt máy xuống", "cho xem điện thoại",
+"bấm điện thoại", "có thông báo", "lấy đồ ra" / "cất đồ". A person who uses the phone in a script is given one,
+shown. SKILL.md lists the wave 53 dogs and the person-action count is 159.
+
 **Fix: two more reception text-script bugs.**
 
 - *The customer had no free hand for the change.* "khách: [quét mã]" then "thu ngân → khách: thối tiền" stopped with "no free hand to

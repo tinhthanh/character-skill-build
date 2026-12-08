@@ -76,6 +76,15 @@ REACH_ACTIONS.update({'palpate': 'body', 'useUltrasound': 'body'})
 HANDS_ON_OPTIONS.update({name: EXAM_OPTIONS_50A[name] for name in EXAM_50A})
 HANDS_ON_HOLD.update({name: EXAM_HOLD_50A[name] for name in EXAM_50A})
 HANDS_ON_GAP.update({'palpate': 0.13, 'useUltrasound': 0.13})
+# ĐỢT 55 — THỦ THUẬT THÚ Y: lấy máu, cho uống thuốc bằng xi lanh, nhỏ gáy, đeo / tháo rọ mõm — như đợt 38 A (đứng ở phía đầu con vật, góc cận, con vật đọc
+# kênh tay người); test nhanh (`rapidTest`, việc của một người) đi riêng — tools/scenelib/clinic55.py.
+from .clinic55 import CLINIC_55, HOLD as CLINIC_HOLD_55, OPTIONS as CLINIC_OPTIONS_55, GAP as CLINIC_GAP_55, REACH as CLINIC_REACH_55
+HANDS_ON_CARE = HANDS_ON_CARE + CLINIC_55
+CARE_REACH = CARE_REACH + CLINIC_55
+REACH_ACTIONS.update(CLINIC_REACH_55)
+HANDS_ON_OPTIONS.update({name: CLINIC_OPTIONS_55[name] for name in CLINIC_55})
+HANDS_ON_HOLD.update({name: CLINIC_HOLD_55.get(name, (0, 0, 0)) for name in CLINIC_55})
+HANDS_ON_GAP.update(CLINIC_GAP_55)
 
 
 def bath_shake_at(hold):

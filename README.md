@@ -20,6 +20,8 @@ What a definition can say, beyond face, hair and colours:
   the hand keeps its grip and one-handed gestures switch to the free hand.
 - **Front desk** — show a tablet screen and point at it (`showScreen`), sign a form (`signForm`), print and tear off a
   receipt (`printReceipt`, with a `printer` prop), show the vaccination booklet (`vaccineCard`); combo `checkoutWithInvoice`.
+- **Clinic procedures** — draw blood (`drawBlood`), a liquid dose by syringe (`oralSyringe`), spot-on drops (`spotOn`), a
+  basket muzzle on and off (`putMuzzle`, `removeMuzzle`), a rapid test kit with C / T lines (`rapidTest`); combo `bloodTestVisit`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 

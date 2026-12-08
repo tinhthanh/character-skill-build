@@ -58,6 +58,9 @@ Một tệp kịch bản:
     tên → khách: cho xem lịch hẹn / cho xem màn hình / cho xem hồ sơ trên máy / cho xem phim trên máy   máy tính bảng trước ngực, ngón trỏ chỉ vào
                                        chỗ cần xem · ký tên / ký giấy (bìa kẹp, bút, chữ ký hiện dần) · in hoá đơn (giấy ra từ máy in trên quầy, xé, cầm
                                        — "đưa" sau đó trao cho khách) · cho xem sổ tiêm (mở sổ, chỉ dòng hẹn tiêm nhắc) · combo: thanh toán in hoá đơn
+    tên → chó: lấy máu / bơm thuốc / nhỏ gáy / nhỏ ve / đeo rọ mõm / tháo rọ mõm   thủ thuật (ống tiêm ở chân trước, máu lên ống · ống bơm không kim ở
+                                       khoé miệng · giọt thuốc trên gáy · rọ mõm, chó và mèo) · tên → chủ: test nhanh / test nhanh dương tính (khay test: vạch C;
+                                       dương tính: C và T) · [test nhanh] · combo: tên → chó → chủ: lấy máu làm test
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -266,6 +269,20 @@ WORDS_54.update({word: ('printReceipt', None) for word in ('in hoá đơn', 'in 
 WORDS_54.update({word: ('vaccineCard', None) for word in ('cho xem sổ tiêm', 'xem sổ tiêm', 'chỉ sổ tiêm', 'dặn lịch tiêm nhắc', 'chỉ lịch tiêm nhắc', 'cho xem lịch tiêm', 'chỉ ngày tái chủng')})
 ACTIONS.update({word: [name, options] if options else name for word, (name, options) in WORDS_54.items()})
 TARGETED.update(WORDS_54)
+# ĐỢT 55 — THỦ THUẬT: "bác sĩ → chó: lấy máu" (kim ở chân trước, máu lên ống), "→ mèo: bơm thuốc" (ống bơm không kim ở khoé miệng), "→ chó: nhỏ gáy"
+# (tuýp thuốc ve rận), "→ chó: đeo rọ mõm" / "tháo rọ mõm" (chó, mèo — thỏ không), "bác sĩ → chủ: test nhanh" (khay test: chỉ vạch C; "test nhanh dương tính":
+# hai vạch C + T — không có chữ chẩn đoán). Không có "→": test một mình. Ống tiêm, tuýp, rọ, khay test rig tự cho.
+WORDS_55 = {word: ('drawBlood', None) for word in ('lấy máu', 'lấy mẫu máu', 'rút máu', 'lấy máu xét nghiệm')}
+WORDS_55.update({word: ('oralSyringe', None) for word in ('bơm thuốc', 'bơm thuốc nước', 'cho uống thuốc nước', 'bơm thuốc vào miệng', 'cho uống siro')})
+WORDS_55.update({word: ('spotOn', None) for word in ('nhỏ gáy', 'nhỏ thuốc gáy', 'nhỏ ve', 'nhỏ thuốc ve', 'nhỏ thuốc ve rận', 'nhỏ thuốc trị ve')})
+WORDS_55.update({word: ('putMuzzle', None) for word in ('đeo rọ mõm', 'đeo rọ', 'đeo rọ mõm cho')})
+WORDS_55.update({word: ('removeMuzzle', None) for word in ('tháo rọ mõm', 'tháo rọ', 'gỡ rọ mõm', 'tháo rọ mõm cho')})
+for test in ('test nhanh', 'test nhanh bệnh', 'làm test nhanh', 'xét nghiệm nhanh'):
+    WORDS_55[test] = ('rapidTest', None)
+    for sign, result in (('âm tính', 'neg'), ('dương tính', 'pos')):
+        WORDS_55[f'{test} {sign}'] = ('rapidTest', {'result': result})
+TARGETED.update(WORDS_55)
+ACTIONS.update({word: ['rapidTest', options] if options else 'rapidTest' for word, (name, options) in WORDS_55.items() if name == 'rapidTest'})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}

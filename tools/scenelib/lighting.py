@@ -3,6 +3,7 @@ from .cage import cage_plan          # đợt 49 A
 from .exam50a import micro_plan          # đợt 50 A
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import clinic55          # đợt 55
 from .feed50c import plan_moments as feed50c_plan          # đợt 50 C
 from .actions import (HANDS_ON_CARE, CARE_ACTIONS, CHART_ACTIONS, DESK_ACTIONS, DESK_ASK, PAIR_ASK, PAIR_TIMES, CAT_RABBIT_ACTS, PET_ACT_ASK, REACH_ACTIONS,
     REACH_TIMES, RESTRAIN, SHOW_SIZE_GAP)
@@ -69,6 +70,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
                          for step in timings['reaches'][n] if step['name'] == op['name']), None)
             if not step: continue
             plan = shop50b.plan(op, float(step['start']), float(step['duration']))          # lượt trong "together": số lượt đã cộng cả nhóm trước khi viết bước
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] == 'clinic55':
+            # ĐỢT 55 — test nhanh: khay trước ngực, giọt mẫu, vạch C (T) — tools/acting_check.py `clinic55`.
+            step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] - 2, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
+                         for step in timings['reaches'][n] if step['name'] == op['name']), None)
+            if not step: continue
+            plan = clinic55.test_plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
             continue
         if op['kind'] == 'desk54':
