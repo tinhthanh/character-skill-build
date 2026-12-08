@@ -68,6 +68,9 @@ Một tệp kịch bản:
                                        rồi xách" — xách lồng lên luôn · thả ra khỏi lồng / cho ra khỏi lồng — mở cửa, con vật tự bước ra (đang xách thì đặt
                                        lồng xuống trước) · tên: [xách lồng] [đặt lồng xuống]
     tên: [rửa tay] [đeo găng] [tháo găng]   rửa tay (bọt xà phòng, vẩy khô), đeo / tháo găng tay y tế (găng còn đeo tới khi tháo)
+    tên: [viết] [ghi chép]             viết vài dòng lên món đồ đang cầm (hay lòng bàn tay) · [chắp tay] chào · [ôm đầu] · [giải thích] · [mời] (hai tay mở)
+    tên: [gọi điện] [nghe máy]         áp điện thoại lên má (tự có điện thoại đang cầm) · [nhấc máy] … [đặt máy xuống] (giữ máy ở má giữa hai lượt)
+                                       · [cho xem điện thoại] [bấm điện thoại] [có thông báo] · [lấy ra] / [cất đi] món đồ đang cầm
     tên: [đọc bệnh án]                 cầm bìa hồ sơ (tự giao), đọc, lật trang, ngẩng lên gật
     tên: [chỉ phim]                    quay sang đèn đọc phim X-quang (tự đặt cạnh người ấy), chỉ vào chỗ rạn, quay lại
                                        con vật → người: liếm (tay; người bế nó thì liếm mặt), nấp (chạy nấp sau người ấy)
@@ -282,6 +285,19 @@ TARGETED_PRESENTER = {'selfie': 'takeSelfie', 'chụp ảnh tự sướng': 'tak
 # | tin 2 | nút: Xác nhận | trả lời: Dạ em cảm ơn]" — GÓC NHÌN CẦM ĐIỆN THOẠI suốt lượt: thông báo trên màn hình khoá → chạm mở → khung chat (tools/scene.py
 # `"view": { "phone": … }`). Người ấy tự có điện thoại (cất sẵn).
 PERSON_ACTIONS.update({'xem điện thoại': ['readPhone', 2], 'đọc điện thoại': ['readPhone', 2], 'đọc tin nhắn': ['readPhone', 2], 'nhìn điện thoại': ['readPhone', 2]})
+# ĐỢT 55 — TỪ TIẾNG VIỆT cho các động tác của người trước đây chỉ gọi được bằng tên gốc ("[write]"). Điện thoại: người ấy tự có điện thoại
+# ĐANG CẦM (không cất — năm động tác này cần thấy máy, xem `PHONE_SHOWN` bên dưới). `walkForward` / `walkAway` / `speak` / `enter` / `exit` / `ride`
+# vẫn không có từ (xem trên: cảnh dùng "vào" / "ra", xe là của bối cảnh).
+PERSON_ACTIONS.update({'viết': 'write', 'ghi chép': 'write', 'ghi chú': 'write', 'ghi vào sổ': 'write', 'ghi lại': 'write',
+                       'chắp tay': 'wai', 'chắp tay chào': 'wai', 'vái': 'wai', 'ôm đầu': 'headInHands', 'vò đầu': 'headInHands', 'ôm đầu chán nản': 'headInHands',
+                       'giải thích': 'explain', 'trình bày': 'explain', 'mời': 'present', 'đưa tay mời': 'present', 'xin mời': 'present', 'giới thiệu sản phẩm': 'present',
+                       'gọi điện': 'call', 'gọi điện thoại': 'call', 'nghe điện thoại': 'call', 'nghe máy': 'call',
+                       'nhấc máy': 'phoneUp', 'áp máy': 'phoneUp', 'áp điện thoại lên tai': 'phoneUp', 'đặt máy xuống': 'phoneDown', 'cúp máy': 'phoneDown', 'bỏ máy xuống': 'phoneDown',
+                       'cho xem điện thoại': 'showPhone', 'khoe điện thoại': 'showPhone', 'giơ điện thoại': 'showPhone', 'cho xem app': 'showPhone',
+                       'bấm điện thoại': 'tapPhone', 'lướt điện thoại': 'tapPhone', 'đặt lịch trên điện thoại': 'tapPhone', 'đặt lịch qua app': 'tapPhone',
+                       'có thông báo': 'notify', 'nhận thông báo': 'notify', 'điện thoại báo': 'notify',
+                       'lấy đồ ra': 'showItem', 'lấy ra': 'showItem', 'cất đồ': 'hideItem', 'cất đi': 'hideItem'})
+PHONE_SHOWN = ('call', 'phoneUp', 'showPhone', 'tapPhone', 'notify')
 PHONE_POV51 = re.compile(r'^\[\s*(mở tin nhắn|xem tin nhắn|mở điện thoại|góc nhìn điện thoại)\s*:\s*(.+?)\s*\]$', re.IGNORECASE)
 SIGN_TEXT = re.compile(r'(' + '|'.join(SIGN_WORDS) + r')\s*:\s*("[^"]*"|[^,\]]*)', re.IGNORECASE)
 
@@ -602,6 +618,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         who = next((c for c in characters if isinstance(turn, dict) and isinstance(turn.get('view'), dict) and 'phone' in turn['view'] and c['name'] == turn.get('who')), None)
         if who and not who.get('holds') and not who.get('species'): who['holds'], who['holdsHidden'] = 'phone', True
     needs.update({'payByQR': 'phone', 'payByCard': 'card', 'giveChange': 'cash', 'stampCard': 'stampcard', 'pourDrink': {'kind': 'cup', 'open': True}})       # đợt 39 A
+    needs.update({name: 'phone' for name in PHONE_SHOWN})          # đợt 55 — điện thoại ĐANG CẦM (bỏ "cất" ngay dưới vòng lặp)
     for turn in (t for entry in script for t in (entry.get('together', []) if isinstance(entry, dict) and 'together' in entry else [entry])):
         for step in turn.get('do', []) if isinstance(turn, dict) else []:
             item = needs.get(step[0] if isinstance(step, list) and step else step if isinstance(step, str) else None)
@@ -620,6 +637,11 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 # (tay mặc định, như khi chỉ có nó).
                 first = who['holds']
                 who['holds'] = {'R': 'syringe', 'L': item if first == 'syringe' else first} if 'syringe' in (first, item) else {'R': first, 'L': item}
+    # ĐỢT 55 — gọi điện / khoe / bấm điện thoại / nhận thông báo cần THẤY máy: điện thoại của người ấy không cất (một mình nó — cất cả tay thì bỏ cất).
+    for turn in (t for entry in script for t in (entry.get('together', []) if isinstance(entry, dict) and 'together' in entry else [entry])):
+        steps = [step[0] if isinstance(step, list) and step else step for step in (turn.get('do', []) if isinstance(turn, dict) else [])]
+        who = next((c for c in characters if isinstance(turn, dict) and c['name'] == turn.get('who') and not c.get('species')), None)
+        if who and any(name in PHONE_SHOWN for name in steps) and who.get('holds') == 'phone': who.pop('holdsHidden', None)
     # ĐỢT 43 — NGƯỜI NHẬN món đồ (`handOver`) phải có sẵn một món cùng loại cất đi thì mới ĐÓN lấy (`take`, tools/scene.py); không thì
     # món đồ trôi vào khoảng không ("bé → chó → mẹ: nhặt đồ đưa"). Món của người đưa: món vừa nhặt (`pickUp`, mặc định quả bóng) hay món đang cầm.
     picked = {}

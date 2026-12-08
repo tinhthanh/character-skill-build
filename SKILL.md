@@ -45,7 +45,7 @@ output. (The two rig source files and the studio's UI are Vietnamese; you need n
 | Kind | Built in | Customisable |
 |---|---|---|
 | People | `default`, `vet`, `surgeon`, `nurse`, `doctor`; samples `receptionist`, `barista`, `granny`, `grandpa`, `clerk`, `girl`, `boy`, `manager`, `owner_woman`, `owner_man`, `mother`, `pharmacist` | everything: face, hair, hat, beard, glasses, outfit, accessories, colours, proportions, rest pose |
-| Pets | dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`, `calico` + 11 breeds (`siamese`, `persian`, `maine_coon` … — references/slots.md); `rabbit` | body shape (seven dials), `build: "round"`, colours, breed features |
+| Pets | dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`, `poodle_brown`, `pomeranian`, `chihuahua`, `golden`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`, `calico` + 11 breeds (`siamese`, `persian`, `maine_coon` … — references/slots.md); `rabbit` | body shape (seven dials), `build: "round"`, colours, breed features |
 
 `docs/characters.png` shows them all; `sh tools/gallery.sh out.png` regenerates it.
 
