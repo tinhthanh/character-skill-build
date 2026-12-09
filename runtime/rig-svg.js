@@ -49,6 +49,7 @@ import cuddle52 from './person/cuddle52.js';
 // đợt 54: quầy lễ tân — khoe màn hình máy tính bảng, ký tên, in hoá đơn, sổ tiêm
 import desk54 from './person/desk54.js';
 import clinic55 from './person/clinic55.js';
+import spa56 from './person/spa56.js';
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
 // đổi màu / dáng, tư thế nghỉ, và các bảng tên động tác.
@@ -1459,6 +1460,7 @@ export class RigSVG {
     this._drawExam50a();                      // đợt 50 A: đầu dò siêu âm, lọ gel (giọt gel), thẻ ảnh siêu âm — hình dựng lần đầu dùng
     this._drawShopTools50b(f);                // đợt 50 B: máy quét mã vạch (tia đỏ, bíp), mặt món hàng, kiễng chân — hình dựng lần đầu dùng
     this._drawDesk54();                       // đợt 54: bút, nét chữ ký, mặt sổ tiêm, tờ hoá đơn đang trồi khỏi máy in — hình dựng lần đầu dùng
+    this._drawSpa56();                        // đợt 56: nơ, chai xịt thơm (sương), khăn, yếm, áo trong tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
     this._veGang(e, s);                                       // đợt 38 B: găng trên từng tay, mép găng, đám bọt xà phòng
@@ -2199,5 +2201,5 @@ export class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56]) install(RigSVG);
 export { veKhuonMat, beRongTaiY, veChanMay };

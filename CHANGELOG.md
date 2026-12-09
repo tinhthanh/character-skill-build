@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+**Spa and accessories** (wave 56). Five new person actions, a combo, four pet accessories.
+
+- **New actions** (`runtime/person/spa56.js`, the pet's side in `runtime/pet/spa56.js`):
+  - `tieBow(pet, { color })`: a ribbon bow set on the head between the ears, two twists, then a look with the head
+    tilted. Dogs, cats, rabbits.
+  - `sprayPerfume(pet, { hold })`: three puffs of mist on the back. The pet squints, sneezes and shakes its head;
+    the coat sparkles a moment.
+  - `putOnBandana(pet, { color })`: a triangle bandana against the collar, tied behind the neck, the point smoothed
+    down the chest.
+  - `putOnHarness(pet, { color })`: over the head, the strap over the back, clipped under the chest; a ring on the
+    back.
+  - `dressPet(pet, { color })`: a little striped shirt over the head, pulled along the back, a paw through the
+    sleeve.
+- **The items stay on the pet**, in their colour: pink, red, blue, yellow, green or purple. Bandana, harness and
+  shirt are for dogs and cats.
+- **Colour is a timeline channel**, so two bows in two colours each show their own colour when you seek back.
+- **Starting with them:** `wear('bow' | 'bandana' | 'harness' | 'shirt')` and `"wears"` give default colours. A
+  person who puts the same item on replaces its colour.
+- **Combo** `spaFinish(pet)`: blow-dry, bow, perfume, then a selfie with the pet.
+  - Combos now fill `"$name"` inside an options object (`{ "with": "$pet" }`), in `runtime/combos.js` and the
+    scene tool.
+- **Camera**: in a landscape frame, `["takeSelfie", 1.6, { "with": "@name" }]` is now a medium shot of both people
+  (or person and pet). Before, it was a full shot of the room with two small figures. A portrait frame keeps the full
+  shot, because the medium one cuts the person taking it at the edge.
+- **Scene tool** (`tools/scenelib/spa56.py`):
+  - colours, holds and options are checked;
+  - bandana, harness and shirt on a rabbit are refused;
+  - one pet per person for each item;
+  - moments.json now carries a care step's `color`.
+- **`tools/acting_check.py`** measures:
+  - the item in hand at the head or neck;
+  - the item staying on the pet, in the right place and the right colour;
+  - the mist, and the sparkle.
+- **Script words**: "thắt nơ" (+ colour: "thắt nơ tím"), "xịt thơm", "đeo khăn cổ đỏ", "đeo yếm", "mặc áo vàng",
+  "hoàn thiện spa" (combo). Cast-line options: "chó (poodle, đeo nơ)", "khăn cổ", "đeo yếm", "mặc áo", "rọ mõm".
+- **Checks**:
+  - CI `tools/ci/w56.py`: the scene, the combo (with a medium selfie shot) and a text script pass acting_check;
+    wrong steps are refused.
+  - `tools/check.html`: each item on the pet in its colour and place, two bows in two colours, mist and sparkle,
+    worn defaults, refusals.
+
 **Clinic procedures** (wave 55). Six new person actions, a combo, a held item and a pet accessory.
 
 - **New actions** (`runtime/person/clinic55.js`, the pet's side in `runtime/pet/clinic55.js`):

@@ -896,6 +896,7 @@ const NGHI = Object.freeze({
   omFront50c: 0,          // 1 = con vật đang bế vẽ trước hai cánh tay (lúc hạ nó vào lồng — `putInCarrier`)
   sign54L: 0, sign54R: 0, open54L: 0, open54R: 0, feed54: 0, printer54: 0, front54: 0, kit54L: 0, kit54R: 0,
   blood55L: 0, blood55R: 0, dose55L: 0, dose55R: 0, drop55L: 0, drop55R: 0, test55L: 0, test55R: 0, testPos55L: 0, testPos55R: 0, petLick55: 0, petSpot55: 0, petMuzzle55: 0, petUnmuzzle55: 0,
+  petBow56: 0, petBowC56: 0, petBandana56: 0, petBandanaC56: 0, petHarness56: 0, petHarnessC56: 0, petShirt56: 0, petShirtC56: 0, mist56L: 0, mist56R: 0, petFresh56: 0,
 });
 const MAU_MAC_DINH = {
   da: '#f1c3a0', daToi: '#d9a583', toc: '#2c2a33', ao: '#4a8ed6', aoToi: '#3a74b3',
@@ -8461,6 +8462,726 @@ const __default = (RigSVG) => mix(RigSVG, class {
 });
 return { TEST_RESULTS55, testKit55, default: __default };
 })();
+__m['runtime/pet/shared.js'] = (function () {
+const { mix } = __m['runtime/mix.js'];
+const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
+const { attachShade, outlinePoints } = __m['runtime/shading.js'];
+const KHUNG = { w: 400, h: 330 };
+const LIE = { truocY: 48, sauY: 44, tnX: 46, txX: 46, snX: -8, sxX: -8 };
+const HELD = { truocY: 30, sauY: 38, tnX: -4, txX: 2, snX: -10, sxX: -10, dauY: -4 };
+const DAT = 292;                                   // cao độ mặt nền
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const RAD = Math.PI / 180;
+const mem = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const pha = (a, b, k) => a + (b - a) * k;
+let ngau = Math.random;
+let hatHienTai = null;
+const gieoHat = (hat) => {
+  if (hat === null || hat === undefined) { ngau = Math.random; hatHienTai = null; return; }
+  hatHienTai = hat >>> 0;
+  ngau = () => { hatHienTai = (hatHienTai + 0x6D2B79F5) >>> 0; let t = hatHienTai; t = Math.imul(t ^ (t >>> 15), t | 1);
+                 t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+};
+const nhieu = (a, b) => a + ngau() * (b - a);
+const chinhSang = (c, k) => {
+  const n = parseInt(c.replace('#', ''), 16);
+  const v = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((u) => (k < 0 ? u * (1 + k) : u + (255 - u) * k));
+  return '#' + v.map((u) => Math.round(clamp(u, 0, 255)).toString(16).padStart(2, '0')).join('');
+};
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+function assertColors(palette, where) {
+  const bad = Object.entries(palette).filter(([, v]) => v !== null && !(typeof v === 'string' && HEX_COLOR.test(v)));
+  if (bad.length) throw new Error(`[character] ${where}: colours must be hex (#rgb / #rrggbb) — invalid: ${bad.map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(', ')}`);
+}
+const NGHI = Object.freeze({
+  x: 0, y: 0, mo: 1, co: 1, huong: 1,
+  ngoi: 0, nam: 0, tho: 0, truocX: 0, truocY: 0, sauX: 0, sauY: 0, cong: 0, xu: 0,
+  dau: 0, dauX: 0, dauY: 0, taiL: 0, taiR: 0,
+  matY: 0, nhinX: 0, nhinY: 0, dongTu: 1, mieng: 0, luoi: 0, cuoi: 0.4,
+  lanh: 0, nhan: 0, nanh: 0,
+  duoi: 0, duoiCong: 0,
+  nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
+  ballMouth: 0,            // 1 = ngậm quả bóng (`fetch`)
+  toy: 0, toyF: 0, toyFA: 0, toyFX: 0, howl: 0, howlT: 0, dirtA: 0, dirt: 0,
+  tnX: 0, tnY: 0, tnNhac: 0, tnGoc: 0, txX: 0, txY: 0, txNhac: 0, txGoc: 0,
+  snX: 0, snY: 0, sxX: 0, sxY: 0,
+  lan: 0,                  // 0…1 LĂN NGỬA (`rollOver`): thân, chân, đuôi lật úp lên trời, lưng chạm sàn — đầu vẫn ngửa mặt ra người xem
+  phong: 0,                // 0…1 LÔNG DỰNG (`archBack`): viền lông xù răng cưa quanh lưng, đuôi xù thêm
+  nghieng: 0,              // độ NGHIÊNG cả con vật quanh chân (dương = ngửa mũi lên, theo hướng đang quay) — `binky` xoay mình, `flop` ngã nghiêng
+  yarn: 0, toyX: 0, toyY: 0, toyR: 0,   // đợt 40 B: `yarn` (không phải `toy` — kênh đồ chơi chó ngậm của đợt 40 A) — cuộn len (`batToy`): hiện 0…1, cách tâm thân (đơn vị khung, + = phía đầu), cao khỏi sàn, góc lăn (độ)
+  box: 0, boxX: 0,         // hộp các-tông (`sitInBox`): cỡ 0…1 (>1 là nảy), dời ngang so với tâm khung
+  gp: 0,                   // 0…1 bàn chân trước gần vẽ ĐÈ LÊN mặt (`groomFace`): chân đang quệt qua má, tai
+  nose: 0, ria: 0, twitch: 0,   // thỏ (`noseTwitch`): mũi giật 0…1, ria hất (độ), độ rõ 0…1 (ria dày lên, mũi to ra)
+  flop: 0,                 // THẾ GIỮ (như `nam`): thỏ nằm vật ra, bốn chân duỗi — `standUp` để dậy
+  rise: 0,                 // NÂNG CẢ CON VẬT LẪN BÓNG (đơn vị khung, dương = lên) — xa máy hơn trên sàn, không phải nhảy (đợt 35, lượt ba)
+  spin: 0, spinA: 0, spinX: 0, spinR: 0,   // VỆT CHẠY VÒNG (đợt 35, lượt ba — `chaseTail`): độ hiện, góc hiện tại (rad), tâm (x khung), bán kính (dấu = hướng)
+  sua: 0,                  // 0…1 VẠCH TIẾNG SỦA trước mõm (`bark`, đợt 35, lượt bốn) — tiếng sủa thấy được trên hình
+  vung: 0,                 // −1…1 cú giật khi vùng vẫy (`struggle`): người đang BẾ đọc nó mỗi lần vẽ để hai tay lắc theo (rig-svg.js, `đợt 40 C`)
+  crumb: 0,                // 0…1 VỤN cà rốt rơi từ miệng sau mỗi miếng gặm (`eatCarrot`) — pha rơi; 0 = không có
+  liem: 0, liemGoc: 0,     // LIẾM (đợt 35, lượt hai): lưỡi dài thêm tới 120 % và xoay `liemGoc` độ về phía trước (dương) — tới tay / mặt người
+  carrot: 0,               // 0…1 củ cà rốt trong miệng (`eatCarrot`) — độ dài còn lại; 0 = không có
+  gape: 0,                 // 0…1 HÁ MIỆNG LỚN (đợt 36): hàm dưới hạ hẳn xuống dưới cằm, thấy lưỡi và răng nanh — đọc được ở góc trung
+});
+const lanhMat = (p, b, rx, ry) => `<g id="${p}-lanh${b}" opacity="0"><circle cx="${(rx * 0.3).toFixed(2)}" cy="${(-ry * 0.45).toFixed(2)}" r="${(rx * 0.3).toFixed(2)}" fill="#fff"/>
+      <path d="M ${(-rx * 0.62).toFixed(2)} ${(ry * 0.5).toFixed(2)} Q 0 ${(ry * 0.86).toFixed(2)} ${(rx * 0.62).toFixed(2)} ${(ry * 0.5).toFixed(2)}" stroke="#dff4ff" stroke-width="${(rx * 0.22).toFixed(2)}" fill="none" stroke-linecap="round" opacity=".9"/></g>`;
+const nhanMat = (p, b, x, y) => { const g = b === 'L' ? 1 : -1; return `
+  <path id="${p}-nhan${b}" opacity="0" transform="translate(${x} ${y})" d="M ${-5 * g} -4 L ${4 * g} 0 L ${-5 * g} 4" stroke="#2a1d1a" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; };
+const carrotSVG = (p) => `<g id="${p}-carrot" style="display:none"><path id="${p}-carrotLeaf" stroke="#4caf50" stroke-width="3.400" fill="none" stroke-linecap="round"/>
+        <path id="${p}-carrotBody" fill="#f08a24" stroke="#b85c12" stroke-width="1.300" stroke-linejoin="round"/>
+        <path id="${p}-carrotRidge" stroke="#c8661a" stroke-width="1.300" fill="none" stroke-linecap="round"/>
+        <path id="${p}-carrotCut" stroke="#ffd9a0" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="${p}-carrotCrumb" style="display:none">${[0, 1, 2, 3, 4].map((n) => `<rect data-crumb="${n}" x="-1.600" y="-1.200" width="3.200" height="2.400" rx="0.800" fill="#f08a24" stroke="#b85c12" stroke-width=".6"/>`).join('')}</g>`;
+const toyShapeSVG = (kind, tag) => kind === 1 ? `
+      <g data-toy="1${tag}"><path d="M -24 0 Q 0 3 24 0" stroke="#7a4a1c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M -24 0 Q 0 3 24 0" stroke="#e0a85a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M -16 -3.400 l 3.400 6.800 M -8 -3.400 l 3.400 6.800 M 0 -2.800 l 3.400 6.800 M 8 -3.400 l 3.400 6.800 M 16 -3.400 l 3.400 6.800" stroke="#8a5a22" stroke-width="1.400" stroke-linecap="round"/>
+        <circle cx="-26" cy="0" r="5" fill="#d6453d" stroke="#7a2520" stroke-width="1.200"/><circle cx="26" cy="0" r="5" fill="#d6453d" stroke="#7a2520" stroke-width="1.200"/></g>` : `
+      <g data-toy="2${tag}"><rect x="-22" y="-3.600" width="44" height="7.200" rx="3" fill="#f6ecd0" stroke="#a08a58" stroke-width="1.200"/>
+        ${[[-24, -4.600], [-24, 4.600], [24, -4.600], [24, 4.600]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#f6ecd0" stroke="#a08a58" stroke-width="1.200"/>`).join('')}
+        <rect x="-21" y="-3" width="42" height="6" rx="3" fill="#f6ecd0"/></g>`;
+const toyMouthSVG = (p, nv) => `
+      <g id="${p}-toyM" style="display:none" transform="translate(0 ${(nv.mom.y + 6).toFixed(1)})"><g id="${p}-toyMRope" style="display:none">${toyShapeSVG(1, 'M')}</g><g id="${p}-toyMBone" style="display:none">${toyShapeSVG(2, 'M')}</g>
+        <circle id="${p}-toyEnd" cx="30" cy="0" r="1" fill="none"/></g>`;
+const dauCho = (p, m, nv) => `
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return nv.ears === 'pointed' ? `
+  <g id="${p}-tai${b}"><path d="M ${g * 37} -12 L ${g * 33} -54 L ${g * 6} -31 Z" fill="${m.long}" stroke="${m.long}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 31.500} -20 L ${g * 30} -44 L ${g * 14} -30 Z" fill="${m.longSang}"/></g>` : `
+  <g id="${p}-tai${b}"><path d="M ${g * 20} -31 Q ${g * 50} -36 ${g * 50} 0 Q ${g * 47} 15 ${g * 36} 8 Q ${g * 30} -10 ${g * 15} -24 Z" fill="${m.longToi}"/></g>`; }).join('')}
+  <ellipse rx="40" ry="36" fill="${m.long}"/>
+  <path d="M -8 -35 Q 0 -20 -3 -4 Q 0 0 3 -4 Q 0 -20 8 -35 Q 0 -37.500 -8 -35 Z" fill="${m.longSang}"/>
+  <ellipse cx="0" cy="15" rx="23" ry="17.500" fill="${m.longSang}"/>
+  <ellipse cx="-15.500" cy="-18" rx="4.600" ry="3" fill="${m.longSang}"/><ellipse cx="15.500" cy="-18" rx="4.600" ry="3" fill="${m.longSang}"/>
+  <ellipse cx="-25" cy="11" rx="6" ry="3.600" fill="${m.ma}" opacity=".5"/><ellipse cx="25" cy="11" rx="6" ry="3.600" fill="${m.ma}" opacity=".5"/>
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
+  <g id="${p}-mat${b}" transform="translate(${g * 16} -4)">
+    <ellipse rx="6.400" ry="7.600" fill="${m.mat}"/>
+    <g id="${p}-nguoi${b}"><circle cx="-2" cy="-2.800" r="2.300" fill="#fff"/><circle cx="2.200" cy="2.600" r="1.100" fill="#fff" opacity=".8"/>${lanhMat(p, b, 6.4, 7.6)}</g>
+  </g>${nhanMat(p, b, g * 16, -4)}`; }).join('')}
+  <g id="${p}-mom">
+    <path id="${p}-jaw" fill="${m.longSang}"/>
+    <path id="${p}-ham" fill="${m.mieng}"/>
+    <path id="${p}-luoi" fill="${m.luoi}"/>
+    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
+    <path id="${p}-moi" stroke="${m.mui}" stroke-width="1.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M -6.500 4 Q 0 1.200 6.500 4 Q 5.500 10.500 0 12 Q -5.500 10.500 -6.500 4 Z" fill="${m.mui}"/>
+  <ellipse cx="-1.800" cy="5.200" rx="2.200" ry="1.100" fill="#fff" opacity=".45"/>`;
+const dauMeo = (p, m) => `
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
+  <g id="${p}-tai${b}"><path d="M ${g * 33} -12 L ${g * 29} -49 L ${g * 5} -29 Z" fill="${m.long}" stroke="${m.long}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M ${g * 28} -19 L ${g * 26.500} -40 L ${g * 12} -28 Z" fill="${m.taiTrong}"/></g>`; }).join('')}
+  <ellipse rx="37" ry="32" fill="${m.long}"/>
+  ${m.patch ? `<path d="M -36 -6 Q -38 -28 -14 -31 Q -4 -32 -2 -24 Q -6 -12 -18 -8 Q -28 -2 -36 -6 Z" fill="${m.patch}"/>` : ''}
+  <path d="M 0 -31 v 9 M -9 -30 l 2 8 M 9 -30 l -2 8" stroke="${m.dom}" stroke-width="3.200" stroke-linecap="round"/>
+  <path d="M -36 -2 l 9 1.500 M -35 7 l 8 -0.500 M 36 -2 l -9 1.500 M 35 7 l -8 -0.500" stroke="${m.dom}" stroke-width="2.600" stroke-linecap="round"/>
+  <ellipse cx="0" cy="17" rx="16" ry="12" fill="${m.longSang}"/>
+  <ellipse cx="-24" cy="12" rx="5.500" ry="3.200" fill="${m.ma}" opacity=".45"/><ellipse cx="24" cy="12" rx="5.500" ry="3.200" fill="${m.ma}" opacity=".45"/>
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
+  <g id="${p}-mat${b}" transform="translate(${g * 15} -2)">
+    <ellipse rx="7.800" ry="8.600" fill="${m.mat}" stroke="${m.vienNet}" stroke-width="1.400"/>
+    <g id="${p}-nguoi${b}"><ellipse id="${p}-dongTu${b}" rx="2.600" ry="6.800" fill="#17110c"/>
+      <circle cx="-2.400" cy="-3.200" r="2" fill="#fff"/>${lanhMat(p, b, 7.8, 8.6)}</g>
+  </g>${nhanMat(p, b, g * 15, -2)}`; }).join('')}
+  <g id="${p}-mom">
+    <path id="${p}-jaw" fill="${m.longSang}"/>
+    <path id="${p}-ham" fill="${m.mieng}"/>
+    <path id="${p}-luoi" fill="${m.luoi}"/>
+    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="0.800" fill="none" stroke-linecap="round"/>
+    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
+    <path id="${p}-moi" stroke="${m.vienNet}" stroke-width="1.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M -4 9 Q 0 7.500 4 9 Q 2.500 13 0 13.800 Q -2.500 13 -4 9 Z" fill="${m.mui}"/>
+  <path d="M -13 14 l -19 -4 M -13 17 l -20 1 M -13 20 l -18 6 M 13 14 l 19 -4 M 13 17 l 20 1 M 13 20 l 18 6"
+        stroke="#ffffff" stroke-width="0.900" stroke-linecap="round" opacity=".85"/>`;
+const dauTho = (p, m) => `
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
+  <g id="${p}-tai${b}"><ellipse cx="${g * 13}" cy="-62" rx="10.500" ry="34" fill="${m.long}" transform="rotate(${g * 8} ${g * 13} -30)"/>
+    <ellipse cx="${g * 13}" cy="-60" rx="5.500" ry="26" fill="${m.taiTrong}" transform="rotate(${g * 8} ${g * 13} -30)"/></g>`; }).join('')}
+  <ellipse rx="36" ry="32" fill="${m.long}"/>
+  <ellipse cx="0" cy="14" rx="19" ry="13" fill="${m.longSang}"/>
+  <ellipse cx="-22" cy="9" rx="5.500" ry="3.200" fill="${m.ma}" opacity=".5"/><ellipse cx="22" cy="9" rx="5.500" ry="3.200" fill="${m.ma}" opacity=".5"/>
+  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
+  <g id="${p}-mat${b}" transform="translate(${g * 15} -4)">
+    <ellipse rx="6.600" ry="7.400" fill="${m.mat}"/>
+    <g id="${p}-nguoi${b}"><circle cx="-2" cy="-2.600" r="2.300" fill="#fff"/><circle cx="2" cy="2.400" r="1" fill="#fff" opacity=".8"/>${lanhMat(p, b, 6.6, 7.4)}</g>
+  </g>${nhanMat(p, b, g * 15, -4)}`; }).join('')}
+  <g id="${p}-mom">
+    <path id="${p}-jaw" fill="${m.longSang}"/>
+    <path id="${p}-ham" fill="${m.mieng}"/>
+    <path id="${p}-luoi" fill="${m.luoi}"/>
+    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="0.800" fill="none" stroke-linecap="round"/>
+    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
+    <path id="${p}-moi" stroke="${m.vienNet}" stroke-width="1.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="-3.800" y="14.500" width="3.500" height="5" rx="1" fill="#ffffff" stroke="${m.vienNet}" stroke-width=".7"/>
+  <rect x="0.300" y="14.500" width="3.500" height="5" rx="1" fill="#ffffff" stroke="${m.vienNet}" stroke-width=".7"/>
+  <path id="${p}-nose" d="M -3.500 7.500 Q 0 6 3.500 7.500 Q 2 11 0 11.500 Q -2 11 -3.500 7.500 Z" fill="${m.mui}"/>
+  <path id="${p}-riaL" d="M -10 12 l -14 -3 M -10 15 l -15 1" stroke="${m.vienNet}" stroke-width=".7" stroke-linecap="round" opacity=".5"/>
+  <path id="${p}-riaR" d="M 10 12 l 14 -3 M 10 15 l 15 1" stroke="${m.vienNet}" stroke-width=".7" stroke-linecap="round" opacity=".5"/>`;
+const LOAI = {
+  dog: {
+    ten: 'Chó — cún vàng', loai: 'dog',
+    H0: { x: 150, y: 236 }, S0: { x: 232, y: 232 }, dayThan: 30,
+    chanT: { a: 30, b: 31, rong: 17 }, chanS: { a: 31, b: 32, rong: 18, dui: 25 },
+    dau: { dx: 26, dy: -50, r: 40 }, mom: { y: 15, co: 1 }, veDau: dauCho, taiTam: [22, -28], taiGoc: 16,
+    duoi: { dai: 46, rong: 13, goc: 64, cong: 0.95, dx: -22, dy: -12 },
+    nghi: {},
+    mau: { long: '#dc9a4c', longToi: '#b87a34', longSang: '#fbead0', ma: '#f2a3a3', mui: '#2a2024', mat: '#2e1c12',
+           mieng: '#5a2530', luoi: '#ef8a94', vongCo: '#d6453d', the: '#f1c232', vien: '#1d0d10', vienNet: '#2a1519' },
+  },
+  cat: {
+    ten: 'Mèo — mướp xám', loai: 'cat',
+    H0: { x: 154, y: 242 }, S0: { x: 224, y: 240 }, dayThan: 23,
+    chanT: { a: 26, b: 27, rong: 12.5 }, chanS: { a: 27, b: 28, rong: 13.5, dui: 19 },
+    dau: { dx: 18, dy: -42, r: 36 }, mom: { y: 14.5, co: 0.72 }, veDau: dauMeo, taiTam: [19, -22], taiGoc: 20,
+    duoi: { dai: 82, rong: 8.5, goc: 58, cong: -0.55, dx: -17, dy: -8 },
+    nghi: { ngoi: 1, cuoi: 0.25 },            // mèo nghỉ ở dáng NGỒI
+    mau: { long: '#9ba4af', longToi: '#7c8591', longSang: '#f5f2ed', dom: '#6b7480', taiTrong: '#f0a9b4', ma: '#f2a3a3',
+           mui: '#e58b96', mat: '#8cc45a', mieng: '#5a2530', luoi: '#ef8a94', vongCo: '#2f9e8f', the: '#f1c232',
+           vien: '#1d0d10', vienNet: '#2a1519' },
+  },
+};
+LOAI.shiba = {
+  ...LOAI.dog, ten: 'Chó — shiba', ears: 'pointed', taiTam: [22, -24], taiGoc: 14,
+  duoi: { ...LOAI.dog.duoi, dai: 50, cong: 1.15 },
+  mau: { ...LOAI.dog.mau, long: '#e08a3c', longToi: '#b96a25', longSang: '#fff3e0', vongCo: '#2f6fd0' },
+};
+LOAI.orange_cat = {
+  ...LOAI.cat, ten: 'Mèo — mướp cam',
+  mau: { ...LOAI.cat.mau, long: '#eda24a', longToi: '#c9802e', dom: '#c9712a', longSang: '#fff6e8', mat: '#7cb342', vongCo: '#d6453d' },
+};
+LOAI.rabbit = {
+  ten: 'Thỏ — trắng xám', loai: 'rabbit', gait: 'hop',
+  H0: { x: 160, y: 244 }, S0: { x: 222, y: 246 }, dayThan: 27,
+  chanT: { a: 19, b: 19, rong: 11 }, chanS: { a: 26, b: 27, rong: 15, dui: 26 },
+  dau: { dx: 16, dy: -40, r: 34 }, mom: { y: 13, co: 0.6 }, veDau: dauTho, taiTam: [13, -30], taiGoc: -26,       // âm: tai thỏ dài dựng đứng — "cụp" là XOÈ ra hai bên (tai máy bay), không xoay vào bắt chéo nhau
+  duoi: { dai: 9, rong: 19, goc: 40, cong: 0, dx: -20, dy: -6 },
+  nghi: { ngoi: 1, cuoi: 0.3 },
+  mau: { long: '#d9d6d2', longToi: '#b9b4ae', longSang: '#ffffff', taiTrong: '#f2aab6', ma: '#f2a3a3', mui: '#e58b96', mat: '#2b1d1a',
+         mieng: '#5a2530', luoi: '#ef8a94', vongCo: '#2f9e8f', the: '#f1c232', vien: '#1d0d10', vienNet: '#2a1519' },
+};
+LOAI.corgi = {
+  ...LOAI.dog, ten: 'Chó — corgi', ears: 'pointed', taiTam: [22, -24], taiGoc: 14, shape: { legLength: 0.62, bodyLength: 1.22 },
+  duoi: { ...LOAI.dog.duoi, dai: 22, cong: 0.4 },
+  mau: { ...LOAI.dog.mau, long: '#e3974a', longToi: '#bf7631', longSang: '#fffaf2', vongCo: '#d6453d' },
+};
+LOAI.poodle = {
+  ...LOAI.dog, ten: 'Chó — poodle', shape: { headSize: 1.06, legLength: 1.08, bodyThickness: 0.92 },
+  duoi: { ...LOAI.dog.duoi, dai: 40, cong: 1.5, rong: 15 },
+  mau: { ...LOAI.dog.mau, long: '#e8c39a', longToi: '#c99f74', longSang: '#f7e6d2', vongCo: '#8a5ad6' },
+};
+LOAI.husky = {
+  ...LOAI.dog, ten: 'Chó — husky', ears: 'pointed', taiTam: [22, -24], taiGoc: 14, shape: { legLength: 1.08 },
+  duoi: { ...LOAI.dog.duoi, dai: 52, cong: 1.0 },
+  mau: { ...LOAI.dog.mau, long: '#7d8895', longToi: '#5f6975', longSang: '#f6f7f8', mat: '#3d8fd6', vongCo: '#d6453d' },
+};
+LOAI.black_dog = {
+  ...LOAI.dog, ten: 'Chó — mực',
+  mau: { ...LOAI.dog.mau, long: '#2f2b2b', longToi: '#1d1a1a', longSang: '#5b5352', ma: '#c98a8a', mat: '#1a1210', vongCo: '#f1c232' },
+};
+LOAI.white_cat = {
+  ...LOAI.cat, ten: 'Mèo — trắng',
+  mau: { ...LOAI.cat.mau, long: '#f4f1ec', longToi: '#d9d4cc', dom: '#f4f1ec', longSang: '#ffffff', mat: '#5aa9e6', vongCo: '#d6453d' },
+};
+LOAI.calico = {
+  ...LOAI.cat, ten: 'Mèo — tam thể',
+  mau: { ...LOAI.cat.mau, long: '#f7f3ec', longToi: '#d9d2c6', dom: '#e08a3c', patch: '#3a3234', longSang: '#ffffff', mat: '#c9a227', vongCo: '#2f9e8f' },
+};
+LOAI.black_cat = {
+  ...LOAI.cat, ten: 'Mèo — mun',
+  mau: { ...LOAI.cat.mau, long: '#2f2d35', longToi: '#211f26', dom: '#2f2d35', longSang: '#4b4853', taiTrong: '#6b5560',
+         mui: '#4a3f47', mat: '#f1c232', vongCo: '#8a5ad6' },
+};
+const MEO = LOAI.cat;
+LOAI.tuxedo = {
+  ...MEO, ten: 'Mèo — đen trắng (tuxedo)', pattern: 'solid', bicolor: true,
+  mau: { ...MEO.mau, long: '#2c2b31', longToi: '#1d1c21', dom: '#2c2b31', longSang: '#fbfaf6', taiTrong: '#6a5560', mui: '#e58b96', mat: '#d8c454', vongCo: '#d6453d' },
+};
+LOAI.american_shorthair = {
+  ...MEO, ten: 'Mèo — Mỹ lông ngắn', pattern: 'classic', tailRings: true,
+  mau: { ...MEO.mau, long: '#c4c9d0', longToi: '#9ca3ad', dom: '#4c525d', longSang: '#ffffff', mat: '#5aa7dc', vongCo: '#d6453d' },
+};
+LOAI.russian_blue = {
+  ...MEO, ten: 'Mèo — xanh Nga', pattern: 'solid', shape: { earSize: 1.1 },
+  mau: { ...MEO.mau, long: '#8590a1', longToi: '#6b7586', dom: '#8590a1', longSang: '#a5aebb', taiTrong: '#c8a0ab', mui: '#5f6674', mat: '#7cc24a', vongCo: '#f1c232' },
+};
+LOAI.norwegian_forest = {
+  ...MEO, ten: 'Mèo — rừng Na Uy', ears: 'tuft', coat: 'long', pattern: 'mackerel', bicolor: true, blaze: true,
+  shape: { bodyThickness: 1.08, tailLength: 1.05 }, duoi: { ...MEO.duoi, rong: 12 },
+  mau: { ...MEO.mau, long: '#cf9a5f', longToi: '#a87642', dom: '#8f5f31', longSang: '#fffaf2', bom: '#fffaf2', mat: '#c9a227', vongCo: '#2f9e8f' },
+};
+LOAI.siamese = {
+  ...MEO, ten: 'Mèo — Xiêm', pattern: 'solid', points: true, shape: { earSize: 1.12, bodyThickness: 0.94 },
+  mau: { ...MEO.mau, long: '#efe3cd', longToi: '#d5c4a8', dom: '#efe3cd', longSang: '#f9f2e6', diem: '#5b4034', taiTrong: '#8a6a5e', mui: '#3e2c26', mat: '#4b93dc', vongCo: '#d6453d' },
+};
+LOAI.persian = {
+  ...MEO, ten: 'Mèo — Ba Tư', coat: 'long', face: 'flat', pattern: 'solid', fluff: 1.3, mom: { y: 12.5, co: 0.62 },
+  shape: { headSize: 1.06, earSize: 0.66, legLength: 0.86, bodyThickness: 1.1 }, duoi: { ...MEO.duoi, rong: 13, dai: 70 },
+  mau: { ...MEO.mau, long: '#fbf9f5', longToi: '#e2ddd4', dom: '#fbf9f5', longSang: '#ffffff', bom: '#ffffff', taiTrong: '#f2b1bc', mui: '#efa0aa', mat: '#3f90d8', vongCo: '#8a5ad6' },
+};
+LOAI.maine_coon = {
+  ...MEO, ten: 'Mèo — Maine Coon', ears: 'tuft', coat: 'long', pattern: 'mackerel', tailRings: true, fluff: 1.2,
+  shape: { headSize: 1.04, bodyLength: 1.1, bodyThickness: 1.12, legLength: 1.05, earSize: 1.08 }, duoi: { ...MEO.duoi, rong: 13 },
+  mau: { ...MEO.mau, long: '#9c6b3f', longToi: '#7a5230', dom: '#4f321c', longSang: '#dcbc92', bom: '#c9a070', taiTrong: '#d79a8e', mui: '#7a4a3c', mat: '#94b04a', vongCo: '#d6453d' },
+};
+LOAI.ragdoll = {
+  ...MEO, ten: 'Mèo — Ragdoll', coat: 'long', pattern: 'solid', points: true, mitts: true, blaze: true, fluff: 0.85,
+  shape: { bodyThickness: 1.08 }, duoi: { ...MEO.duoi, rong: 11 },
+  mau: { ...MEO.mau, long: '#f6f1ea', longToi: '#dcd4c9', dom: '#f6f1ea', longSang: '#ffffff', bom: '#ffffff', diem: '#8c7a70', taiTrong: '#c99ea3', mui: '#e39aa3', mat: '#4f9de2', vongCo: '#2f6fd0' },
+};
+LOAI.bengal = {
+  ...MEO, ten: 'Mèo — Bengal (mèo báo)', pattern: 'spotted', tailRings: true, shape: { bodyLength: 1.06, legLength: 1.04 },
+  mau: { ...MEO.mau, long: '#d99a50', longToi: '#b47a38', dom: '#4b2e18', longSang: '#fbebd3', mat: '#b6a83c', vongCo: '#2f9e8f' },
+};
+LOAI.scottish_fold = {
+  ...MEO, ten: 'Mèo — tai cụp Scotland', ears: 'fold', shape: { headSize: 1.06 },
+  mau: { ...MEO.mau, long: '#f2cf98', longToi: '#d7ae74', dom: '#dca25a', longSang: '#fff8ec', mat: '#4b9bd8', vongCo: '#d6453d' },
+};
+LOAI.american_curl = {
+  ...MEO, ten: 'Mèo — tai xoăn Mỹ', ears: 'curl', pattern: 'solid',
+  mau: { ...MEO.mau, long: '#f8f6f1', longToi: '#dcd7ce', dom: '#f8f6f1', longSang: '#ffffff', taiTrong: '#f2aab6', mat: '#cdb53b', vongCo: '#2f9e8f' },
+};
+const CHO = LOAI.dog;
+LOAI.poodle_brown = {
+  ...CHO, ten: 'Chó — poodle nâu', ears: 'puff', coat: 'curly', blaze: false, fluff: 1.1,
+  shape: { headSize: 1.04, legLength: 1.04, bodyLength: 0.92, bodyThickness: 0.96 }, duoi: { ...CHO.duoi, dai: 30, rong: 15, cong: 0.5, goc: 72 },
+  mau: { ...CHO.mau, long: '#9a5f3b', longToi: '#7c4a2b', longSang: '#b97a50', mui: '#3a2420', ma: '#d98c86', vongCo: '#d6453d' },
+};
+LOAI.pomeranian = {
+  ...CHO, ten: 'Chó — phốc sóc', ears: 'small', coat: 'long', ruff: true, fluff: 1.4, muzzle: 'short', blaze: false, mom: { y: 12.5, co: 0.8 },
+  shape: { headSize: 1.02, legLength: 0.72, bodyLength: 0.82, bodyThickness: 1.06 }, duoi: { ...CHO.duoi, dai: 36, rong: 16, cong: 1.7, goc: 80 },
+  mau: { ...CHO.mau, long: '#ec9a43', longToi: '#c97a2a', longSang: '#fbe0b8', bom: '#fde9c9', vongCo: '#2f6fd0' },
+};
+LOAI.chihuahua = {
+  ...CHO, ten: 'Chó — Chihuahua', ears: 'big', muzzle: 'short', eyes: 'big', taiTam: [24, -26], taiGoc: 12, mom: { y: 12.5, co: 0.8 },
+  shape: { headSize: 1.12, legLength: 0.9, bodyLength: 0.86, bodyThickness: 0.8 }, duoi: { ...CHO.duoi, dai: 40, rong: 9, cong: 1.0 },
+  mau: { ...CHO.mau, long: '#d9a066', longToi: '#b37c45', longSang: '#f8e7cc', taiTrong: '#f0b3a8', mat: '#2a1a10', vongCo: '#d6453d' },
+};
+LOAI.golden = {
+  ...CHO, ten: 'Chó — Golden', ears: 'feathered', coat: 'long', fluff: 1.05,
+  shape: { headSize: 1.02, legLength: 1.1, bodyLength: 1.12, bodyThickness: 1.12 }, duoi: { ...CHO.duoi, dai: 54, rong: 14, cong: 0.45 },
+  mau: { ...CHO.mau, long: '#e0a453', longToi: '#bd8236', longSang: '#f6dcae', vongCo: '#2f9e8f' },
+};
+const SHAPE_RANGE = {
+  headSize: [0.7, 1.4], bodyLength: [0.7, 1.5], bodyThickness: [0.7, 1.4], legLength: [0.6, 1.5],
+  tailLength: [0.3, 1.8], tailCurl: [-1, 1], earSize: [0.6, 1.6],
+};
+const DEFAULT_SHAPE = Object.freeze({ headSize: 1, bodyLength: 1, bodyThickness: 1, legLength: 1, tailLength: 1, tailCurl: 0, earSize: 1 });
+const BUILDS = ['normal', 'round'];
+const ROUND_DROP_KNEE52B = 20;        // vai / hông hạ quá chừng này (đơn vị khung) thì dáng tròn nén phần dư (xem roundSpecies52b)
+const ROUND_BUILD = Object.freeze({ head: 1.3, body: 0.76, thick: 1.12, leg: 0.66, legMin: 0.45, legWide: 1.2, tail: 0.86, tailWide: 1.3, ear: 0.92 });
+function shapedSpecies(base, shape, build = 'normal') {
+  if (build === 'round') return roundSpecies52b(base, shape);
+  const half = (base.S0.x - base.H0.x) / 2, mid = (base.S0.x + base.H0.x) / 2;
+  const leg = (c) => ({ ...c, a: c.a * shape.legLength, b: c.b * shape.legLength, rong: c.rong * (0.5 + 0.5 * shape.bodyThickness),
+                        ...(c.dui ? { dui: c.dui * shape.bodyThickness } : {}) });
+  const lift = (y) => DAT - (DAT - y) * (0.35 + 0.65 * shape.legLength) - base.dayThan * (shape.bodyThickness - 1) * 0.5;
+  return {
+    ...base,
+    H0: { x: mid - half * shape.bodyLength, y: lift(base.H0.y) },
+    S0: { x: mid + half * shape.bodyLength, y: lift(base.S0.y) },
+    dayThan: base.dayThan * shape.bodyThickness,
+    chanT: leg(base.chanT), chanS: leg(base.chanS),
+    dau: { ...base.dau, dx: base.dau.dx * (0.5 + 0.5 * shape.headSize), dy: base.dau.dy * (0.45 + 0.55 * shape.headSize) - base.dayThan * (shape.bodyThickness - 1) * 0.3 },
+    duoi: { ...base.duoi, dai: base.duoi.dai * shape.tailLength, cong: base.duoi.cong + shape.tailCurl * 0.6 },
+    headScale: shape.headSize, earScale: shape.earSize,
+  };
+}
+function roundSpecies52b(base, shape) {
+  const R = ROUND_BUILD;
+  const out = shapedSpecies(base, { ...shape, headSize: shape.headSize * R.head, bodyLength: shape.bodyLength * R.body, bodyThickness: shape.bodyThickness * R.thick,
+    legLength: Math.max(R.legMin, shape.legLength * R.leg), tailLength: shape.tailLength * R.tail, earSize: shape.earSize * R.ear });
+  const wide = (c) => ({ ...c, rong: c.rong * R.legWide, ...(c.dui ? { dui: c.dui * 1.08 } : {}) });
+  const normal = shapedSpecies(base, shape), knee = ROUND_DROP_KNEE52B;
+  const fat = out.dayThan - normal.dayThan;            // thân dày hơn: hạ ít hơn chừng ấy để bụng chạm sàn ở cùng chỗ
+  const k = (y0n, y0r, full) => clamp((y0n + full - fat - y0r - knee) / (full - knee), 0.2, 1);
+  return { ...out, chanT: wide(out.chanT), chanS: wide(out.chanS), duoi: { ...out.duoi, rong: out.duoi.rong * R.tailWide }, build: 'round',
+           drop52b: { knee, S: k(normal.S0.y, out.S0.y, LIE.truocY), H: k(normal.H0.y, out.H0.y, LIE.sauY) } };
+}
+function khop(R, T, a, b, raTruoc) {
+  let dx = T.x - R.x, dy = T.y - R.y, d = Math.hypot(dx, dy) || 1e-6;
+  const dMax = a + b - 0.5, dMin = Math.abs(a - b) + 0.5;
+  if (d > dMax || d < dMin) {                       // với không tới thì kéo bàn chân về trong tầm
+    const k = clamp(d, dMin, dMax) / d;
+    dx *= k; dy *= k; d *= k; T = { x: R.x + dx, y: R.y + dy };
+  }
+  const goc = Math.atan2(dy, dx), A = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+  const j1 = { x: R.x + a * Math.cos(goc + A), y: R.y + a * Math.sin(goc + A) };
+  const j2 = { x: R.x + a * Math.cos(goc - A), y: R.y + a * Math.sin(goc - A) };
+  let J = (j1.x > j2.x) === raTruoc ? j1 : j2;
+  if (J.y > DAT - 4) J = j1.y < j2.y ? j1 : j2;
+  return { J, T };
+}
+const SYMPTOMS = ['scratchItch', 'limp', 'tremble', 'eat', 'drink', 'cough', 'openMouth', 'shakeOff', 'sneeze', 'pant', 'yawn', 'rub', 'fetch', 'greet', 'play', 'chew'];
+const WEARABLES = ['cone', 'bandage', 'muzzle', 'bow', 'bandana', 'harness', 'shirt'];      // đợt 55: rọ mõm (runtime/pet/clinic55.js); đợt 56: nơ, khăn, yếm, áo (runtime/pet/spa56.js)
+const ngauNhien = () => ngau();
+const luuHat = () => hatHienTai;
+const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
+return { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, BUILDS, ROUND_BUILD, ROUND_DROP_KNEE52B, ngauNhien, luuHat, traHat, mix };
+})();
+__m['runtime/pet/spa56.js'] = (function () {
+const { clamp, chinhSang, pha, mix } = __m['runtime/pet/shared.js'];
+const SPA_COLORS56 = { pink: '#f06292', red: '#e53935', blue: '#42a5f5', yellow: '#fdd835', green: '#43a047', purple: '#ab47bc' };
+const SPA_COLOR_NAMES56 = Object.keys(SPA_COLORS56);
+const SPA_DEFAULT56 = { bow: 'pink', bandana: 'red', harness: 'blue', shirt: 'yellow' };
+const SPA_KINDS56 = ['bow', 'bandana', 'harness', 'shirt'];
+const CH56 = { bow: 'petBow56', bandana: 'petBandana56', harness: 'petHarness56', shirt: 'petShirt56' };
+const __default = (RigThu) => mix(RigThu, class {
+  _spa56Levels() {
+    const people = new Set([...(this.heldBy38 || []), ...(this.careBy || [])]);
+    const L = { fresh: 0 };
+    for (const kind of SPA_KINDS56) L[kind] = { v: this.wearing && this.wearing.has(kind) ? 1 : 0, c: SPA_DEFAULT56[kind] };
+    for (const rig of people) {
+      const q = rig && rig.s;
+      if (!q) continue;
+      for (const kind of SPA_KINDS56) {
+        const v = clamp(+q[CH56[kind]] || 0, 0, 1);
+        if (v > 0.01 && v >= L[kind].v) { L[kind].v = v;      // món người đeo cho (màu của họ) thay món đeo sẵn cùng loại
+        const n = Math.round(+q[CH56[kind].replace('56', 'C56')] || 0); if (n >= 1 && n <= SPA_COLOR_NAMES56.length) L[kind].c = SPA_COLOR_NAMES56[n - 1]; }
+      }
+      L.fresh = Math.max(L.fresh, clamp(+q.petFresh56 || 0, 0, 1));
+    }
+    return L;
+  }
+  spaLevel56(kind) { const L = this._spa56Levels(); return L[kind] ? L[kind].v : 0; }
+  _veSpa56(s, H, S) {
+    const L = this._spa56Levels(), any = SPA_KINDS56.some((k) => L[k].v > 0.01) || L.fresh > 0.01;
+    if (!any && !this._s56) return;
+    const e = this.el, nv = this.nv, f = (v) => v.toFixed(2), day = nv.dayThan;
+    if (!this._s56) this._s56 = {};
+    const C = this._s56, P = (q) => `${f(q.x)} ${f(q.y)}`;
+    const dx = S.x - H.x, dy = S.y - H.y, len = Math.hypot(dx, dy) || 1, tx = dx / len, ty = dy / len, nx = ty, ny = -tx;
+    const at = (u, h) => ({ x: pha(H.x - tx * day * 0.85, S.x + tx * day * 0.55, u) + nx * h, y: pha(H.y - ty * day * 0.85, S.y + ty * day * 0.55, u) + ny * h });
+    const grow = (el, v, c) => {      // hiện / ẩn, co về tâm `c` khi đang đeo
+      el.style.display = v > 0.01 ? '' : 'none';
+      if (v > 0.01) el.setAttribute('transform', v < 0.999 ? `translate(${f(c.x)} ${f(c.y)}) scale(${f(0.35 + 0.65 * v)}) translate(${f(-c.x)} ${f(-c.y)})` : '');
+      if (v > 0.01) el.setAttribute('opacity', f(clamp(v * 2, 0, 1)));
+    };
+    const anchor = e.towel42f || e.vong.parentNode;
+    if (L.shirt.v > 0.01 && !C.shirt) {
+      anchor.insertAdjacentHTML('afterend', `<g data-shirt56="1" style="display:none"><path data-cloth fill="#fff" stroke="#3a2a2a" stroke-width="1.500" stroke-linejoin="round"/>
+        <path data-stripes fill="none" stroke="#ffffff" stroke-width="3.200" stroke-linecap="round" opacity=".75"/><path data-rim fill="none" stroke-width="3.600" stroke-linecap="round"/>
+        <path data-sleeve stroke-width="${f(nv.chanT.rong + 5)}" stroke-linecap="round" fill="none"/></g>`);
+      C.shirt = anchor.nextElementSibling;
+    }
+    if (C.shirt) {
+      const v = L.shirt.v, col = SPA_COLORS56[L.shirt.c];
+      if (v > 0.01) {
+        const top = [], bottom = [];
+        for (let i = 0; i <= 8; i++) { const u = 0.3 + 0.78 * i / 8; top.push(at(u, day * (1.1 + 0.05 * Math.sin(u * Math.PI)))); bottom.push(at(u, -day * (0.95 + 0.08 * Math.sin(u * 2.2)))); }
+        C.shirt.querySelector('[data-cloth]').setAttribute('d', `M ${P(top[0])} ` + top.slice(1).map((q) => `L ${P(q)}`).join(' ') + ` Q ${P(at(1.14, 0))} ${P(bottom[8])} ` + bottom.slice(0, 8).reverse().map((q) => `L ${P(q)}`).join(' ') + ` Q ${P(at(0.24, 0))} ${P(top[0])} Z`);
+        C.shirt.querySelector('[data-cloth]').setAttribute('fill', col);
+        C.shirt.querySelector('[data-cloth]').setAttribute('stroke', chinhSang(col, -0.45));
+        C.shirt.querySelector('[data-stripes]').setAttribute('d', [0.48, 0.66, 0.84].map((u) => `M ${P(at(u, day * 1.02))} L ${P(at(u, -day * 0.88))}`).join(' '));
+        C.shirt.querySelector('[data-rim]').setAttribute('d', `M ${P(at(1.07, day * 1.05))} Q ${P(at(1.15, 0))} ${P(at(1.06, -day * 0.9))}`);
+        C.shirt.querySelector('[data-rim]').setAttribute('stroke', chinhSang(col, -0.3));
+        const sh = e.tn && e.tn.getAttribute('d') ? this._framePointLocal56(e.tn, 0.12) : null;
+        const sl = C.shirt.querySelector('[data-sleeve]');
+        if (sh) { const a = at(0.98, -day * 0.55); sl.setAttribute('d', `M ${P(a)} L ${P({ x: pha(a.x, sh.x, 0.85), y: pha(a.y, sh.y, 0.85) })}`); sl.setAttribute('stroke', col); sl.style.display = ''; } else sl.style.display = 'none';
+      }
+      grow(C.shirt, v, at(1.05, 0));
+    }
+    if (L.harness.v > 0.01 && !C.harness) {
+      const after = C.shirt || anchor;
+      after.insertAdjacentHTML('afterend', `<g data-harness56="1" style="display:none"><path data-band fill="none" stroke-width="5.600" stroke-linecap="round"/>
+        <path data-pad stroke-width="9" stroke-linecap="round" fill="none"/><path data-edge fill="none" stroke="#ffffff" stroke-width="1.100" stroke-dasharray="2.200 2" opacity=".85"/>
+        <circle data-ring r="3.600" fill="none" stroke="#9aa3ad" stroke-width="1.800"/></g>`);
+      C.harness = after.nextElementSibling;
+    }
+    if (C.harness) {
+      const v = L.harness.v, col = SPA_COLORS56[L.harness.c];
+      if (v > 0.01) {
+        const band = `M ${P(at(0.8, day * 1.08))} Q ${P(at(0.76, 0))} ${P(at(0.82, -day * 1.02))} M ${P(at(0.8, day * 1.08))} Q ${P(at(1.0, day * 0.75))} ${P(at(1.12, day * 0.1))} Q ${P(at(1.1, -day * 0.5))} ${P(at(0.98, -day * 0.9))}`;
+        const b = C.harness.querySelector('[data-band]'); b.setAttribute('d', band); b.setAttribute('stroke', col);
+        const pad = C.harness.querySelector('[data-pad]'); pad.setAttribute('d', `M ${P(at(0.62, day * 1.06))} L ${P(at(0.9, day * 1.08))}`); pad.setAttribute('stroke', chinhSang(col, -0.25));
+        C.harness.querySelector('[data-edge]').setAttribute('d', `M ${P(at(0.64, day * 1.06))} L ${P(at(0.88, day * 1.08))}`);
+        const r = at(0.76, day * 1.3); C.harness.querySelector('[data-ring]').setAttribute('cx', f(r.x)); C.harness.querySelector('[data-ring]').setAttribute('cy', f(r.y));
+      }
+      grow(C.harness, v, at(0.8, 0));
+    }
+    if (L.bandana.v > 0.01 && !C.bandana) {
+      const after = C.harness || C.shirt || anchor;
+      after.insertAdjacentHTML('afterend', `<g data-bandana56="1" style="display:none"><path data-cloth stroke-width="1.400" stroke-linejoin="round"/>
+        <g data-dots fill="#ffffff" opacity=".9">${[0, 1, 2, 3].map(() => '<circle r="1.600"/>').join('')}</g><path data-knot stroke-width="4.400" stroke-linecap="round" fill="none"/></g>`);
+      C.bandana = after.nextElementSibling;
+    }
+    if (C.bandana) {
+      const v = L.bandana.v, col = SPA_COLORS56[L.bandana.c];
+      if (v > 0.01) {
+        const d = e.vong.getAttribute('d') || '', n = d.match(/-?\d+(?:\.\d+)?/g) || [];
+        if (n.length >= 4) {
+          const A = { x: +n[0], y: +n[1] }, B = { x: +n[2], y: +n[3] }, mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+          let px = -(B.y - A.y), py = B.x - A.x; const pl = Math.hypot(px, py) || 1; px /= pl; py /= pl; if (py < 0) { px = -px; py = -py; }
+          const w = Math.hypot(B.x - A.x, B.y - A.y), tip = { x: mid.x + px * w * 1.35 + tx * 5, y: mid.y + py * w * 1.35 };
+          const A2 = { x: A.x - (B.x - A.x) * 0.12, y: A.y - (B.y - A.y) * 0.12 }, B2 = { x: B.x + (B.x - A.x) * 0.12, y: B.y + (B.y - A.y) * 0.12 };
+          const cl = C.bandana.querySelector('[data-cloth]');
+          cl.setAttribute('d', `M ${P(A2)} L ${P(B2)} Q ${P({ x: pha(B2.x, tip.x, 0.55) + px * 2, y: pha(B2.y, tip.y, 0.55) })} ${P(tip)} Q ${P({ x: pha(A2.x, tip.x, 0.55) - px * 2, y: pha(A2.y, tip.y, 0.55) })} ${P(A2)} Z`);
+          cl.setAttribute('fill', col); cl.setAttribute('stroke', chinhSang(col, -0.45));
+          [...C.bandana.querySelector('[data-dots]').children].forEach((dot, i) => { const a = [0.3, 0.55, 0.45, 0.7][i], b = [0.25, 0.3, 0.6, 0.55][i];
+            dot.setAttribute('cx', f(pha(pha(A2.x, B2.x, a), tip.x, b))); dot.setAttribute('cy', f(pha(pha(A2.y, B2.y, a), tip.y, b))); });
+          const kn = C.bandana.querySelector('[data-knot]'); kn.setAttribute('d', `M ${P(A2)} L ${P(B2)}`); kn.setAttribute('stroke', chinhSang(col, -0.2));
+          grow(C.bandana, v, mid);
+        }
+      } else grow(C.bandana, 0, { x: 0, y: 0 });
+    }
+    if (L.bow.v > 0.01 && !C.bow && e.dau) {
+      const r = nv.dau.r, y = -r * 0.86, k = Math.max(0.8, r / 30);
+      e.dau.insertAdjacentHTML('beforeend', `<g data-bow56="1" style="display:none" data-at="${f(y)}"><g transform="translate(0 ${f(y)}) scale(${f(k)})">
+        <path data-tails d="M -1.5 1.5 L -6 11 L -3 10 L -2 13 Z M 1.5 1.5 L 6 11 L 3 10 L 2 13 Z" stroke-width=".9" stroke-linejoin="round"/>
+        <path data-loops d="M 0 0 C -6 -9 -15 -7 -14 0 C -15 7 -6 9 0 0 Z M 0 0 C 6 -9 15 -7 14 0 C 15 7 6 9 0 0 Z" stroke-width="1.100" stroke-linejoin="round"/>
+        <path d="M -11 -2 Q -7 -4 -4 -1 M 11 -2 Q 7 -4 4 -1" stroke="#ffffff" stroke-width="1.100" fill="none" stroke-linecap="round" opacity=".7"/>
+        <ellipse data-knot rx="3.600" ry="4.200" stroke-width="1"/></g></g>`);
+      C.bow = e.dau.lastElementChild;
+    }
+    if (C.bow) {
+      const v = L.bow.v, col = SPA_COLORS56[L.bow.c], dark = chinhSang(col, -0.45);
+      if (v > 0.01) for (const sel of ['[data-tails]', '[data-loops]', '[data-knot]']) { const el = C.bow.querySelector(sel); el.setAttribute('fill', sel === '[data-knot]' ? chinhSang(col, -0.15) : col); el.setAttribute('stroke', dark); }
+      grow(C.bow, v, { x: 0, y: +C.bow.getAttribute('data-at') });
+    }
+    if (L.fresh > 0.01 && !C.fresh) {
+      e.vong.parentNode.parentNode.insertAdjacentHTML('beforeend', `<g data-fresh56="1" style="display:none">${[0, 1, 2, 3, 4].map(() => '<path d="M 0 -5 L 1.2 -1.2 L 5 0 L 1.2 1.2 L 0 5 L -1.2 1.2 L -5 0 L -1.2 -1.2 Z" fill="#ffffff" stroke="#f5c542" stroke-width=".8"/>').join('')}</g>`);
+      C.fresh = e.vong.parentNode.parentNode.lastElementChild;
+    }
+    if (C.fresh) {
+      const v = L.fresh;
+      C.fresh.style.display = v > 0.01 ? '' : 'none';
+      if (v > 0.01) [...C.fresh.children].forEach((star, i) => {
+        const u = [0.15, 0.4, 0.62, 0.85, 1.05][i], h = day * (1.35 + 0.35 * ((i * 7) % 3) / 2), q = at(u, h), tw = 0.6 + 0.4 * Math.abs(Math.sin(v * 9 + i * 1.7));
+        star.setAttribute('transform', `translate(${P(q)}) scale(${f(tw * (0.7 + 0.5 * ((i * 3) % 2)))})`);
+        star.setAttribute('opacity', f(clamp(v * 1.4, 0, 1)));
+      });
+    }
+  }
+  _framePointLocal56(path, u) {
+    const n = (path.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g) || [];
+    if (n.length < 4) return null;
+    const a = { x: +n[0], y: +n[1] }, b = { x: +n[n.length - 2], y: +n[n.length - 1] };
+    return { x: pha(a.x, b.x, u), y: pha(a.y, b.y, u) };
+  }
+  spa56Probe() {
+    const C = this._s56 || {}, L = this._spa56Levels(), on = (el) => (el && el.style.display !== 'none' ? el : null), r3 = (x) => +(+x || 0).toFixed(3);
+    return { bow: on(C.bow), bandana: on(C.bandana), harness: on(C.harness), shirt: on(C.shirt), fresh: on(C.fresh),
+             levels: Object.fromEntries(SPA_KINDS56.map((k) => [k, r3(L[k].v)])), colors: Object.fromEntries(SPA_KINDS56.map((k) => [k, L[k].c])),
+             freshLevel: r3(L.fresh), head: this.el.dau, collar: this.el.vong, body: this.el.thanE };
+  }
+});
+return { SPA_COLORS56, SPA_COLOR_NAMES56, SPA_DEFAULT56, SPA_KINDS56, default: __default };
+})();
+__m['runtime/person/spa56.js'] = (function () {
+const { clamp, chuanHoaGoc, mix } = __m['runtime/person/shared.js'];
+const { SPA_COLORS56, SPA_COLOR_NAMES56, SPA_DEFAULT56 } = __m['runtime/pet/spa56.js'];
+const BOW_AT56 = 22;              // tâm cái nơ cách cổ tay chừng ấy theo bàn tay (gadget 66)
+const SPRAY_TIP56 = 30;           // vòi chai xịt (gadget 67)
+const MIST_LEN56 = 24;            // sương bay xa chừng ấy từ vòi
+const BANDANA_AT56 = 15;          // mép trên khăn (chỗ ôm vòng cổ) — gadget 68
+const HARNESS_AT56 = 22;          // tâm vòng yếm — gadget 69
+const SHIRT_AT56 = 22;            // cổ áo — gadget 70
+const TOOL_AT56 = { 66: BOW_AT56, 67: SPRAY_TIP56, 68: BANDANA_AT56, 69: HARNESS_AT56, 70: SHIRT_AT56 };
+const TINT56 = { 66: 'petBowC56', 68: 'petBandanaC56', 69: 'petHarnessC56', 70: 'petShirtC56' };
+const KIND56 = { 66: 'bow', 68: 'bandana', 69: 'harness', 70: 'shirt' };
+const TOOL56 = {
+  66: `<g data-gadget="66"><g transform="translate(0 ${BOW_AT56})"><path data-tint d="M -1.5 1.5 L -5 10 L -2.5 9 L -1.5 12 Z M 1.5 1.5 L 5 10 L 2.5 9 L 1.5 12 Z" stroke-width=".8"/>
+        <path data-tint d="M 0 0 C -5 -8 -13 -6 -12 0 C -13 6 -5 8 0 0 Z M 0 0 C 5 -8 13 -6 12 0 C 13 6 5 8 0 0 Z" stroke-width="1"/><ellipse data-tint rx="3" ry="3.6" stroke-width=".9"/></g>
+        <rect x="-1.6" y="7" width="3.2" height="${BOW_AT56 - 10}" rx="1.4" fill="#f1c3a0" opacity="0"/></g>`,
+  67: `<g data-gadget="67"><rect x="-6" y="2" width="12" height="17" rx="3" fill="#f8bbd0" fill-opacity=".85" stroke="#8a4a63" stroke-width="1"/>
+        <rect x="-4.6" y="10" width="9.2" height="7.5" rx="2" fill="#f06292" fill-opacity=".55"/><rect x="-3.4" y="5" width="6.8" height="3.4" rx="1" fill="#ffffff" opacity=".8"/>
+        <rect x="-2.4" y="19" width="4.8" height="4" fill="#cfd8dc" stroke="#4a5562" stroke-width=".8"/><rect x="-3.6" y="23" width="7.2" height="${SPRAY_TIP56 - 23}" rx="1.6" fill="#eceff1" stroke="#4a5562" stroke-width=".9"/>
+        <g data-mist56="1" style="display:none">${Array.from({ length: 11 }, () => '<circle fill="#ffffff" stroke="#b3e5fc" stroke-width=".8"/>').join('')}</g></g>`,
+  68: `<g data-gadget="68"><path data-tint d="M -11 ${BANDANA_AT56 - 3} L 11 ${BANDANA_AT56 - 3} Q 5 ${BANDANA_AT56 + 8} 0 ${BANDANA_AT56 + 15} Q -5 ${BANDANA_AT56 + 8} -11 ${BANDANA_AT56 - 3} Z" stroke-width="1.2" stroke-linejoin="round"/>
+        <g fill="#ffffff" opacity=".9"><circle cx="-4" cy="${BANDANA_AT56 + 1}" r="1.4"/><circle cx="4" cy="${BANDANA_AT56 + 1}" r="1.4"/><circle cx="0" cy="${BANDANA_AT56 + 7}" r="1.4"/></g>
+        <path data-dark d="M -11 ${BANDANA_AT56 - 3} L 11 ${BANDANA_AT56 - 3}" stroke-width="3" stroke-linecap="round"/></g>`,
+  69: `<g data-gadget="69"><ellipse data-strap cx="0" cy="${HARNESS_AT56}" rx="9" ry="12" fill="none" stroke-width="4.4"/>
+        <path data-strap d="M -9 ${HARNESS_AT56 + 2} Q -15 ${HARNESS_AT56 + 14} -6 ${HARNESS_AT56 + 20}" fill="none" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="0" cy="${HARNESS_AT56 - 12}" r="3" fill="none" stroke="#9aa3ad" stroke-width="1.6"/><rect x="-4" y="${HARNESS_AT56 + 9}" width="8" height="5" rx="1.4" fill="#37474f"/></g>`,
+  70: `<g data-gadget="70"><path data-tint d="M -7 ${SHIRT_AT56 - 4} L -15 ${SHIRT_AT56 + 1} L -12 ${SHIRT_AT56 + 7} L -8 ${SHIRT_AT56 + 5} L -8 ${SHIRT_AT56 + 20} L 8 ${SHIRT_AT56 + 20} L 8 ${SHIRT_AT56 + 5} L 12 ${SHIRT_AT56 + 7} L 15 ${SHIRT_AT56 + 1} L 7 ${SHIRT_AT56 - 4} Q 0 ${SHIRT_AT56 + 1} -7 ${SHIRT_AT56 - 4} Z" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M -8 ${SHIRT_AT56 + 10} H 8 M -8 ${SHIRT_AT56 + 15} H 8" stroke="#ffffff" stroke-width="2" opacity=".75"/></g>`,
+};
+function colorIndex56(name, kind, color) {
+  const c = color === null || color === undefined ? SPA_DEFAULT56[kind] : color;
+  const n = SPA_COLOR_NAMES56.indexOf(c);
+  if (n < 0) throw new Error(`[character] ${name}: color must be one of ${SPA_COLOR_NAMES56.map((x) => `'${x}'`).join(', ')}, got ${JSON.stringify(color)}`);
+  return n + 1;
+}
+const __default = (RigSVG) => mix(RigSVG, class {
+  _drawSpa56() {
+    const e = this.el, s = this.s, f = (v) => v.toFixed(2);
+    for (const side of ['L', 'R']) {
+      const box = e['gadget' + side], kind = Math.round(s['gadget' + side]);
+      if (!box || kind < 66 || kind > 70) continue;
+      let tool = [...box.children].find((child) => +child.getAttribute('data-gadget') === kind);
+      if (!tool) { box.insertAdjacentHTML('beforeend', TOOL56[kind]); tool = box.lastElementChild; }
+      tool.style.display = '';
+      if (TINT56[kind]) {
+        const n = Math.round(+s[TINT56[kind]] || 0), col = SPA_COLORS56[SPA_COLOR_NAMES56[n - 1] || SPA_DEFAULT56[KIND56[kind]]], dark = '#3a2a2a';
+        tool.querySelectorAll('[data-tint]').forEach((el) => { el.setAttribute('fill', col); el.setAttribute('stroke', dark); });
+        tool.querySelectorAll('[data-dark], [data-strap]').forEach((el) => el.setAttribute('stroke', col));
+      }
+      if (kind === 67) {
+        const v = clamp(+s['mist56' + side] || 0, 0, 1), mist = tool.querySelector('[data-mist56]');
+        mist.style.display = v > 0.02 ? '' : 'none';
+        if (v > 0.02) [...mist.children].forEach((dot, i) => {
+          const u = (i + 1) / mist.children.length, d = MIST_LEN56 * u, shown = d <= MIST_LEN56 * Math.min(1, v * 1.6) + 0.5;
+          dot.style.display = shown ? '' : 'none';
+          if (shown) { dot.setAttribute('cx', f(((i * 5) % 7 - 3) * u * 2.4)); dot.setAttribute('cy', f(SPRAY_TIP56 + 1.5 + d)); dot.setAttribute('r', f(1 + 2.2 * u)); dot.setAttribute('opacity', f(clamp(1.2 - u * 0.6, 0, 1) * clamp(v * 2, 0, 1))); }
+        });
+      }
+    }
+    for (const pet of this.held38 || []) if (pet.el && !(this.caring && this.caring.has(pet))) pet.apDung();
+  }
+  spa56Probe() {
+    const e = this.el, s = this.s, side = ['L', 'R'].find((k) => Math.round(s['gadget' + k]) >= 66 && Math.round(s['gadget' + k]) <= 70) || null;
+    const kind = side ? Math.round(s['gadget' + side]) : 0, tool = side ? [...e['gadget' + side].children].find((child) => +child.getAttribute('data-gadget') === kind) || null : null;
+    const at = (y) => { if (!tool || !tool.getScreenCTM()) return null; const q = new DOMPoint(0, y).matrixTransform(tool.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
+    const mist = tool && kind === 67 ? tool.querySelector('[data-mist56]') : null;
+    return { kind, side, tool, tip: kind ? at(TOOL_AT56[kind]) : null, mist: mist && mist.style.display !== 'none' ? mist : null, mistLevel: side ? +clamp(+s['mist56' + side] || 0, 0, 1).toFixed(3) : 0,
+             bow: +clamp(+s.petBow56 || 0, 0, 1).toFixed(3), bandana: +clamp(+s.petBandana56 || 0, 0, 1).toFixed(3), harness: +clamp(+s.petHarness56 || 0, 0, 1).toFixed(3),
+             shirt: +clamp(+s.petShirt56 || 0, 0, 1).toFixed(3), fresh: +clamp(+s.petFresh56 || 0, 0, 1).toFixed(3) };
+  }
+  _hold56(name, hold, lo, hi) {
+    if (!(Number.isFinite(hold) && hold >= lo && hold <= hi)) throw new Error(`[character] ${name}: hold must be ${lo}…${hi} seconds, got ${JSON.stringify(hold)}`);
+  }
+  _spaFor56(target, name, key, { rabbit = true } = {}) {
+    const pet = this._petOf(target);
+    if (target && typeof target === 'object' && (target.el || target.rig) && !pet) throw new Error(`[character] ${name}(pet): the target must be a pet rig (createPet(...).rig) or set.target(person, pet)`);
+    if (pet && !rabbit && pet.nv && pet.nv.loai === 'rabbit') throw new Error(`[character] ${name}: not for a rabbit (dogs and cats only)`);
+    if (pet && key) this._careFor(pet, key, name);
+    return pet;
+  }
+  _goDown56(t, k, p, when, d, spun) {
+    const s = this.s;
+    spun.v += chuanHoaGoc(p.spin - spun.v);
+    t.to(s, { ['bat' + k]: p.bat, ['cang' + k]: p.cang, ['gadgetTurn' + k]: spun.v, duration: d, ease: 'sine.inOut' }, when);
+  }
+  tieBow(target = null, { color = null } = {}) {
+    const n = colorIndex56('tieBow', 'bow', color);
+    const pet = this._spaFor56(target, 'tieBow', 'petBow56');
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'tieBow'), { k, o } = c;
+    const Hd = c.spot('crown'), Sc = c.spot('scruff'), B = c.spot('back'), E = c.spot('eye'), fwd = Hd.x >= Sc.x ? 1 : -1, spun = { v: +s['gadgetTurn' + k] || 0 };
+    const above = c.armDown(k, Hd.x - fwd * 4, Hd.y - 16, BOW_AT56), on = c.armDown(k, Hd.x, Hd.y + 1, BOW_AT56), away = c.armDown(k, Hd.x - fwd * 16, Hd.y - 22, BOW_AT56);
+    const hold = c.arm(o, Sc.x - fwd * 10, Sc.y + 3, 14);
+    t.set(s, { petBowC56: n }, 0);
+    this._goDown56(t, k, above, 0.05, 0.55, spun);
+    t.to(s, { ['bat' + o]: hold.bat, ['cang' + o]: hold.cang, dauY: 8, cuoi: 0.7, chum: 0.1, mayL: 0.4, mayR: 0.4, duration: 0.55, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 66, ['tay' + o]: 'xoe' }, 0.3);
+    c.look(Hd, 0.05, { d: 0.45 });
+    this._goDown56(t, k, on, 0.7, 0.35, spun);
+    for (let i = 0; i < 2; i++) t.to(s, { ['gadgetTurn' + k]: spun.v + (i ? -12 : 12), duration: 0.12, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 1.08 + i * 0.26);
+    t.set(s, { petBow56: 1, ['gadget' + k]: 0, ['tay' + k]: 'xoe' }, 1.62);
+    this._goDown56(t, k, away, 1.62, 0.3, spun);
+    t.to(s, { dau: this.NGHI.dau + (k === 'R' ? 4 : -4), cuoi: 1, duration: 0.3, ease: 'sine.out', yoyo: true, repeat: 1, repeatDelay: 0.3 }, 1.75);
+    const end = this._finish55(t, c, 2.2, E, { stroke: [c.arm(o, B.x + fwd * 6, B.y - 1, 15), c.arm(o, B.x - fwd * 8, B.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, ...(pet ? { petBow56: 1, petBowC56: n } : { petBow56: 0 }) });
+    return t;
+  }
+  sprayPerfume(target = null, { hold = 1.2 } = {}) {
+    this._hold56('sprayPerfume', hold, 0.6, 3);
+    this._spaFor56(target, 'sprayPerfume', null);
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'sprayPerfume'), { k, o } = c;
+    const B = c.spot('back'), Sc = c.spot('scruff'), E = c.spot('eye'), fwd = c.spot('crown').x >= Sc.x ? 1 : -1;
+    const aim = (u) => c.arm(k, B.x + fwd * (6 - 10 * u), B.y - 3, SPRAY_TIP56 + MIST_LEN56);
+    const ready = c.arm(k, B.x - fwd * 4, B.y - 18, SPRAY_TIP56 + MIST_LEN56), hold0 = c.arm(o, Sc.x - fwd * 4, Sc.y + 2, 14);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, dauY: 6, cuoi: 0.75, chum: 0.1, mayL: 0.4, mayR: 0.4, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 67, ['mist56' + k]: 0, ['tay' + o]: 'xoe' }, 0.3);
+    c.look(B, 0.05, { d: 0.45 });
+    const D0 = 0.75, n = 3, per = Math.max(0.4, hold / n);
+    for (let i = 0; i < n; i++) {
+      const a = D0 + i * per, p = aim(n > 1 ? i / (n - 1) : 0);
+      t.to(s, { ['bat' + k]: p.bat, ['cang' + k]: p.cang, duration: 0.15, ease: 'sine.inOut' }, a);
+      t.to(s, { ['mist56' + k]: 1, duration: 0.14, ease: 'power2.out' }, a + 0.12).to(s, { ['mist56' + k]: 0, duration: 0.3, ease: 'sine.in' }, a + 0.28);
+    }
+    t.fromTo(s, { petFresh56: 0 }, { petFresh56: 1, duration: n * per, ease: 'none', immediateRender: false }, D0 + 0.2);
+    if (c.pet) t.to(s, { petBlink: 0.7, duration: 0.15 }, D0 + 0.15).to(s, { petBlink: 0, duration: 0.25 }, D0 + n * per);
+    const E1 = D0 + n * per + 0.15;
+    if (c.pet) {
+      t.to(s, { petBlink: 1, duration: 0.08 }, E1).to(s, { petBlink: 0, duration: 0.2 }, E1 + 0.2);
+      for (let i = 0; i < 4; i++) t.to(s, { petShake: (i % 2 ? -1 : 1) * (0.6 - i / 10), duration: 0.1, ease: 'sine.inOut' }, E1 + 0.25 + i * 0.1);
+      t.to(s, { petShake: 0, duration: 0.12 }, E1 + 0.65);
+    }
+    t.to(s, { petFresh56: 0.98, duration: 1, ease: 'none' }, E1 + 0.3);
+    const end = this._finish55(t, c, E1 + 0.3, E, { stroke: [c.arm(o, B.x + fwd * 6, B.y - 1, 15), c.arm(o, B.x - fwd * 8, B.y + 1, 15)] });
+    t.to(s, { petFresh56: 0, duration: 0.6, ease: 'sine.in' }, end - 0.2);
+    this._khep(t, 0.5, end + 0.4, { ...c.keep, ['mist56' + k]: 0, petFresh56: 0 });
+    return t;
+  }
+  putOnBandana(target = null, { color = null } = {}) {
+    const n = colorIndex56('putOnBandana', 'bandana', color);
+    const pet = this._spaFor56(target, 'putOnBandana', 'petBandana56', { rabbit: false });
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'putOnBandana'), { k, o } = c;
+    const N = c.pet ? c.spot('neck56') : c.spot('chin'), Sc = c.spot('scruff'), B = c.spot('back'), E = c.spot('eye'), fwd = c.spot('crown').x >= Sc.x ? 1 : -1, spun = { v: +s['gadgetTurn' + k] || 0 };
+    const ready = c.armDown(k, N.x - fwd * 12, N.y - 10, BANDANA_AT56), on = c.armDown(k, N.x, N.y, BANDANA_AT56);
+    const tie = [c.arm(o, Sc.x - fwd * 6, Sc.y + 4, 14), c.arm(o, Sc.x - fwd * 2, Sc.y - 2, 14)], smooth = [c.arm(k, N.x + fwd * 2, N.y + 6, 14), c.arm(k, N.x + fwd * 4, N.y + 14, 14)];
+    t.set(s, { petBandanaC56: n }, 0);
+    this._goDown56(t, k, ready, 0.05, 0.55, spun);
+    t.to(s, { ['bat' + o]: tie[0].bat, ['cang' + o]: tie[0].cang, dauY: 8, cuoi: 0.6, chum: 0.15, mayL: 0.35, mayR: 0.35, duration: 0.55, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 68, ['tay' + o]: 'xoe' }, 0.3);
+    c.look(N, 0.05, { d: 0.45 });
+    this._goDown56(t, k, on, 0.7, 0.35, spun);
+    t.set(s, { petBandana56: 0.5, ['gadget' + k]: 0, ['tay' + k]: 'xoe', ['gadgetTurn' + k]: 0 }, 1.08);
+    for (let i = 0; i < 2; i++) t.to(s, { ['bat' + o]: tie[1].bat, ['cang' + o]: tie[1].cang, duration: 0.14, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 1.15 + i * 0.32);
+    t.to(s, { petBandana56: 1, duration: 0.5, ease: 'sine.out' }, 1.15);
+    t.to(s, { ['bat' + k]: smooth[0].bat, ['cang' + k]: smooth[0].cang, duration: 0.25, ease: 'sine.inOut' }, 1.15).to(s, { ['bat' + k]: smooth[1].bat, ['cang' + k]: smooth[1].cang, duration: 0.3, ease: 'sine.inOut' }, 1.5);
+    const end = this._finish55(t, c, 1.95, E, { stroke: [c.arm(o, B.x + fwd * 6, B.y - 1, 15), c.arm(o, B.x - fwd * 8, B.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, ...(pet ? { petBandana56: 1, petBandanaC56: n } : { petBandana56: 0 }) });
+    return t;
+  }
+  putOnHarness(target = null, { color = null } = {}) {
+    const n = colorIndex56('putOnHarness', 'harness', color);
+    const pet = this._spaFor56(target, 'putOnHarness', 'petHarness56', { rabbit: false });
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'putOnHarness'), { k, o } = c;
+    const Hd = c.spot('crown'), N = c.pet ? c.spot('neck56') : c.spot('chin'), Sc = c.spot('scruff'), B = c.spot('back'), P = c.spot('paw'), E = c.spot('eye');
+    const fwd = Hd.x >= Sc.x ? 1 : -1, spun = { v: +s['gadgetTurn' + k] || 0 }, chest = { x: (N.x + P.x) / 2 - fwd * 6, y: N.y + (P.y - N.y) * 0.42 };
+    const over = c.armDown(k, Hd.x, Hd.y - 14, HARNESS_AT56), neck = c.armDown(k, N.x, N.y - 2, HARNESS_AT56);
+    const pull = [c.arm(o, Sc.x - fwd * 8, Sc.y + 2, 14), c.arm(o, B.x + fwd * 4, B.y, 14)], clip = c.arm(k, chest.x, chest.y, 12);
+    t.set(s, { petHarnessC56: n }, 0);
+    this._goDown56(t, k, over, 0.05, 0.6, spun);
+    t.to(s, { ['bat' + o]: pull[0].bat, ['cang' + o]: pull[0].cang, dauY: 8, cuoi: 0.6, chum: 0.15, mayL: 0.35, mayR: 0.35, duration: 0.55, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 69, ['tay' + o]: 'xoe' }, 0.3);
+    c.look(Hd, 0.05, { d: 0.45 });
+    this._goDown56(t, k, neck, 0.75, 0.4, spun);
+    t.set(s, { petHarness56: 0.55, ['gadget' + k]: 0, ['tay' + k]: 'nam', ['gadgetTurn' + k]: 0 }, 1.17);
+    if (c.pet) t.to(s, { petBlink: 0.6, duration: 0.15, yoyo: true, repeat: 1 }, 0.95);
+    t.to(s, { ['bat' + o]: pull[1].bat, ['cang' + o]: pull[1].cang, duration: 0.35, ease: 'sine.inOut' }, 1.2);
+    t.to(s, { ['bat' + k]: clip.bat, ['cang' + k]: clip.cang, duration: 0.35, ease: 'sine.inOut' }, 1.2);
+    t.to(s, { petHarness56: 0.8, duration: 0.35 }, 1.2);
+    t.to(s, { ['cang' + k]: clip.cang + 5, duration: 0.08, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 1.72);
+    t.to(s, { petHarness56: 1, duration: 0.12 }, 1.75);
+    if (c.pet) { t.to(s, { petShake: 0.5, duration: 0.12, ease: 'sine.inOut' }, 2.2).to(s, { petShake: -0.35, duration: 0.12 }, 2.32).to(s, { petShake: 0, duration: 0.14 }, 2.44); }
+    const end = this._finish55(t, c, 2.1, E, { stroke: [c.arm(o, B.x + fwd * 6, B.y - 1, 15), c.arm(o, B.x - fwd * 8, B.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, ...(pet ? { petHarness56: 1, petHarnessC56: n } : { petHarness56: 0 }) });
+    return t;
+  }
+  dressPet(target = null, { color = null } = {}) {
+    const n = colorIndex56('dressPet', 'shirt', color);
+    const pet = this._spaFor56(target, 'dressPet', 'petShirt56', { rabbit: false });
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'dressPet', 0.2), { k, o } = c;
+    const Hd = c.spot('crown'), N = c.pet ? c.spot('neck56') : c.spot('chin'), Sc = c.spot('scruff'), B = c.spot('back'), E = c.spot('eye');
+    const P0 = c.spot('paw'), P1 = c.spot('paw', 'petPaw', 1), fwd = Hd.x >= Sc.x ? 1 : -1, spun = { v: +s['gadgetTurn' + k] || 0 };
+    const over = c.armDown(k, Hd.x, Hd.y - 16, SHIRT_AT56), neck = c.armDown(k, N.x, N.y - 2, SHIRT_AT56);
+    const tug = [c.arm(k, Sc.x - fwd * 4, Sc.y - 2, 13), c.arm(k, B.x - fwd * 10, B.y - 1, 13)];
+    const paw0 = c.arm(o, P0.x + fwd * 6, P0.y + 9, 15), paw1 = c.arm(o, P1.x + fwd * 6, P1.y + 9, 15), rest = c.arm(o, Sc.x - fwd * 6, Sc.y + 4, 14);
+    t.set(s, { petShirtC56: n }, 0);
+    this._goDown56(t, k, over, 0.05, 0.6, spun);
+    t.to(s, { ['bat' + o]: rest.bat, ['cang' + o]: rest.cang, dauY: 9, cuoi: 0.7, chum: 0.1, mayL: 0.4, mayR: 0.4, duration: 0.55, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 70, ['tay' + o]: 'xoe' }, 0.3);
+    c.look(Hd, 0.05, { d: 0.45 });
+    this._goDown56(t, k, neck, 0.75, 0.4, spun);
+    t.set(s, { petShirt56: 0.35, ['gadget' + k]: 0, ['tay' + k]: 'nam', ['gadgetTurn' + k]: 0 }, 1.17);
+    t.to(s, { ['bat' + k]: tug[0].bat, ['cang' + k]: tug[0].cang, duration: 0.25, ease: 'sine.inOut' }, 1.2).to(s, { ['bat' + k]: tug[1].bat, ['cang' + k]: tug[1].cang, duration: 0.5, ease: 'sine.inOut' }, 1.45);
+    t.to(s, { petShirt56: 1, duration: 0.75, ease: 'sine.inOut' }, 1.2);
+    t.to(s, { ['bat' + o]: paw0.bat, ['cang' + o]: paw0.cang, ['tay' + o]: 'nam', duration: 0.3, ease: 'sine.inOut' }, 1.2);
+    t.to(s, { petPaw: 1, ['bat' + o]: paw1.bat, ['cang' + o]: paw1.cang, duration: 0.3, ease: 'sine.out' }, 1.55);
+    t.to(s, { petPaw: 0, ['bat' + o]: paw0.bat, ['cang' + o]: paw0.cang, duration: 0.3, ease: 'sine.in' }, 2.0);
+    if (c.pet) { t.to(s, { petShake: 0.55, duration: 0.12, ease: 'sine.inOut' }, 2.45).to(s, { petShake: -0.4, duration: 0.12 }, 2.57).to(s, { petShake: 0, duration: 0.14 }, 2.69); }
+    const end = this._finish55(t, c, 2.35, E, { stroke: [c.arm(o, B.x + fwd * 6, B.y - 1, 15), c.arm(o, B.x - fwd * 8, B.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, ...(pet ? { petShirt56: 1, petShirtC56: n } : { petShirt56: 0 }) });
+    return t;
+  }
+}, {
+  keep: ['petBow56', 'petBowC56', 'petBandana56', 'petBandanaC56', 'petHarness56', 'petHarnessC56', 'petShirt56', 'petShirtC56'],      // đợt 56: món đồ còn trên con vật
+  lists: { DONG_TAC: ['tieBow', 'sprayPerfume', 'putOnBandana', 'putOnHarness', 'dressPet'] },      // đợt 56 — spa và phụ kiện
+});
+return { default: __default };
+})();
 __m['runtime/rig-svg.js'] = (function () {
 const { KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, veKhuonMat, beRongTaiY, veChanMay, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, CONE_GRIP, KNEEL_SHIN, UPRIGHT_HANDS, HANDS_39, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, clamp, chuanHoaGoc, gieoHat, RAD, mem, pha, napTayAo, gauTayAo, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, assertColors, NV_MAC_DINH, rongGau, NV_BAC_SI_THU_Y, luuHat, traHat, mix } = __m['runtime/person/shared.js'];
 const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
@@ -8488,6 +9209,7 @@ const phone = __m['runtime/person/phone.js'].default;
 const cuddle52 = __m['runtime/person/cuddle52.js'].default;
 const desk54 = __m['runtime/person/desk54.js'].default;
 const clinic55 = __m['runtime/person/clinic55.js'].default;
+const spa56 = __m['runtime/person/spa56.js'].default;
 class RigSVG {
   static KHUNG = KHUNG;
   static NGHI = NGHI;
@@ -9480,6 +10202,7 @@ class RigSVG {
     this._drawExam50a();                      // đợt 50 A: đầu dò siêu âm, lọ gel (giọt gel), thẻ ảnh siêu âm — hình dựng lần đầu dùng
     this._drawShopTools50b(f);                // đợt 50 B: máy quét mã vạch (tia đỏ, bíp), mặt món hàng, kiễng chân — hình dựng lần đầu dùng
     this._drawDesk54();                       // đợt 54: bút, nét chữ ký, mặt sổ tiêm, tờ hoá đơn đang trồi khỏi máy in — hình dựng lần đầu dùng
+    this._drawSpa56();                        // đợt 56: nơ, chai xịt thơm (sương), khăn, yếm, áo trong tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
     this._veGang(e, s);                                       // đợt 38 B: găng trên từng tay, mép găng, đám bọt xà phòng
@@ -9901,365 +10624,8 @@ class RigSVG {
   }
 }
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56]) install(RigSVG);
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
-})();
-__m['runtime/pet/shared.js'] = (function () {
-const { mix } = __m['runtime/mix.js'];
-const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
-const { attachShade, outlinePoints } = __m['runtime/shading.js'];
-const KHUNG = { w: 400, h: 330 };
-const LIE = { truocY: 48, sauY: 44, tnX: 46, txX: 46, snX: -8, sxX: -8 };
-const HELD = { truocY: 30, sauY: 38, tnX: -4, txX: 2, snX: -10, sxX: -10, dauY: -4 };
-const DAT = 292;                                   // cao độ mặt nền
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const RAD = Math.PI / 180;
-const mem = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-const pha = (a, b, k) => a + (b - a) * k;
-let ngau = Math.random;
-let hatHienTai = null;
-const gieoHat = (hat) => {
-  if (hat === null || hat === undefined) { ngau = Math.random; hatHienTai = null; return; }
-  hatHienTai = hat >>> 0;
-  ngau = () => { hatHienTai = (hatHienTai + 0x6D2B79F5) >>> 0; let t = hatHienTai; t = Math.imul(t ^ (t >>> 15), t | 1);
-                 t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-};
-const nhieu = (a, b) => a + ngau() * (b - a);
-const chinhSang = (c, k) => {
-  const n = parseInt(c.replace('#', ''), 16);
-  const v = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((u) => (k < 0 ? u * (1 + k) : u + (255 - u) * k));
-  return '#' + v.map((u) => Math.round(clamp(u, 0, 255)).toString(16).padStart(2, '0')).join('');
-};
-const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
-function assertColors(palette, where) {
-  const bad = Object.entries(palette).filter(([, v]) => v !== null && !(typeof v === 'string' && HEX_COLOR.test(v)));
-  if (bad.length) throw new Error(`[character] ${where}: colours must be hex (#rgb / #rrggbb) — invalid: ${bad.map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(', ')}`);
-}
-const NGHI = Object.freeze({
-  x: 0, y: 0, mo: 1, co: 1, huong: 1,
-  ngoi: 0, nam: 0, tho: 0, truocX: 0, truocY: 0, sauX: 0, sauY: 0, cong: 0, xu: 0,
-  dau: 0, dauX: 0, dauY: 0, taiL: 0, taiR: 0,
-  matY: 0, nhinX: 0, nhinY: 0, dongTu: 1, mieng: 0, luoi: 0, cuoi: 0.4,
-  lanh: 0, nhan: 0, nanh: 0,
-  duoi: 0, duoiCong: 0,
-  nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
-  ballMouth: 0,            // 1 = ngậm quả bóng (`fetch`)
-  toy: 0, toyF: 0, toyFA: 0, toyFX: 0, howl: 0, howlT: 0, dirtA: 0, dirt: 0,
-  tnX: 0, tnY: 0, tnNhac: 0, tnGoc: 0, txX: 0, txY: 0, txNhac: 0, txGoc: 0,
-  snX: 0, snY: 0, sxX: 0, sxY: 0,
-  lan: 0,                  // 0…1 LĂN NGỬA (`rollOver`): thân, chân, đuôi lật úp lên trời, lưng chạm sàn — đầu vẫn ngửa mặt ra người xem
-  phong: 0,                // 0…1 LÔNG DỰNG (`archBack`): viền lông xù răng cưa quanh lưng, đuôi xù thêm
-  nghieng: 0,              // độ NGHIÊNG cả con vật quanh chân (dương = ngửa mũi lên, theo hướng đang quay) — `binky` xoay mình, `flop` ngã nghiêng
-  yarn: 0, toyX: 0, toyY: 0, toyR: 0,   // đợt 40 B: `yarn` (không phải `toy` — kênh đồ chơi chó ngậm của đợt 40 A) — cuộn len (`batToy`): hiện 0…1, cách tâm thân (đơn vị khung, + = phía đầu), cao khỏi sàn, góc lăn (độ)
-  box: 0, boxX: 0,         // hộp các-tông (`sitInBox`): cỡ 0…1 (>1 là nảy), dời ngang so với tâm khung
-  gp: 0,                   // 0…1 bàn chân trước gần vẽ ĐÈ LÊN mặt (`groomFace`): chân đang quệt qua má, tai
-  nose: 0, ria: 0, twitch: 0,   // thỏ (`noseTwitch`): mũi giật 0…1, ria hất (độ), độ rõ 0…1 (ria dày lên, mũi to ra)
-  flop: 0,                 // THẾ GIỮ (như `nam`): thỏ nằm vật ra, bốn chân duỗi — `standUp` để dậy
-  rise: 0,                 // NÂNG CẢ CON VẬT LẪN BÓNG (đơn vị khung, dương = lên) — xa máy hơn trên sàn, không phải nhảy (đợt 35, lượt ba)
-  spin: 0, spinA: 0, spinX: 0, spinR: 0,   // VỆT CHẠY VÒNG (đợt 35, lượt ba — `chaseTail`): độ hiện, góc hiện tại (rad), tâm (x khung), bán kính (dấu = hướng)
-  sua: 0,                  // 0…1 VẠCH TIẾNG SỦA trước mõm (`bark`, đợt 35, lượt bốn) — tiếng sủa thấy được trên hình
-  vung: 0,                 // −1…1 cú giật khi vùng vẫy (`struggle`): người đang BẾ đọc nó mỗi lần vẽ để hai tay lắc theo (rig-svg.js, `đợt 40 C`)
-  crumb: 0,                // 0…1 VỤN cà rốt rơi từ miệng sau mỗi miếng gặm (`eatCarrot`) — pha rơi; 0 = không có
-  liem: 0, liemGoc: 0,     // LIẾM (đợt 35, lượt hai): lưỡi dài thêm tới 120 % và xoay `liemGoc` độ về phía trước (dương) — tới tay / mặt người
-  carrot: 0,               // 0…1 củ cà rốt trong miệng (`eatCarrot`) — độ dài còn lại; 0 = không có
-  gape: 0,                 // 0…1 HÁ MIỆNG LỚN (đợt 36): hàm dưới hạ hẳn xuống dưới cằm, thấy lưỡi và răng nanh — đọc được ở góc trung
-});
-const lanhMat = (p, b, rx, ry) => `<g id="${p}-lanh${b}" opacity="0"><circle cx="${(rx * 0.3).toFixed(2)}" cy="${(-ry * 0.45).toFixed(2)}" r="${(rx * 0.3).toFixed(2)}" fill="#fff"/>
-      <path d="M ${(-rx * 0.62).toFixed(2)} ${(ry * 0.5).toFixed(2)} Q 0 ${(ry * 0.86).toFixed(2)} ${(rx * 0.62).toFixed(2)} ${(ry * 0.5).toFixed(2)}" stroke="#dff4ff" stroke-width="${(rx * 0.22).toFixed(2)}" fill="none" stroke-linecap="round" opacity=".9"/></g>`;
-const nhanMat = (p, b, x, y) => { const g = b === 'L' ? 1 : -1; return `
-  <path id="${p}-nhan${b}" opacity="0" transform="translate(${x} ${y})" d="M ${-5 * g} -4 L ${4 * g} 0 L ${-5 * g} 4" stroke="#2a1d1a" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; };
-const carrotSVG = (p) => `<g id="${p}-carrot" style="display:none"><path id="${p}-carrotLeaf" stroke="#4caf50" stroke-width="3.400" fill="none" stroke-linecap="round"/>
-        <path id="${p}-carrotBody" fill="#f08a24" stroke="#b85c12" stroke-width="1.300" stroke-linejoin="round"/>
-        <path id="${p}-carrotRidge" stroke="#c8661a" stroke-width="1.300" fill="none" stroke-linecap="round"/>
-        <path id="${p}-carrotCut" stroke="#ffd9a0" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g id="${p}-carrotCrumb" style="display:none">${[0, 1, 2, 3, 4].map((n) => `<rect data-crumb="${n}" x="-1.600" y="-1.200" width="3.200" height="2.400" rx="0.800" fill="#f08a24" stroke="#b85c12" stroke-width=".6"/>`).join('')}</g>`;
-const toyShapeSVG = (kind, tag) => kind === 1 ? `
-      <g data-toy="1${tag}"><path d="M -24 0 Q 0 3 24 0" stroke="#7a4a1c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M -24 0 Q 0 3 24 0" stroke="#e0a85a" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <path d="M -16 -3.400 l 3.400 6.800 M -8 -3.400 l 3.400 6.800 M 0 -2.800 l 3.400 6.800 M 8 -3.400 l 3.400 6.800 M 16 -3.400 l 3.400 6.800" stroke="#8a5a22" stroke-width="1.400" stroke-linecap="round"/>
-        <circle cx="-26" cy="0" r="5" fill="#d6453d" stroke="#7a2520" stroke-width="1.200"/><circle cx="26" cy="0" r="5" fill="#d6453d" stroke="#7a2520" stroke-width="1.200"/></g>` : `
-      <g data-toy="2${tag}"><rect x="-22" y="-3.600" width="44" height="7.200" rx="3" fill="#f6ecd0" stroke="#a08a58" stroke-width="1.200"/>
-        ${[[-24, -4.600], [-24, 4.600], [24, -4.600], [24, 4.600]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#f6ecd0" stroke="#a08a58" stroke-width="1.200"/>`).join('')}
-        <rect x="-21" y="-3" width="42" height="6" rx="3" fill="#f6ecd0"/></g>`;
-const toyMouthSVG = (p, nv) => `
-      <g id="${p}-toyM" style="display:none" transform="translate(0 ${(nv.mom.y + 6).toFixed(1)})"><g id="${p}-toyMRope" style="display:none">${toyShapeSVG(1, 'M')}</g><g id="${p}-toyMBone" style="display:none">${toyShapeSVG(2, 'M')}</g>
-        <circle id="${p}-toyEnd" cx="30" cy="0" r="1" fill="none"/></g>`;
-const dauCho = (p, m, nv) => `
-  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return nv.ears === 'pointed' ? `
-  <g id="${p}-tai${b}"><path d="M ${g * 37} -12 L ${g * 33} -54 L ${g * 6} -31 Z" fill="${m.long}" stroke="${m.long}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M ${g * 31.500} -20 L ${g * 30} -44 L ${g * 14} -30 Z" fill="${m.longSang}"/></g>` : `
-  <g id="${p}-tai${b}"><path d="M ${g * 20} -31 Q ${g * 50} -36 ${g * 50} 0 Q ${g * 47} 15 ${g * 36} 8 Q ${g * 30} -10 ${g * 15} -24 Z" fill="${m.longToi}"/></g>`; }).join('')}
-  <ellipse rx="40" ry="36" fill="${m.long}"/>
-  <path d="M -8 -35 Q 0 -20 -3 -4 Q 0 0 3 -4 Q 0 -20 8 -35 Q 0 -37.500 -8 -35 Z" fill="${m.longSang}"/>
-  <ellipse cx="0" cy="15" rx="23" ry="17.500" fill="${m.longSang}"/>
-  <ellipse cx="-15.500" cy="-18" rx="4.600" ry="3" fill="${m.longSang}"/><ellipse cx="15.500" cy="-18" rx="4.600" ry="3" fill="${m.longSang}"/>
-  <ellipse cx="-25" cy="11" rx="6" ry="3.600" fill="${m.ma}" opacity=".5"/><ellipse cx="25" cy="11" rx="6" ry="3.600" fill="${m.ma}" opacity=".5"/>
-  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
-  <g id="${p}-mat${b}" transform="translate(${g * 16} -4)">
-    <ellipse rx="6.400" ry="7.600" fill="${m.mat}"/>
-    <g id="${p}-nguoi${b}"><circle cx="-2" cy="-2.800" r="2.300" fill="#fff"/><circle cx="2.200" cy="2.600" r="1.100" fill="#fff" opacity=".8"/>${lanhMat(p, b, 6.4, 7.6)}</g>
-  </g>${nhanMat(p, b, g * 16, -4)}`; }).join('')}
-  <g id="${p}-mom">
-    <path id="${p}-jaw" fill="${m.longSang}"/>
-    <path id="${p}-ham" fill="${m.mieng}"/>
-    <path id="${p}-luoi" fill="${m.luoi}"/>
-    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="1" fill="none" stroke-linecap="round"/>
-    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
-    <path id="${p}-moi" stroke="${m.mui}" stroke-width="1.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <path d="M -6.500 4 Q 0 1.200 6.500 4 Q 5.500 10.500 0 12 Q -5.500 10.500 -6.500 4 Z" fill="${m.mui}"/>
-  <ellipse cx="-1.800" cy="5.200" rx="2.200" ry="1.100" fill="#fff" opacity=".45"/>`;
-const dauMeo = (p, m) => `
-  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
-  <g id="${p}-tai${b}"><path d="M ${g * 33} -12 L ${g * 29} -49 L ${g * 5} -29 Z" fill="${m.long}" stroke="${m.long}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M ${g * 28} -19 L ${g * 26.500} -40 L ${g * 12} -28 Z" fill="${m.taiTrong}"/></g>`; }).join('')}
-  <ellipse rx="37" ry="32" fill="${m.long}"/>
-  ${m.patch ? `<path d="M -36 -6 Q -38 -28 -14 -31 Q -4 -32 -2 -24 Q -6 -12 -18 -8 Q -28 -2 -36 -6 Z" fill="${m.patch}"/>` : ''}
-  <path d="M 0 -31 v 9 M -9 -30 l 2 8 M 9 -30 l -2 8" stroke="${m.dom}" stroke-width="3.200" stroke-linecap="round"/>
-  <path d="M -36 -2 l 9 1.500 M -35 7 l 8 -0.500 M 36 -2 l -9 1.500 M 35 7 l -8 -0.500" stroke="${m.dom}" stroke-width="2.600" stroke-linecap="round"/>
-  <ellipse cx="0" cy="17" rx="16" ry="12" fill="${m.longSang}"/>
-  <ellipse cx="-24" cy="12" rx="5.500" ry="3.200" fill="${m.ma}" opacity=".45"/><ellipse cx="24" cy="12" rx="5.500" ry="3.200" fill="${m.ma}" opacity=".45"/>
-  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
-  <g id="${p}-mat${b}" transform="translate(${g * 15} -2)">
-    <ellipse rx="7.800" ry="8.600" fill="${m.mat}" stroke="${m.vienNet}" stroke-width="1.400"/>
-    <g id="${p}-nguoi${b}"><ellipse id="${p}-dongTu${b}" rx="2.600" ry="6.800" fill="#17110c"/>
-      <circle cx="-2.400" cy="-3.200" r="2" fill="#fff"/>${lanhMat(p, b, 7.8, 8.6)}</g>
-  </g>${nhanMat(p, b, g * 15, -2)}`; }).join('')}
-  <g id="${p}-mom">
-    <path id="${p}-jaw" fill="${m.longSang}"/>
-    <path id="${p}-ham" fill="${m.mieng}"/>
-    <path id="${p}-luoi" fill="${m.luoi}"/>
-    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="0.800" fill="none" stroke-linecap="round"/>
-    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
-    <path id="${p}-moi" stroke="${m.vienNet}" stroke-width="1.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <path d="M -4 9 Q 0 7.500 4 9 Q 2.500 13 0 13.800 Q -2.500 13 -4 9 Z" fill="${m.mui}"/>
-  <path d="M -13 14 l -19 -4 M -13 17 l -20 1 M -13 20 l -18 6 M 13 14 l 19 -4 M 13 17 l 20 1 M 13 20 l 18 6"
-        stroke="#ffffff" stroke-width="0.900" stroke-linecap="round" opacity=".85"/>`;
-const dauTho = (p, m) => `
-  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
-  <g id="${p}-tai${b}"><ellipse cx="${g * 13}" cy="-62" rx="10.500" ry="34" fill="${m.long}" transform="rotate(${g * 8} ${g * 13} -30)"/>
-    <ellipse cx="${g * 13}" cy="-60" rx="5.500" ry="26" fill="${m.taiTrong}" transform="rotate(${g * 8} ${g * 13} -30)"/></g>`; }).join('')}
-  <ellipse rx="36" ry="32" fill="${m.long}"/>
-  <ellipse cx="0" cy="14" rx="19" ry="13" fill="${m.longSang}"/>
-  <ellipse cx="-22" cy="9" rx="5.500" ry="3.200" fill="${m.ma}" opacity=".5"/><ellipse cx="22" cy="9" rx="5.500" ry="3.200" fill="${m.ma}" opacity=".5"/>
-  ${['L', 'R'].map((b) => { const g = b === 'L' ? -1 : 1; return `
-  <g id="${p}-mat${b}" transform="translate(${g * 15} -4)">
-    <ellipse rx="6.600" ry="7.400" fill="${m.mat}"/>
-    <g id="${p}-nguoi${b}"><circle cx="-2" cy="-2.600" r="2.300" fill="#fff"/><circle cx="2" cy="2.400" r="1" fill="#fff" opacity=".8"/>${lanhMat(p, b, 6.6, 7.4)}</g>
-  </g>${nhanMat(p, b, g * 15, -4)}`; }).join('')}
-  <g id="${p}-mom">
-    <path id="${p}-jaw" fill="${m.longSang}"/>
-    <path id="${p}-ham" fill="${m.mieng}"/>
-    <path id="${p}-luoi" fill="${m.luoi}"/>
-    <path id="${p}-luoiNet" stroke="${chinhSang(m.luoi, -0.25)}" stroke-width="0.800" fill="none" stroke-linecap="round"/>
-    <path id="${p}-nanh" fill="#ffffff" stroke="#3a2a2a" stroke-width=".6" stroke-linejoin="round"/>
-    <path id="${p}-moi" stroke="${m.vienNet}" stroke-width="1.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <rect x="-3.800" y="14.500" width="3.500" height="5" rx="1" fill="#ffffff" stroke="${m.vienNet}" stroke-width=".7"/>
-  <rect x="0.300" y="14.500" width="3.500" height="5" rx="1" fill="#ffffff" stroke="${m.vienNet}" stroke-width=".7"/>
-  <path id="${p}-nose" d="M -3.500 7.500 Q 0 6 3.500 7.500 Q 2 11 0 11.500 Q -2 11 -3.500 7.500 Z" fill="${m.mui}"/>
-  <path id="${p}-riaL" d="M -10 12 l -14 -3 M -10 15 l -15 1" stroke="${m.vienNet}" stroke-width=".7" stroke-linecap="round" opacity=".5"/>
-  <path id="${p}-riaR" d="M 10 12 l 14 -3 M 10 15 l 15 1" stroke="${m.vienNet}" stroke-width=".7" stroke-linecap="round" opacity=".5"/>`;
-const LOAI = {
-  dog: {
-    ten: 'Chó — cún vàng', loai: 'dog',
-    H0: { x: 150, y: 236 }, S0: { x: 232, y: 232 }, dayThan: 30,
-    chanT: { a: 30, b: 31, rong: 17 }, chanS: { a: 31, b: 32, rong: 18, dui: 25 },
-    dau: { dx: 26, dy: -50, r: 40 }, mom: { y: 15, co: 1 }, veDau: dauCho, taiTam: [22, -28], taiGoc: 16,
-    duoi: { dai: 46, rong: 13, goc: 64, cong: 0.95, dx: -22, dy: -12 },
-    nghi: {},
-    mau: { long: '#dc9a4c', longToi: '#b87a34', longSang: '#fbead0', ma: '#f2a3a3', mui: '#2a2024', mat: '#2e1c12',
-           mieng: '#5a2530', luoi: '#ef8a94', vongCo: '#d6453d', the: '#f1c232', vien: '#1d0d10', vienNet: '#2a1519' },
-  },
-  cat: {
-    ten: 'Mèo — mướp xám', loai: 'cat',
-    H0: { x: 154, y: 242 }, S0: { x: 224, y: 240 }, dayThan: 23,
-    chanT: { a: 26, b: 27, rong: 12.5 }, chanS: { a: 27, b: 28, rong: 13.5, dui: 19 },
-    dau: { dx: 18, dy: -42, r: 36 }, mom: { y: 14.5, co: 0.72 }, veDau: dauMeo, taiTam: [19, -22], taiGoc: 20,
-    duoi: { dai: 82, rong: 8.5, goc: 58, cong: -0.55, dx: -17, dy: -8 },
-    nghi: { ngoi: 1, cuoi: 0.25 },            // mèo nghỉ ở dáng NGỒI
-    mau: { long: '#9ba4af', longToi: '#7c8591', longSang: '#f5f2ed', dom: '#6b7480', taiTrong: '#f0a9b4', ma: '#f2a3a3',
-           mui: '#e58b96', mat: '#8cc45a', mieng: '#5a2530', luoi: '#ef8a94', vongCo: '#2f9e8f', the: '#f1c232',
-           vien: '#1d0d10', vienNet: '#2a1519' },
-  },
-};
-LOAI.shiba = {
-  ...LOAI.dog, ten: 'Chó — shiba', ears: 'pointed', taiTam: [22, -24], taiGoc: 14,
-  duoi: { ...LOAI.dog.duoi, dai: 50, cong: 1.15 },
-  mau: { ...LOAI.dog.mau, long: '#e08a3c', longToi: '#b96a25', longSang: '#fff3e0', vongCo: '#2f6fd0' },
-};
-LOAI.orange_cat = {
-  ...LOAI.cat, ten: 'Mèo — mướp cam',
-  mau: { ...LOAI.cat.mau, long: '#eda24a', longToi: '#c9802e', dom: '#c9712a', longSang: '#fff6e8', mat: '#7cb342', vongCo: '#d6453d' },
-};
-LOAI.rabbit = {
-  ten: 'Thỏ — trắng xám', loai: 'rabbit', gait: 'hop',
-  H0: { x: 160, y: 244 }, S0: { x: 222, y: 246 }, dayThan: 27,
-  chanT: { a: 19, b: 19, rong: 11 }, chanS: { a: 26, b: 27, rong: 15, dui: 26 },
-  dau: { dx: 16, dy: -40, r: 34 }, mom: { y: 13, co: 0.6 }, veDau: dauTho, taiTam: [13, -30], taiGoc: -26,       // âm: tai thỏ dài dựng đứng — "cụp" là XOÈ ra hai bên (tai máy bay), không xoay vào bắt chéo nhau
-  duoi: { dai: 9, rong: 19, goc: 40, cong: 0, dx: -20, dy: -6 },
-  nghi: { ngoi: 1, cuoi: 0.3 },
-  mau: { long: '#d9d6d2', longToi: '#b9b4ae', longSang: '#ffffff', taiTrong: '#f2aab6', ma: '#f2a3a3', mui: '#e58b96', mat: '#2b1d1a',
-         mieng: '#5a2530', luoi: '#ef8a94', vongCo: '#2f9e8f', the: '#f1c232', vien: '#1d0d10', vienNet: '#2a1519' },
-};
-LOAI.corgi = {
-  ...LOAI.dog, ten: 'Chó — corgi', ears: 'pointed', taiTam: [22, -24], taiGoc: 14, shape: { legLength: 0.62, bodyLength: 1.22 },
-  duoi: { ...LOAI.dog.duoi, dai: 22, cong: 0.4 },
-  mau: { ...LOAI.dog.mau, long: '#e3974a', longToi: '#bf7631', longSang: '#fffaf2', vongCo: '#d6453d' },
-};
-LOAI.poodle = {
-  ...LOAI.dog, ten: 'Chó — poodle', shape: { headSize: 1.06, legLength: 1.08, bodyThickness: 0.92 },
-  duoi: { ...LOAI.dog.duoi, dai: 40, cong: 1.5, rong: 15 },
-  mau: { ...LOAI.dog.mau, long: '#e8c39a', longToi: '#c99f74', longSang: '#f7e6d2', vongCo: '#8a5ad6' },
-};
-LOAI.husky = {
-  ...LOAI.dog, ten: 'Chó — husky', ears: 'pointed', taiTam: [22, -24], taiGoc: 14, shape: { legLength: 1.08 },
-  duoi: { ...LOAI.dog.duoi, dai: 52, cong: 1.0 },
-  mau: { ...LOAI.dog.mau, long: '#7d8895', longToi: '#5f6975', longSang: '#f6f7f8', mat: '#3d8fd6', vongCo: '#d6453d' },
-};
-LOAI.black_dog = {
-  ...LOAI.dog, ten: 'Chó — mực',
-  mau: { ...LOAI.dog.mau, long: '#2f2b2b', longToi: '#1d1a1a', longSang: '#5b5352', ma: '#c98a8a', mat: '#1a1210', vongCo: '#f1c232' },
-};
-LOAI.white_cat = {
-  ...LOAI.cat, ten: 'Mèo — trắng',
-  mau: { ...LOAI.cat.mau, long: '#f4f1ec', longToi: '#d9d4cc', dom: '#f4f1ec', longSang: '#ffffff', mat: '#5aa9e6', vongCo: '#d6453d' },
-};
-LOAI.calico = {
-  ...LOAI.cat, ten: 'Mèo — tam thể',
-  mau: { ...LOAI.cat.mau, long: '#f7f3ec', longToi: '#d9d2c6', dom: '#e08a3c', patch: '#3a3234', longSang: '#ffffff', mat: '#c9a227', vongCo: '#2f9e8f' },
-};
-LOAI.black_cat = {
-  ...LOAI.cat, ten: 'Mèo — mun',
-  mau: { ...LOAI.cat.mau, long: '#2f2d35', longToi: '#211f26', dom: '#2f2d35', longSang: '#4b4853', taiTrong: '#6b5560',
-         mui: '#4a3f47', mat: '#f1c232', vongCo: '#8a5ad6' },
-};
-const MEO = LOAI.cat;
-LOAI.tuxedo = {
-  ...MEO, ten: 'Mèo — đen trắng (tuxedo)', pattern: 'solid', bicolor: true,
-  mau: { ...MEO.mau, long: '#2c2b31', longToi: '#1d1c21', dom: '#2c2b31', longSang: '#fbfaf6', taiTrong: '#6a5560', mui: '#e58b96', mat: '#d8c454', vongCo: '#d6453d' },
-};
-LOAI.american_shorthair = {
-  ...MEO, ten: 'Mèo — Mỹ lông ngắn', pattern: 'classic', tailRings: true,
-  mau: { ...MEO.mau, long: '#c4c9d0', longToi: '#9ca3ad', dom: '#4c525d', longSang: '#ffffff', mat: '#5aa7dc', vongCo: '#d6453d' },
-};
-LOAI.russian_blue = {
-  ...MEO, ten: 'Mèo — xanh Nga', pattern: 'solid', shape: { earSize: 1.1 },
-  mau: { ...MEO.mau, long: '#8590a1', longToi: '#6b7586', dom: '#8590a1', longSang: '#a5aebb', taiTrong: '#c8a0ab', mui: '#5f6674', mat: '#7cc24a', vongCo: '#f1c232' },
-};
-LOAI.norwegian_forest = {
-  ...MEO, ten: 'Mèo — rừng Na Uy', ears: 'tuft', coat: 'long', pattern: 'mackerel', bicolor: true, blaze: true,
-  shape: { bodyThickness: 1.08, tailLength: 1.05 }, duoi: { ...MEO.duoi, rong: 12 },
-  mau: { ...MEO.mau, long: '#cf9a5f', longToi: '#a87642', dom: '#8f5f31', longSang: '#fffaf2', bom: '#fffaf2', mat: '#c9a227', vongCo: '#2f9e8f' },
-};
-LOAI.siamese = {
-  ...MEO, ten: 'Mèo — Xiêm', pattern: 'solid', points: true, shape: { earSize: 1.12, bodyThickness: 0.94 },
-  mau: { ...MEO.mau, long: '#efe3cd', longToi: '#d5c4a8', dom: '#efe3cd', longSang: '#f9f2e6', diem: '#5b4034', taiTrong: '#8a6a5e', mui: '#3e2c26', mat: '#4b93dc', vongCo: '#d6453d' },
-};
-LOAI.persian = {
-  ...MEO, ten: 'Mèo — Ba Tư', coat: 'long', face: 'flat', pattern: 'solid', fluff: 1.3, mom: { y: 12.5, co: 0.62 },
-  shape: { headSize: 1.06, earSize: 0.66, legLength: 0.86, bodyThickness: 1.1 }, duoi: { ...MEO.duoi, rong: 13, dai: 70 },
-  mau: { ...MEO.mau, long: '#fbf9f5', longToi: '#e2ddd4', dom: '#fbf9f5', longSang: '#ffffff', bom: '#ffffff', taiTrong: '#f2b1bc', mui: '#efa0aa', mat: '#3f90d8', vongCo: '#8a5ad6' },
-};
-LOAI.maine_coon = {
-  ...MEO, ten: 'Mèo — Maine Coon', ears: 'tuft', coat: 'long', pattern: 'mackerel', tailRings: true, fluff: 1.2,
-  shape: { headSize: 1.04, bodyLength: 1.1, bodyThickness: 1.12, legLength: 1.05, earSize: 1.08 }, duoi: { ...MEO.duoi, rong: 13 },
-  mau: { ...MEO.mau, long: '#9c6b3f', longToi: '#7a5230', dom: '#4f321c', longSang: '#dcbc92', bom: '#c9a070', taiTrong: '#d79a8e', mui: '#7a4a3c', mat: '#94b04a', vongCo: '#d6453d' },
-};
-LOAI.ragdoll = {
-  ...MEO, ten: 'Mèo — Ragdoll', coat: 'long', pattern: 'solid', points: true, mitts: true, blaze: true, fluff: 0.85,
-  shape: { bodyThickness: 1.08 }, duoi: { ...MEO.duoi, rong: 11 },
-  mau: { ...MEO.mau, long: '#f6f1ea', longToi: '#dcd4c9', dom: '#f6f1ea', longSang: '#ffffff', bom: '#ffffff', diem: '#8c7a70', taiTrong: '#c99ea3', mui: '#e39aa3', mat: '#4f9de2', vongCo: '#2f6fd0' },
-};
-LOAI.bengal = {
-  ...MEO, ten: 'Mèo — Bengal (mèo báo)', pattern: 'spotted', tailRings: true, shape: { bodyLength: 1.06, legLength: 1.04 },
-  mau: { ...MEO.mau, long: '#d99a50', longToi: '#b47a38', dom: '#4b2e18', longSang: '#fbebd3', mat: '#b6a83c', vongCo: '#2f9e8f' },
-};
-LOAI.scottish_fold = {
-  ...MEO, ten: 'Mèo — tai cụp Scotland', ears: 'fold', shape: { headSize: 1.06 },
-  mau: { ...MEO.mau, long: '#f2cf98', longToi: '#d7ae74', dom: '#dca25a', longSang: '#fff8ec', mat: '#4b9bd8', vongCo: '#d6453d' },
-};
-LOAI.american_curl = {
-  ...MEO, ten: 'Mèo — tai xoăn Mỹ', ears: 'curl', pattern: 'solid',
-  mau: { ...MEO.mau, long: '#f8f6f1', longToi: '#dcd7ce', dom: '#f8f6f1', longSang: '#ffffff', taiTrong: '#f2aab6', mat: '#cdb53b', vongCo: '#2f9e8f' },
-};
-const CHO = LOAI.dog;
-LOAI.poodle_brown = {
-  ...CHO, ten: 'Chó — poodle nâu', ears: 'puff', coat: 'curly', blaze: false, fluff: 1.1,
-  shape: { headSize: 1.04, legLength: 1.04, bodyLength: 0.92, bodyThickness: 0.96 }, duoi: { ...CHO.duoi, dai: 30, rong: 15, cong: 0.5, goc: 72 },
-  mau: { ...CHO.mau, long: '#9a5f3b', longToi: '#7c4a2b', longSang: '#b97a50', mui: '#3a2420', ma: '#d98c86', vongCo: '#d6453d' },
-};
-LOAI.pomeranian = {
-  ...CHO, ten: 'Chó — phốc sóc', ears: 'small', coat: 'long', ruff: true, fluff: 1.4, muzzle: 'short', blaze: false, mom: { y: 12.5, co: 0.8 },
-  shape: { headSize: 1.02, legLength: 0.72, bodyLength: 0.82, bodyThickness: 1.06 }, duoi: { ...CHO.duoi, dai: 36, rong: 16, cong: 1.7, goc: 80 },
-  mau: { ...CHO.mau, long: '#ec9a43', longToi: '#c97a2a', longSang: '#fbe0b8', bom: '#fde9c9', vongCo: '#2f6fd0' },
-};
-LOAI.chihuahua = {
-  ...CHO, ten: 'Chó — Chihuahua', ears: 'big', muzzle: 'short', eyes: 'big', taiTam: [24, -26], taiGoc: 12, mom: { y: 12.5, co: 0.8 },
-  shape: { headSize: 1.12, legLength: 0.9, bodyLength: 0.86, bodyThickness: 0.8 }, duoi: { ...CHO.duoi, dai: 40, rong: 9, cong: 1.0 },
-  mau: { ...CHO.mau, long: '#d9a066', longToi: '#b37c45', longSang: '#f8e7cc', taiTrong: '#f0b3a8', mat: '#2a1a10', vongCo: '#d6453d' },
-};
-LOAI.golden = {
-  ...CHO, ten: 'Chó — Golden', ears: 'feathered', coat: 'long', fluff: 1.05,
-  shape: { headSize: 1.02, legLength: 1.1, bodyLength: 1.12, bodyThickness: 1.12 }, duoi: { ...CHO.duoi, dai: 54, rong: 14, cong: 0.45 },
-  mau: { ...CHO.mau, long: '#e0a453', longToi: '#bd8236', longSang: '#f6dcae', vongCo: '#2f9e8f' },
-};
-const SHAPE_RANGE = {
-  headSize: [0.7, 1.4], bodyLength: [0.7, 1.5], bodyThickness: [0.7, 1.4], legLength: [0.6, 1.5],
-  tailLength: [0.3, 1.8], tailCurl: [-1, 1], earSize: [0.6, 1.6],
-};
-const DEFAULT_SHAPE = Object.freeze({ headSize: 1, bodyLength: 1, bodyThickness: 1, legLength: 1, tailLength: 1, tailCurl: 0, earSize: 1 });
-const BUILDS = ['normal', 'round'];
-const ROUND_DROP_KNEE52B = 20;        // vai / hông hạ quá chừng này (đơn vị khung) thì dáng tròn nén phần dư (xem roundSpecies52b)
-const ROUND_BUILD = Object.freeze({ head: 1.3, body: 0.76, thick: 1.12, leg: 0.66, legMin: 0.45, legWide: 1.2, tail: 0.86, tailWide: 1.3, ear: 0.92 });
-function shapedSpecies(base, shape, build = 'normal') {
-  if (build === 'round') return roundSpecies52b(base, shape);
-  const half = (base.S0.x - base.H0.x) / 2, mid = (base.S0.x + base.H0.x) / 2;
-  const leg = (c) => ({ ...c, a: c.a * shape.legLength, b: c.b * shape.legLength, rong: c.rong * (0.5 + 0.5 * shape.bodyThickness),
-                        ...(c.dui ? { dui: c.dui * shape.bodyThickness } : {}) });
-  const lift = (y) => DAT - (DAT - y) * (0.35 + 0.65 * shape.legLength) - base.dayThan * (shape.bodyThickness - 1) * 0.5;
-  return {
-    ...base,
-    H0: { x: mid - half * shape.bodyLength, y: lift(base.H0.y) },
-    S0: { x: mid + half * shape.bodyLength, y: lift(base.S0.y) },
-    dayThan: base.dayThan * shape.bodyThickness,
-    chanT: leg(base.chanT), chanS: leg(base.chanS),
-    dau: { ...base.dau, dx: base.dau.dx * (0.5 + 0.5 * shape.headSize), dy: base.dau.dy * (0.45 + 0.55 * shape.headSize) - base.dayThan * (shape.bodyThickness - 1) * 0.3 },
-    duoi: { ...base.duoi, dai: base.duoi.dai * shape.tailLength, cong: base.duoi.cong + shape.tailCurl * 0.6 },
-    headScale: shape.headSize, earScale: shape.earSize,
-  };
-}
-function roundSpecies52b(base, shape) {
-  const R = ROUND_BUILD;
-  const out = shapedSpecies(base, { ...shape, headSize: shape.headSize * R.head, bodyLength: shape.bodyLength * R.body, bodyThickness: shape.bodyThickness * R.thick,
-    legLength: Math.max(R.legMin, shape.legLength * R.leg), tailLength: shape.tailLength * R.tail, earSize: shape.earSize * R.ear });
-  const wide = (c) => ({ ...c, rong: c.rong * R.legWide, ...(c.dui ? { dui: c.dui * 1.08 } : {}) });
-  const normal = shapedSpecies(base, shape), knee = ROUND_DROP_KNEE52B;
-  const fat = out.dayThan - normal.dayThan;            // thân dày hơn: hạ ít hơn chừng ấy để bụng chạm sàn ở cùng chỗ
-  const k = (y0n, y0r, full) => clamp((y0n + full - fat - y0r - knee) / (full - knee), 0.2, 1);
-  return { ...out, chanT: wide(out.chanT), chanS: wide(out.chanS), duoi: { ...out.duoi, rong: out.duoi.rong * R.tailWide }, build: 'round',
-           drop52b: { knee, S: k(normal.S0.y, out.S0.y, LIE.truocY), H: k(normal.H0.y, out.H0.y, LIE.sauY) } };
-}
-function khop(R, T, a, b, raTruoc) {
-  let dx = T.x - R.x, dy = T.y - R.y, d = Math.hypot(dx, dy) || 1e-6;
-  const dMax = a + b - 0.5, dMin = Math.abs(a - b) + 0.5;
-  if (d > dMax || d < dMin) {                       // với không tới thì kéo bàn chân về trong tầm
-    const k = clamp(d, dMin, dMax) / d;
-    dx *= k; dy *= k; d *= k; T = { x: R.x + dx, y: R.y + dy };
-  }
-  const goc = Math.atan2(dy, dx), A = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
-  const j1 = { x: R.x + a * Math.cos(goc + A), y: R.y + a * Math.sin(goc + A) };
-  const j2 = { x: R.x + a * Math.cos(goc - A), y: R.y + a * Math.sin(goc - A) };
-  let J = (j1.x > j2.x) === raTruoc ? j1 : j2;
-  if (J.y > DAT - 4) J = j1.y < j2.y ? j1 : j2;
-  return { J, T };
-}
-const SYMPTOMS = ['scratchItch', 'limp', 'tremble', 'eat', 'drink', 'cough', 'openMouth', 'shakeOff', 'sneeze', 'pant', 'yawn', 'rub', 'fetch', 'greet', 'play', 'chew'];
-const WEARABLES = ['cone', 'bandage', 'muzzle'];      // đợt 55: rọ mõm (runtime/pet/clinic55.js)
-const ngauNhien = () => ngau();
-const luuHat = () => hatHienTai;
-const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
-return { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES, BUILDS, ROUND_BUILD, ROUND_DROP_KNEE52B, ngauNhien, luuHat, traHat, mix };
 })();
 __m['runtime/pet/poses.js'] = (function () {
 const { LIE, DAT, clamp, RAD, pha, nhieu, ngauNhien, mix } = __m['runtime/pet/shared.js'];
@@ -12218,6 +12584,7 @@ const grooming = __m['runtime/pet/grooming.js'].default;
 const leash = __m['runtime/pet/leash.js'].default;
 const exam = __m['runtime/pet/exam.js'].default;
 const clinic55 = __m['runtime/pet/clinic55.js'].default;
+const spa56 = __m['runtime/pet/spa56.js'].default;
 const breeds52b = __m['runtime/pet/breeds52b.js'].default;
 const { breedParts52b, dauMeo52b, checkBreed52b } = __m['runtime/pet/breeds52b.js'];
 const { hasDog53, dauCho53 } = __m['runtime/pet/dogs53.js'];
@@ -12534,6 +12901,7 @@ class RigThu {
     this._veGroom49b(s, H, S);         // đợt 49 B: lông gợn trong gió máy sấy, túm lông dài / rụng khi tỉa, lông gọn sau khi tỉa
     this._veExam50a(s, H, S);          // đợt 50 A: bụng lộ ra khi nằm nghiêng, gel siêu âm trên bụng, thân lún khi bị ấn
     this._veClinic55(s, H, S);         // đợt 55: rọ mõm, vệt thuốc nhỏ gáy
+    this._veSpa56(s, H, S);            // đợt 56: nơ, khăn cổ, yếm, áo, lấp lánh sau khi xịt thơm
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
     if (held && this.carrier && !this._dongBo && (+s.vung || 0) !== this._vungCu) {
@@ -12912,6 +13280,7 @@ class RigThu {
     if (which === 'back') { const ry = +e.thanE.getAttribute('ry') || nv.dayThan; return this._framePoint(e.thanE, 0, -ry * 0.95); }
     if (which === 'mouth42f') return this._framePoint(e.dau, side * 9.5 * nv.mom.co * 0.45, nv.mom.y + 2);      // đợt 42 F: miệng, lệch về phía `side` (đánh răng)
     if (which === 'belly50a' || which === 'flank50a') return this._examPoint50a(which);      // đợt 50 A: bụng / sườn (sờ nắn, đầu dò siêu âm)
+    if (which === 'neck56') { const n = (e.vong.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g) || []; if (n.length >= 4) return this._framePoint(e.vong, (+n[0] + +n[2]) / 2, (+n[1] + +n[3]) / 2); }      // đợt 56: giữa vòng cổ (khăn, yếm)
     if (which === 'leg55') return this.legPoint(0.45);      // đợt 55: giữa ống chân trước phía người xem (lấy máu)
     if (which === 'rump49b') return this._framePoint(e.mong, nv.dayThan * 0.15, -(nv.dayThan + 1) * 0.9);      // đợt 49 B: mông (cuối đường tỉa lông)
     throw new Error(`[character] carePoint: unknown spot ${JSON.stringify(which)} (paw, eye, ear, chin, crown, scruff, back)`);
@@ -13082,7 +13451,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -15641,6 +16010,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.spa56Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c56 = Object.fromEntries(Object.entries(rig.spa56Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.cuddle52Probe !== 'function' || !out[name]) continue;
         const q = rig.cuddle52Probe(), X = (x) => (x - box.left) * sx, Y = (y) => (y - box.top) * sy;
         if (q) out[name].u52 = { ...q, headW: q.headW * sx, chinY: Y(q.chinY), wristY: Y(q.wristY), torso: { x0: X(q.torso.x0), x1: X(q.torso.x1) },
@@ -16278,6 +16653,17 @@ const COMBOS = {
       "nod"
     ],
     "vi": ["lấy máu làm test", "lấy máu xét nghiệm nhanh", "khám lấy máu test"]
+  },
+  "spaFinish": {
+    "params": ["pet"],
+    "about": "finish a spa visit: blow-dry the pet, tie a bow on its head, spray it with perfume (it sneezes, the coat sparkles), then a selfie with it (đợt 56 — the groomer has a phone put away)",
+    "steps": [
+      ["blowDry", "$pet"],
+      ["tieBow", "$pet"],
+      ["sprayPerfume", "$pet"],
+      ["takeSelfie", 1.6, { "with": "$pet" }]
+    ],
+    "vi": ["hoàn thiện spa", "làm đẹp xong chụp ảnh", "spa xong chụp hình"]
   }
 };
 const isPlaceholder = (value) => typeof value === 'string' && /^\$[A-Za-z_]\w*$/.test(value);
@@ -16289,6 +16675,10 @@ function fill(step, values) {
       const value = values[part.slice(1)];
       if (value === undefined || value === null) break;
       out.push(value);
+    } else if (part && typeof part === 'object' && !Array.isArray(part)) {
+      const opts = {};
+      for (const [key, v] of Object.entries(part)) { if (!isPlaceholder(v)) opts[key] = v; else if (values[v.slice(1)] !== undefined && values[v.slice(1)] !== null) opts[key] = values[v.slice(1)]; }
+      out.push(opts);
     } else out.push(part);
   }
   return Array.isArray(step) ? out : out[0];

@@ -3058,6 +3058,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'shop50b' for key in ('grab', 'read', 'held', 'beam', 'beep', 'taken') for t in c.get(key) or []]      # đợt 50 B
     tool_times += [t for c in checks if c.get('kind') == 'desk54' for key in DESK54_KEYS for t in c.get(key) or []]      # đợt 54
     tool_times += [t for c in checks if c.get('kind') == 'clinic55' for key in CLINIC55_KEYS for t in c.get(key) or []]      # đợt 55
+    tool_times += [t for c in checks if c.get('kind') == 'spa56' for key in SPA56_KEYS for t in c.get(key) or []]      # đợt 56
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
     # NẤP (đợt 35): con vật thấy bao nhiêu, đầu bao nhiêu — đo bằng pixel ở lúc được hỏi.
@@ -3105,6 +3106,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'shop50b':          # đợt 50 B
             results.extend(check_shop50b(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'spa56':         # đợt 56
+            results.extend(check_spa56(folder, c, shots, scales))
             continue
         if c['kind'] == 'clinic55':         # đợt 55
             results.extend(check_clinic55(folder, c, shots, scales))
@@ -3599,6 +3603,47 @@ def check_clinic55(folder, c, shots, scales):
         shown(c['lineC'], lambda t: person(t).get('lineC'), 'the control line (C) shows')
         if c.get('lineT'): shown(c['lineT'], lambda t: person(t).get('lineT'), 'the test line (T) shows — positive')
         if c.get('noT'): shown(c['noT'], lambda t: person(t).get('lineT'), 'no test line (T) — negative', want=False)
+    return out
+
+
+# ĐỢT 56 — SPA & PHỤ KIỆN (`spa56`, set3d `careProbe` → `c56` của người và con vật): nơ, xịt thơm, khăn cổ, yếm, áo. Độ dài theo chiều cao người.
+SPA56_NEAR = 0.07           # món trong tay cách chỗ đặt (đầu / vòng cổ / thân) ≤ chừng ấy × chiều cao người trước khi chuyển sang con vật
+SPA56_KEYS = ('tool', 'worn', 'mist', 'fresh')
+SPA56_PART = {'bow': 'head', 'bandana': 'collar', 'harness': 'body', 'shirt': 'body'}
+SPA56_TOOL_PART = {'bow': 'head', 'bandana': 'collar', 'harness': 'collar', 'shirt': 'collar'}      # món trong tay tới đâu trước khi chuyển sang (yếm, áo: chui qua đầu xuống cổ)
+
+
+def check_spa56(folder, c, shots, scales):
+    """ĐỢT 56: món đồ trong tay tới đúng chỗ (đầu / cổ / thân) rồi CÒN LẠI trên con vật ở đúng chỗ ấy, đúng màu; xịt thơm — sương ở vòi lúc bấm, lông lấp lánh sau đó."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c56') or {}
+    pet = lambda t: (care(t).get(pet_n) or {}).get('c56') or {}
+    tall = lambda t: ({a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} {pet_n} — {text}', 'ok': ok, 'note': note})
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'sprayPerfume':
+        shown(c['mist'], lambda t: person(t).get('kind') == 67 and person(t).get('mist'), 'a puff of mist comes out of the bottle')
+        shown(c['fresh'], lambda t: pet(t).get('fresh'), 'the coat sparkles afterwards')
+        return out
+    item, part = c['item'], SPA56_PART[c['item']]
+    for t in c['tool']:
+        tip, el, h = person(t).get('tip'), pet(t).get(SPA56_TOOL_PART[item]), tall(t)
+        gap = box_gap({'x0': tip['x'], 'x1': tip['x'], 'y0': tip['y'], 'y1': tip['y']}, box_of(el)) / h if tip and el and h else None
+        row(f'the {item} in hand reaches its {"head" if SPA56_TOOL_PART[item] == "head" else "neck"}', gap is not None and person(t).get('kind') == c['gadget'] and gap <= SPA56_NEAR,
+            f'{gap * 100:.1f} % of height at {t:g} s (limit {SPA56_NEAR * 100:g} %)' if gap is not None else f'not measured at {t:g} s')
+    def worn(t):
+        m, p = pet(t).get(item), pet(t).get(part)
+        return m and p and box_gap(box_of(m), box_of(p)) == 0
+    shown(c['worn'], worn, f'the {item} stays on the pet, on its {part if part != "collar" else "neck"}')
+    got = [(pet(t).get('colors') or {}).get(item) for t in c['worn']]
+    row(f'the {item} is {c["color"]}', bool(got) and all(g == c['color'] for g in got), f'colour {", ".join(str(g) for g in got)}')
     return out
 
 

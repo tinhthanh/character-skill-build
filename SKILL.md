@@ -23,7 +23,8 @@ blow-dry it (a dryer nozzle with a visible air stream, the fur blown about, then
 feel its belly or flanks, scan it with ultrasound (it lies on its side, gel, a probe, a generic scan picture), look into a microscope at the lab bench,
 take a product off a shop shelf (on tiptoe, reaching, squatting — then reads its label), scan its barcode at the till (a red scan line, bíp, the price),
 draw blood from a pet's front leg, give a liquid dose with a needle-free syringe, put spot-on drops on its scruff, put a basket muzzle on and take it off,
-run a rapid test kit (one line C, or C and T — no diagnosis words), get a notification on the phone (159 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
+run a rapid test kit (one line C, or C and T — no diagnosis words), tie a ribbon bow on a pet's head, spray it with pet perfume (it sneezes, the coat sparkles),
+tie a bandana round its neck, put a harness or a little shirt on it (they stay on), get a notification on the phone (164 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
 away, keep the phone at the cheek, carry a pet, hold a leash). Pets can also lie down, sleep, look unwell, scratch an
 itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, yawn, shake off water, open the
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase
@@ -229,6 +230,14 @@ clips for every voice file.
    it). Combo `["bloodTestVisit", "@cho", "@chu"]` (draw blood → rapid test → explain → nod). Scripts: "→ chó: lấy máu", "→ mèo: bơm thuốc", "→ chó: nhỏ
    gáy" / "nhỏ ve", "→ chó: đeo rọ mõm" / "tháo rọ mõm", "→ chủ: test nhanh" / "test nhanh dương tính", "[test nhanh]", "bác sĩ → chó → chủ: lấy máu làm test"
    (combo).
+   Spa and accessories (đợt 56): `["tieBow", "@cho", { "color": "pink" }]` (a ribbon bow set on the head between the ears), `["sprayPerfume", "@cho",
+   { "hold": 1.2 }]` (three puffs of mist on the back — it squints, sneezes, the coat sparkles a moment), `["putOnBandana", "@cho", { "color": "red" }]`
+   (a triangle bandana round the neck), `["putOnHarness", "@cho", { "color": "blue" }]` (over the head, strap over the back, clipped under the chest),
+   `["dressPet", "@cho", { "color": "yellow" }]` (a little shirt pulled along the back, a paw through the sleeve). Colours: pink, red, blue, yellow,
+   green, purple. The items STAY on the pet; `"wears": ["bow", "bandana", "harness", "shirt"]` starts with them. Bandana, harness and shirt are for
+   dogs and cats. Combo `["spaFinish", "@cho"]` (blow-dry → bow → perfume → a selfie with the pet, in a medium shot of both; the groomer needs a
+   put-away phone). Scripts: "→ chó: thắt nơ" / "thắt nơ tím", "→ chó: xịt thơm", "→ chó: đeo khăn cổ đỏ", "→ chó: đeo yếm", "→ mèo: mặc áo vàng",
+   "→ chó: hoàn thiện spa" (combo); cast line "chó (poodle, đeo nơ)" / "khăn cổ" / "đeo yếm" / "mặc áo" / "rọ mõm".
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

@@ -2328,6 +2328,43 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); bunny.svg.remove(); cat.svg.remove();
       }
+      // ĐỢT 56 — spa & phụ kiện: nơ / khăn / yếm / áo chuyển sang con vật và CÒN LẠI đúng màu, ở đúng chỗ (nơ trên đầu, khăn ở vòng cổ, yếm và áo trên thân);
+      // xịt thơm có sương ở vòi và lông lấp lánh; hai lần thắt nơ hai màu — tua về lần đầu vẫn màu đầu; món đeo sẵn (`wear`) bị món người đeo thay màu;
+      // hình chỉ dựng khi dùng; đối số sai bị từ chối.
+      {
+        const groomer = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'nurse' }).rig;
+        const dog = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        dog.s.huong = -1; dog.apDung();
+        if (groomer.svg.querySelector('[data-gadget="66"]') || dog.svg.querySelector('[data-bow56], [data-shirt56]')) hong('tieBow', 'the wave 56 shapes are built before they are used (the SVG of every character would change)');
+        const box = (el) => el.getBoundingClientRect(), touch = (a, b) => { const p = box(a), q = box(b); return p.right >= q.left - 1 && q.right >= p.left - 1 && p.bottom >= q.top - 1 && q.bottom >= p.top - 1; };
+        const steps = [['dressPet', 'shirt', 'green', () => dog.el.thanE], ['putOnHarness', 'harness', 'blue', () => dog.el.thanE], ['putOnBandana', 'bandana', 'purple', () => dog.el.vong], ['tieBow', 'bow', 'red', () => dog.el.dau]];
+        for (const [action, kind, color, part] of steps) {
+          const tl = L.sequence(groomer, [[action, dog, { color }]]);
+          tl.time(0.95); if (Math.round(groomer.s.gadgetL) < 66 && Math.round(groomer.s.gadgetR) < 66) hong(action, `no ${kind} in the hand before it goes on`);
+          tl.time(tl.duration()); tl.kill();
+          const q = dog.spa56Probe();
+          if (!q[kind] || q.levels[kind] < 0.99 || q.colors[kind] !== color) hong(action, `the ${kind} is not on the pet afterwards in ${color} (${!!q[kind]}, level ${q.levels[kind]}, ${q.colors[kind]})`);
+          else if (!touch(q[kind], part())) hong(action, `the ${kind} is not where it belongs on the pet`);
+        }
+        // Thắt nơ lần hai màu khác: cuối cùng màu mới; tua về giữa lần một: màu cũ (kênh theo thời gian).
+        const twice = L.sequence(groomer, [['tieBow', dog, { color: 'yellow' }], ['tieBow', dog, { color: 'pink' }]]);
+        twice.time(twice.duration()); if (dog.spa56Probe().colors.bow !== 'pink') hong('tieBow', `the second bow is not pink (${dog.spa56Probe().colors.bow})`);
+        twice.time(2.6); if (dog.spa56Probe().colors.bow !== 'yellow') hong('tieBow', `back in the first tieBow the bow should be yellow, it is ${dog.spa56Probe().colors.bow}`);
+        twice.kill();
+        const spray = L.sequence(groomer, [['sprayPerfume', dog, { hold: 1.2 }]]);
+        let mist = false, fresh = 0; for (let a = 0.8; a < 3.2; a += 0.05) { spray.time(a); mist = mist || !!groomer.spa56Probe().mist; fresh = Math.max(fresh, dog.spa56Probe().freshLevel); }
+        if (!mist) hong('sprayPerfume', 'no mist comes out of the bottle'); if (!(fresh > 0.8)) hong('sprayPerfume', `the coat does not sparkle (${fresh})`);
+        spray.time(spray.duration()); if (groomer.spa56Probe().kind) hong('sprayPerfume', 'the bottle stays in the hand afterwards'); spray.kill();
+        const worn = L.createPet(spot('left:1100px;top:118px;width:100px;height:82px'), { species: 'cat', wear: ['bow', 'shirt'] }).rig;
+        if (!worn.spa56Probe().bow || worn.spa56Probe().colors.shirt !== 'yellow') hong('wear', 'createPet({ wear: ["bow", "shirt"] }) shows no bow, or the shirt is not the default yellow');
+        const bunny = L.createPet(spot('left:1200px;top:118px;width:100px;height:82px'), { species: 'rabbit' }).rig;
+        for (const [label, fn, needle] of [['tieBow', () => groomer.tieBow(dog, { color: 'orange' }), 'color must be one of'], ['sprayPerfume', () => groomer.sprayPerfume(dog, { hold: 9 }), 'hold must be'],
+                                           ['dressPet', () => groomer.dressPet(bunny), 'not for a rabbit'], ['putOnHarness', () => groomer.putOnHarness(groomer), 'pet rig']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(label, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        groomer.svg.remove(); dog.svg.remove(); worn.svg.remove(); bunny.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');
