@@ -2407,6 +2407,43 @@ try {
         }
         owner.svg.remove(); cat.svg.remove(); dog.svg.remove(); bunny.svg.remove();
       }
+      // ĐỢT 58 — lễ tân: mã QR trên điện thoại khách, tia máy quét tới nó, "bíp"; điện thoại bàn reo, ống nghe lên cạnh đầu rồi đặt lại; cây lấy số, ngón trỏ ở
+      // nút, vé trồi ra, vé có số trong tay; nhãn dán lên túi thuốc và còn lại; tham số sai bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const desk = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'receptionist' }).rig;
+        const guest = L.createCharacter(spot('left:1000px;top:0;width:200px;height:235px'), { id: 'owner_woman', items: { L: 'phone' }, itemsHidden: true }).rig;
+        desk.s.huong = 0.55; guest.s.huong = -0.55; desk.apDung(); guest.apDung();
+        if (desk.svg.querySelector('[data-gadget="74"], [data-gadget="75"], [data-gadget="76"], [data-desk58]') || guest.svg.querySelector('[data-qr58]')) hong('scanCustomerQR', 'the wave 58 shapes are built before they are used (the SVG of every character would change)');
+        const gap = (a, b) => { if (!a || !b) return 1e9; const r = b.getBoundingClientRect(); return Math.hypot(Math.max(0, r.left - a.x, a.x - r.right), Math.max(0, r.top - a.y, a.y - r.bottom)); };
+        const talk = L.conversation([{ together: [[desk, ['scanCustomerQR', guest, { hold: 1 }]], [guest, ['showQR', desk, { hold: 1.4 }]]] }]);
+        const tl = window.gsap.timeline({ paused: true }); talk.addTo(tl, 0);
+        tl.seek(1.2, false);
+        if (!guest.desk58Probe().qr) hong('showQR', 'no QR code on the phone held out');
+        const miss = gap(desk.desk58Probe().beamEnd, guest.desk58Probe().qr);
+        if (!(miss < 12)) hong('scanCustomerQR', `the red beam does not land on the QR code (${miss.toFixed(0)} px away)`);
+        tl.seek(1.3, false); if (!(desk.desk58Probe().beep > 0.5)) hong('scanCustomerQR', 'no beep after the scan');
+        tl.seek(tl.duration(), false); if (desk.desk58Probe().scanner || guest.desk58Probe().qr) hong('scanCustomerQR', 'the scanner or the QR code stays afterwards'); tl.kill();
+        const call = L.sequence(desk, [['answerDeskPhone', 'Phòng khám xin nghe ạ.', { dur: 1.6, rings: 2 }]]);
+        call.time(0.3); if (!(desk.desk58Probe().base && desk.desk58Probe().bell)) hong('answerDeskPhone', 'no ringing desk phone on the counter');
+        call.time(2.6); const ear = desk.desk58Probe();
+        if (!ear.handset || ear.cradle) hong('answerDeskPhone', 'the handset is not lifted off the phone');
+        else if (!(gap(ear.ear, ear.head) < 10)) hong('answerDeskPhone', `the handset is not at the side of the head (${gap(ear.ear, ear.head).toFixed(0)} px away)`);
+        call.time(call.duration()); if (desk.desk58Probe().handset || desk.desk58Probe().base) hong('answerDeskPhone', 'the handset or the desk phone stays afterwards'); call.kill();
+        const queue = L.sequence(guest, [['takeQueueNumber', { number: 27 }]]);
+        queue.time(0.82); if (!(gap(guest.desk58Probe().finger, guest.desk58Probe().button) < 8)) hong('takeQueueNumber', 'the index finger does not press the red button');
+        queue.time(1.6); if (!guest.desk58Probe().strip) hong('takeQueueNumber', 'no ticket comes out of the kiosk');
+        queue.time(2.8); if (!(guest.desk58Probe().ticket && guest.desk58Probe().number === 27)) hong('takeQueueNumber', 'no ticket with number 27 in hand');
+        queue.time(queue.duration()); if (guest.desk58Probe().ticket || guest.desk58Probe().kiosk) hong('takeQueueNumber', 'the ticket or the kiosk stays afterwards'); queue.kill();
+        const label = L.sequence(desk, [['labelMedicine']]);
+        label.time(0.7); if (!(desk.desk58Probe().bag && desk.desk58Probe().sticker)) hong('labelMedicine', 'no bag held up with a label in the other hand');
+        label.time(label.duration()); if (!(desk.desk58Probe().bag && desk.desk58Probe().label)) hong('labelMedicine', 'the label does not stay on the bag'); label.kill();
+        for (const [name, fn, needle] of [['scanCustomerQR', () => desk.scanCustomerQR(guest, { hold: 9 }), 'hold must be'], ['answerDeskPhone', () => desk.answerDeskPhone(null, { rings: 7 }), 'rings must be'],
+                                          ['takeQueueNumber', () => guest.takeQueueNumber({ number: 0 }), 'number must be'], ['showQR', () => desk.showQR(guest), 'not holding a phone']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        desk.svg.remove(); guest.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

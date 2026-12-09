@@ -373,6 +373,7 @@ const PAIR_SYNC = ['highFive', 'hug', 'patShoulder', 'whisper', 'hearWhisper', '
 PAIR_SYNC.push(...PAIR_39A);       // đợt 39 A
 PAIR_SYNC.push('walkOnLeash');       // đợt 49 C: người dắt và con vật bước cùng nhịp — cả nhóm bắt đầu cùng lúc
 PAIR_SYNC.push('scanBarcode');       // đợt 50 B: thu ngân nhận món hàng khách đưa (`handOver` của khách cùng lúc) — cả nhóm bắt đầu cùng lúc
+PAIR_SYNC.push('scanCustomerQR');       // đợt 58: lễ tân quét mã QR khách cho xem (`showQR` của khách cùng lúc) — cả nhóm bắt đầu cùng lúc
 // Kênh của thế NHÌN THEO (`lookAt`, đợt 36) và các bước KHÔNG thả nó ra.
 const LOOK_KEYS = ['headTurn', 'headPitch', 'headTilt'];
 const LOOK_KEEP = ['lookAt', 'idle', 'mark', 'mood'];
@@ -477,6 +478,11 @@ export function sequence(rig, stepList, { gap = 0.1, sampleRate = 60, breathe = 
       // Tệp tiếng mà bộ cue này được tạo ra từ đó — tools/peek.sh ghép <audio> với bước theo tên tệp.
       if (name === 'speakCues' && args[0] && args[0].metadata && args[0].metadata.soundFile) entry.sound = args[0].metadata.soundFile;
       if (name === 'speakCues') entry.cues = Array.isArray(args[0]) ? args[0] : (args[0] && args[0].mouthCues) || [];      // cho tools/peek.sh --mouth
+    }
+    // Đợt 58: lời nói vào ống nghe — bắt đầu sau khi máy reo và ống nghe lên tới tai (`lead`, nhịp của runtime/person/desk58.js).
+    if (name === 'answerDeskPhone' && typeof args[0] === 'string' && args[0].trim()) {
+      const o = args[1] || {};
+      Object.assign(entry, { text: args[0].trim(), lead: +(0.2 + (o.rings ?? 2) * 0.5 + 0.6).toFixed(3), speech: o.dur ?? 2.4 });
     }
     steps.push(entry);
     at += child.duration() + gap;
@@ -690,7 +696,7 @@ export function shot(scene, subject, kind = 'face', { duration = 0.6, ease = 'po
  */
 export function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, follow = false, offsetY = 12, readable = true, maxChars = 0, avoid = true, cuts = [] } = {}) {
   if (!element || element.nodeType !== 1) throw new Error('[character] captions(source, element): element must be the DOM element that shows the text');
-  const fromSteps = (steps, rig, shift = 0) => steps.filter((step) => step.text).map((step) => ({ start: step.start + shift, end: step.start + shift + (step.speech ?? step.duration), text: step.text, rig }));
+  const fromSteps = (steps, rig, shift = 0) => steps.filter((step) => step.text).map((step) => ({ start: step.start + (step.lead || 0) + shift, end: step.start + (step.lead || 0) + shift + (step.speech ?? step.duration), text: step.text, rig }));
   let lines;
   if (Array.isArray(source)) lines = source.map((line) => ({ ...line }));
   else if (source && Array.isArray(source.turns)) lines = source.turns.flatMap((turn) => fromSteps(turn.steps, turn.rig));
@@ -937,6 +943,7 @@ export function conversation(turnList, { gap = 0.25, waiting = true, stepGap = 0
       steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'walkOnLeash' && typeof rig.follow === 'function' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       // ĐỢT 50 B: quét mã món hàng KHÁCH đưa (`scanBarcode(customer)`) — tay nhận vươn tới chỗ khách đứng LÚC NÀY (mỏ neo), như `take`.
       steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'scanBarcode' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && step[1].el && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
+      steps.forEach((step, n) => { if (Array.isArray(step) && (step[0] === 'scanCustomerQR' || step[0] === 'showQR') && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && step[1].el && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });      // đợt 58: quét mã QR / cho xem mã — chỗ đứng của người kia LÚC LƯỢT NÀY
       // Chờ tới giờ bắt đầu lượt: thở cho tới gần lúc đó, rồi một quãng nghỉ số cho khít từng phần trăm giây.
       const first = !mine.used, lead = first ? 0 : stepGap;       // sau mỗi bước `sequence` tự chèn `stepGap`
       let wait = begin - mine.end - lead;

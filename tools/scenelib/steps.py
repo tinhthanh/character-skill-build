@@ -12,6 +12,7 @@ from . import cage as cage49a          # đợt 49 A
 from . import exam50a          # đợt 50 A
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import desk58          # đợt 58
 from . import clinic55          # đợt 55
 from . import spa56          # đợt 56
 from . import home57          # đợt 57
@@ -309,7 +310,7 @@ def step_code(st, step, where, actor=None):
         # Đợt 43 B: túi đang cầm, món kia cất (`"holdsHidden": ["L"]` — phát thuốc: bìa đơn thuốc cất ở tay trái) cũng được.
         hidden = names[actor].get('holdsHidden')
         bag_hands = [k for k, item in holds.items() if (item if isinstance(item, str) else (item or {}).get('kind')) == 'bag'] if isinstance(holds, dict) else ['R']
-        if care == 'handOverBag' and ('bag' not in held or hidden is True or (isinstance(hidden, list) and all(k in hidden for k in bag_hands))):
+        if care == 'handOverBag' and not names[actor].get('_labelled58') and ('bag' not in held or hidden is True or (isinstance(hidden, list) and all(k in hidden for k in bag_hands))):
             fail(f'{where}: "handOverBag" needs a medicine bag in hand — give "{actor}" "holds": "bag" (shown, not "holdsHidden")')
         if care == 'takeBag' and ('bag' not in held or not names[actor].get('holdsHidden')):
             fail(f'{where}: "takeBag" needs a put-away medicine bag — give "{actor}" "holds": "bag" and "holdsHidden": true (["handOverBag", "@{actor}"] alone in a turn does it for you)')
@@ -320,6 +321,7 @@ def step_code(st, step, where, actor=None):
         if code: return code
     if (step == exam50a.MICRO or (isinstance(step, list) and step and step[0] == exam50a.MICRO)) and actor in names: return exam50a.micro_code(st, step, where, actor)          # đợt 50 A: kính hiển vi ("@tên")
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home57.SOLO and actor in names: return home57.solo_code(st, step, where, actor)          # đợt 57: xúc cát mèo, nhặt phân
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in desk58.ACTIONS: return desk58.step_code(st, step, where, actor)          # đợt 58: quét mã QR, điện thoại bàn, lấy số, dán nhãn
     if isinstance(step, str): return js(step)
     if not isinstance(step, list) or not step or not isinstance(step[0], str): fail(f'{where}: a step is "name", ["name", args…] or a number — got {js(step)}')
     if step[0] in CARE_REACH + home57.WAND: return care_code(st, step, where, actor)

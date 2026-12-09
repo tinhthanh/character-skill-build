@@ -9,6 +9,7 @@ from .views import view_of
 from . import leash49c          # đợt 49 C
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import desk58          # đợt 58
 from . import feed50c          # đợt 50 C
 
 
@@ -110,6 +111,7 @@ def emit_turn(arms, emitted, entry, gear_ops, names, reach_notes, st, stage_set,
         code = '{ together: [' + code + f", [{names[name]['name']}, {part}]] }}"
         emitted[0] += 1
     code = shop50b.partner_code(code, entry, names, emitted)          # đợt 50 B: ["scanBarcode", "@khach"] một mình — khách đưa món hàng cùng lúc
+    code = desk58.partner_code(code, entry, names, emitted)          # đợt 58: ["scanCustomerQR", "@khach"] một mình — khách cho xem mã QR cùng lúc
     # ĐỢT 39 C: `["takeSelfie", hold, { "with": "@người / con vật" }]` một mình: người kia làm phần của mình CÙNG LÚC — người: `joinSelfie`
     # (nghiêng đầu về phía máy, cười, chữ V); con vật: nghiêng đầu tò mò (`tiltHead`).
     selfie = [step for step in entry.get('do', []) if isinstance(step, list) and step and step[0] == 'takeSelfie' and len(step) > 2 and isinstance(step[2], dict) and isinstance(step[2].get('with'), str)]

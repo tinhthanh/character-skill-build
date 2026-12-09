@@ -25,7 +25,8 @@ take a product off a shop shelf (on tiptoe, reaching, squatting — then reads i
 draw blood from a pet's front leg, give a liquid dose with a needle-free syringe, put spot-on drops on its scruff, put a basket muzzle on and take it off,
 run a rapid test kit (one line C, or C and T — no diagnosis words), tie a ribbon bow on a pet's head, spray it with pet perfume (it sneezes, the coat sparkles),
 tie a bandana round its neck, put a harness or a little shirt on it (they stay on), dangle a feather wand for a cat to bat at, scoop the litter tray, pick up dog poop with a bag,
-get a notification on the phone (167 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
+scan the QR code a customer shows to check in, answer the desk phone, take a queue ticket at a kiosk, stick a label on the medicine bag,
+get a notification on the phone (172 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
 away, keep the phone at the cheek, carry a pet, hold a leash). Pets can also lie down, sleep, look unwell, scratch an
 itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, yawn, shake off water, open the
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase
@@ -245,6 +246,13 @@ clips for every voice file.
    (sniffs the bowl, turns away, sits sad), `["useLitter", 1.6]` (cats — a litter tray round its paws, squats, scratches the litter over),
    `["waitAtDoor", 2.4]` (dogs, cats — sits, ears up, a half rise at a sound). Scripts: "→ mèo: chơi cần câu", "[xúc cát]", "[nhặt phân]", "mèo: [nôn]",
    "[bỏ ăn]", "mèo: [đi vệ sinh]", "chó: [chờ ở cửa]".
+   Reception (đợt 58): `["scanCustomerQR", "@khach", { "hold": 1 }]` (the customer steps up to the counter and shows a QR code on a phone at the same
+   time — `showQR`, a phone put away in the hand towards the receptionist is given for you; red beam, beep, "✓ Check-in"), `["answerDeskPhone", "Phòng
+   khám xin nghe ạ.", { "dur": 2, "rings": 2 }]` (a desk phone rings on the counter, the handset to the ear; leave the words out to listen),
+   `["takeQueueNumber", { "number": 12 }]` (a ticket kiosk beside the person: press, tear, the number in hand), `["labelMedicine"]` (a label on the
+   medicine bag — given put away — it stays; then `["handOverBag", "@khach"]`). Combo `["appointmentReminder", "@khach"]` (the reminder buzzes on the
+   customer's phone → QR check-in → the vaccination booklet at the date → nod; the customer `"holds": "phone"`). Scripts: "→ khách: quét mã QR" /
+   "quét mã check-in", "→ lễ tân: cho xem mã QR", "[nghe điện thoại bàn]", "[lấy số]" / "[lấy số 12]", "[dán nhãn]", "→ khách: nhắc lịch tiêm".
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

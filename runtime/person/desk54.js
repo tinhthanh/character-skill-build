@@ -15,6 +15,7 @@
 import { HONG, DOI_Y, clamp, mix } from './shared.js';
 import { receipt54, vaccineCard54, signature54, KIT54 } from '../desk54-items.js';
 
+const POINT_GAP54 = 80;          // đợt 58: điểm chỉ cách vai tay chỉ (theo chiều ngang, về phía món đồ) ít nhất chừng ấy (× coThan)
 const SHOW_ZOOM54 = 2;              // máy tính bảng / sổ tiêm phóng to lúc khoe (chữ đọc được ở góc trung)
 const SIGN_ZOOM54 = 1.6;            // bìa kẹp / máy tính bảng lúc ký (to hơn thì che tới cằm)
 const RECEIPT_ZOOM54 = 1.45;        // tờ hoá đơn lúc liếc qua
@@ -188,11 +189,20 @@ export default (RigSVG) => mix(RigSVG, class {
     const toward = target ? this._towards(target, k) : m, near = toward > 0 ? 'L' : 'R', huong = target && o === near ? clamp(toward * 0.12, -0.12, 0.12) : 0;
     const geo = this._poseGeo({ huong }), sy = this._shoulderY();
     // Món đồ trước ngực phía tay cầm, ngang ngực trên — tay kia vươn qua chỉ vào nó.
-    const pk = this._palmTo(k, { x: HONG.x + m * 30 * c, y: sy + 46 * c }, geo, true);
-    const patch = { huong, ...kit, ['aim' + k]: 1, ['carry' + k]: 0, ['item' + k]: 1, ['bat' + k]: pk.bat, ['cang' + k]: pk.cang, ['itemZoom' + k]: zoom, ['itemTilt' + k]: 0, ...(open ? { ['open54' + k]: 1 } : {}) };
+    let pk = this._palmTo(k, { x: HONG.x + m * 30 * c, y: sy + 46 * c }, geo, true);
+    const patchOf = (q) => ({ huong, ...kit, ['aim' + k]: 1, ['carry' + k]: 0, ['item' + k]: 1, ['bat' + k]: q.bat, ['cang' + k]: q.cang, ['itemZoom' + k]: zoom, ['itemTilt' + k]: 0, ...(open ? { ['open54' + k]: 1 } : {}) });
+    let patch = patchOf(pk);
     const spotEl = () => { const host = this._deskEl54(k, open ? 'card' : 'tablet'), all = host ? [...host.querySelectorAll('[data-spot54]')] : []; return open ? all.find((el) => el.closest('[data-face54="open"]')) : all[0]; };
-    const el = spotEl();
-    const spot = (el && this._deskSpot(patch, el, [+el.getAttribute('cx'), +el.getAttribute('cy')])) || { x: HONG.x + m * 26 * c, y: sy + 10 * c };
+    const el = spotEl(), spotOf = () => el && this._deskSpot(patch, el, [+el.getAttribute('cx'), +el.getAttribute('cy')]);
+    let spot = spotOf();
+    // Đợt 58: điểm chỉ lệch về một phía món đồ (dòng hẹn ở trang PHẢI sổ tiêm): cầm bằng tay TRÁI thì điểm rơi ngay trước vai phải — tay chỉ không gập
+    // tới được (đầu ngón dừng trên điểm). Dời món đồ ra phía tay cầm cho điểm cách vai tay chỉ chừng như khi cầm tay phải.
+    const gap = spot ? -m * (geo[o].x - spot.x) : Infinity;
+    if (gap < POINT_GAP54 * c) {
+      pk = this._palmTo(k, { x: HONG.x + m * 30 * c + m * (POINT_GAP54 * c - gap), y: sy + 46 * c }, geo, true);
+      patch = patchOf(pk); spot = spotOf();
+    }
+    spot = spot || { x: HONG.x + m * 26 * c, y: sy + 10 * c };
     const po = this._pointPose54(o, spot, geo, FINGER54, patch);
     if (stash) t.to(s, { ['item' + o]: 0, ['carry' + o]: 0, duration: 0.15 }, 0);
     if (stowed) { t.set(s, { ['tay' + k]: 'nam' }, 0); t.to(s, { ['item' + k]: 1, duration: 0.15 }, 0); }
@@ -246,12 +256,14 @@ export default (RigSVG) => mix(RigSVG, class {
 
   /**
    * SỔ TIÊM PHÒNG: lấy sổ ra (tay chưa có thì rig tự cho một cuốn — đang cất), đưa lên trước ngực, MỞ ra, ngón trỏ tay kia chỉ vào dòng HẸN TIÊM
-   * NHẮC tô vàng (`next`, ngày giả — mặc định "15/12"), nhìn sang người nghe `target`, gập sổ lại và GIỮ nó trong tay (sẵn cho `handOver`).
+   * NHẮC tô vàng (`next`, ngày giả — mặc định "15/12"), nhìn sang người nghe `target`, gập sổ lại và GIỮ nó trong tay (sẵn cho `handOver`) —
+   * `keep: false` (đợt 58): gập sổ rồi CẤT đi (tay rảnh cho việc sau, như combo `appointmentReminder`).
    */
-  vaccineCard(target = null, { hold = 2, next = null, side = 'auto' } = {}) {
+  vaccineCard(target = null, { hold = 2, next = null, side = 'auto', keep = true } = {}) {
     if (!(Number.isFinite(hold) && hold >= 0.5 && hold <= 8)) throw new Error(`[character] vaccineCard: hold must be 0.5…8 seconds, got ${JSON.stringify(hold)}`);
     if (next !== null && !(typeof next === 'string' && /^\d{1,2}\/\d{1,2}$/.test(next))) throw new Error(`[character] vaccineCard: next must be a short date such as '15/12', got ${JSON.stringify(next)}`);
     if (side !== 'auto' && side !== 'L' && side !== 'R') throw new Error(`[character] vaccineCard: side must be 'auto', 'L' or 'R' (the hand with the booklet), got ${JSON.stringify(side)}`);
+    if (typeof keep !== 'boolean') throw new Error(`[character] vaccineCard: keep must be true (the booklet stays in hand) or false (put away), got ${JSON.stringify(keep)}`);
     let k = this._desk54Hand(['card'], side);
     if (!k) {
       // Tay cầm sổ: tay phía người nghe (đưa sổ cho họ sau đó) nếu rảnh, không thì tay kia.
@@ -261,7 +273,7 @@ export default (RigSVG) => mix(RigSVG, class {
       this._give54(k, (p, colours) => vaccineCard54(colours, next ? { next } : {}), 'card');
     }
     const { t, end, stash, o, kit } = this._present54(k, target, hold, SHOW_ZOOM54, { open: true });
-    this._khep(t, 0.5, end, { ...kit, ['item' + k]: 1, ['open54' + k]: 0, ...(stash ? { ['item' + o]: 1 } : {}) });
+    this._khep(t, 0.5, end, { ...kit, ['item' + k]: keep ? 1 : 0, ['open54' + k]: 0, ...(stash ? { ['item' + o]: 1 } : {}) });
     return t;
   }
 

@@ -3,6 +3,7 @@ import json, os, re, shutil, subprocess, sys
 from .actions import CHART_ACTIONS, FLOOR_ACTIONS, GESTURES, WHOLE_BODY, PAIR_PARTNER, PET_ACTS, PREP_ACTIONS, REACH_ACTIONS
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import desk58          # đợt 58
 from .audio import place_sounds
 from .lighting import light_moments
 from .notes import fingerprint, framing_notes, quiet_notes, shot_notes
@@ -91,11 +92,11 @@ def write_page(st):
     window.__timelines[{js(scene_id)}] = tl;
     // Read by tools/scene.py to fill in the audio clips' data-start; harmless in a render.
     window.__sceneTimings = {{ duration: tl.duration(), outro: T1, turns: talk.turns.map((turn) => [T0 + turn.start, T0 + turn.end]), speech: talk.turns.flatMap((turn) => turn.steps.filter((step) => step.name === 'speakCues').map((step) => ({{ start: T0 + step.start, sound: step.sound, length: step.speech }}))),
-      lines: talk.turns.flatMap((turn) => turn.steps.filter((step) => step.text).map((step) => ({{ start: T0 + step.start, end: T0 + step.start + (step.speech || step.duration), text: step.text }}))),
+      lines: talk.turns.flatMap((turn) => turn.steps.filter((step) => step.text).map((step) => ({{ start: T0 + step.start + (step.lead || 0), end: T0 + step.start + (step.lead || 0) + (step.speech || step.duration), text: step.text }}))),
       actions: talk.turns.flatMap((turn) => turn.steps.filter((step) => !step.off && {js(sound_actions)}.includes(step.name)).map((step) => ({{ who: (Object.entries({{ {cast_list} }}).find(([, rig]) => rig === turn.rig) || [''])[0], name: step.name, start: T0 + step.start }}))),
       // Giờ THẬT của các động tác chạm, theo từng lượt — moments.json đo / hỏi trong chính động tác, không theo cả lượt (lượt có
       // quãng chờ máy quay lia trước khi tay đưa ra; con vật chỉ nằm trong vòng tay ở cuối bước `carry` — đợt 29).
-      reaches: talk.turns.map((turn) => turn.steps.filter((step) => {js(sorted(set(REACH_ACTIONS) | {'putDown', 'weigh'} | set(GESTURES) | set(CHART_ACTIONS) | set(PET_ACTS) | set(PREP_ACTIONS) | set(PAIR_PARTNER) | set(WHOLE_BODY) | set(FLOOR_ACTIONS) | set(FEED50C_STEPS) | {'putInCage', 'takeOutOfCage', 'walkOnLeash'} | {'lookMicroscope'} | set(shop50b.ACTIONS) | set(desk54.ACTIONS) | {'rapidTest'} | {'scoopLitter', 'pickUpPoop'}))}.includes(step.name)).map((step) => ({{ name: step.name, start: T0 + step.start, duration: step.duration }}))) }};
+      reaches: talk.turns.map((turn) => turn.steps.filter((step) => {js(sorted(set(REACH_ACTIONS) | {'putDown', 'weigh'} | set(GESTURES) | set(CHART_ACTIONS) | set(PET_ACTS) | set(PREP_ACTIONS) | set(PAIR_PARTNER) | set(WHOLE_BODY) | set(FLOOR_ACTIONS) | set(FEED50C_STEPS) | {'putInCage', 'takeOutOfCage', 'walkOnLeash'} | {'lookMicroscope'} | set(shop50b.ACTIONS) | set(desk54.ACTIONS) | set(desk58.ACTIONS) | {'rapidTest'} | {'scoopLitter', 'pickUpPoop'}))}.includes(step.name)).map((step) => ({{ name: step.name, start: T0 + step.start, duration: step.duration }}))) }};
   </script>
 </div>
 </body>

@@ -2,6 +2,52 @@
 
 ## Unreleased
 
+**Reception and software** (wave 58). Five new person actions and a combo for the front desk.
+
+- **New person actions** (`runtime/person/desk58.js`):
+  - `scanCustomerQR(customer, { hold })`: the hand-held scanner aimed at the QR code on the phone the customer holds
+    out; a red beam on the code, "beep", a "✓ Check-in" card; a smile and a nod.
+  - `showQR(to, { hold })`: the customer's part — a QR code on the phone screen, held out at the meeting point of the
+    two (a put-away phone is taken out and put back).
+  - `answerDeskPhone(text, { dur, rings, top })`: a desk phone on the counter rings; the handset is lifted to the side
+    of the head, the words are said into it (or listening, nodding), then it goes back. The words are a caption line
+    that starts once the handset is at the ear.
+  - `takeQueueNumber({ number })`: a ticket kiosk beside the person — press the red button, tear the ticket off, hold
+    up the number.
+  - `labelMedicine()`: a label pressed and rubbed onto the medicine bag in hand; it stays on the bag.
+  - The tools, the QR code, the label, the desk phone and the kiosk are built on first use.
+- **Combo** `appointmentReminder(customer)`: the reminder of the vaccine date buzzes on the customer's phone, the
+  receptionist scans the QR code they show, opens the vaccination booklet at that date, puts it away, nods.
+- `vaccineCard(target, { keep: false })`: close the booklet and put it away (default: kept in hand for `handOver`).
+- **`acting_check` fix**: `handOverBag` counts only medicine bags in the hands — a phone in the other hand made it
+  report "2 bags drawn".
+- **`vaccineCard` / `showScreen` fix**: held in the LEFT hand, the spot to point at (the next date on the right page)
+  fell right in front of the right shoulder and the right index finger stopped above it (4 % of the height off). The
+  booklet / tablet now moves out towards the holding hand until the spot is as far from the pointing shoulder as with
+  the right hand.
+- **Scene tool** (`tools/scenelib/desk58.py`):
+  - `["scanCustomerQR", "@khach"]` alone in a turn: the customer steps up to the counter and does `showQR` at the
+    same time; a phone put away in the hand towards the receptionist is given (a phone already held in the far hand
+    moves to the near hand when it is free);
+  - `labelMedicine` gets a put-away bag (in the hand towards whoever it is handed to later) and may be followed by
+    `handOverBag`; `answerDeskPhone` puts its phone on the nearest counter.
+  - A customer who is scanned and later takes a medicine bag keeps the put-away bag in the near hand and the phone in
+    the far hand: `showQR` holds it across the chest, the scanner aims there. A person who holds something else (a phone
+    for the reminder) and is handed a bag gets the bag put away in the hand towards the giver (before: an error).
+- **Runtime**: `scanCustomerQR` / `showQR` in a conversation aim at where the other person stands during that turn
+  (as `scanBarcode` does), so a customer who walked up first is met; the scanner aims where the customer's hand can
+  actually reach.
+- **`tools/acting_check.py`** measures (`desk58`): the QR code on the phone and big enough, the red beam on the code, the
+  beep; the desk phone ringing, the handset at the side of the head and back on the phone; the kiosk, the fingertip on
+  the button, the ticket coming out and in hand with its number; the bag, the label in hand, the label on the bag.
+- **Script words**: "quét mã QR" / "quét mã check-in", "cho xem mã QR", "nghe điện thoại bàn" / "nghe máy", "lấy số" /
+  "lấy số 12", "dán nhãn", "nhắc lịch tiêm" (combo).
+- **Checks**:
+  - CI `tools/ci/w58.py`: a reception scene with all of them, the combo and a text script build and pass
+    acting_check; wrong steps are refused.
+  - `tools/check.html`: the beam on the QR code, the beep, the ringing phone and the handset at the head, the button,
+    ticket and number, the label staying on the bag, refusals.
+
 **At home** (wave 57). Three new person actions and four pet actions — looking after a pet at home, and the symptoms
 owners film.
 

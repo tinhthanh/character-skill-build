@@ -527,7 +527,7 @@ def check_seen(folder, checks, keep=None):
     """CON VẬT KHÔNG BỊ CHE (đợt 31): ở lúc được hỏi của mỗi động tác tay chạm con vật (không tính bế: trong vòng tay thì
     tay che là đúng), con vật thấy ≥ 70 % hình và ≥ 60 % đầu."""
     probe_jobs = {(c['times'][len(c['times']) // 2], c['target']) for c in checks if c['kind'] == 'takeTemp'}
-    jobs = [(c['times'][len(c['times']) // 2], c['target'], c['who']) for c in checks if c['kind'] not in ('walk', 'putDown', 'carry', 'gesture', 'reaction', 'weigh', 'look', 'pill', 'worn', 'readChart', 'showXray', 'petAct', 'home57', 'care38', 'prep', 'pair', 'pairLook', 'talk39', 'motion42d', 'cage49a', 'micro50a', 'feed50c', 'carrier50c', 'shop50b', 'desk54') and c.get('to') != 'hands']
+    jobs = [(c['times'][len(c['times']) // 2], c['target'], c['who']) for c in checks if c['kind'] not in ('walk', 'putDown', 'carry', 'gesture', 'reaction', 'weigh', 'look', 'pill', 'worn', 'readChart', 'showXray', 'petAct', 'home57', 'care38', 'prep', 'pair', 'pairLook', 'talk39', 'motion42d', 'cage49a', 'micro50a', 'feed50c', 'carrier50c', 'shop50b', 'desk54', 'desk58') and c.get('to') != 'hands']
     if not jobs: return []
     found = pet_pixels_sharp(folder, jobs, keep)
     if found is None: return [{'scene': folder, 'what': 'pets in view', 'ok': None, 'note': 'needs Pillow (pip install Pillow)'}]
@@ -2620,7 +2620,7 @@ def check_pair(folder, c, shots, scales):
             cup = min(dist(h, mouth) for h in a['hands']) / a['tall']
             rows.append((t, gap, gap <= PAIR_ON and cup <= 0.08, f'mouth {gap * 100:.1f} % from {other}\'s head, hand {cup * 100:.1f} % from the mouth'))
         elif name == 'handOverBag':
-            bags = [(p, item) for p in (a, b) for item in p.get('items') or []]
+            bags = [(p, item) for p in (a, b) for item in p.get('items') or [] if item.get('kind') == 'bag']      # đợt 58: điện thoại / sổ tiêm trong tay kia không phải túi
             if len(bags) != 1: rows.append((t, 1, False, f'{len(bags)} bags drawn')); continue
             holder, bag = bags[0]
             box = bag['box']
@@ -2640,7 +2640,7 @@ def check_pair(folder, c, shots, scales):
             f = {x['name']: x for x in shots.get(float(t), [])}
             a, b = f.get(who), f.get(other)
             if not a or not b: continue
-            bags = [(p['name'], item['box']) for p in (a, b) for item in p.get('items') or []]
+            bags = [(p['name'], item['box']) for p in (a, b) for item in p.get('items') or [] if item.get('kind') == 'bag']      # đợt 58: chỉ túi thuốc
             owners.append((t, [n for n, _ in bags]))
             if len(bags) != 1: continue
             box = bags[0][1]; centre = ((box['x0'] + box['x1']) / 2, (box['y0'] + box['y1']) / 2)
@@ -3060,6 +3060,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'clinic55' for key in CLINIC55_KEYS for t in c.get(key) or []]      # đợt 55
     tool_times += [t for c in checks if c.get('kind') == 'spa56' for key in SPA56_KEYS for t in c.get(key) or []]      # đợt 56
     tool_times += [t for c in checks if c.get('kind') == 'home57' for key in HOME57_KEYS for t in c.get(key) or []]      # đợt 57
+    tool_times += [t for c in checks if c.get('kind') == 'desk58' for key in DESK58_KEYS for t in c.get(key) or []]      # đợt 58
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
@@ -3108,6 +3109,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'shop50b':          # đợt 50 B
             results.extend(check_shop50b(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'desk58':         # đợt 58
+            results.extend(check_desk58(folder, c, shots, scales))
             continue
         if c['kind'] == 'home57':         # đợt 57
             results.extend(check_home57(folder, c, shots, scales))
@@ -3835,6 +3839,71 @@ def check_desk54(folder, c, shots, scales):
             if not h or not item or p.get('kind') != 'receipt' or not p.get('hand'): row('keeps the torn receipt in hand', False, f'no receipt in hand at {t:g} s'); continue
             d = max(0, dist(item, p['hand']) - 0.5 * max(item['w'], item['h'])) / h
             row('keeps the torn receipt in hand', d <= DESK54_HELD, f'receipt {d * 100:.1f} % of height from the palm at {t:g} s (limit {DESK54_HELD * 100:g} %)')
+    return out
+
+
+
+# ĐỢT 58 — LỄ TÂN (`desk58`, set3d `careProbe` → `c58` của người): mã QR trên điện thoại khách, tia máy quét tới nó, "bíp"; điện thoại bàn reo, ống nghe
+# cạnh đầu, đặt lại; cây lấy số, ngón trỏ ở nút, vé trồi ra, vé có số trong tay; nhãn trên túi thuốc. Độ dài theo chiều cao người (`tall`).
+DESK58_KEYS = ('beam', 'beep', 'qr', 'ring', 'ear', 'back', 'kiosk', 'press', 'strip', 'ticket', 'bag', 'sticker', 'label')
+DESK58_BEAM = 0.05          # đầu tia đỏ cách khung mã QR ≤ chừng ấy × chiều cao người
+DESK58_EAR = 0.06           # tai nghe của ống nghe cách khung đầu ≤ chừng ấy
+DESK58_PRESS = 0.05         # đầu ngón trỏ cách nút đỏ ≤ chừng ấy
+DESK58_QR = 0.025           # mã QR cao ≥ chừng ấy (nhìn ra được)
+
+
+def check_desk58(folder, c, shots, scales):
+    """ĐỢT 58: quét mã — điện thoại khách hiện mã QR, đầu tia đỏ trên mã ở mọi lúc rà, "bíp"; cho xem mã — mã QR đủ to; điện thoại bàn — máy trên quầy reo,
+    ống nghe cạnh đầu lúc nghe, đặt lại sau; lấy số — cây lấy số, ngón trỏ ở nút, vé trồi khỏi khe, vé có số trong tay; dán nhãn — túi, tờ nhãn trong
+    tay, nhãn còn trên túi."""
+    name, who_n, to = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    q = lambda t, n=who_n: (care(t).get(n) or {}).get('c58') or {}
+    tall = lambda t: ({a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name}' + (f' {to}' if to else '') + f' — {text}', 'ok': bool(ok), 'note': note})
+
+    def shown(times, getter, label):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(got) and bool(times), f'{sum(got)} of {len(times)} moments show it ({", ".join(f"{t:g} s" for t in times)})')
+
+    def near(times, a, b, limit, label, what):
+        gaps = []
+        for t in times:
+            pa, pb, h = a(t), b(t), tall(t)
+            gaps.append(box_gap(box_of(dict({'w': 0, 'h': 0}, **pa)), box_of(dict({'w': 0, 'h': 0}, **pb))) / h if pa and pb and h else None)
+        got = [g for g in gaps if g is not None]
+        row(label, bool(gaps) and len(got) == len(gaps) and max(got) <= limit,
+            f'{what} at most {max(got) * 100:.1f} % of height (limit {limit * 100:g} %; measured {len(got)} of {len(gaps)})' if got else f'{what}: not measured')
+
+    if name in ('scanCustomerQR', 'showQR'):
+        owner = to if name == 'scanCustomerQR' else who_n
+        if name == 'showQR' or to:
+            times = c.get('beam') or c.get('qr') or []
+            shown(times, lambda t: q(t, owner).get('qr'), f'a QR code on the phone of {owner}')
+            big = [(q(t, owner).get('qr') or {}).get('h', 0) / tall(t) for t in times if tall(t)]
+            row('the QR code is big enough to see', bool(big) and min(big) >= DESK58_QR, f'QR {min(big) * 100:.1f} % of height at least (least {DESK58_QR * 100:g} %)' if big else 'not measured')
+        if name == 'scanCustomerQR':
+            if to: near(c['beam'], lambda t: q(t).get('beamEnd'), lambda t: q(t, to).get('qr'), DESK58_BEAM, 'the red beam lands on the QR code', 'beam end from the code')
+            else: shown(c['beam'], lambda t: q(t).get('beamEnd'), 'the scanner shines its red beam')
+            row('the scanner beeps', all((q(t).get('beep') or 0) >= 0.5 for t in c['beep']), ', '.join(f'beep {q(t).get("beep") or 0:g} at {t:g} s' for t in c['beep']))
+        return out
+    if name == 'answerDeskPhone':
+        shown(c['ring'], lambda t: q(t).get('base') and q(t).get('bell') and (q(t).get('ring') or 0) >= 0.5, 'a desk phone on the counter, ringing')
+        shown(c['ear'], lambda t: q(t).get('handset') and not q(t).get('cradle'), 'the handset is lifted off the phone')
+        near(c['ear'], lambda t: q(t).get('ear'), lambda t: q(t).get('head'), DESK58_EAR, 'the handset is held at the side of the head', 'earpiece from the head')
+        shown(c['back'], lambda t: q(t).get('cradle') and not q(t).get('handset'), 'the handset is put back on the phone')
+        return out
+    if name == 'takeQueueNumber':
+        shown(c['kiosk'], lambda t: q(t).get('kiosk') and q(t).get('button'), 'a ticket kiosk stands beside the person')
+        near(c['press'], lambda t: q(t).get('finger'), lambda t: q(t).get('button'), DESK58_PRESS, 'the index finger presses the red button', 'fingertip from the button')
+        shown(c['strip'], lambda t: q(t).get('strip'), 'the ticket comes out of the slot')
+        shown(c['ticket'], lambda t: q(t).get('ticket') and q(t).get('number') == c.get('number', 12), f'the ticket with number {c.get("number", 12)} is in hand')
+        return out
+    shown(c['bag'], lambda t: q(t).get('bag'), 'the medicine bag is held up')
+    shown(c['sticker'], lambda t: q(t).get('sticker'), 'a label in the other hand')
+    shown(c['label'], lambda t: q(t).get('bag') and q(t).get('label'), 'the label stays on the bag')
     return out
 
 

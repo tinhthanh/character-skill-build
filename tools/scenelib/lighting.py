@@ -3,6 +3,7 @@ from .cage import cage_plan          # đợt 49 A
 from .exam50a import micro_plan          # đợt 50 A
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import desk58          # đợt 58
 from . import home57          # đợt 57
 from . import clinic55          # đợt 55
 from .feed50c import plan_moments as feed50c_plan          # đợt 50 C
@@ -87,6 +88,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
                          for step in timings['reaches'][n] if step['name'] == op['name']), None)
             if not step: continue
             plan = home57.solo_plan(op, float(step['start']), float(step['duration']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] == 'desk58':
+            # ĐỢT 58 — quét mã QR, điện thoại bàn, lấy số, dán nhãn: tools/acting_check.py `desk58`.
+            step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] - 2, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
+                         for step in timings['reaches'][n] if step['name'] == op['name']), None)
+            if not step: continue
+            plan = desk58.plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
             continue
         if op['kind'] == 'desk54':

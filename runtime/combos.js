@@ -446,6 +446,17 @@ export const COMBOS = {
     ],
     "vi": ["lấy máu làm test", "lấy máu xét nghiệm nhanh", "khám lấy máu test"]
   },
+  "appointmentReminder": {
+    "params": ["customer"],
+    "about": "a vaccine reminder that ends at the front desk: the customer's phone buzzes with the reminder of the vaccine date, the receptionist scans the QR code the customer shows to check in, opens the vaccination booklet at that date for them, puts it away and nods (đợt 58 — the customer holds a phone)",
+    "steps": [
+      { "step": ["idle", 2.6], "with": { "$customer": [["notify", ["Nhắc lịch tiêm", "15/12 · 9:00"], 1.8]] } },
+      { "step": ["scanCustomerQR", "$customer"], "with": { "$customer": [["showQR", "$self", { "hold": 1.4 }]] } },
+      ["vaccineCard", "$customer", { "next": "15/12", "keep": false }],
+      "nod"
+    ],
+    "vi": ["nhắc lịch tiêm", "nhắc lịch tiêm rồi check-in", "nhắc hẹn tiêm phòng"]
+  },
   "spaFinish": {
     "params": ["pet"],
     "about": "finish a spa visit: blow-dry the pet, tie a bow on its head, spray it with perfume (it sneezes, the coat sparkles), then a selfie with it (đợt 56 — the groomer has a phone put away)",

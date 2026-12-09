@@ -139,6 +139,9 @@ const NGHI = Object.freeze({
   // ĐỢT 57 — ở nhà: lông vũ cần câu đung đưa (`wand57`, độ), khay cát tự vẽ trước chân (`tray57` 0…1), cục cát vón trên xẻng (`scoop57` 0…1), cục phân trên sàn
   // (`poop57` 0…1), túi nhặt phân đã có phân (`bag57` 0…1), nút buộc miệng túi (`knot57` 0…1).
   wand57: 0, tray57: 0, scoop57: 0, poop57: 0, bag57: 0, knot57: 0,
+  // ĐỢT 58 — lễ tân: mã QR trên điện thoại (`qr58L/R`), nhãn trên túi thuốc (`label58L/R`, GIỮ), điện thoại bàn tự vẽ (`phone58` 0…1, chuông `ring58`,
+  // nhịp rung `ring58t`, ống nghe đã nhấc `lift58`), cây lấy số tự vẽ (`kiosk58` 0…1, vé trồi `feed58`, số trên vé `num58`).
+  qr58L: 0, qr58R: 0, label58L: 0, label58R: 0, phone58: 0, ring58: 0, ring58t: 0, lift58: 0, kiosk58: 0, feed58: 0, num58: 0,
 });
 
 const MAU_MAC_DINH = {
