@@ -47,6 +47,7 @@ import exam from './pet/exam.js';
 import clinic55 from './pet/clinic55.js';
 import spa56 from './pet/spa56.js';
 import home57 from './pet/home57.js';
+import surgery59 from './pet/surgery59.js';
 // đợt 52 B: đặc điểm giống, dáng tròn
 import breeds52b from './pet/breeds52b.js';
 import { breedParts52b, dauMeo52b, checkBreed52b } from './pet/breeds52b.js';
@@ -430,6 +431,7 @@ export class RigThu {
     this._veSpa56(s, H, S);            // đợt 56: nơ, khăn cổ, yếm, áo, lấp lánh sau khi xịt thơm
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
+    this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
     // đợt 40 C: đang vùng vẫy trong tay người bế (`vung` đổi) thì người bế vẽ lại — hai tay lắc theo (rig-svg.js `squirm`). Chặn đệ quy: người vẽ lại có thể gọi `apDung` của con vật.
@@ -920,7 +922,8 @@ export class RigThu {
     const g = this._groomFace49b();    // đợt 49 B: tai rạp, mắt nheo trong gió máy sấy
     const x50a = this._exam50aView();  // đợt 50 A: nằm nghiêng cho siêu âm, giật mình khẽ khi bị sờ bụng
     const x55 = this._clinic55View();  // đợt 55: liếm mép sau khi uống thuốc bằng xi lanh / tháo rọ mõm
-    if (!paw && !chin && !blink && !shake && !f && !g && !x50a && !x55) return s;
+    const x59 = this._surgery59View(); // đợt 59: lim dim dưới mặt nạ oxy
+    if (!paw && !chin && !blink && !shake && !f && !g && !x50a && !x55 && !x59) return s;
     const add = { dau: -RigThu.CHIN_UP * chin + RigThu.SHAKE_TURN * shake, dauY: -3 * chin, dauX: 4 * shake, taiL: 1.3 * shake, taiR: -1.3 * shake };
     return new Proxy(s, { get: (o, key) => {
       if (key === 'tnNhac') return pha(o.tnNhac, 1, paw);
@@ -929,7 +932,8 @@ export class RigThu {
       const w = f && key in f ? f[key](v) : v;          // đợt 42 F
       const w2 = g && key in g ? g[key](w) : w;             // đợt 49 B
       const w3 = x50a && key in x50a ? x50a[key](w2) : w2;      // đợt 50 A
-      return x55 && key in x55 ? x55[key](w3) : w3;            // đợt 55
+      const w4 = x55 && key in x55 ? x55[key](w3) : w3;        // đợt 55
+      return x59 && key in x59 ? x59[key](w4) : w4;            // đợt 59
     } });
   }
 
@@ -1182,4 +1186,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59]) install(RigThu);

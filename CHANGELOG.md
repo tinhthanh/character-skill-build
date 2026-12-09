@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+**Before an operation** (wave 59). Four new person actions and a combo for the surgery prep room.
+
+- **New person actions** (`runtime/person/surgery59.js`, the pet's side in `runtime/pet/surgery59.js`):
+  - `shaveSpot(pet, { hold })`: the near front paw lifted, a small clipper runs down the leg (buzz lines, falling
+    tufts); a pink shaved patch appears and stays on the leg.
+  - `disinfect(pet, { hold })`: the paw lifted, an iodine-soaked cotton ball in forceps dabbed three times on the leg;
+    a brown-orange mark appears and stays.
+  - `oxygenMask(pet, { hold })`: a clear mask with a green tube held over the snout; breath fogs it, the pet's eyes
+    half close; the mask is lifted off again. The other hand stays down — reaching over the pet covered its face.
+  - `fillSyringe({ hold })`: alone — a vial held upside down, the needle through its cap, the syringe fills; then a
+    drop pushed out at the tip. The needle is placed by measuring the drawn syringe and vial (the arm model alone
+    missed by 4 % of the height), away from the spot right under the shoulder where the elbow flips.
+  - The tools, the shaved patch and the iodine mark are built on first use. No drug, dose or diagnosis is shown.
+- **Combo** `surgeryPrep(pet)`: fill the syringe, shave, disinfect, oxygen mask, nod.
+- **Scene tool** (`tools/scenelib/surgery59.py`): the three pet steps are hands-on care like `drawBlood`;
+  `fillSyringe` is measured on its own. `acting_check` `surgery59`: the clipper / swab at the leg, the paw up, the
+  patch and the mark staying on the leg, the mask at the snout and the pet calm, the needle in the vial cap, the
+  syringe full, the drop.
+- **Script words**: "→ chó: cạo lông chân", "sát trùng", "thở oxy", "[rút thuốc]", "→ chó: chuẩn bị mổ".
+- CI: `tools/ci/w59.py`; the check page gets a wave 59 block.
+
 **Reception and software** (wave 58). Five new person actions and a combo for the front desk.
 
 - **New person actions** (`runtime/person/desk58.js`):

@@ -142,6 +142,10 @@ const NGHI = Object.freeze({
   // ĐỢT 58 — lễ tân: mã QR trên điện thoại (`qr58L/R`), nhãn trên túi thuốc (`label58L/R`, GIỮ), điện thoại bàn tự vẽ (`phone58` 0…1, chuông `ring58`,
   // nhịp rung `ring58t`, ống nghe đã nhấc `lift58`), cây lấy số tự vẽ (`kiosk58` 0…1, vé trồi `feed58`, số trên vé `num58`).
   qr58L: 0, qr58R: 0, label58L: 0, label58R: 0, phone58: 0, ring58: 0, ring58t: 0, lift58: 0, kiosk58: 0, feed58: 0, num58: 0,
+  // ĐỢT 59 — trước ca mổ: tông đơ đang chạy (`buzz59L/R` 0…1), gạc đã thấm i-ốt (`soak59L/R`), hơi thở mờ trong mặt nạ oxy (`fog59L/R`), thuốc trong
+  // xi lanh rút từ lọ (`fill59L/R` 0…1), giọt đẩy bọt khí ở đầu kim (`squirt59L/R`). Con vật đọc: `petShave59` 0…1 mảng lông đã cạo trên ống chân trước
+  // (GIỮ), `petIodine59` 0…1 vệt i-ốt trên ấy (GIỮ), `petCalm59` 0…1 thở đều, mắt lim dim dưới mặt nạ.
+  buzz59L: 0, buzz59R: 0, soak59L: 0, soak59R: 0, fog59L: 0, fog59R: 0, fill59L: 0, fill59R: 0, squirt59L: 0, squirt59R: 0, petShave59: 0, petIodine59: 0, petCalm59: 0,
 });
 
 const MAU_MAC_DINH = {

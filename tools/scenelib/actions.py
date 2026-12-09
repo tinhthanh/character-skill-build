@@ -103,6 +103,15 @@ REACH_ACTIONS.update(HOME_REACH_57)
 HANDS_ON_OPTIONS.update({name: HOME_OPTIONS_57[name] for name in WAND_57})
 HANDS_ON_HOLD.update({name: HOME_HOLD_57[name] for name in WAND_57})
 HANDS_ON_GAP.update(HOME_GAP_57)
+# ĐỢT 59 — TRƯỚC CA MỔ: cạo lông chân, sát trùng, mặt nạ oxy — như đợt 55 (đứng ở phía đầu con vật, con vật đọc kênh tay người); rút thuốc vào xi lanh
+# (`fillSyringe`, việc của một người) đi riêng — tools/scenelib/surgery59.py.
+from .surgery59 import CARE_59, HOLD as SURGERY_HOLD_59, OPTIONS as SURGERY_OPTIONS_59, GAP as SURGERY_GAP_59, REACH as SURGERY_REACH_59
+HANDS_ON_CARE = HANDS_ON_CARE + CARE_59
+CARE_REACH = CARE_REACH + CARE_59
+REACH_ACTIONS.update(SURGERY_REACH_59)
+HANDS_ON_OPTIONS.update({name: SURGERY_OPTIONS_59[name] for name in CARE_59})
+HANDS_ON_HOLD.update({name: SURGERY_HOLD_59[name] for name in CARE_59})
+HANDS_ON_GAP.update(SURGERY_GAP_59)
 
 
 def bath_shake_at(hold):

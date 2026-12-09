@@ -16,6 +16,7 @@ from . import desk58          # đợt 58
 from . import clinic55          # đợt 55
 from . import spa56          # đợt 56
 from . import home57          # đợt 57
+from . import surgery59          # đợt 59
 from . import feed50c          # đợt 50 C
 from .actions import CARRY_STEPS52, BIG_PETS52          # đợt 52 A
 
@@ -31,6 +32,7 @@ def care_code(st, step, where, actor):
     if name in exam50a.EXAM_50A: return exam50a.care_code(st, step, where, actor)          # đợt 50 A: sờ nắn, siêu âm (xe đẩy "@tên")
     if name in spa56.SPA_56: return spa56.care_code(st, step, where, actor)          # đợt 56: nơ, xịt thơm, khăn cổ, yếm, áo
     if name in home57.WAND: return home57.care_code(st, step, where, actor)          # đợt 57: cần câu lông vũ
+    if name in surgery59.CARE_59: return surgery59.care_code(st, step, where, actor)          # đợt 59: cạo lông chân, sát trùng, mặt nạ oxy
     if name in clinic55.CLINIC_55: return clinic55.care_code(st, step, where, actor)          # đợt 55: lấy máu, xi lanh, nhỏ gáy, rọ mõm
     pet = step[1][1:]
     if name == 'weigh':
@@ -321,6 +323,7 @@ def step_code(st, step, where, actor=None):
         if code: return code
     if (step == exam50a.MICRO or (isinstance(step, list) and step and step[0] == exam50a.MICRO)) and actor in names: return exam50a.micro_code(st, step, where, actor)          # đợt 50 A: kính hiển vi ("@tên")
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home57.SOLO and actor in names: return home57.solo_code(st, step, where, actor)          # đợt 57: xúc cát mèo, nhặt phân
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == surgery59.SOLO and actor in names: return surgery59.solo_code(st, step, where, actor)          # đợt 59: rút thuốc vào xi lanh
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in desk58.ACTIONS: return desk58.step_code(st, step, where, actor)          # đợt 58: quét mã QR, điện thoại bàn, lấy số, dán nhãn
     if isinstance(step, str): return js(step)
     if not isinstance(step, list) or not step or not isinstance(step[0], str): fail(f'{where}: a step is "name", ["name", args…] or a number — got {js(step)}')

@@ -457,6 +457,18 @@ export const COMBOS = {
     ],
     "vi": ["nhắc lịch tiêm", "nhắc lịch tiêm rồi check-in", "nhắc hẹn tiêm phòng"]
   },
+  "surgeryPrep": {
+    "params": ["pet"],
+    "about": "get a pet ready for an operation: draw the medicine from a vial into a syringe, shave a patch on its front leg, swab it with iodine, hold the oxygen mask over its snout, then nod (đợt 59)",
+    "steps": [
+      ["fillSyringe"],
+      ["shaveSpot", "$pet"],
+      ["disinfect", "$pet"],
+      ["oxygenMask", "$pet"],
+      "nod"
+    ],
+    "vi": ["chuẩn bị mổ", "chuẩn bị trước mổ", "chuẩn bị ca mổ"]
+  },
   "spaFinish": {
     "params": ["pet"],
     "about": "finish a spa visit: blow-dry the pet, tie a bow on its head, spray it with perfume (it sneezes, the coat sparkles), then a selfie with it (đợt 56 — the groomer has a phone put away)",
