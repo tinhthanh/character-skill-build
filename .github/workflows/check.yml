@@ -35,6 +35,9 @@ jobs:
         run: python3 tools/scope.py "$SCOPE_BASE"
       # Chrome có sẵn trên runner ubuntu-latest; tools/chrome.sh tự tìm google-chrome.
       - name: Every character × every action (a PR — only what the change touches)
+        # Trang kiểm tra lớn dần mỗi đợt: trên runner 2 lõi (ba Chrome cùng lúc) một phần đã chạm 1200 s mặc định (đợt 57: 910 / 1104 / > 1200 s).
+        env:
+          CHECK_PAGE_TIMEOUT: '2400'
         run: |
           if [ -n "$SCOPE_BASE" ]; then sh tools/check.sh --scope "$SCOPE_BASE"; else sh tools/check.sh; fi
       - name: dist/ is committed up to date
