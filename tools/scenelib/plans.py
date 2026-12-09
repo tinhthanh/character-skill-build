@@ -4,6 +4,7 @@ from .exam50a import EXAM_50A          # đợt 50 A
 from . import exam50a
 from . import clinic55          # đợt 55
 from . import spa56          # đợt 56
+from . import home57          # đợt 57
 
 
 def care_plan_tools(op, t0):
@@ -16,6 +17,7 @@ def care_plan_tools(op, t0):
     if op['kind'] in EXAM_50A: return exam50a.care_plan(op, t0)          # đợt 50 A
     if op['kind'] in clinic55.CLINIC_55: return clinic55.care_plan(op, t0)          # đợt 55
     if op['kind'] in spa56.SPA_56: return spa56.care_plan(op, t0)          # đợt 56
+    if op['kind'] in home57.WAND: return home57.care_plan(op, t0)          # đợt 57
     kind, hold = op['kind'], float(op.get('hold') or HANDS_ON_HOLD[op['kind']][2])
     r = lambda a: round(t0 + a, 2)
     every = lambda a, b, d=0.1: [r(a + d * n) for n in range(int(round((b - a) / d)) + 1)]

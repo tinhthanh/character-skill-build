@@ -77,6 +77,8 @@ const NGHI = Object.freeze({
   liem: 0, liemGoc: 0,     // LIẾM (đợt 35, lượt hai): lưỡi dài thêm tới 120 % và xoay `liemGoc` độ về phía trước (dương) — tới tay / mặt người
   carrot: 0,               // 0…1 củ cà rốt trong miệng (`eatCarrot`) — độ dài còn lại; 0 = không có
   gape: 0,                 // 0…1 HÁ MIỆNG LỚN (đợt 36): hàm dưới hạ hẳn xuống dưới cằm, thấy lưỡi và răng nanh — đọc được ở góc trung
+  // ĐỢT 57 — ở nhà: vũng nôn trước mõm (`vomit`, 0…1 cỡ), khay cát mèo quanh bốn chân (`useLitter`, 0…1 hiện), cát văng ra sau khi bới lấp (`sand57` pha — mỗi 1 là một lượt hạt cát bay hết quãng).
+  puke57: 0, litter57: 0, sand57: 0,
 });
 
 /* MẮT LONG LANH (`lanh`): mắt ướt, ngước lên — "mắt cún con" lúc buồn, hối lỗi. Một đốm sáng to thêm ở trên, một vệt

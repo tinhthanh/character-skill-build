@@ -46,6 +46,7 @@ import leash from './pet/leash.js';
 import exam from './pet/exam.js';
 import clinic55 from './pet/clinic55.js';
 import spa56 from './pet/spa56.js';
+import home57 from './pet/home57.js';
 // đợt 52 B: đặc điểm giống, dáng tròn
 import breeds52b from './pet/breeds52b.js';
 import { breedParts52b, dauMeo52b, checkBreed52b } from './pet/breeds52b.js';
@@ -427,6 +428,8 @@ export class RigThu {
     this._veExam50a(s, H, S);          // đợt 50 A: bụng lộ ra khi nằm nghiêng, gel siêu âm trên bụng, thân lún khi bị ấn
     this._veClinic55(s, H, S);         // đợt 55: rọ mõm, vệt thuốc nhỏ gáy
     this._veSpa56(s, H, S);            // đợt 56: nơ, khăn cổ, yếm, áo, lấp lánh sau khi xịt thơm
+    this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
+    this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
     // đợt 40 C: đang vùng vẫy trong tay người bế (`vung` đổi) thì người bế vẽ lại — hai tay lắc theo (rig-svg.js `squirm`). Chặn đệ quy: người vẽ lại có thể gọi `apDung` của con vật.
@@ -1179,4 +1182,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57]) install(RigThu);

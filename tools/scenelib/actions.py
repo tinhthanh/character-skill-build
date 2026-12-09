@@ -94,6 +94,15 @@ REACH_ACTIONS.update(SPA_REACH_56)
 HANDS_ON_OPTIONS.update({name: SPA_OPTIONS_56[name] for name in SPA_56})
 HANDS_ON_HOLD.update({name: SPA_HOLD_56.get(name, (0, 0, 0)) for name in SPA_56})
 HANDS_ON_GAP.update(SPA_GAP_56)
+# ĐỢT 57 — Ở NHÀ: chơi cần câu lông vũ (`playWand` — như đợt 56: đứng ở phía đầu con vật, con vật đọc kênh tay người); xúc cát mèo, nhặt phân (một mình) và
+# bốn động tác thú (nôn, bỏ ăn, đi vệ sinh khay cát, chờ ở cửa) — tools/scenelib/home57.py.
+from .home57 import WAND as WAND_57, HOLD as HOME_HOLD_57, OPTIONS as HOME_OPTIONS_57, GAP as HOME_GAP_57, REACH as HOME_REACH_57, PETS as HOME_PETS_57, PET_ASK as HOME_ASK_57, PET_FILLS as HOME_FILLS_57
+HANDS_ON_CARE = HANDS_ON_CARE + WAND_57
+CARE_REACH = CARE_REACH + WAND_57          # lại gần con vật như các động tác chạm (lighting.py: không đo tay chạm — chỉ phép đo `home57`)
+REACH_ACTIONS.update(HOME_REACH_57)
+HANDS_ON_OPTIONS.update({name: HOME_OPTIONS_57[name] for name in WAND_57})
+HANDS_ON_HOLD.update({name: HOME_HOLD_57[name] for name in WAND_57})
+HANDS_ON_GAP.update(HOME_GAP_57)
 
 
 def bath_shake_at(hold):
@@ -214,6 +223,12 @@ TUG_SNOUT = 84               # … đầu dây ở mõm cách giữa khung con c
 PET_CLOSE += CAT_RABBIT_ACTS      # đợt 40 B
 PET_CLOSE_FILLS = {'noseTwitch': 0.95, 'slowBlink': 0.9, 'groomFace': 0.8, 'loaf': 0.95, 'flop': 0.7, 'batToy': 0.95, 'archBack': 0.9, 'binky': 0.9}      # đợt 40 B: cận hơn cho mặt (mũi, mắt) — phần chiều cao khung
 PET_CLOSE += CLINIC_PET_ACTS                 # đợt 40 C
+# ĐỢT 57: bốn động tác thú ở nhà (góc cận; acting_check `check_home57_pet`)
+from .home57 import PETS as _HOME_PETS_57, PET_ASK as _HOME_ASK_57, PET_FILLS as _HOME_FILLS_57
+PET_ACTS += _HOME_PETS_57
+PET_ACT_ASK.update(_HOME_ASK_57)
+PET_CLOSE += _HOME_PETS_57
+PET_CLOSE_FILLS.update(_HOME_FILLS_57)
 LICK_BEAT = 1.0          # đợt 40 C: giây mỗi cái liếm — runtime/rig-thu.js `LICK_BEAT` (bàn tay / má chìa ra đủ lâu)
 
 

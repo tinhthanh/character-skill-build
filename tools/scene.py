@@ -182,6 +182,10 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                "red" }]; ["putOnHarness", "@pet", { "color": "blue" }]; ["dressPet", "@pet", { "color": "yellow" }] — the item STAYS on the
                pet. Colours: pink, red, blue, yellow, green, purple. Bandana, harness, shirt: dogs and cats. Combo ["spaFinish", "@pet"]
                (blow-dry → bow → perfume → selfie with the pet; the groomer needs "holds": "phone", "holdsHidden": true).
+               At home (wave 57): ["playWand", "@pet", { "hold": 2 }] — a feather wand danced in front of the pet's face, it bats at it;
+               ["scoopLitter", { "times": 2 }] (1…4) — squat by a litter tray (drawn for you), scoop, tip clumps into a bag; ["pickUpPoop"] —
+               a bag over the hand, grab the poop on the floor, tie the bag (both from standing). Pets: ["vomit", 2] (dogs, cats), ["refuseFood",
+               1.6] (sniffs the bowl, turns away), ["useLitter", 1.6] (cats), ["waitAtDoor", 2.4] (dogs, cats).
                Grooming 2 (wave 49 B): ["blowDry", "@pet", { "hold": 2.4 }] (dryer nozzle aimed at its back, a visible air stream, the
                fur blown about, ears back, eyes squinting — the fur turns dry and fluffy), ["trimFur", "@pet", { "tool": "scissors" |
                "clipper", "hold": 2.4 }] (tufts fall as the tool passes along the back; the coat ends neater). A sitting pet stands up.

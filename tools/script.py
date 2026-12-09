@@ -64,6 +64,9 @@ Một tệp kịch bản:
     tên → chó: thắt nơ / xịt thơm / đeo khăn cổ / đeo yếm / mặc áo (+ màu: hồng, đỏ, xanh, vàng, xanh lá, tím — "thắt nơ tím")   nơ trên đầu,
                                        sương thơm (hắt hơi, lông lấp lánh), khăn tam giác, yếm, áo — CÒN LẠI trên con vật · combo: tên → chó: hoàn thiện spa
                                        (sấy, thắt nơ, xịt thơm, chụp ảnh cùng) · dòng nhân vật: chó (poodle, đeo nơ / khăn cổ / đeo yếm / mặc áo / rọ mõm)
+    tên → mèo: chơi cần câu            cần câu lông vũ múa trước mặt con vật, nó vồ theo · tên: [xúc cát] (khay cát mèo, xẻng, túi) · [nhặt phân] (túi
+                                       bọc tay, nhặt, buộc túi) · con vật: [nôn] (chó, mèo — vũng trên sàn) · [bỏ ăn] (ngửi bát rồi quay đi) · mèo: [đi vệ sinh]
+                                       (khay cát quanh chân, cào cát) · chó / mèo: [chờ ở cửa] (ngồi, tai dựng, đợi chủ)
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -296,6 +299,15 @@ TARGETED.update(WORDS_56)
 WEAR_WORDS_56 = {'đeo nơ': 'bow', 'nơ': 'bow', 'khăn cổ': 'bandana', 'đeo khăn': 'bandana', 'đeo yếm': 'harness', 'yếm': 'harness', 'mặc áo': 'shirt', 'áo': 'shirt',
                  'đeo rọ mõm': 'muzzle', 'rọ mõm': 'muzzle'}      # tuỳ chọn ở dòng nhân vật: món có sẵn từ đầu (đợt 55: rọ mõm)
 ACTIONS.update({word: ['rapidTest', options] if options else 'rapidTest' for word, (name, options) in WORDS_55.items() if name == 'rapidTest'})
+# ĐỢT 57 — Ở NHÀ: "chủ → mèo: chơi cần câu" (lông vũ trước mặt, con vật vồ), "chủ: [xúc cát]" (khay cát mèo, người tự vẽ), "chủ: [nhặt phân]" (túi bọc tay);
+# thú: "mèo: [nôn]", "[bỏ ăn]" (có "bát" trước mặt như "ăn"), "mèo: [đi vệ sinh]" (khay cát), "chó: [chờ ở cửa]".
+TARGETED.update({word: ('playWand', None) for word in ('chơi cần câu', 'vờn cần câu', 'chơi lông vũ', 'nhử cần câu', 'chơi cần câu mèo', 'trêu bằng cần câu')})
+ACTIONS.update({word: 'scoopLitter' for word in ('xúc cát', 'xúc cát mèo', 'dọn khay cát', 'dọn cát mèo', 'dọn khay vệ sinh', 'xúc khay cát')})
+ACTIONS.update({word: 'pickUpPoop' for word in ('nhặt phân', 'dọn phân', 'hốt phân', 'nhặt phân chó', 'dọn phân chó', 'hốt phân chó')})
+ACTIONS.update({word: 'vomit' for word in ('nôn', 'ói', 'nôn ói', 'ói mửa', 'nôn mửa')})
+ACTIONS.update({word: 'refuseFood' for word in ('bỏ ăn', 'chán ăn', 'không chịu ăn', 'biếng ăn')})
+ACTIONS.update({word: 'useLitter' for word in ('đi vệ sinh', 'đi khay cát', 'đi khay', 'đi vệ sinh khay cát')})
+ACTIONS.update({word: 'waitAtDoor' for word in ('chờ ở cửa', 'đợi ở cửa', 'chờ chủ', 'đợi chủ', 'ngồi chờ ở cửa', 'ngồi đợi chủ', 'chờ chủ về', 'đợi chủ về')})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}

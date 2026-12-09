@@ -24,6 +24,8 @@ What a definition can say, beyond face, hair and colours:
   basket muzzle on and off (`putMuzzle`, `removeMuzzle`), a rapid test kit with C / T lines (`rapidTest`); combo `bloodTestVisit`.
 - **Spa and accessories** — a ribbon bow (`tieBow`), pet perfume (`sprayPerfume`), a bandana (`putOnBandana`), a harness
   (`putOnHarness`), a little shirt (`dressPet`) — in six colours, they stay on the pet; combo `spaFinish`.
+- **At home** — a feather wand the cat bats at (`playWand`), scooping the litter tray (`scoopLitter`), picking up dog poop
+  (`pickUpPoop`); pets vomit (`vomit`), turn away from food (`refuseFood`), use the litter tray (`useLitter`), wait at the door (`waitAtDoor`).
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 

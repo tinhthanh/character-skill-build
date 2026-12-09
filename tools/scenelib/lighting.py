@@ -3,6 +3,7 @@ from .cage import cage_plan          # đợt 49 A
 from .exam50a import micro_plan          # đợt 50 A
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import home57          # đợt 57
 from . import clinic55          # đợt 55
 from .feed50c import plan_moments as feed50c_plan          # đợt 50 C
 from .actions import (HANDS_ON_CARE, CARE_ACTIONS, CHART_ACTIONS, DESK_ACTIONS, DESK_ASK, PAIR_ASK, PAIR_TIMES, CAT_RABBIT_ACTS, PET_ACT_ASK, REACH_ACTIONS,
@@ -80,6 +81,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             plan = clinic55.test_plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
             continue
+        if op['kind'] == 'home57':
+            # ĐỢT 57 — xúc cát mèo, nhặt phân: tools/acting_check.py `home57`.
+            step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
+                         for step in timings['reaches'][n] if step['name'] == op['name']), None)
+            if not step: continue
+            plan = home57.solo_plan(op, float(step['start']), float(step['duration']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
+            continue
         if op['kind'] == 'desk54':
             # ĐỢT 54 — khoe màn hình / sổ tiêm, ký tên, in hoá đơn: tools/acting_check.py `desk54`.
             step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] - 2, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
@@ -112,6 +121,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             if not step: continue
             plan = micro_plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] in home57.WAND:
+            # ĐỢT 57 — cần câu lông vũ: tay KHÔNG chạm con vật (cần câu dài) — chỉ phép đo `home57` (lông vũ trước mặt nó, nó vồ) và hướng nhìn.
+            reach = next((step for n in (op['turn'], op['turn'] + 1, op['turn'] - 1) if 0 <= n < len(timings.get('reaches') or [])
+                          for step in timings['reaches'][n] if step['name'] == op['kind']), None)
+            if not reach: continue
+            plan = home57.care_plan(op, float(reach['start']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["kind"]} {op["target"]}', 'ask': plan['ask'], 'check': dict(plan['check'], gaze=plan['gaze'])})
             continue
         if op['kind'] in REACH_ACTIONS:
             # Lượt có động tác chạm: đo ở 30 / 50 / 70 % lượt — tay tới đích ở ÍT NHẤT một lúc là đạt.
@@ -391,7 +408,7 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             samples = [round(span[0] + span[2] * n, 2) for n in range(int((span[1] - span[0]) / span[2]) + 1)] if span and span[1] > span[0] else []
             moments.append({'t': times[1], 'what': f'{op["who"]} {op["name"]}' + (f' {op["target"]}' if op['target'] else ''), 'ask': [PET_ACT_ASK[op['name']]],
                             'check': dict({'kind': 'petAct', 'name': op['name'], 'who': op['who'], 'target': op['target'], 'carried': op.get('carried', False), 'times': times},
-                                          **({'samples': samples} if samples else {}))})
+                                          **({'samples': samples} if samples else {}), **({'h57': home57.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in home57.PETS else {}))})
             continue
         if op['kind'] == 'putDown':
             # ĐẶT XUỐNG (đợt 30): con vật nằm trên sàn sát chân người đặt, và đứng yên — từ lúc tay thả (60 % bước) tới 0,8 s sau
