@@ -22,7 +22,8 @@ bath a pet standing in a tub (shower spray, foam, rinse — it shakes off water)
 blow-dry it (a dryer nozzle with a visible air stream, the fur blown about, then fluffy), trim its coat with scissors or a clipper (tufts fall, the coat ends neater),
 feel its belly or flanks, scan it with ultrasound (it lies on its side, gel, a probe, a generic scan picture), look into a microscope at the lab bench,
 take a product off a shop shelf (on tiptoe, reaching, squatting — then reads its label), scan its barcode at the till (a red scan line, bíp, the price),
-get a notification on the phone (149 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
+draw blood from a pet's front leg, give a liquid dose with a needle-free syringe, put spot-on drops on its scruff, put a basket muzzle on and take it off,
+run a rapid test kit (one line C, or C and T — no diagnosis words), get a notification on the phone (159 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
 away, keep the phone at the cheek, carry a pet, hold a leash). Pets can also lie down, sleep, look unwell, scratch an
 itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, yawn, shake off water, open the
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase
@@ -45,7 +46,7 @@ output. (The two rig source files and the studio's UI are Vietnamese; you need n
 | Kind | Built in | Customisable |
 |---|---|---|
 | People | `default`, `vet`, `surgeon`, `nurse`, `doctor`; samples `receptionist`, `barista`, `granny`, `grandpa`, `clerk`, `girl`, `boy`, `manager`, `owner_woman`, `owner_man`, `mother`, `pharmacist` | everything: face, hair, hat, beard, glasses, outfit, accessories, colours, proportions, rest pose |
-| Pets | dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`, `calico` + 11 breeds (`siamese`, `persian`, `maine_coon` … — references/slots.md); `rabbit` | body shape (seven dials), `build: "round"`, colours, breed features |
+| Pets | dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`, `poodle_brown`, `pomeranian`, `chihuahua`, `golden`; cats `cat`, `orange_cat`, `black_cat`, `white_cat`, `calico` + 11 breeds (`siamese`, `persian`, `maine_coon` … — references/slots.md); `rabbit` | body shape (seven dials), `build: "round"`, colours, breed features |
 
 `docs/characters.png` shows them all; `sh tools/gallery.sh out.png` regenerates it.
 
@@ -220,6 +221,14 @@ clips for every voice file.
    `deskKit`). Combo `["checkoutWithInvoice", "@khach"]` (type → print → QR pay → hand the receipt → wave; the customer needs a put-away phone). Scripts:
    "→ khách: cho xem lịch hẹn" / "cho xem màn hình" / "cho xem hồ sơ trên máy", "→ lễ tân: ký tên", "→ khách: in hoá đơn", "→ chủ: cho xem sổ tiêm",
    "→ khách: thanh toán in hoá đơn".
+   Procedures (đợt 55): `["drawBlood", "@cho", { "hold": 1.6 }]` (the paw lifted, the needle at the front leg, blood up the syringe), `["oralSyringe",
+   "@meo", { "hold": 1.2 }]` (a needle-free syringe at the corner of the mouth, the dose pushed — it licks its lips after), `["spotOn", "@cho"]` (fur parted,
+   three drops between the shoulder blades, a wet mark stays), `["putMuzzle", "@cho"]` / `["removeMuzzle", "@cho"]` (a basket muzzle on the snout — it
+   stays until taken off; dogs and cats, not rabbits; `"wears": "muzzle"` starts with one), `["rapidTest", "@chu", { "result": "neg" | "pos", "hold": 2 }]`
+   (a test kit and a dropper — both hands free or put away —, two sample drops, the wait, the kit raised to the owner: one line C, or C and T; no words on
+   it). Combo `["bloodTestVisit", "@cho", "@chu"]` (draw blood → rapid test → explain → nod). Scripts: "→ chó: lấy máu", "→ mèo: bơm thuốc", "→ chó: nhỏ
+   gáy" / "nhỏ ve", "→ chó: đeo rọ mõm" / "tháo rọ mõm", "→ chủ: test nhanh" / "test nhanh dương tính", "[test nhanh]", "bác sĩ → chó → chủ: lấy máu làm test"
+   (combo).
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

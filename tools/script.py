@@ -58,6 +58,9 @@ Một tệp kịch bản:
     tên → khách: cho xem lịch hẹn / cho xem màn hình / cho xem hồ sơ trên máy / cho xem phim trên máy   máy tính bảng trước ngực, ngón trỏ chỉ vào
                                        chỗ cần xem · ký tên / ký giấy (bìa kẹp, bút, chữ ký hiện dần) · in hoá đơn (giấy ra từ máy in trên quầy, xé, cầm
                                        — "đưa" sau đó trao cho khách) · cho xem sổ tiêm (mở sổ, chỉ dòng hẹn tiêm nhắc) · combo: thanh toán in hoá đơn
+    tên → chó: lấy máu / bơm thuốc / nhỏ gáy / nhỏ ve / đeo rọ mõm / tháo rọ mõm   thủ thuật (ống tiêm ở chân trước, máu lên ống · ống bơm không kim ở
+                                       khoé miệng · giọt thuốc trên gáy · rọ mõm, chó và mèo) · tên → chủ: test nhanh / test nhanh dương tính (khay test: vạch C;
+                                       dương tính: C và T) · [test nhanh] · combo: tên → chó → chủ: lấy máu làm test
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -68,6 +71,9 @@ Một tệp kịch bản:
                                        rồi xách" — xách lồng lên luôn · thả ra khỏi lồng / cho ra khỏi lồng — mở cửa, con vật tự bước ra (đang xách thì đặt
                                        lồng xuống trước) · tên: [xách lồng] [đặt lồng xuống]
     tên: [rửa tay] [đeo găng] [tháo găng]   rửa tay (bọt xà phòng, vẩy khô), đeo / tháo găng tay y tế (găng còn đeo tới khi tháo)
+    tên: [viết] [ghi chép]             viết vài dòng lên món đồ đang cầm (hay lòng bàn tay) · [chắp tay] chào · [ôm đầu] · [giải thích] · [mời] (hai tay mở)
+    tên: [gọi điện] [nghe máy]         áp điện thoại lên má (tự có điện thoại đang cầm) · [nhấc máy] … [đặt máy xuống] (giữ máy ở má giữa hai lượt)
+                                       · [cho xem điện thoại] [bấm điện thoại] [có thông báo] · [lấy ra] / [cất đi] món đồ đang cầm
     tên: [đọc bệnh án]                 cầm bìa hồ sơ (tự giao), đọc, lật trang, ngẩng lên gật
     tên: [chỉ phim]                    quay sang đèn đọc phim X-quang (tự đặt cạnh người ấy), chỉ vào chỗ rạn, quay lại
                                        con vật → người: liếm (tay; người bế nó thì liếm mặt), nấp (chạy nấp sau người ấy)
@@ -263,6 +269,20 @@ WORDS_54.update({word: ('printReceipt', None) for word in ('in hoá đơn', 'in 
 WORDS_54.update({word: ('vaccineCard', None) for word in ('cho xem sổ tiêm', 'xem sổ tiêm', 'chỉ sổ tiêm', 'dặn lịch tiêm nhắc', 'chỉ lịch tiêm nhắc', 'cho xem lịch tiêm', 'chỉ ngày tái chủng')})
 ACTIONS.update({word: [name, options] if options else name for word, (name, options) in WORDS_54.items()})
 TARGETED.update(WORDS_54)
+# ĐỢT 55 — THỦ THUẬT: "bác sĩ → chó: lấy máu" (kim ở chân trước, máu lên ống), "→ mèo: bơm thuốc" (ống bơm không kim ở khoé miệng), "→ chó: nhỏ gáy"
+# (tuýp thuốc ve rận), "→ chó: đeo rọ mõm" / "tháo rọ mõm" (chó, mèo — thỏ không), "bác sĩ → chủ: test nhanh" (khay test: chỉ vạch C; "test nhanh dương tính":
+# hai vạch C + T — không có chữ chẩn đoán). Không có "→": test một mình. Ống tiêm, tuýp, rọ, khay test rig tự cho.
+WORDS_55 = {word: ('drawBlood', None) for word in ('lấy máu', 'lấy mẫu máu', 'rút máu', 'lấy máu xét nghiệm')}
+WORDS_55.update({word: ('oralSyringe', None) for word in ('bơm thuốc', 'bơm thuốc nước', 'cho uống thuốc nước', 'bơm thuốc vào miệng', 'cho uống siro')})
+WORDS_55.update({word: ('spotOn', None) for word in ('nhỏ gáy', 'nhỏ thuốc gáy', 'nhỏ ve', 'nhỏ thuốc ve', 'nhỏ thuốc ve rận', 'nhỏ thuốc trị ve')})
+WORDS_55.update({word: ('putMuzzle', None) for word in ('đeo rọ mõm', 'đeo rọ', 'đeo rọ mõm cho')})
+WORDS_55.update({word: ('removeMuzzle', None) for word in ('tháo rọ mõm', 'tháo rọ', 'gỡ rọ mõm', 'tháo rọ mõm cho')})
+for test in ('test nhanh', 'test nhanh bệnh', 'làm test nhanh', 'xét nghiệm nhanh'):
+    WORDS_55[test] = ('rapidTest', None)
+    for sign, result in (('âm tính', 'neg'), ('dương tính', 'pos')):
+        WORDS_55[f'{test} {sign}'] = ('rapidTest', {'result': result})
+TARGETED.update(WORDS_55)
+ACTIONS.update({word: ['rapidTest', options] if options else 'rapidTest' for word, (name, options) in WORDS_55.items() if name == 'rapidTest'})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}
@@ -282,6 +302,19 @@ TARGETED_PRESENTER = {'selfie': 'takeSelfie', 'chụp ảnh tự sướng': 'tak
 # | tin 2 | nút: Xác nhận | trả lời: Dạ em cảm ơn]" — GÓC NHÌN CẦM ĐIỆN THOẠI suốt lượt: thông báo trên màn hình khoá → chạm mở → khung chat (tools/scene.py
 # `"view": { "phone": … }`). Người ấy tự có điện thoại (cất sẵn).
 PERSON_ACTIONS.update({'xem điện thoại': ['readPhone', 2], 'đọc điện thoại': ['readPhone', 2], 'đọc tin nhắn': ['readPhone', 2], 'nhìn điện thoại': ['readPhone', 2]})
+# ĐỢT 55 — TỪ TIẾNG VIỆT cho các động tác của người trước đây chỉ gọi được bằng tên gốc ("[write]"). Điện thoại: người ấy tự có điện thoại
+# ĐANG CẦM (không cất — năm động tác này cần thấy máy, xem `PHONE_SHOWN` bên dưới). `walkForward` / `walkAway` / `speak` / `enter` / `exit` / `ride`
+# vẫn không có từ (xem trên: cảnh dùng "vào" / "ra", xe là của bối cảnh).
+PERSON_ACTIONS.update({'viết': 'write', 'ghi chép': 'write', 'ghi chú': 'write', 'ghi vào sổ': 'write', 'ghi lại': 'write',
+                       'chắp tay': 'wai', 'chắp tay chào': 'wai', 'vái': 'wai', 'ôm đầu': 'headInHands', 'vò đầu': 'headInHands', 'ôm đầu chán nản': 'headInHands',
+                       'giải thích': 'explain', 'trình bày': 'explain', 'mời': 'present', 'đưa tay mời': 'present', 'xin mời': 'present', 'giới thiệu sản phẩm': 'present',
+                       'gọi điện': 'call', 'gọi điện thoại': 'call', 'nghe điện thoại': 'call', 'nghe máy': 'call',
+                       'nhấc máy': 'phoneUp', 'áp máy': 'phoneUp', 'áp điện thoại lên tai': 'phoneUp', 'đặt máy xuống': 'phoneDown', 'cúp máy': 'phoneDown', 'bỏ máy xuống': 'phoneDown',
+                       'cho xem điện thoại': 'showPhone', 'khoe điện thoại': 'showPhone', 'giơ điện thoại': 'showPhone', 'cho xem app': 'showPhone',
+                       'bấm điện thoại': 'tapPhone', 'lướt điện thoại': 'tapPhone', 'đặt lịch trên điện thoại': 'tapPhone', 'đặt lịch qua app': 'tapPhone',
+                       'có thông báo': 'notify', 'nhận thông báo': 'notify', 'điện thoại báo': 'notify',
+                       'lấy đồ ra': 'showItem', 'lấy ra': 'showItem', 'cất đồ': 'hideItem', 'cất đi': 'hideItem'})
+PHONE_SHOWN = ('call', 'phoneUp', 'showPhone', 'tapPhone', 'notify')
 PHONE_POV51 = re.compile(r'^\[\s*(mở tin nhắn|xem tin nhắn|mở điện thoại|góc nhìn điện thoại)\s*:\s*(.+?)\s*\]$', re.IGNORECASE)
 SIGN_TEXT = re.compile(r'(' + '|'.join(SIGN_WORDS) + r')\s*:\s*("[^"]*"|[^,\]]*)', re.IGNORECASE)
 
@@ -419,7 +452,17 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         doers = {re.split(r'\s*→', line, 1)[0].strip().lower() for _, line in lines if '→' in line}
         name_of = {v: k for k, v in labels.items()}
         floor.sort(key=lambda c: name_of.get(c['name']) not in doers)
+        # PHÒNG KHÁM (đợt 55): người thứ hai (chủ) đứng BÊN KIA bàn khám, đối diện bác sĩ qua con vật — như chỗ đứng gợi ý của bối cảnh.
+        # Trước đây ai cũng xếp dần sang trái: chủ đứng sau lưng bác sĩ cách 400, góc hai người không được — bác sĩ giơ khay test cho
+        # chủ thì máy cắt sang cận chủ đúng lúc vạch C hiện.
+        people = [c for c in floor if 'id' in c]
+        across = people[1] if preset == 'exam' and len(people) >= 2 else None
+        # Con vật trên bàn quay mặt về người làm (đứng bên trái bàn): người ấy làm ngay bên này, không vòng sang phía đầu nó — chỗ chủ đứng.
+        if across:
+            for c in characters:
+                if c.get('on') and 'species' in c and 'faces' not in c: c['faces'] = floor[0]['name']
         for c in floor:
+            if c is across: c['x'] = anchor[0] + anchor[2] + 260; continue      # xa hơn bên trái (130): góc cận người làm + con vật không lẹm nửa người chủ
             c['x'] = x
             x -= 400 if 'id' in c else 240        # đủ xa để góc trung cảnh của người bên cạnh không lẹm nửa người này (khung dọc)
     elif preset == 'pharmacy':
@@ -602,6 +645,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         who = next((c for c in characters if isinstance(turn, dict) and isinstance(turn.get('view'), dict) and 'phone' in turn['view'] and c['name'] == turn.get('who')), None)
         if who and not who.get('holds') and not who.get('species'): who['holds'], who['holdsHidden'] = 'phone', True
     needs.update({'payByQR': 'phone', 'payByCard': 'card', 'giveChange': 'cash', 'stampCard': 'stampcard', 'pourDrink': {'kind': 'cup', 'open': True}})       # đợt 39 A
+    needs.update({name: 'phone' for name in PHONE_SHOWN})          # đợt 55 — điện thoại ĐANG CẦM (bỏ "cất" ngay dưới vòng lặp)
     for turn in (t for entry in script for t in (entry.get('together', []) if isinstance(entry, dict) and 'together' in entry else [entry])):
         for step in turn.get('do', []) if isinstance(turn, dict) else []:
             item = needs.get(step[0] if isinstance(step, list) and step else step if isinstance(step, str) else None)
@@ -620,6 +664,11 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 # (tay mặc định, như khi chỉ có nó).
                 first = who['holds']
                 who['holds'] = {'R': 'syringe', 'L': item if first == 'syringe' else first} if 'syringe' in (first, item) else {'R': first, 'L': item}
+    # ĐỢT 55 — gọi điện / khoe / bấm điện thoại / nhận thông báo cần THẤY máy: điện thoại của người ấy không cất (một mình nó — cất cả tay thì bỏ cất).
+    for turn in (t for entry in script for t in (entry.get('together', []) if isinstance(entry, dict) and 'together' in entry else [entry])):
+        steps = [step[0] if isinstance(step, list) and step else step for step in (turn.get('do', []) if isinstance(turn, dict) else [])]
+        who = next((c for c in characters if isinstance(turn, dict) and c['name'] == turn.get('who') and not c.get('species')), None)
+        if who and any(name in PHONE_SHOWN for name in steps) and who.get('holds') == 'phone': who.pop('holdsHidden', None)
     # ĐỢT 43 — NGƯỜI NHẬN món đồ (`handOver`) phải có sẵn một món cùng loại cất đi thì mới ĐÓN lấy (`take`, tools/scene.py); không thì
     # món đồ trôi vào khoảng không ("bé → chó → mẹ: nhặt đồ đưa"). Món của người đưa: món vừa nhặt (`pickUp`, mặc định quả bóng) hay món đang cầm.
     picked = {}

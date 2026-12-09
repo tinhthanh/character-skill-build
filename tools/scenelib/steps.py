@@ -12,6 +12,7 @@ from . import cage as cage49a          # đợt 49 A
 from . import exam50a          # đợt 50 A
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import clinic55          # đợt 55
 from . import feed50c          # đợt 50 C
 from .actions import CARRY_STEPS52, BIG_PETS52          # đợt 52 A
 
@@ -25,6 +26,7 @@ def care_code(st, step, where, actor):
     if len(step) < 2 or not (isinstance(step[1], str) and step[1].startswith('@') and step[1][1:] in names and names[step[1][1:]]['_pet']):
         fail(f'{where}: "{name}" needs the pet as its second item, e.g. ["{name}", "@dog"' + (', "scale"]' if name == 'weigh' else ']') + f' — got {js(step)}')
     if name in exam50a.EXAM_50A: return exam50a.care_code(st, step, where, actor)          # đợt 50 A: sờ nắn, siêu âm (xe đẩy "@tên")
+    if name in clinic55.CLINIC_55: return clinic55.care_code(st, step, where, actor)          # đợt 55: lấy máu, xi lanh, nhỏ gáy, rọ mõm
     pet = step[1][1:]
     if name == 'weigh':
         if stage_set is None: fail(f'{where}: "weigh" needs a 3D set ("set") with a "scale" cutout that has a "name"')
@@ -319,6 +321,7 @@ def step_code(st, step, where, actor=None):
     if step[0] in feed50c.STEPS: return feed50c.step_code(st, step, where, actor)          # đợt 50 C: bát ăn, lồng vận chuyển
     if step[0] in cage49a.CAGE_ACTIONS: return cage49a.step_code(st, step, where, actor)          # đợt 49 A: bước gọi tên một đạo cụ của bối cảnh ("@chuong")
     if step[0] in shop50b.ACTIONS: return shop50b.step_code(st, step, where, actor)          # đợt 50 B: lấy hàng trên kệ ("@ke_hang"), quét mã vạch
+    if step[0] == clinic55.TEST: return clinic55.test_code(st, step, where, actor)          # đợt 55: test nhanh
     if step[0] in desk54.ACTIONS: return desk54.step_code(st, step, where, actor)          # đợt 54: khoe màn hình, ký tên, in hoá đơn, sổ tiêm
     parts = []
     for item in step:

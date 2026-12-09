@@ -129,6 +129,11 @@ const NGHI = Object.freeze({
   // `front54` 1 = lớp phụ kiện vắt vai (ống nghe) vẽ dưới hai cánh tay — lúc món đồ / bìa kẹp ở trước ngực.
   // `kit54L/R` món đang hiện của bộ quầy (`deskKit`) trong tay ấy: 0 máy tính bảng, 1 sổ tiêm, 2 tờ hoá đơn (GIỮ).
   sign54L: 0, sign54R: 0, open54L: 0, open54R: 0, feed54: 0, printer54: 0, front54: 0, kit54L: 0, kit54R: 0,
+  // ĐỢT 55 — THỦ THUẬT THÚ Y (runtime/person/clinic55.js): `blood55L/R` 0…1 máu trong ống tiêm lấy máu (gadget 61); `dose55L/R` 0…1 thuốc nước còn
+  // trong xi lanh cho uống (gadget 62 — 1 đầy, pít-tông kéo ra); `drop55L/R` 0…1 giọt thuốc nhỏ gáy / mẫu thử (0…0,1 đọng ở đầu vòi, rồi rơi — gadget
+  // 63, 65); `test55L/R` 0…1 khay test nhanh tay ấy: 0,2 mẫu thấm vào, 0,6 vạch C, 1 vạch T (khi dương tính). Con vật đọc: `petLick55` 0…1 liếm mép
+  // (thè lưỡi), `petSpot55` 1 = vệt thuốc trên gáy (GIỮ), `petMuzzle55` 0…1 rọ mõm trên mõm nó (GIỮ), `petUnmuzzle55` 1 = người này đã tháo nó (GIỮ).
+  blood55L: 0, blood55R: 0, dose55L: 0, dose55R: 0, drop55L: 0, drop55R: 0, test55L: 0, test55R: 0, testPos55L: 0, testPos55R: 0, petLick55: 0, petSpot55: 0, petMuzzle55: 0, petUnmuzzle55: 0,
 });
 
 const MAU_MAC_DINH = {

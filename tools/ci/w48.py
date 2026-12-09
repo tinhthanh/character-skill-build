@@ -6,7 +6,11 @@ from .common import *
 
 
 def reel48(work, rid):
-    return subprocess.run([sys.executable, os.path.join(HERE, 'reel.py'), rid, '-o', work], capture_output=True, text=True)
+    # Trang reel dựng MỌI hàng catalog trong một đoạn đồng bộ dài, dài thêm mỗi đợt: trên CI 2 lõi bận, reel vet đã chạm 900 s (300 s × 3)
+    # của lệnh chờ DevTools → nhân đôi hạn chờ riêng cho reel.
+    scale = max(1.0, float(os.environ.get('CHROME_RUN_TIMEOUT_SCALE') or 1)) * 2
+    env = dict(os.environ, CHROME_RUN_TIMEOUT_SCALE=str(scale))
+    return subprocess.run([sys.executable, os.path.join(HERE, 'reel.py'), rid, '-o', work], capture_output=True, text=True, env=env)
 
 
 @case('reel48', parts=('vet', 'barista', 'dog', 'rabbit'), uses=('reel', 'scaredPet', 'hide', 'lick', 'stampCard'))

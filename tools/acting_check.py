@@ -3057,6 +3057,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') in ('exam50a', 'micro50a') for key in ('press', 'flinch', 'after', 'probe', 'gel', 'lying', 'card', 'at') for t in c.get(key) or []]      # đợt 50 A
     tool_times += [t for c in checks if c.get('kind') == 'shop50b' for key in ('grab', 'read', 'held', 'beam', 'beep', 'taken') for t in c.get(key) or []]      # đợt 50 B
     tool_times += [t for c in checks if c.get('kind') == 'desk54' for key in DESK54_KEYS for t in c.get(key) or []]      # đợt 54
+    tool_times += [t for c in checks if c.get('kind') == 'clinic55' for key in CLINIC55_KEYS for t in c.get(key) or []]      # đợt 55
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
     # NẤP (đợt 35): con vật thấy bao nhiêu, đầu bao nhiêu — đo bằng pixel ở lúc được hỏi.
@@ -3104,6 +3105,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'shop50b':          # đợt 50 B
             results.extend(check_shop50b(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'clinic55':         # đợt 55
+            results.extend(check_clinic55(folder, c, shots, scales))
             continue
         if c['kind'] == 'desk54':           # đợt 54
             results.extend(check_desk54(folder, c, shots, scales))
@@ -3520,6 +3524,82 @@ def check_shop50b(folder, c, shots, scales):
     return out
 
 
+
+
+# ĐỢT 55 — THỦ THUẬT THÚ Y (`clinic55`, set3d `careProbe` → `c55` của người và con vật): lấy máu, xi lanh cho uống, nhỏ gáy, rọ mõm, test nhanh. Mọi
+# độ dài theo chiều cao người trên màn hình.
+TIP_ON_55 = 0.06            # đầu kim / vòi cách ống chân / miệng con vật ≤ chừng ấy × chiều cao người
+KIT_TALL_55 = 0.035         # khay test cao ≥ chừng ấy × chiều cao khung (vạch đọc được)
+CLINIC55_KEYS = ('tool', 'filled', 'lifted', 'lick', 'drops', 'mark', 'worn', 'off', 'kit', 'drop', 'lineC', 'lineT', 'noT')
+
+
+def check_clinic55(folder, c, shots, scales):
+    """ĐỢT 55: đầu kim ở ống chân con vật và máu dâng, chân được nhấc; vòi xi lanh ở miệng và con vật liếm mép; tuýp trên gáy, giọt rơi, vệt thuốc còn lại;
+    rọ mõm trên mõm sau khi đeo / hết sau khi tháo; khay test đủ to, giọt mẫu, vạch C (và T chỉ khi dương tính)."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c55') or {}
+    pet = lambda t: (care(t).get(pet_n) or {}).get('c55') or {} if pet_n else {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name}' + (f' {pet_n}' if pet_n and name != 'rapidTest' else '') + f' — {text}', 'ok': ok, 'note': note})
+
+    def tip_gap(t, part):
+        tip, el = person(t).get('tip'), pet(t).get(part)
+        if not tip or not el or not tall(t): return None
+        return box_gap({'x0': tip['x'], 'x1': tip['x'], 'y0': tip['y'], 'y1': tip['y']}, box_of(el)) / tall(t)
+
+    def near(times, part, label):
+        gaps = [(t, tip_gap(t, part)) for t in times]
+        seen = [g for g in gaps if g[1] is not None]
+        good = [g for g in seen if g[1] <= TIP_ON_55]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'the {label} is at its {"leg" if part == "leg" else "mouth"} ({len(times)} moments)', bool(seen) and len(good) >= 0.8 * len(times),
+            f'within {TIP_ON_55 * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'drawBlood':
+        near(c['tool'], 'leg', 'needle')
+        row('blood fills the syringe', person(c['filled'][0]).get('blood', 0) >= 0.9, f'blood {person(c["filled"][0]).get("blood", 0):.2f} at the end (want ≥ 0.9)')
+        lifted = [((care(t).get(pet_n) or {}).get('c38') or {}).get('lift', 0) for t in c['lifted']]
+        row('the paw is held up while the blood is drawn', bool(lifted) and min(lifted) >= 0.9, f'paw lifted {min(lifted or [0]):.2f} at least (want ≥ 0.9)')
+    elif name == 'oralSyringe':
+        near(c['tool'], 'lips', 'syringe tip')
+        dose = [person(t).get('dose', 1) for t in c['tool']]
+        row('the medicine empties out of the syringe', dose[0] - dose[-1] >= 0.6, f'dose {dose[0]:.2f} → {dose[-1]:.2f}')
+        lick = [pet(t).get('lick', 0) for t in c['lick']]
+        row('the pet licks its lips after', max(lick or [0]) >= 0.6, f'lick up to {max(lick or [0]):.2f} (want ≥ 0.6)')
+    elif name == 'spotOn':
+        def above(t):
+            tip, head = person(t).get('tip'), pet(t).get('head')
+            return tip and head and tall(t) and tip['y'] <= box_of(head)['y1'] and abs(tip['x'] - head['x']) <= 0.25 * tall(t)
+        shown(c['tool'], above, 'the tube is held over its neck, pointing down')
+        shown(c['drops'], lambda t: person(t).get('drop'), 'drops fall from the tube')
+        shown(c['mark'], lambda t: pet(t).get('spot'), 'a wet spot-on mark stays on the scruff')
+    elif name == 'putMuzzle':
+        shown(c['tool'], lambda t: person(t).get('kind') == 64, 'the muzzle is in hand before it goes on')
+        def worn(t):
+            m, h = pet(t).get('muzzle'), pet(t).get('head')
+            return m and h and box_gap(box_of(m), box_of(h)) == 0
+        shown(c['worn'], worn, 'the muzzle is on its snout afterwards')
+    elif name == 'removeMuzzle':
+        shown(c['worn'], lambda t: pet(t).get('muzzle'), 'the muzzle is on before it is taken off')
+        shown(c['off'], lambda t: pet(t).get('muzzle'), 'the muzzle is off its snout afterwards', want=False)
+        shown(c['tool'], lambda t: person(t).get('kind') == 64, 'the muzzle is in hand after it comes off')
+    else:
+        H = frame_size(folder)[1]
+        shown(c['kit'], lambda t: person(t).get('kit') and person(t)['kit']['h'] >= KIT_TALL_55 * H, f'the test kit is up in front, at least {KIT_TALL_55 * 100:g} % of the frame tall')
+        drops = [bool(person(t).get('drop')) for t in c['drop']]
+        row('sample drops fall onto the kit', any(drops), f'{sum(drops)} of {len(drops)} moments show a drop')
+        shown(c['lineC'], lambda t: person(t).get('lineC'), 'the control line (C) shows')
+        if c.get('lineT'): shown(c['lineT'], lambda t: person(t).get('lineT'), 'the test line (T) shows — positive')
+        if c.get('noT'): shown(c['noT'], lambda t: person(t).get('lineT'), 'no test line (T) — negative', want=False)
+    return out
 
 
 # ĐỢT 54 — QUẦY LỄ TÂN (`desk54`, set3d `careProbe` → `c54`): khoe màn hình máy tính bảng / sổ tiêm (ngón trỏ chạm điểm), ký tên (ngòi bút trong ô ký, chữ ký

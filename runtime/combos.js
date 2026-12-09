@@ -434,6 +434,17 @@ export const COMBOS = {
       "wave"
     ],
     "vi": ["thanh toán in hoá đơn", "in hoá đơn thanh toán", "tính tiền in hoá đơn"]
+  },
+  "bloodTestVisit": {
+    "params": ["pet", "owner"],
+    "about": "a blood test at the exam table: draw blood from the pet's front leg, run a rapid test and show the owner the kit (one line, C: negative), then explain and nod to the owner (đợt 55)",
+    "steps": [
+      ["drawBlood", "$pet"],
+      ["rapidTest", "$owner"],
+      "explain",
+      "nod"
+    ],
+    "vi": ["lấy máu làm test", "lấy máu xét nghiệm nhanh", "khám lấy máu test"]
   }
 };
 // END COMBOS

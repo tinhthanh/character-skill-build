@@ -2284,6 +2284,50 @@ try {
         }
         owner.svg.remove(); vet.svg.remove(); cashier.svg.remove(); signer.svg.remove();
       }
+      // ĐỢT 55 — thủ thuật: máu lên ống tiêm, thuốc trong ống bơm vơi đi rồi con vật liếm mép, giọt thuốc nhỏ gáy để lại vệt, rọ mõm đeo vào / tháo ra,
+      // khay test: vạch C (âm tính), C + T (dương tính) — không chữ chẩn đoán; dụng cụ chỉ dựng khi dùng; đối số sai bị từ chối.
+      {
+        const vet = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+        if (vet.svg.querySelector('[data-gadget="61"], [data-test55]')) hong('drawBlood', 'the wave 55 tools are built before they are used (the SVG of every character would change)');
+        const pet = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        pet.s.huong = -1; pet.apDung();
+        const blood = L.sequence(vet, [['drawBlood', pet, { hold: 1.2 }]]); blood.time(1.1 + 0.3 + 1.2);
+        const b1 = vet.clinic55Probe();
+        if (b1.kind !== 61 || !(b1.blood > 0.9)) hong('drawBlood', `no blood in the syringe after the hold (tool ${b1.kind}, blood ${b1.blood})`);
+        blood.time(blood.duration()); if (vet.clinic55Probe().kind) hong('drawBlood', 'the syringe stays in hand afterwards'); blood.kill();
+        const oral = L.sequence(vet, [['oralSyringe', pet, { hold: 1 }]]); oral.time(1.15 + 1);
+        if (!(vet.clinic55Probe().dose < 0.4)) hong('oralSyringe', `the dose is not pushed (${vet.clinic55Probe().dose})`);
+        let lick = 0; for (let a = 2.2; a < 3.6; a += 0.05) { oral.time(a); lick = Math.max(lick, pet.clinic55Probe().lick); }
+        if (!(lick > 0.5)) hong('oralSyringe', `the pet does not lick its lips afterwards (${lick})`); oral.kill();
+        const drops = L.sequence(vet, [['spotOn', pet]]); drops.time(drops.duration());
+        if (!pet.clinic55Probe().spot) hong('spotOn', 'no wet mark on the scruff afterwards'); drops.kill();
+        const on = L.sequence(vet, [['putMuzzle', pet]]); on.time(on.duration());
+        if (!pet.clinic55Probe().muzzle || !(pet.muzzleLevel55() > 0.9)) hong('putMuzzle', 'the muzzle is not on the pet afterwards');
+        const off = L.sequence(vet, [['removeMuzzle', pet]]); off.time(off.duration());
+        if (pet.clinic55Probe().muzzle || pet.muzzleLevel55() > 0.05) hong('removeMuzzle', 'the muzzle stays on the pet'); off.kill(); on.kill();
+        for (const [result, T] of [['neg', false], ['pos', true]]) {
+          const tester = L.createCharacter(spot('left:700px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+          const test = L.sequence(tester, [['rapidTest', null, { result, hold: 1.5 }]]); test.time(2.1 + 1.5 + 0.3);
+          const k = tester.clinic55Probe();
+          if (!k.kit || !k.lineC || !!k.lineT !== T) hong('rapidTest', `${result}: the kit should show ${T ? 'C and T' : 'only C'} (kit ${!!k.kit}, C ${!!k.lineC}, T ${!!k.lineT})`);
+          if (k.kit && /[a-z]{3,}/i.test(k.kit.textContent || '')) hong('rapidTest', `${result}: words on the kit (${k.kit.textContent.trim()}) — only C / T`);
+          test.kill(); tester.svg.remove();
+        }
+        // Hai lần test trên cùng một khay — âm rồi dương: tua về lần đầu vẫn chỉ một vạch (kết quả là kênh theo thời gian, không phải thuộc tính).
+        const twice = L.createCharacter(spot('left:700px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+        const both = L.sequence(twice, [['rapidTest', null, { result: 'neg', hold: 1.5 }], ['rapidTest', null, { result: 'pos', hold: 1.5 }]]);
+        both.time(both.duration()); if (!twice.clinic55Probe().lineT) hong('rapidTest', 'the second (positive) test shows no T line');
+        both.time(2.1 + 1.5 + 0.3); if (twice.clinic55Probe().lineT) hong('rapidTest', 'the first (negative) test shows a T line because a later test on the same kit is positive');
+        both.kill(); twice.svg.remove();
+        const bunny = L.createPet(spot('left:1100px;top:118px;width:100px;height:82px'), { species: 'rabbit' }).rig;
+        const cat = L.createPet(spot('left:1200px;top:118px;width:100px;height:82px'), { species: 'cat' }).rig;
+        for (const [label, fn, needle] of [['drawBlood', () => vet.drawBlood(pet, { hold: 9 }), 'hold'], ['rapidTest', () => vet.rapidTest(null, { result: 'x' }), "result must be"],
+                                           ['putMuzzle', () => vet.putMuzzle(bunny), 'rabbit'], ['removeMuzzle', () => vet.removeMuzzle(cat), 'not wearing a muzzle']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(label, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        vet.svg.remove(); pet.svg.remove(); bunny.svg.remove(); cat.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

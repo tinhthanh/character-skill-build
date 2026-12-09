@@ -447,7 +447,7 @@ function khop(R, T, a, b, raTruoc) {
 // Động tác TRIỆU CHỨNG và chăm sóc, chung cho chó và mèo (nội dung thú y: ngứa, khập khiễng, sợ hãi, biếng ăn, ho…).
 const SYMPTOMS = ['scratchItch', 'limp', 'tremble', 'eat', 'drink', 'cough', 'openMouth', 'shakeOff', 'sneeze', 'pant', 'yawn', 'rub', 'fetch', 'greet', 'play', 'chew'];
 // Phụ kiện đeo (`wear`): loa chống liếm sau mổ, băng ở chân trước phía người xem.
-const WEARABLES = ['cone', 'bandage'];
+const WEARABLES = ['cone', 'bandage', 'muzzle'];      // đợt 55: rọ mõm (runtime/pet/clinic55.js)
 
 
 export { KHUNG, LIE, HELD, DAT, clamp, RAD, mem, pha, gieoHat, nhieu, chinhSang, HEX_COLOR, assertColors, NGHI, lanhMat, nhanMat, carrotSVG, toyShapeSVG, toyMouthSVG, dauCho, dauMeo, dauTho, LOAI, SHAPE_RANGE, DEFAULT_SHAPE, shapedSpecies, khop, SYMPTOMS, WEARABLES };

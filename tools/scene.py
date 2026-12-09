@@ -118,7 +118,7 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                thermometer to the pet's rear, held 1.5 s, then read: { "reading": "38.5°C" } as 3rd argument after the hold,
                e.g. ["takeTemp", "@pet", 1.5, { "reading": "39.2°C" }]); ["givePill", "@pet"] (one hand holds the head, the
                other puts a pill in its mouth — the pet opens its mouth and chews by itself; both hands must be free).
-               A pet's `"wears": "cone"` (or "bandage", or both in a list) keeps it on for the whole scene; a person's
+               A pet's `"wears": "cone"` (or "bandage", "muzzle", or a list) keeps it on for the whole scene; a person's
                "wears": "mask" | "gloves" | "cap" (or a list). Pets: "greet", "play", ["goIn", 90] … ["comeOut", 90].
                "kneel" … "standUp" (down at a pet on the floor); "sitOnFloor" … "standUp" (cross-legged on the floor: a pet
                comes over to be stroked / carried onto the lap); ["lieDown", "floor" | "sofa", { "sleep": true }] … "standUp" (the
@@ -171,6 +171,12 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                you), torn off and kept for ["handOver", "@khach"]; ["vaccineCard", "@khach", { "next": "15/12" }] — the booklet opened, the
                finger on the next date, kept. Items are given for you, put away. Combo ["checkoutWithInvoice", "@khach"]: type → print →
                the customer pays by QR → hand the receipt over → wave.
+               Procedures (wave 55): ["drawBlood", "@pet", { "hold": 1.6 }] — the paw lifted, a needle at the front leg, blood up the
+               syringe; ["oralSyringe", "@pet", { "hold": 1.2 }] — a needle-free syringe at the corner of the mouth, it licks its lips
+               after; ["spotOn", "@pet", { "hold": 1.2 }] — three drops between the shoulder blades, a wet mark stays; ["putMuzzle", "@pet"]
+               / ["removeMuzzle", "@pet"] — a basket muzzle (dogs and cats; it stays on until removed; "wears": "muzzle" starts with one);
+               ["rapidTest", "@chu"?, { "result": "neg" | "pos", "hold": 2 }] — a test kit (given for you, put away) and a dropper, the
+               kit raised: one line C, or C and T (both hands free). Combo ["bloodTestVisit", "@pet", "@owner"].
                Grooming 2 (wave 49 B): ["blowDry", "@pet", { "hold": 2.4 }] (dryer nozzle aimed at its back, a visible air stream, the
                fur blown about, ears back, eyes squinting — the fur turns dry and fluffy), ["trimFur", "@pet", { "tool": "scissors" |
                "clipper", "hold": 2.4 }] (tufts fall as the tool passes along the back; the coat ends neater). A sitting pet stands up.

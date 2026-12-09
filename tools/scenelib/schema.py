@@ -13,7 +13,7 @@ NARRATOR_TURN_KEYS = ('who', 'say', 'audio', 'dur', 'voice', 'view')
 NARRATOR_RIG = 'vet'                                     # rig vô hình mượn để có miệng / cue / phụ đề; không bao giờ `set.place`
 
 
-WEARABLES = ('cone', 'bandage')                          # phụ kiện thú đeo suốt cảnh (rig.wear)
+WEARABLES = ('cone', 'bandage', 'muzzle')                # phụ kiện thú đeo suốt cảnh (rig.wear) — đợt 55: rọ mõm
 PERSON_WEARABLES = ('mask', 'gloves', 'cap')              # phụ kiện người: khẩu trang, găng tay, mũ phẫu thuật
 PROP_KEYS = ('kind', 'x', 'height', 'color', 'width', 'tabletop', 'back', 'front', 'fill', 'reading', 'door', 'facing')
 CAT_SPECIES = ('cat', 'orange_cat', 'black_cat', 'white_cat', 'calico')
@@ -50,6 +50,7 @@ ITEM_KINDS = ITEM_KINDS + ('carrier',)          # đợt 50 C: lồng vận chuy
 ITEM_KINDS = ITEM_KINDS + ('toy', 'bowl')            # đợt 42 E: quả bóng đồ chơi, bát ăn — `pickUp` nhặt lên, người kia `take` (holds + holdsHidden)
 ITEM_KINDS = ITEM_KINDS + ('foodBag', 'treatBox', 'can')      # đợt 50 B: món hàng của cửa hàng thú cưng (takeFromShelf, scanBarcode)
 ITEM_KINDS = ITEM_KINDS + ('tablet', 'receipt', 'vaccineCard', 'deskKit')      # đợt 54: quầy lễ tân (showScreen, printReceipt, vaccineCard; signForm dùng bìa kẹp / máy tính bảng)
+ITEM_KINDS = ITEM_KINDS + ('testKit',)      # đợt 55: khay test nhanh (rapidTest — rig tự cho nếu tay rảnh)
 CUTOUT_KINDS = CUTOUT_KINDS + ('paystand',)
 CUTOUT_KINDS = CUTOUT_KINDS + ('printer',)                 # đợt 54: máy in hoá đơn trên quầy (printReceipt — tools/scenelib/desk54.py tự đặt)
 CUTOUT_KINDS = CUTOUT_KINDS + ('tub',)                     # đợt 42 F: chậu tắm (con vật trong chậu: "inTub" trên con vật — chậu tự thêm vừa cỡ nó)
