@@ -527,7 +527,7 @@ def check_seen(folder, checks, keep=None):
     """CON VẬT KHÔNG BỊ CHE (đợt 31): ở lúc được hỏi của mỗi động tác tay chạm con vật (không tính bế: trong vòng tay thì
     tay che là đúng), con vật thấy ≥ 70 % hình và ≥ 60 % đầu."""
     probe_jobs = {(c['times'][len(c['times']) // 2], c['target']) for c in checks if c['kind'] == 'takeTemp'}
-    jobs = [(c['times'][len(c['times']) // 2], c['target'], c['who']) for c in checks if c['kind'] not in ('walk', 'putDown', 'carry', 'gesture', 'reaction', 'weigh', 'look', 'pill', 'worn', 'readChart', 'showXray', 'petAct', 'care38', 'prep', 'pair', 'pairLook', 'talk39', 'motion42d', 'cage49a', 'micro50a', 'feed50c', 'carrier50c', 'shop50b', 'desk54') and c.get('to') != 'hands']
+    jobs = [(c['times'][len(c['times']) // 2], c['target'], c['who']) for c in checks if c['kind'] not in ('walk', 'putDown', 'carry', 'gesture', 'reaction', 'weigh', 'look', 'pill', 'worn', 'readChart', 'showXray', 'petAct', 'home57', 'care38', 'prep', 'pair', 'pairLook', 'talk39', 'motion42d', 'cage49a', 'micro50a', 'feed50c', 'carrier50c', 'shop50b', 'desk54') and c.get('to') != 'hands']
     if not jobs: return []
     found = pet_pixels_sharp(folder, jobs, keep)
     if found is None: return [{'scene': folder, 'what': 'pets in view', 'ok': None, 'note': 'needs Pillow (pip install Pillow)'}]
@@ -3059,6 +3059,8 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'desk54' for key in DESK54_KEYS for t in c.get(key) or []]      # đợt 54
     tool_times += [t for c in checks if c.get('kind') == 'clinic55' for key in CLINIC55_KEYS for t in c.get(key) or []]      # đợt 55
     tool_times += [t for c in checks if c.get('kind') == 'spa56' for key in SPA56_KEYS for t in c.get(key) or []]      # đợt 56
+    tool_times += [t for c in checks if c.get('kind') == 'home57' for key in HOME57_KEYS for t in c.get(key) or []]      # đợt 57
+    tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
     # NẤP (đợt 35): con vật thấy bao nhiêu, đầu bao nhiêu — đo bằng pixel ở lúc được hỏi.
@@ -3106,6 +3108,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'shop50b':          # đợt 50 B
             results.extend(check_shop50b(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'home57':         # đợt 57
+            results.extend(check_home57(folder, c, shots, scales))
             continue
         if c['kind'] == 'spa56':         # đợt 56
             results.extend(check_spa56(folder, c, shots, scales))
@@ -3208,6 +3213,7 @@ def check_one_scene(folder):
         if c['kind'] == 'petAct':
             results.extend(check_pet_act(folder, c, frames, hidden, [{a['name']: a for a in shots.get(float(t), [])} for t in c.get('samples', [])]))
             if c['name'] in DOG_ACTS: results.extend(check_dog_act(folder, c, frames, [{a['name']: a for a in shots.get(float(t), [])} for t in c.get('samples', [])]))
+            if c.get('h57'): results.extend(check_home57_pet(folder, c, shots, scales))      # đợt 57
             continue
         best, asked, lap, bent = None, None, None, None
         for t, frame in zip(c['times'], frames):
@@ -3644,6 +3650,116 @@ def check_spa56(folder, c, shots, scales):
     shown(c['worn'], worn, f'the {item} stays on the pet, on its {part if part != "collar" else "neck"}')
     got = [(pet(t).get('colors') or {}).get(item) for t in c['worn']]
     row(f'the {item} is {c["color"]}', bool(got) and all(g == c['color'] for g in got), f'colour {", ".join(str(g) for g in got)}')
+    return out
+
+
+# ĐỢT 57 — Ở NHÀ (`home57`, set3d `careProbe` → `c57` của người và con vật): cần câu lông vũ, xúc cát mèo, nhặt phân; bốn động tác thú (nôn, bỏ ăn,
+# đi vệ sinh khay cát, chờ ở cửa). Độ dài theo chiều cao người (việc của người) hay của con vật (`tall`).
+HOME57_KEYS = ('feather', 'swipe', 'rest', 'tray', 'dig', 'clump', 'bagged', 'poop', 'grab', 'gone', 'knot')
+HOME57_PET_KEYS = ('heave', 'pool', 'before', 'sniff', 'away', 'tray', 'squat', 'sand', 'sitting')
+HOME57_FEATHER = 0.1        # chùm lông vũ cách đầu con vật ≤ chừng ấy × chiều cao người
+HOME57_PAW = 0.02           # con vật vồ: bàn chân trước nhấc lên ≥ chừng ấy × chiều cao người so với lúc đầu
+HOME57_GRAB = 0.05          # đáy túi cách cục phân ≤ chừng ấy × chiều cao người lúc nắm
+HOME57_HEAVE = 0.1          # nôn: đầu hạ ≥ chừng ấy × chiều cao con vật so với lúc đầu
+HOME57_FLOOR = 0.1          # vũng nôn nằm trên sàn: đáy vũng cách mặt sàn ≤ chừng ấy × chiều cao con vật
+HOME57_AWAY = 0.05          # bỏ ăn: đầu lùi khỏi bát ≥ chừng ấy × chiều cao con vật, ngẩng lên ≥ 2 lần chừng ấy
+
+
+def check_home57(folder, c, shots, scales):
+    """ĐỢT 57 (người): lông vũ ngay trước mặt con vật, nó vồ; xẻng cắm vào khay cát, nhấc cục cát, đổ vào túi; túi tới cục phân, phân vào túi, buộc nút."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c57') or {}
+    pet = lambda t: (care(t).get(pet_n) or {}).get('c57') or {}
+    tall = lambda t: ({a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name}' + (f' {pet_n}' if pet_n else '') + f' — {text}', 'ok': bool(ok), 'note': note})
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'playWand':
+        gaps = []
+        for t in c['feather']:
+            f, hd, h = person(t).get('feather'), pet(t).get('head'), tall(t)
+            gaps.append(box_gap(box_of(f), box_of(hd)) / h if f and hd and h and person(t).get('kind') == 71 else None)
+        near = [g for g in gaps if g is not None]
+        row('the feather dances in front of the pet\'s face', len(near) == len(gaps) and bool(gaps) and max(near) <= HOME57_FEATHER,
+            f'feather at most {max(near) * 100:.1f} % of height from its head (limit {HOME57_FEATHER * 100:g} %; measured {len(near)} of {len(gaps)})' if near else 'feather not measured')
+        if pet_n and c.get('swipe'):
+            base = (pet(c['rest'][0]).get('paw') or {}).get('y') if c.get('rest') else None
+            lift = [(base - pet(t)['paw']['y']) / tall(t) for t in c['swipe'] if base is not None and pet(t).get('paw') and tall(t)]
+            row('the pet bats at it with a front paw', bool(lift) and max(lift) >= HOME57_PAW, f'paw up {max(lift) * 100:.1f} % of height at best (least {HOME57_PAW * 100:g} %)' if lift else 'paw not measured')
+        return out
+    if name == 'scoopLitter':
+        shown(c['tray'], lambda t: person(t).get('tray'), 'a litter tray on the floor in front')
+        inside = []
+        for t in c['dig']:
+            tip, tray = person(t).get('tip'), person(t).get('tray')
+            inside.append(bool(tip and tray and person(t).get('kind') == 72 and box_of(tray)['x0'] <= tip['x'] <= box_of(tray)['x1'] and tip['y'] >= box_of(tray)['y0'] - 0.01 * (tall(t) or 1)))
+        row('the scoop goes down into the litter', all(inside) and bool(inside), f'{sum(inside)} of {len(inside)} scoops reach into the tray')
+        shown(c['clump'], lambda t: person(t).get('clump'), 'a clump comes up on the scoop')
+        shown(c['bagged'], lambda t: person(t).get('lump'), 'the clumps end up in the bag')
+        return out
+    shown(c['poop'], lambda t: person(t).get('poop'), 'the poop lies on the floor in front')
+    for t in c['grab']:
+        tip, poop, h = person(t).get('tip'), person(t).get('poop'), tall(t)
+        d = box_gap({'x0': tip['x'], 'x1': tip['x'], 'y0': tip['y'], 'y1': tip['y']}, box_of(poop)) / h if tip and poop and h else None
+        row('the bagged hand reaches the poop', d is not None and person(t).get('kind') == 73 and d <= HOME57_GRAB, f'{d * 100:.1f} % of height at {t:g} s (limit {HOME57_GRAB * 100:g} %)' if d is not None else f'not measured at {t:g} s')
+    shown(c['gone'], lambda t: not person(t).get('poop') and person(t).get('lump'), 'the poop is in the bag, not on the floor')
+    shown(c['knot'], lambda t: person(t).get('knot'), 'the bag is tied')
+    return out
+
+
+def check_home57_pet(folder, c, shots, scales):
+    """ĐỢT 57 (con vật): nôn — đầu hạ từng cơn, vũng nôn trên sàn trước mõm; bỏ ăn — cúi tới bát rồi lùi đầu ngẩng lên; khay cát quanh chân, ngồi xổm, cát
+    văng; chờ ở cửa — ngồi, tai vểnh."""
+    name, who_n, T = c['name'], c['who'], c.get('h57') or {}
+    care = lambda t: scales.get(('care', float(t))) or {}
+    pet = lambda t: (care(t).get(who_n) or {}).get('c57') or {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': bool(ok), 'note': note})
+
+    def shown(times, getter, label):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(got) and bool(times), f'{sum(got)} of {len(times)} moments show it')
+
+    if name == 'vomit':
+        y0 = (pet(T['before'][0]).get('head') or {}).get('y')
+        drops = [((pet(t).get('head') or {}).get('y', y0) - y0) / (frame(t).get('tall') or 1) for t in T['heave']] if y0 is not None else []
+        row('the head drops low with each heave', bool(drops) and min(drops) >= HOME57_HEAVE, f'head lower by {", ".join(f"{d * 100:.0f} %" for d in drops)} of its height (least {HOME57_HEAVE * 100:g} %)')
+        shown(T['pool'], lambda t: pet(t).get('pool'), 'a puddle of vomit appears')
+        for t in T['pool'][:1]:
+            p, hd, body, a = pet(t).get('pool'), pet(t).get('head'), pet(t).get('body'), frame(t)
+            if not (p and hd and body and a.get('tall')): continue
+            ahead = (p['x'] - body['x']) * (1 if (a.get('facing') or 1) >= 0 else -1) > 0
+            low = abs(p['y'] + p['h'] / 2 - a['ground']) / a['tall']
+            row('the puddle lies on the floor in front of the mouth', ahead and low <= HOME57_FLOOR, f'{"ahead of" if ahead else "behind"} the body, its bottom {low * 100:.0f} % of its height from the floor (limit {HOME57_FLOOR * 100:g} %)')
+        return out
+    if name == 'refuseFood':
+        a0, b0, f0 = pet(T['sniff'][0]).get('head'), None, frame(T['sniff'][0])
+        for t in T['away']:
+            b0 = pet(t).get('head') or b0
+        if a0 and b0 and f0.get('tall'):
+            side = 1 if (f0.get('facing') or 1) >= 0 else -1
+            back, up = (a0['x'] - b0['x']) * side / f0['tall'], (a0['y'] - b0['y']) / f0['tall']
+            row('sniffs the bowl, then turns its head away', back >= HOME57_AWAY and up >= 2 * HOME57_AWAY, f'head moves back {back * 100:.0f} % and up {up * 100:.0f} % of its height (least {HOME57_AWAY * 100:g} % and {2 * HOME57_AWAY * 100:g} %)')
+        else: row('sniffs the bowl, then turns its head away', False, 'head not measured')
+        return out
+    if name == 'useLitter':
+        shown(T['tray'], lambda t: pet(t).get('tray'), 'a litter tray round its paws')
+        def in_tray(t):
+            tr, paw = pet(t).get('tray'), pet(t).get('paw')
+            return tr and paw and box_of(tr)['x0'] <= paw['x'] <= box_of(tr)['x1']
+        shown(T['tray'], in_tray, 'its front paw stands in the tray')
+        shown(T['squat'], lambda t: (pet(t).get('hips') or 0) >= 10, 'squats — hips low, tail up')
+        shown(T['sand'], lambda t: pet(t).get('sand'), 'scratches the litter over, sand flying back')
+        return out
+    shown(T['sitting'], lambda t: (pet(t).get('sit') or 0) >= 0.5 and (pet(t).get('ears') or 0) >= 0.5, 'sits with its ears up, waiting')
     return out
 
 

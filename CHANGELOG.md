@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+**At home** (wave 57). Three new person actions and four pet actions — looking after a pet at home, and the symptoms
+owners film.
+
+- **New person actions** (`runtime/person/home57.js`):
+  - `playWand(pet, { hold })`: a feather wand danced in front of the pet's face, high and low, the feather swaying.
+    The pet bats at it with a front paw and its head follows the feather.
+  - `scoopLitter({ times })`: squat by a litter tray (the person draws it on the floor while working), scoop the
+    litter, lift a clump, sift, tip it into a bag held in the other hand; 1–4 rounds.
+  - `pickUpPoop()`: a bag over the hand, squat, grab the poop on the floor, stand, tie the bag.
+  - The tools (wand, scoop, bag) are built on first use and point straight down when squatting.
+- **New pet actions** (`runtime/pet/home57.js`):
+  - `vomit(times)` (dogs, cats): retches, then a puddle on the floor in front of the mouth; licks its lips, tired.
+  - `refuseFood(hold)` (all species): sniffs the bowl, turns its head away, sits sad.
+  - `useLitter(hold)` (cats): a litter tray round its paws, squats with the tail up, scratches the litter over.
+  - `waitAtDoor(hold)` (dogs, cats): sits, ears up, tail sweeping, a half rise at a sound.
+  - A sitting pet that stands up first now takes the same time as a standing one, so the scene tool knows when each
+    part happens.
+- **Scene tool** (`tools/scenelib/home57.py`): `playWand` is hands-on care (the person walks to the pet's head);
+  `scoopLitter` / `pickUpPoop` are done alone from standing; options and species are checked.
+- **`tools/acting_check.py`** measures:
+  - the feather in front of the face, and the paw swipe;
+  - the scoop in the tray, the clump on the scoop, the clump in the bag;
+  - the poop on the floor, then in the bag, and the knot;
+  - the pet's puddle, the head turning away from the bowl, the squat and the scratching in the tray, sitting at the door.
+- **Script words**: "chơi cần câu", "xúc cát", "nhặt phân", "nôn" / "ói", "bỏ ăn" / "chán ăn", "đi vệ sinh" /
+  "đi khay cát", "chờ ở cửa" / "đợi chủ".
+- **Checks**:
+  - CI `tools/ci/w57.py`: a living-room scene with all seven, the same facing left, and a text script pass
+    acting_check; wrong steps are refused.
+  - `tools/check.html`: the wand and the pet's paw, tray / clump / bag, poop / bag / knot, the puddle, the litter
+    tray and the scratching, sitting at the door, refusals.
+
 **Spa and accessories** (wave 56). Five new person actions, a combo, four pet accessories.
 
 - **New actions** (`runtime/person/spa56.js`, the pet's side in `runtime/pet/spa56.js`):

@@ -136,6 +136,9 @@ const NGHI = Object.freeze({
   blood55L: 0, blood55R: 0, dose55L: 0, dose55R: 0, drop55L: 0, drop55R: 0, test55L: 0, test55R: 0, testPos55L: 0, testPos55R: 0, petLick55: 0, petSpot55: 0, petMuzzle55: 0, petUnmuzzle55: 0,
   // đợt 56 (runtime/person/spa56.js): món đồ chuyển sang con vật (mức 0…1, màu = số trong SPA_COLORS56), sương chai xịt, lấp lánh sau khi xịt thơm
   petBow56: 0, petBowC56: 0, petBandana56: 0, petBandanaC56: 0, petHarness56: 0, petHarnessC56: 0, petShirt56: 0, petShirtC56: 0, mist56L: 0, mist56R: 0, petFresh56: 0,
+  // ĐỢT 57 — ở nhà: lông vũ cần câu đung đưa (`wand57`, độ), khay cát tự vẽ trước chân (`tray57` 0…1), cục cát vón trên xẻng (`scoop57` 0…1), cục phân trên sàn
+  // (`poop57` 0…1), túi nhặt phân đã có phân (`bag57` 0…1), nút buộc miệng túi (`knot57` 0…1).
+  wand57: 0, tray57: 0, scoop57: 0, poop57: 0, bag57: 0, knot57: 0,
 });
 
 const MAU_MAC_DINH = {

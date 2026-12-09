@@ -24,12 +24,13 @@ feel its belly or flanks, scan it with ultrasound (it lies on its side, gel, a p
 take a product off a shop shelf (on tiptoe, reaching, squatting — then reads its label), scan its barcode at the till (a red scan line, bíp, the price),
 draw blood from a pet's front leg, give a liquid dose with a needle-free syringe, put spot-on drops on its scruff, put a basket muzzle on and take it off,
 run a rapid test kit (one line C, or C and T — no diagnosis words), tie a ribbon bow on a pet's head, spray it with pet perfume (it sneezes, the coat sparkles),
-tie a bandana round its neck, put a harness or a little shirt on it (they stay on), get a notification on the phone (164 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
+tie a bandana round its neck, put a harness or a little shirt on it (they stay on), dangle a feather wand for a cat to bat at, scoop the litter tray, pick up dog poop with a bag,
+get a notification on the phone (167 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
 away, keep the phone at the cheek, carry a pet, hold a leash). Pets can also lie down, sleep, look unwell, scratch an
 itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, yawn, shake off water, open the
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase
 the tail (dogs), knead (cats), lick a held-out hand or the face of whoever carries them, run and hide behind someone, nibble a
-carrot (the rabbit), and wear a recovery cone or a leg bandage; people can wear a mask, exam gloves and a surgical cap. 3D sets include outdoor places (`park`,
+carrot (the rabbit), vomit, turn away from the food bowl, use the litter tray (cats), sit waiting at the door, and wear a recovery cone or a leg bandage; people can wear a mask, exam gloves and a surgical cap. 3D sets include outdoor places (`park`,
 `street`). Pets: dogs `dog`, `shiba`, `corgi`, `poodle`, `husky`, `black_dog`, `poodle_brown`, `pomeranian`, `chihuahua`, `golden`; cats `cat`, `orange_cat`, `black_cat`,
 `white_cat`, `calico`, `tuxedo`, `american_shorthair`, `russian_blue`, `norwegian_forest`, `siamese`, `persian`, `maine_coon`, `ragdoll`,
 `bengal`, `scottish_fold`, `american_curl`; and a `rabbit` that hops. Any pet can take `build: "round"` (chibi).
@@ -238,6 +239,12 @@ clips for every voice file.
    dogs and cats. Combo `["spaFinish", "@cho"]` (blow-dry → bow → perfume → a selfie with the pet, in a medium shot of both; the groomer needs a
    put-away phone). Scripts: "→ chó: thắt nơ" / "thắt nơ tím", "→ chó: xịt thơm", "→ chó: đeo khăn cổ đỏ", "→ chó: đeo yếm", "→ mèo: mặc áo vàng",
    "→ chó: hoàn thiện spa" (combo); cast line "chó (poodle, đeo nơ)" / "khăn cổ" / "đeo yếm" / "mặc áo" / "rọ mõm".
+   At home (đợt 57): `["playWand", "@meo", { "hold": 2 }]` (a feather wand danced in front of the pet's face — it bats at it with a front paw),
+   `["scoopLitter", { "times": 2 }]` (squat by a litter tray the person draws on the floor, scoop clumps, tip them into a bag), `["pickUpPoop"]` (a bag
+   over the hand, grab the poop on the floor, tie the bag). Pets: `["vomit", 2]` (dogs, cats — retches, a puddle on the floor), `["refuseFood", 1.6]`
+   (sniffs the bowl, turns away, sits sad), `["useLitter", 1.6]` (cats — a litter tray round its paws, squats, scratches the litter over),
+   `["waitAtDoor", 2.4]` (dogs, cats — sits, ears up, a half rise at a sound). Scripts: "→ mèo: chơi cần câu", "[xúc cát]", "[nhặt phân]", "mèo: [nôn]",
+   "[bỏ ăn]", "mèo: [đi vệ sinh]", "chó: [chờ ở cửa]".
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

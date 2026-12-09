@@ -2365,6 +2365,48 @@ try {
         }
         groomer.svg.remove(); dog.svg.remove(); worn.svg.remove(); bunny.svg.remove();
       }
+      // ĐỢT 57 — ở nhà: cần câu lông vũ trong tay, con vật vồ (chân trước nhấc); khay cát hiện khi xúc, cục cát lên xẻng rồi vào túi; cục phân trên sàn rồi
+      // vào túi, túi buộc nút; thú: nôn ra vũng, mèo đi khay cát (khay quanh chân, cào cát), ngồi chờ ở cửa; loài không hợp bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const owner = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'owner_woman' }).rig;
+        const cat = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'cat' }).rig;
+        cat.s.huong = -1; cat.apDung();
+        if (owner.svg.querySelector('[data-gadget="71"], [data-home57]') || cat.svg.querySelector('[data-tray57], [data-pool57]')) hong('playWand', 'the wave 57 shapes are built before they are used (the SVG of every character would change)');
+        const sweep = (tl, from, to, fn) => { let best = 0; for (let a = from; a < to; a += 0.05) { tl.time(a); best = Math.max(best, +fn() || 0); } return best; };
+        const wand = L.sequence(owner, [['playWand', cat, { hold: 2 }]]);
+        if (!sweep(wand, 0.6, 2.6, () => owner.home57Probe().kind === 71 && !!owner.home57Probe().feather)) hong('playWand', 'no feather wand in the hand while playing');
+        const paw = sweep(wand, 0.6, 2.8, () => cat.home57Probe().lift);
+        if (!(paw > 0.5)) hong('playWand', `the cat does not bat at the feather (paw ${paw})`);
+        wand.time(wand.duration()); if (owner.home57Probe().kind) hong('playWand', 'the wand stays in the hand afterwards'); wand.kill();
+        const scoop = L.sequence(owner, [['scoopLitter', { times: 1 }]]);
+        scoop.time(1.0); if (!owner.home57Probe().tray) hong('scoopLitter', 'no litter tray on the floor while scooping');
+        if (!sweep(scoop, 1.6, 2.3, () => !!owner.home57Probe().clump)) hong('scoopLitter', 'no clump comes up on the scoop');
+        scoop.time(2.45); if (!owner.home57Probe().lump) hong('scoopLitter', 'the clump does not end up in the bag');
+        scoop.time(scoop.duration()); if (owner.home57Probe().kind || owner.home57Probe().tray) hong('scoopLitter', 'the scoop, bag or tray stays afterwards'); scoop.kill();
+        const poop = L.sequence(owner, [['pickUpPoop']]);
+        poop.time(0.5); if (!owner.home57Probe().poop) hong('pickUpPoop', 'no poop on the floor before it is picked up');
+        poop.time(1.6); if (owner.home57Probe().poop || !owner.home57Probe().lump) hong('pickUpPoop', 'the poop is not in the bag after the grab');
+        poop.time(2.7); if (!owner.home57Probe().knot) hong('pickUpPoop', 'the bag is not tied');
+        poop.time(poop.duration()); if (owner.home57Probe().kind) hong('pickUpPoop', 'the bag stays in the hand afterwards'); poop.kill();
+        const dog = L.createPet(spot('left:1100px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        const sick = L.sequence(dog, [['vomit', 2]]);
+        if (!(sweep(sick, 0, sick.duration(), () => dog.home57Probe().pool && dog.home57Probe().puke) > 0.9)) hong('vomit', 'no puddle on the floor after retching');
+        sick.time(sick.duration()); sick.kill();
+        const litter = L.sequence(cat, [['useLitter', 1.6]]);
+        if (!sweep(litter, 0.8, 2.2, () => !!cat.home57Probe().tray)) hong('useLitter', 'no litter tray round the paws');
+        if (!sweep(litter, 2.2, 3.2, () => !!cat.home57Probe().sand)) hong('useLitter', 'the cat does not scratch the litter over');
+        litter.time(litter.duration()); if (cat.home57Probe().tray) hong('useLitter', 'the tray stays afterwards'); litter.kill();
+        const door = L.sequence(dog, [['waitAtDoor', 2.4]]); door.time(1.6);
+        if (!(dog.home57Probe().sit > 0.9)) hong('waitAtDoor', `the dog is not sitting while it waits (${dog.home57Probe().sit})`); door.kill();
+        const bunny = L.createPet(spot('left:1200px;top:118px;width:100px;height:82px'), { species: 'rabbit' }).rig;
+        L.sequence(bunny, [['refuseFood', 1.6]]).kill();
+        for (const [label, fn, needle] of [['playWand', () => owner.playWand(cat, { hold: 9 }), 'hold must be'], ['scoopLitter', () => owner.scoopLitter({ times: 7 }), 'times must be'],
+                                           ['vomit', () => bunny.vomit(), 'not for a rabbit'], ['useLitter', () => dog.useLitter(), 'not for a dog']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(label, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        owner.svg.remove(); cat.svg.remove(); dog.svg.remove(); bunny.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');
