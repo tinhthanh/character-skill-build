@@ -49,6 +49,9 @@ def combo_fill(step, values):
             value = values.get(part[1:])
             if value is None: break
             out.append(value)
+        elif isinstance(part, dict):          # đợt 56: "$tên" trong bảng tuỳ chọn (`{ "with": "$pet" }`); tham số không có → bỏ khoá ấy
+            out.append({k: (values.get(v[1:]) if isinstance(v, str) and re.match(r'^\$[A-Za-z_]\w*$', v) else v) for k, v in part.items()
+                        if not (isinstance(v, str) and re.match(r'^\$[A-Za-z_]\w*$', v) and values.get(v[1:]) is None)})
         else: out.append(part)
     return out if isinstance(step, list) else out[0]
 

@@ -85,6 +85,15 @@ REACH_ACTIONS.update(CLINIC_REACH_55)
 HANDS_ON_OPTIONS.update({name: CLINIC_OPTIONS_55[name] for name in CLINIC_55})
 HANDS_ON_HOLD.update({name: CLINIC_HOLD_55.get(name, (0, 0, 0)) for name in CLINIC_55})
 HANDS_ON_GAP.update(CLINIC_GAP_55)
+# ĐỢT 56 — SPA & PHỤ KIỆN: thắt nơ, xịt thơm, đeo khăn cổ / yếm, mặc áo — như đợt 55 (đứng ở phía đầu con vật, con vật đọc kênh tay người; món đồ
+# còn lại trên con vật) — tools/scenelib/spa56.py.
+from .spa56 import SPA_56, HOLD as SPA_HOLD_56, OPTIONS as SPA_OPTIONS_56, GAP as SPA_GAP_56, REACH as SPA_REACH_56
+HANDS_ON_CARE = HANDS_ON_CARE + SPA_56
+CARE_REACH = CARE_REACH + SPA_56
+REACH_ACTIONS.update(SPA_REACH_56)
+HANDS_ON_OPTIONS.update({name: SPA_OPTIONS_56[name] for name in SPA_56})
+HANDS_ON_HOLD.update({name: SPA_HOLD_56.get(name, (0, 0, 0)) for name in SPA_56})
+HANDS_ON_GAP.update(SPA_GAP_56)
 
 
 def bath_shake_at(hold):

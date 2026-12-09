@@ -45,6 +45,7 @@ import grooming from './pet/grooming.js';
 import leash from './pet/leash.js';
 import exam from './pet/exam.js';
 import clinic55 from './pet/clinic55.js';
+import spa56 from './pet/spa56.js';
 // đợt 52 B: đặc điểm giống, dáng tròn
 import breeds52b from './pet/breeds52b.js';
 import { breedParts52b, dauMeo52b, checkBreed52b } from './pet/breeds52b.js';
@@ -425,6 +426,7 @@ export class RigThu {
     this._veGroom49b(s, H, S);         // đợt 49 B: lông gợn trong gió máy sấy, túm lông dài / rụng khi tỉa, lông gọn sau khi tỉa
     this._veExam50a(s, H, S);          // đợt 50 A: bụng lộ ra khi nằm nghiêng, gel siêu âm trên bụng, thân lún khi bị ấn
     this._veClinic55(s, H, S);         // đợt 55: rọ mõm, vệt thuốc nhỏ gáy
+    this._veSpa56(s, H, S);            // đợt 56: nơ, khăn cổ, yếm, áo, lấp lánh sau khi xịt thơm
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
     // đợt 40 C: đang vùng vẫy trong tay người bế (`vung` đổi) thì người bế vẽ lại — hai tay lắc theo (rig-svg.js `squirm`). Chặn đệ quy: người vẽ lại có thể gọi `apDung` của con vật.
@@ -961,6 +963,7 @@ export class RigThu {
     if (which === 'back') { const ry = +e.thanE.getAttribute('ry') || nv.dayThan; return this._framePoint(e.thanE, 0, -ry * 0.95); }
     if (which === 'mouth42f') return this._framePoint(e.dau, side * 9.5 * nv.mom.co * 0.45, nv.mom.y + 2);      // đợt 42 F: miệng, lệch về phía `side` (đánh răng)
     if (which === 'belly50a' || which === 'flank50a') return this._examPoint50a(which);      // đợt 50 A: bụng / sườn (sờ nắn, đầu dò siêu âm)
+    if (which === 'neck56') { const n = (e.vong.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g) || []; if (n.length >= 4) return this._framePoint(e.vong, (+n[0] + +n[2]) / 2, (+n[1] + +n[3]) / 2); }      // đợt 56: giữa vòng cổ (khăn, yếm)
     if (which === 'leg55') return this.legPoint(0.45);      // đợt 55: giữa ống chân trước phía người xem (lấy máu)
     if (which === 'rump49b') return this._framePoint(e.mong, nv.dayThan * 0.15, -(nv.dayThan + 1) * 0.9);      // đợt 49 B: mông (cuối đường tỉa lông)
     throw new Error(`[character] carePoint: unknown spot ${JSON.stringify(which)} (paw, eye, ear, chin, crown, scruff, back)`);
@@ -1176,4 +1179,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56]) install(RigThu);

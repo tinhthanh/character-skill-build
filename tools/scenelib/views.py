@@ -138,6 +138,11 @@ def beat_of(st, entry, first, last):
         turn, who = group[0], names[group[0]['who']]
         if who['_pet']: return dict(span, subjects=[who['name']], size='close')
         targets = [step[1][1:] for step in turn.get('do', []) if isinstance(step, list) and len(step) > 1 and isinstance(step[1], str) and step[1].startswith('@') and step[1][1:] in names]
+        # Đợt 56: chụp ảnh tự sướng CÙNG ai (`["takeSelfie", 1.6, { "with": "@cho" }]`) — góc trung cả hai (góc toàn: người và con vật chỉ là hình nhỏ).
+        selfie = [step[2]['with'][1:] for step in turn.get('do', []) if isinstance(step, list) and len(step) > 2 and step[0] == 'takeSelfie' and isinstance(step[2], dict)
+                  and isinstance(step[2].get('with'), str) and step[2]['with'][1:] in names]
+        # Khung dọc (9:16) hẹp: góc trung hai người cắt người chụp ở mép (talk39) — giữ góc toàn như trước.
+        if selfie and not targets and height <= width * 1.2: return dict(span, subjects=[who['name'], names[selfie[0]]['name']], size='medium')
         # Khung dọc: khám / cho thuốc / vuốt ve con vật — cận vào CON VẬT (tay người lấn vào khung). Hai người cạnh nhau
         # trong khung dọc là hai hình nhỏ: không thấy đèn khám, viên thuốc (Gemini soát phim dọc đợt 15).
         # → người + con vật ở cỡ trung, đo lúc GIỮA nhịp (đang khám, hai bên đứng sát nhau) — cận riêng con vật thì lẹm nửa

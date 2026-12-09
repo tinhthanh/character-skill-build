@@ -134,6 +134,8 @@ const NGHI = Object.freeze({
   // 63, 65); `test55L/R` 0…1 khay test nhanh tay ấy: 0,2 mẫu thấm vào, 0,6 vạch C, 1 vạch T (khi dương tính). Con vật đọc: `petLick55` 0…1 liếm mép
   // (thè lưỡi), `petSpot55` 1 = vệt thuốc trên gáy (GIỮ), `petMuzzle55` 0…1 rọ mõm trên mõm nó (GIỮ), `petUnmuzzle55` 1 = người này đã tháo nó (GIỮ).
   blood55L: 0, blood55R: 0, dose55L: 0, dose55R: 0, drop55L: 0, drop55R: 0, test55L: 0, test55R: 0, testPos55L: 0, testPos55R: 0, petLick55: 0, petSpot55: 0, petMuzzle55: 0, petUnmuzzle55: 0,
+  // đợt 56 (runtime/person/spa56.js): món đồ chuyển sang con vật (mức 0…1, màu = số trong SPA_COLORS56), sương chai xịt, lấp lánh sau khi xịt thơm
+  petBow56: 0, petBowC56: 0, petBandana56: 0, petBandanaC56: 0, petHarness56: 0, petHarnessC56: 0, petShirt56: 0, petShirtC56: 0, mist56L: 0, mist56R: 0, petFresh56: 0,
 });
 
 const MAU_MAC_DINH = {

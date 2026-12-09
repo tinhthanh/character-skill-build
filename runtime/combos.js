@@ -445,6 +445,17 @@ export const COMBOS = {
       "nod"
     ],
     "vi": ["lấy máu làm test", "lấy máu xét nghiệm nhanh", "khám lấy máu test"]
+  },
+  "spaFinish": {
+    "params": ["pet"],
+    "about": "finish a spa visit: blow-dry the pet, tie a bow on its head, spray it with perfume (it sneezes, the coat sparkles), then a selfie with it (đợt 56 — the groomer has a phone put away)",
+    "steps": [
+      ["blowDry", "$pet"],
+      ["tieBow", "$pet"],
+      ["sprayPerfume", "$pet"],
+      ["takeSelfie", 1.6, { "with": "$pet" }]
+    ],
+    "vi": ["hoàn thiện spa", "làm đẹp xong chụp ảnh", "spa xong chụp hình"]
   }
 };
 // END COMBOS
@@ -460,6 +471,11 @@ function fill(step, values) {
       const value = values[part.slice(1)];
       if (value === undefined || value === null) break;
       out.push(value);
+    } else if (part && typeof part === 'object' && !Array.isArray(part)) {
+      // Đợt 56: "$tên" trong một bảng tuỳ chọn (`{ "with": "$pet" }`) — thay bằng giá trị; tham số không có → bỏ khoá ấy.
+      const opts = {};
+      for (const [key, v] of Object.entries(part)) { if (!isPlaceholder(v)) opts[key] = v; else if (values[v.slice(1)] !== undefined && values[v.slice(1)] !== null) opts[key] = values[v.slice(1)]; }
+      out.push(opts);
     } else out.push(part);
   }
   return Array.isArray(step) ? out : out[0];

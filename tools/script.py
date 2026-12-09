@@ -61,6 +61,9 @@ Một tệp kịch bản:
     tên → chó: lấy máu / bơm thuốc / nhỏ gáy / nhỏ ve / đeo rọ mõm / tháo rọ mõm   thủ thuật (ống tiêm ở chân trước, máu lên ống · ống bơm không kim ở
                                        khoé miệng · giọt thuốc trên gáy · rọ mõm, chó và mèo) · tên → chủ: test nhanh / test nhanh dương tính (khay test: vạch C;
                                        dương tính: C và T) · [test nhanh] · combo: tên → chó → chủ: lấy máu làm test
+    tên → chó: thắt nơ / xịt thơm / đeo khăn cổ / đeo yếm / mặc áo (+ màu: hồng, đỏ, xanh, vàng, xanh lá, tím — "thắt nơ tím")   nơ trên đầu,
+                                       sương thơm (hắt hơi, lông lấp lánh), khăn tam giác, yếm, áo — CÒN LẠI trên con vật · combo: tên → chó: hoàn thiện spa
+                                       (sấy, thắt nơ, xịt thơm, chụp ảnh cùng) · dòng nhân vật: chó (poodle, đeo nơ / khăn cổ / đeo yếm / mặc áo / rọ mõm)
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -282,6 +285,16 @@ for test in ('test nhanh', 'test nhanh bệnh', 'làm test nhanh', 'xét nghiệ
     for sign, result in (('âm tính', 'neg'), ('dương tính', 'pos')):
         WORDS_55[f'{test} {sign}'] = ('rapidTest', {'result': result})
 TARGETED.update(WORDS_55)
+# ĐỢT 56 — SPA & PHỤ KIỆN: "→ chó: thắt nơ" / "thắt nơ tím", "→ chó: xịt thơm", "→ chó: đeo khăn cổ đỏ", "→ chó: đeo yếm", "→ mèo: mặc áo vàng". Màu: hồng, đỏ,
+# xanh (dương), vàng, xanh lá, tím. Món đồ CÒN LẠI trên con vật; dòng nhân vật: "chó (poodle, đeo nơ)" — có sẵn từ đầu.
+COLORS_56 = {'': None, ' hồng': 'pink', ' đỏ': 'red', ' xanh': 'blue', ' xanh dương': 'blue', ' xanh da trời': 'blue', ' vàng': 'yellow', ' xanh lá': 'green', ' tím': 'purple'}
+VERBS_56 = {'tieBow': ('thắt nơ', 'cột nơ', 'buộc nơ', 'đeo nơ', 'cài nơ'), 'putOnBandana': ('đeo khăn', 'đeo khăn cổ', 'thắt khăn', 'quàng khăn', 'đeo khăn tam giác'),
+            'putOnHarness': ('đeo yếm', 'mặc yếm', 'đeo đai', 'đeo đai ngực', 'đeo dây yếm'), 'dressPet': ('mặc áo', 'mặc đồ', 'mặc quần áo', 'mặc áo cho')}
+WORDS_56 = {f'{verb}{word}': (name, {'color': color} if color else None) for name, verbs in VERBS_56.items() for verb in verbs for word, color in COLORS_56.items()}
+WORDS_56.update({word: ('sprayPerfume', None) for word in ('xịt thơm', 'xịt nước hoa', 'xịt dưỡng lông', 'xịt thơm cho', 'xịt nước hoa cho')})
+TARGETED.update(WORDS_56)
+WEAR_WORDS_56 = {'đeo nơ': 'bow', 'nơ': 'bow', 'khăn cổ': 'bandana', 'đeo khăn': 'bandana', 'đeo yếm': 'harness', 'yếm': 'harness', 'mặc áo': 'shirt', 'áo': 'shirt',
+                 'đeo rọ mõm': 'muzzle', 'rọ mõm': 'muzzle'}      # tuỳ chọn ở dòng nhân vật: món có sẵn từ đầu (đợt 55: rọ mõm)
 ACTIONS.update({word: ['rapidTest', options] if options else 'rapidTest' for word, (name, options) in WORDS_55.items() if name == 'rapidTest'})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
@@ -435,10 +448,11 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 if low == 'ngồi' or (not pet and word in ('ghế', 'sofa', 'ghế đá')): entry['seated'] = True
             elif low == 'đeo loa': entry.setdefault('wears', []).append('cone')
             elif low in ('băng chân', 'băng'): entry.setdefault('wears', []).append('bandage')
+            elif low in WEAR_WORDS_56 and pet: entry.setdefault('wears', []).append(WEAR_WORDS_56[low])      # đợt 56: nơ, khăn cổ, yếm, áo (và rọ mõm)
             elif low.startswith('giọng '): entry['voice'] = option.split(' ', 1)[1].strip()
             elif low in ('trong chậu', 'trong chậu tắm') and pet: entry['inTub'] = True          # đợt 42 F
             elif low in BUILD_WORDS_52B and pet: entry['build'] = BUILD_WORDS_52B[low]               # đợt 52 B: dáng tròn (chibi)
-            else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, dáng tròn, giọng …)')
+            else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, đeo nơ, khăn cổ, đeo yếm, mặc áo, rọ mõm, dáng tròn, giọng …)')
         if 'on' in entry:
             x, z, width, depth = boxes[entry['on']]
             entry['x'], entry['z'] = x + width / 2, z - depth / 2
