@@ -7,6 +7,7 @@ from .util import PERSON, PET, fail, js, known, slug
 from . import leash49c          # đợt 49 C
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import desk58          # đợt 58
 from .schema import PET_BUILDS          # đợt 52 B
 
 
@@ -88,6 +89,13 @@ def place_cast(st):
         bag_turns = [t for entry in (scene.get('script') or []) for t in (entry.get('together', []) if isinstance(entry, dict) and isinstance(entry.get('together'), list) else [entry])]
         if not pet and 'holds' not in who and any(isinstance(t, dict) and isinstance(t.get('do'), list) and any(isinstance(step, list) and len(step) > 1 and step[0] == 'handOverBag' and step[1] == '@' + name for step in t['do']) for t in bag_turns):
             who['holds'], who['holdsHidden'] = 'bag', True
+        elif not pet and isinstance(who.get('holds'), str) and who['holds'] != 'bag' and not who.get('holdsHidden'):
+            # Đợt 58: đang cầm một món khác (điện thoại — "nhắc lịch tiêm") — túi nhận được nằm ĐANG CẤT ở tay phía người đưa, món kia sang tay xa.
+            giver = next((t.get('who') for t in bag_turns if isinstance(t, dict) and isinstance(t.get('do'), list) and any(isinstance(step, list) and len(step) > 1 and step[0] == 'handOverBag' and step[1] == '@' + name for step in t['do'])), None)
+            spot = next((c for c in cast if isinstance(c, dict) and c.get('name') == giver), None)
+            if giver is not None:
+                near = 'L' if spot and 'x' in spot and 'x' in who and float(spot['x']) < float(who['x']) else 'R'
+                who['holds'], who['holdsHidden'] = {near: 'bag', 'R' if near == 'L' else 'L': who['holds']}, [near]
         # ĐỢT 39 A: người được `["giveChange", "@người này"]` / `["stampCard", "@người này"]` mà không cầm gì thì có sẵn xấp tiền / thẻ tích điểm ĐANG CẤT.
         for kind, item in (('giveChange', 'cash'), ('stampCard', {'kind': 'stampcard', 'stamped': True})):
             if not pet and any(isinstance(t, dict) and isinstance(t.get('do'), list) and any(isinstance(step, list) and len(step) > 1 and step[0] == kind and step[1] == '@' + name for step in t['do']) for t in bag_turns):
@@ -106,6 +114,7 @@ def place_cast(st):
         # ĐỢT 49 C: người dắt chó đi dạo (`walkOnLeash`) mà không cầm gì — có sẵn một quai dây (đang cất, lấy ra lúc bắt đầu).
         if not pet: leash49c.give_leash(who, bag_turns)
         if not pet: shop50b.give_goods(who, cast, bag_turns, stage_set, person_default)          # đợt 50 B: món hàng đang cất ở tay sẽ lấy hàng / nhận món hàng của khách
+        if not pet: desk58.give_items(who, cast, bag_turns)          # đợt 58: điện thoại (cho xem mã QR) / túi thuốc (dán nhãn) đang cất
         if not pet: desk54.give_items(who, cast, bag_turns)          # đợt 54: máy tính bảng / bìa kẹp / tờ hoá đơn / sổ tiêm đang cất ở tay sẽ dùng
         # `holds`: tên món đồ (cầm tay phải) hoặc { "L" | "R": tên }.
         if 'holds' in who or 'holdsHidden' in who:

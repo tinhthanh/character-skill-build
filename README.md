@@ -26,6 +26,8 @@ What a definition can say, beyond face, hair and colours:
   (`putOnHarness`), a little shirt (`dressPet`) — in six colours, they stay on the pet; combo `spaFinish`.
 - **At home** — a feather wand the cat bats at (`playWand`), scooping the litter tray (`scoopLitter`), picking up dog poop
   (`pickUpPoop`); pets vomit (`vomit`), turn away from food (`refuseFood`), use the litter tray (`useLitter`), wait at the door (`waitAtDoor`).
+- **Reception** — scan the QR code the customer shows to check in (`scanCustomerQR`, `showQR`), answer the desk phone
+  (`answerDeskPhone`), take a queue ticket at a kiosk (`takeQueueNumber`), label the medicine bag (`labelMedicine`); combo `appointmentReminder`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 

@@ -171,6 +171,11 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                you), torn off and kept for ["handOver", "@khach"]; ["vaccineCard", "@khach", { "next": "15/12" }] — the booklet opened, the
                finger on the next date, kept. Items are given for you, put away. Combo ["checkoutWithInvoice", "@khach"]: type → print →
                the customer pays by QR → hand the receipt over → wave.
+               Reception (wave 58): ["scanCustomerQR", "@khach", { "hold": 1 }] — the customer steps up and shows a QR code on a phone at
+               the same time ("showQR", a put-away phone given for you), red beam, beep, "✓ Check-in"; ["answerDeskPhone", "words" | null,
+               { "dur": 2.4, "rings": 2 }] — a desk phone rings on the counter, the handset to the ear; ["takeQueueNumber", { "number": 12 }]
+               — a ticket kiosk beside the person; ["labelMedicine"] — a label stuck on the medicine bag (it stays). Combo
+               ["appointmentReminder", "@khach"]: the reminder on the customer's phone → QR check-in → the booklet → nod.
                Procedures (wave 55): ["drawBlood", "@pet", { "hold": 1.6 }] — the paw lifted, a needle at the front leg, blood up the
                syringe; ["oralSyringe", "@pet", { "hold": 1.2 }] — a needle-free syringe at the corner of the mouth, it licks its lips
                after; ["spotOn", "@pet", { "hold": 1.2 }] — three drops between the shoulder blades, a wet mark stays; ["putMuzzle", "@pet"]

@@ -15,11 +15,11 @@ from .shop50b import _put_in_hand
 ACTIONS = ('showScreen', 'signForm', 'printReceipt', 'vaccineCard')
 SCREENS = ('record', 'calendar', 'xray', 'sign')                 # runtime/desk54-items.js `TABLET_SCREENS54`
 ITEM_OPTIONS = {'screen', 'next', 'total'}                       # tuỳ chọn của món đồ cầm (holds): màn hình máy tính bảng, ngày hẹn, dòng tổng
-OPTIONS = {'showScreen': {'hold', 'screen'}, 'signForm': {'hold'}, 'printReceipt': {'total'}, 'vaccineCard': {'hold', 'next'}}
+OPTIONS = {'showScreen': {'hold', 'screen'}, 'signForm': {'hold'}, 'printReceipt': {'total'}, 'vaccineCard': {'hold', 'next', 'keep'}}
 USAGE = {'showScreen': '["showScreen", "@<listener>" (or leave it out), { "hold": 2, "screen": "record" | "calendar" | "xray" | "sign" }]',
          'signForm': '["signForm", "@<person who gave the form>" (or leave it out), { "hold": 1.4 }]',
          'printReceipt': '["printReceipt", "@<customer>" (or leave it out), { "total": "350.000đ" }]',
-         'vaccineCard': '["vaccineCard", "@<listener>" (or leave it out), { "hold": 2, "next": "15/12" }]'}
+         'vaccineCard': '["vaccineCard", "@<listener>" (or leave it out), { "hold": 2, "next": "15/12", "keep": false }]'}
 HOLDS = {'showScreen': (0.5, 8), 'signForm': (0.6, 4), 'vaccineCard': (0.5, 8)}
 ITEM_OF = {'showScreen': 'tablet', 'printReceipt': 'receipt', 'vaccineCard': 'vaccineCard'}
 # Nhịp của rig (runtime/person/desk54.js): khoe — tay chỉ tới lúc 0,55 (sổ tiêm 0,8) + 0,45 → chạm lần đầu; ký — bút bắt đầu 0,75; in — giấy ra 0,3…1,45,
@@ -40,6 +40,7 @@ def parts(step, where):
         if not (isinstance(options['hold'], (int, float)) and not isinstance(options['hold'], bool) and lo <= options['hold'] <= hi): fail(f'{where}: "{name}" hold must be {lo:g}…{hi:g} seconds — got {js(options["hold"])}')
     if 'screen' in options and options['screen'] not in SCREENS: fail(f'{where}: "showScreen" screen must be {", ".join(js(s) for s in SCREENS)} — got {js(options["screen"])}')
     if 'next' in options and not (isinstance(options['next'], str) and __import__('re').fullmatch(r'\d{1,2}/\d{1,2}', options['next'])): fail(f'{where}: "vaccineCard" next must be a short date such as "15/12" — got {js(options["next"])}')
+    if 'keep' in options and not isinstance(options['keep'], bool): fail(f'{where}: "vaccineCard" keep must be true (the booklet stays in hand) or false (put away) — got {js(options["keep"])}')
     if 'total' in options and not (isinstance(options['total'], str) and options['total'].strip() and len(options['total']) <= 14): fail(f'{where}: "printReceipt" total must be a short text (up to 14 characters) such as "350.000đ" — got {js(options["total"])}')
     return other, options
 
@@ -172,7 +173,7 @@ def step_code(st, step, where, actor):
         if names[other[1:]]['_pet']: fail(f'{where}: "{name}" is for a person — "{other[1:]}" is a pet' + (' (show the pet\'s owner)' if name != 'printReceipt' else ''))
         if other[1:] == actor: fail(f'{where}: "{name}" — "{other}" is the same character; leave it out')
     if name in ('printReceipt', 'signForm') and who.get('seated'): fail(f'{where}: "{actor}" is seated — "{name}" is done standing ("standUp" first)' if name == 'printReceipt' else f'{where}: "{actor}" is seated — sign standing ("standUp" first)')
-    rig = {key: options[key] for key in ('hold', 'next', 'total', 'side') if key in options}
+    rig = {key: options[key] for key in ('hold', 'next', 'total', 'side', 'keep') if key in options}
     if name == 'printReceipt':
         printer = _printer(st, who)
         counter = desk_counter(st, who)

@@ -7,6 +7,7 @@ import re
 from .actions import CARRY_STEPS52, CONE_BACK, RUN_TO, WHOLE_BODY
 from .cage import walk_to_prop          # đợt 49 A
 from . import shop50b          # đợt 50 B
+from . import desk58          # đợt 58
 from . import feed50c          # đợt 50 C
 from .approach import pets_walk_up, kneel_to_low_pet, walk_to_pay_stand, walk_to_pick_up, join_selfie, walk_into_reach, turn_tail_for_temp
 from .emit import emit_together, emit_turn
@@ -47,6 +48,7 @@ def write_turns(st):
             walk_to_prop(emitted, st, turn, turns, who)          # đợt 49 A: bước tới cạnh đồ vật bước ấy gọi tên (chuồng)
             exam50a.walk_up(emitted, st, turn, turns, who)          # đợt 50 A: bước tới cạnh kính hiển vi
             shop50b.walk_to_shelf(emitted, st, turn, turns, who)          # đợt 50 B: bước tới cạnh kệ hàng
+            desk58.walk_up(emitted, st, turn, turns, who)          # đợt 58: khách bước tới quầy cho lễ tân quét mã QR
             feed50c.walk_up(emitted, st, turn, turns, who)          # đợt 50 C: tới trước mõm con vật (bát), tới đầu có cửa của lồng
             walk_to_pick_up(emitted, names, turn, turns, who)
             join_selfie(emitted, names, turn, turns, who)

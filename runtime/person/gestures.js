@@ -459,14 +459,14 @@ export default (RigSVG) => mix(RigSVG, class {
   // đốt, khuỷu chúc xuống; xa quá tầm thì duỗi thẳng về phía ấy. (Đập tay đã thử và bỏ: đầu chibi chắn đúng chỗ hai bàn
   // tay phải gặp nhau khi đứng gần, đứng xa thì tay không tới.) Đích không phải rig
   // ('left' | 'right') thì trả về `null` — dùng dáng mặc định.
-  _meetAngles(anchor, k, drop) {
+  _meetAngles(anchor, k, drop, out = null, theirSide = null) {
     // Đích là MỎ NEO của conversation (`{ centerX, live }`): rig thật nằm ở `live`, còn chỗ đứng của nó LÚC LƯỢT NÀY là
     // `centerX()`. Lúc dựng timeline hình SVG của mỗi rig còn vẽ ở một tư thế cũ bất kỳ (lần vẽ cuối của bản nháp), nên
     // KHÔNG đọc vai từ DOM: tính từ trạng thái `s` + số đo khung — vai = tâm + (vai trong khung − nửa khung) × tỉ lệ
     // (đợt 28: bác sĩ chìa tay phía xa ra chỗ đứa bé đứng lúc đầu cảnh, rồi vươn quá đầu nó).
     const target = anchor && anchor.live ? anchor.live : anchor;
     if (!(target && target.el && target.svg && this.svg.getScreenCTM && target.svg.getScreenCTM)) return null;
-    const other = this._towards(anchor, k) > 0 ? 'L' : 'R';
+    const other = theirSide || (this._towards(anchor, k) > 0 ? 'L' : 'R');          // đợt 58: tay người kia dùng (mặc định: tay phía mình)
     const sv = this.svg.getBoundingClientRect(), unit = Math.min(sv.width / KHUNG.w, sv.height / KHUNG.h) || 1;
     const ox = sv.left + (sv.width - KHUNG.w * unit) / 2, oy = sv.top + (sv.height - KHUNG.h * unit) / 2, s = this.s;
     let mine = new DOMPoint(0, 0).matrixTransform(this.el['bat' + k].getScreenCTM()), theirs = new DOMPoint(0, 0).matrixTransform(target.el['bat' + other].getScreenCTM());
@@ -487,6 +487,8 @@ export default (RigSVG) => mix(RigSVG, class {
     const meetX = (mine.x + theirs.x) / 2 + Math.sign(theirs.x - mine.x) * 6 * unit;
     const sx = this._shoulderX(k), sy = this._shoulderY();
     const mx = (meetX - ox) / unit - s.x, my = (meetY - oy) / unit - s.y - DOI_Y;
+    // Đợt 58: điểm gặp (hệ `_aimOf`) — máy quét nhắm vào điện thoại người kia đưa ra; kèm vai người kia và tầm tay họ (cùng hệ), để biết tay họ có tới không.
+    if (out) Object.assign(out, { x: mx, y: my, theirs: { x: (theirs.x - ox) / unit - s.x, y: (theirs.y - oy) / unit - s.y - DOI_Y }, reach: theirReach * theirUnit / unit });
     const dx = mx - sx, dy = my - sy, d = Math.max(1, Math.hypot(dx, dy));
     const phi = Math.atan2(dy, dx) * 180 / Math.PI, toward = k === 'L' ? phi - 90 : 90 - phi;      // 0 = thõng xuống, dương = đưa ra phía tay ấy
     if (d >= reach * 0.98) return { bat: clamp(chuanHoaGoc(toward), -15, 172), cang: 6 };

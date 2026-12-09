@@ -308,6 +308,17 @@ ACTIONS.update({word: 'vomit' for word in ('nôn', 'ói', 'nôn ói', 'ói mửa
 ACTIONS.update({word: 'refuseFood' for word in ('bỏ ăn', 'chán ăn', 'không chịu ăn', 'biếng ăn')})
 ACTIONS.update({word: 'useLitter' for word in ('đi vệ sinh', 'đi khay cát', 'đi khay', 'đi vệ sinh khay cát')})
 ACTIONS.update({word: 'waitAtDoor' for word in ('chờ ở cửa', 'đợi ở cửa', 'chờ chủ', 'đợi chủ', 'ngồi chờ ở cửa', 'ngồi đợi chủ', 'chờ chủ về', 'đợi chủ về')})
+# ĐỢT 58 — LỄ TÂN & PHẦN MỀM: "lễ tân → khách: quét mã check-in" (khách cho xem mã QR trên điện thoại cùng lúc — điện thoại công cụ dựng cảnh tự cho, cất sẵn),
+# "khách → lễ tân: cho xem mã QR", "lễ tân: [nghe điện thoại bàn]" (máy reo trên quầy, nhấc ống nghe, nghe), "khách: [lấy số]" (cây lấy số, bấm, xé vé),
+# "lễ tân: [dán nhãn]" (nhãn lên túi thuốc — túi công cụ tự cho, cất sẵn; "đưa túi thuốc" sau đó trao cho khách).
+TARGETED.update({word: ('scanCustomerQR', None) for word in ('quét mã check-in', 'quét mã checkin', 'quét mã QR', 'quét QR', 'quét mã qr', 'quét qr', 'check-in', 'checkin', 'quét mã QR check-in', 'quét mã đặt lịch')})
+TARGETED.update({word: ('showQR', None) for word in ('cho xem mã QR', 'cho xem mã qr', 'đưa mã QR', 'đưa mã qr', 'cho quét mã', 'đưa điện thoại cho quét', 'chìa mã QR')})
+ACTIONS.update({word: 'scanCustomerQR' for word in ('quét mã check-in', 'quét mã checkin')})      # một mình: "quét mã qr" / "quét qr" vẫn là trả tiền (payByQR)
+ACTIONS.update({word: 'showQR' for word in ('cho xem mã QR', 'cho xem mã qr', 'đưa mã QR', 'đưa mã qr', 'chìa mã QR')})
+ACTIONS.update({word: 'answerDeskPhone' for word in ('nghe điện thoại bàn', 'nghe điện thoại', 'nhấc máy', 'nghe máy', 'bắt máy', 'nhấc điện thoại', 'trả lời điện thoại')})
+ACTIONS.update({word: 'takeQueueNumber' for word in ('lấy số', 'lấy số thứ tự', 'bấm lấy số', 'lấy vé', 'lấy vé xếp hàng', 'bấm số thứ tự')})
+ACTIONS.update({f'lấy số {n}': ['takeQueueNumber', {'number': n}] for n in range(1, 100)})
+ACTIONS.update({word: 'labelMedicine' for word in ('dán nhãn', 'dán nhãn thuốc', 'dán nhãn túi thuốc', 'dán nhãn lên túi', 'dán tem thuốc')})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}
