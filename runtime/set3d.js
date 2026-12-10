@@ -1203,7 +1203,11 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // Dấu cảm xúc trên đầu (! ? zzz) không phải là người / con vật: ẩn đi lúc đo, không thì có dấu là khung lùi xa hơn.
         const mark = actor.rig.markEl, shown = mark && mark.style.display;
         if (mark) mark.style.display = 'none';
-        const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect(), r = drawnRect(part);
+        const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect();
+        // ĐỢT 64: hộp các-tông (`sitInBox`) vẽ NGOÀI nhóm thân con vật — đo cả nó, không thì máy dời né sofa đẩy hộp (và con mèo
+        // ngồi trong hộp) ra lẹm mép khung dọc.
+        const r = [actor.rig.el && actor.rig.el.boxF].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width)
+          .reduce((a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; }, drawnRect(part));
         if (mark) mark.style.display = shown || '';
         if (hidden) host.style.display = 'none';
         if (!r.width || !at.scale) return null;
@@ -1774,12 +1778,14 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
       // đẩy người bên cạnh ra khỏi góc cận con mèo thì kéo nó tới mép) — thử dời máy về phía nó (hay ra xa nó) 0…80 đơn vị, lùi xa thêm 0…45 % (góc trung vẫn phải hẹp hơn 85 % góc toàn — `direct`),
       // nhận cách đầu tiên lẹm ít món hơn mà không chủ thể nào bị mép khung cắt.
       const nameOfRig = (rig) => { const actor = actors.find((item) => item.rig === rig); return actor ? actor.host.id || actor.host.dataset.name || '' : ''; };
-      const nudge = (v, subjects, minorToo42c = false) => {
+      // `far64` (đợt 64): dời ngang XA hơn (tới 240), gần như không lùi — chỉ dùng ở lần thử cuối của góc trung khung dọc.
+      const person0_64 = (rig) => !!rig && typeof rig.seatY === 'function';
+      const nudge = (v, subjects, minorToo42c = false, far64 = false) => {
         const cut = edgeCut(v, minorToo42c);
         if (!cut.length) return v;
         const names = subjects.map(nameOfRig), toward = cut[0].edge === 'right' ? 1 : -1;
         // về phía món ấy (lấy trọn) trước, rồi ra xa nó (đẩy hẳn ra ngoài — cái bàn khám lộ 12 % ở mép góc trung bác sĩ)
-        for (const sign of [toward, -toward]) for (const grow of [1, 1.04, 1.08, 1.12, 1.2, 1.3, 1.45]) for (const d of [0, 8, 16, 24, 32, 48, 64, 80]) {
+        for (const sign of [toward, -toward]) for (const grow of far64 ? [1, 1.04] : [1, 1.04, 1.08, 1.12, 1.2, 1.3, 1.45]) for (const d of far64 ? [0, 24, 48, 80, 112, 144, 176, 208, 240] : [0, 8, 16, 24, 32, 48, 64, 80]) {
           if (grow === 1 && !d) continue;
           const test = { ...v, x: +(v.x + sign * d).toFixed(1), distance: +(v.distance * grow).toFixed(1) }, kept = { ...camera };
           trial = { ...test }; set.update();
@@ -1975,6 +1981,17 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
                     if (pet) { seek(when[when.length - 1]); reaction = { values: nudge(pet, others), at: cutAt, subjects: others, until: through ? through.end : beat.end }; }
                   }
                 }
+                // (3b) ĐỢT 64 — KHUNG DỌC, một người (bé nói trước TV): nhích máy thường lùi tới 88–94 % góc toàn để né đồ đạc. Thử dời ngang
+                // xa hơn ở đúng khoảng cách góc trung (lùi ≤ 4 %) — đồ đạc ra hẳn khỏi khung, người vẫn trọn.
+                else if (tallView && loose && (got = (() => { const w = nudge(loose, beat.subjects, false, true), r = usable(w); tries.shift = { ratio: r.ratio, cut: r.cut, whole: r.whole }; return r.ok ? w : null; })())) { values = got; how = 'shift'; }
+                // (3c) … vẫn lẹm: MỘT người thì quay GÓC CẬN (mặt, vai) — đồ đạc sau lưng lẹm mép ở góc cận là thường, và nó vẫn là một
+                // góc khác hẳn góc toàn (không phải "cắt sang khung gần như cũ").
+                else if (tallView && beat.subjects.length === 1 && person0_64(beat.subjects[0]) && (got = (() => {
+                  let near = null;
+                  try { near = set.frameOn(beat.subjects, 'close', { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek, hands: gesture }); } catch (error) { return null; }
+                  const r = { ratio: +(near.distance / full.distance).toFixed(3) }; tries.close = r;
+                  return near.distance < MEDIUM_WIDE * full.distance ? near : null;
+                })())) { values = got; size = 'close'; how = 'close'; }
                 else { values = full; size = 'full'; how = 'full'; }      // (4) vẫn không được: giữ góc toàn
               }
             }

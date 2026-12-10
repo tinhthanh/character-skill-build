@@ -16740,7 +16740,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (hidden) host.style.display = '';
         const mark = actor.rig.markEl, shown = mark && mark.style.display;
         if (mark) mark.style.display = 'none';
-        const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect(), r = drawnRect(part);
+        const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect();
+        const r = [actor.rig.el && actor.rig.el.boxF].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width)
+          .reduce((a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; }, drawnRect(part));
         if (mark) mark.style.display = shown || '';
         if (hidden) host.style.display = 'none';
         if (!r.width || !at.scale) return null;
@@ -17153,11 +17155,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       };
       const tallView = view.clientHeight > view.clientWidth * 1.2;
       const nameOfRig = (rig) => { const actor = actors.find((item) => item.rig === rig); return actor ? actor.host.id || actor.host.dataset.name || '' : ''; };
-      const nudge = (v, subjects, minorToo42c = false) => {
+      const person0_64 = (rig) => !!rig && typeof rig.seatY === 'function';
+      const nudge = (v, subjects, minorToo42c = false, far64 = false) => {
         const cut = edgeCut(v, minorToo42c);
         if (!cut.length) return v;
         const names = subjects.map(nameOfRig), toward = cut[0].edge === 'right' ? 1 : -1;
-        for (const sign of [toward, -toward]) for (const grow of [1, 1.04, 1.08, 1.12, 1.2, 1.3, 1.45]) for (const d of [0, 8, 16, 24, 32, 48, 64, 80]) {
+        for (const sign of [toward, -toward]) for (const grow of far64 ? [1, 1.04] : [1, 1.04, 1.08, 1.12, 1.2, 1.3, 1.45]) for (const d of far64 ? [0, 24, 48, 80, 112, 144, 176, 208, 240] : [0, 8, 16, 24, 32, 48, 64, 80]) {
           if (grow === 1 && !d) continue;
           const test = { ...v, x: +(v.x + sign * d).toFixed(1), distance: +(v.distance * grow).toFixed(1) }, kept = { ...camera };
           trial = { ...test }; set.update();
@@ -17302,6 +17305,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                     if (pet) { seek(when[when.length - 1]); reaction = { values: nudge(pet, others), at: cutAt, subjects: others, until: through ? through.end : beat.end }; }
                   }
                 }
+                else if (tallView && loose && (got = (() => { const w = nudge(loose, beat.subjects, false, true), r = usable(w); tries.shift = { ratio: r.ratio, cut: r.cut, whole: r.whole }; return r.ok ? w : null; })())) { values = got; how = 'shift'; }
+                else if (tallView && beat.subjects.length === 1 && person0_64(beat.subjects[0]) && (got = (() => {
+                  let near = null;
+                  try { near = set.frameOn(beat.subjects, 'close', { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek, hands: gesture }); } catch (error) { return null; }
+                  const r = { ratio: +(near.distance / full.distance).toFixed(3) }; tries.close = r;
+                  return near.distance < MEDIUM_WIDE * full.distance ? near : null;
+                })())) { values = got; size = 'close'; how = 'close'; }
                 else { values = full; size = 'full'; how = 'full'; }      // (4) vẫn không được: giữ góc toàn
               }
             }
