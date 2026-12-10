@@ -27023,11 +27023,16 @@ function shot(scene, subject, kind = 'face', { duration = 0.6, ease = 'power2.in
  *             để thêm "Tên: " phía trước) · follow (false; true = BONG BÓNG: đặt phần tử phía trên
  *             đầu người nói bằng left / top — phần tử phải `position: absolute` trong khung hình
  *             và KHÔNG nằm trong danh sách `scene` của máy quay) · offsetY (khoảng hở trên đầu, px)
+ *             · karaoke (false; một màu, ví dụ '#ffe14d', hoặc true = vàng: KIỂU TIKTOK — mỗi chữ một `<span data-caption-word>`,
+ *             chữ ĐANG được nói tô màu ấy, theo tỉ lệ độ dài chữ trong quãng nói của cụm) · pop (false; true = mỗi cụm hiện
+ *             ra bằng một cú nảy nhỏ — `scale` 0,86 → 1 trong 0,14 s)
  *
  * Trả về một timeline (paused). Chữ và độ mờ là HÀM CỦA THỜI GIAN (một tween, tra bảng) nên tua
  * tới đâu cũng ra đúng một khung hình. `timeline.data.lines` giữ danh sách câu.
  */
-function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, follow = false, offsetY = 12, readable = true, maxChars = 0, avoid = true, cuts = [] } = {}) {
+function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, follow = false, offsetY = 12, readable = true, maxChars = 0, avoid = true, cuts = [], karaoke = false, pop = false } = {}) {
+  if (karaoke !== false && karaoke !== true && !(typeof karaoke === 'string' && karaoke.trim())) throw new Error(`[character] captions: karaoke must be true, false or a CSS colour, got ${JSON.stringify(karaoke)}`);
+  const lit = karaoke === true ? '#ffe14d' : karaoke || null;
   if (!element || element.nodeType !== 1) throw new Error('[character] captions(source, element): element must be the DOM element that shows the text');
   const fromSteps = (steps, rig, shift = 0) => steps.filter((step) => step.text).map((step) => ({ start: step.start + (step.lead || 0) + shift, end: step.start + (step.lead || 0) + shift + (step.speech ?? step.duration), text: step.text, rig }));
   let lines;
@@ -27067,6 +27072,8 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
     let at = line.start;
     return parts.map((text) => { const piece = { ...line, text, start: at, end: at + span * text.length / total }; at = piece.end; return piece; });
   });
+  // Quãng NÓI thật của từng cụm (trước khi kéo dài cho đủ giờ đọc): chữ karaoke chạy trong quãng này.
+  lines.forEach((line) => { line.spoken = line.end; });
   // ĐỦ GIỜ ĐỂ ĐỌC: một câu ở lại ít nhất 0,5 s + 0,3 s mỗi từ (câu cuối của phim: ít nhất 3 s), kể cả
   // khi tiếng nói ngắn hơn thế — nhưng không lấn sang câu kế tiếp.
   // `cuts`: thời điểm MÁY CẮT CẢNH (cùng thang giờ với các câu). Phần chữ ở lại thêm cho đủ giờ đọc dừng ở lần cắt kế
@@ -27160,7 +27167,16 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
     if (line !== shown) {
       shown = line;
       if (line) {
-        slot.textContent = label(line);
+        if (lit) {
+          // KARAOKE: mỗi chữ một span; cân nặng = số ký tự (+1 cho khoảng lặng giữa hai chữ).
+          slot.textContent = '';
+          const words = label(line).split(/\s+/).filter(Boolean);
+          words.forEach((word, index) => {
+            if (index) slot.append(' ');
+            const span = document.createElement('span'); span.setAttribute('data-caption-word', ''); span.textContent = word; slot.append(span);
+          });
+          let sum = 0; line.weights = words.map((word) => (sum += word.length + 1));
+        } else slot.textContent = label(line);
         if (follow && line.x !== undefined) { element.style.left = `${line.x.toFixed(1)}px`; element.style.top = `${line.y.toFixed(1)}px`; element.style.transform = 'translate(-50%, -100%)'; }
         // Dời bằng thuộc tính CSS `translate`, KHÔNG ghi `transform`: hộp chữ thường được canh giữa bằng
         // `transform: translateX(-50%)` trong stylesheet — ghi đè nó là hộp chữ nhảy sang phải nửa bề ngang.
@@ -27169,11 +27185,22 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
     }
     const opacity = !line ? 0 : Math.max(0, Math.min(1, (time - (line.start - fade)) / fade, (line.end + hold + fade - time) / fade));
     element.style.opacity = opacity.toFixed(3);
+    if (line && lit && line.weights) {
+      // Chữ đang nói: theo tỉ lệ thời gian trong quãng nói của cụm; trước khi nói — chưa chữ nào; nói xong — chữ cuối giữ màu.
+      const span = Math.max(0.01, line.spoken - line.start), total = line.weights[line.weights.length - 1];
+      const reach = time < line.start ? -1 : Math.min(total - 0.01, (time - line.start) / span * total);
+      const on = reach < 0 ? -1 : line.weights.findIndex((edge) => reach < edge);
+      slot.querySelectorAll('[data-caption-word]').forEach((node, index) => {
+        const want = index === on ? lit : '';
+        if (node.style.color !== want) node.style.color = want;
+      });
+    }
+    if (pop) element.style.scale = line ? (0.86 + 0.14 * Math.max(0, Math.min(1, (time - (line.start - fade)) / 0.14))).toFixed(3) : '1';
   };
   const playhead = { _time: 0, get time() { return this._time; }, set time(value) { this._time = value; show(value); } };
   const timeline = gsap.timeline({ paused: true, defaults: { lazy: false } });
   timeline.to(playhead, { time: total, duration: total, ease: 'none' }, 0);
-  timeline.data = { type: 'character-captions', lines: lines.map(({ start, end, text, rig, shift }) => ({ start, end, text, character: rig ? rig.publicId || '' : '', shift: shift || 0 })) };
+  timeline.data = { type: 'character-captions', karaoke: lit, lines: lines.map(({ start, end, spoken, text, rig, shift }) => ({ start, end, spoken, text, character: rig ? rig.publicId || '' : '', shift: shift || 0 })) };
   show(0);
   return timeline;
 }

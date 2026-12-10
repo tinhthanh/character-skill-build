@@ -33,6 +33,12 @@ def caption_band(st):
     """Dải phụ đề của cảnh (px, theo tools/scenelib/layers.py) — chữ trên màn hình điện thoại không được nằm dưới nó."""
     if not st.__dict__.get('captions'): return None
     width, height = st.width, st.height
+    if st.__dict__.get('caption_mode') == 'tiktok':          # đợt 62: chữ to kiểu TikTok, tới hai dòng (layers.py)
+        if width >= height:
+            size = round(height * 0.062); bottom = height - round(height * 0.06)
+            return [bottom - round(size * 1.18) * 2 - 20, bottom]
+        size = round(width * 0.068); top = round(height * 0.17)
+        return [top, top + round(size * 1.18) * 2 + 20]
     size = round(min(width, height) * 0.041)
     if width >= height:
         bottom = height - round(height * 0.03)

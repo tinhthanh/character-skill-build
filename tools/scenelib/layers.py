@@ -329,8 +329,21 @@ def build_layers(st):
 
     # Phụ đề: khung ngang thì sát đáy; khung DỌC thì nhấc lên 20% — một phần năm dưới cùng của video dọc
     # bị giao diện của TikTok / Reels / Shorts che (HyperFrames `check` gọi đó là vùng an toàn).
-    captions = scene.get('captions', True) and '"say"' in json.dumps(script)        # không ai nói thì không cần phụ đề
-    if captions:
+    mode = scene.get('captions', True)
+    if mode not in (True, False, 'tiktok'): fail(f'"captions" must be true, false or "tiktok" — got {js(mode)}')
+    captions = bool(mode) and '"say"' in json.dumps(script)        # không ai nói thì không cần phụ đề
+    if captions and mode == 'tiktok':
+        # ĐỢT 62 — PHỤ ĐỀ KIỂU TIKTOK: chữ TO, đậm, trắng viền đen dày (không hộp nền), giữa khung, vài chữ một cụm; chữ đang nói tô vàng
+        # (runtime `captions({ karaoke, pop })`). Khung dọc: neo ở 17 % chiều cao như phụ đề thường (trên đầu nhân vật, dưới thanh tab của
+        # ứng dụng — vùng an toàn 15–65 %), giữa khung theo bề ngang (cột nút bên phải chỉ ở nửa dưới). Khung ngang: gần đáy.
+        size = round(width * 0.068) if width < height else round(height * 0.062)
+        ring = ', '.join(f'{round(dx * size * 0.07, 1)}px {round(dy * size * 0.07, 1)}px 0 #000' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7)))
+        look = (f'box-sizing: border-box; text-align: center; white-space: normal; color: #ffffff; font: 800 {size}px/1.18 system-ui, -apple-system, "Segoe UI", sans-serif; '
+                f'letter-spacing: 0.01em; -webkit-text-stroke: {round(size * 0.16, 1)}px #000; paint-order: stroke fill; text-shadow: {ring}, 0 {round(size * 0.1)}px {round(size * 0.12)}px rgba(0, 0, 0, 0.45); opacity: 0; transform-origin: 50% 50%;')
+        top = round(height * (0.17 if stage_set is not None else 0.6)) if width < height else None
+        where = f'left: {round(width * 0.06)}px; width: {round(width * 0.88)}px; top: {top}px;' if top is not None else f'left: 50%; width: {round(width * 0.8)}px; bottom: {round(height * 0.06)}px; transform: translateX(-50%);'
+        clip('caption', 'position: absolute; ' + where + ' ' + look, extra=' data-layout-ignore="" data-captions62="tiktok"')
+    elif captions:
         look = f'padding: 10px 30px; border-radius: 14px; box-sizing: border-box; white-space: nowrap; background: rgba(8, 12, 16, 0.78); color: #f5f8fa; font: 600 {round(min(width, height) * 0.041)}px/1.25 system-ui, sans-serif; text-align: center; opacity: 0;'
         # `data-layout-ignore`: phụ đề đi theo LỜI NÓI, mà người nói nhanh hơn tốc độ đọc mà `hyperframes check` đòi cho
         # chữ trên màn hình (0,5 s + 0,3 s mỗi từ) — khán giả nghe câu ấy chứ không chỉ đọc. Vị trí phụ đề do công cụ tính.
@@ -358,5 +371,5 @@ def build_layers(st):
         # Nhạc nền: một clip tiếng chạy suốt cảnh, nhỏ hơn giọng nói. data-role để tools/peek.sh không coi nó là giọng thiếu người nhép.
         body.append(f'  <audio id="music" class="clip" src="{os.path.basename(music)}" data-role="music" data-start="0" data-duration="__TOTAL__" data-track-index="{track[0]}" data-volume="{float(scene.get("musicVolume", 0.15)):g}"></audio>')
         track[0] += 1
-    st.keep(body=body, captions=captions, lamp_names=lamp_names, landscape=landscape, layers=layers, setup=setup, start=start, style=style,
+    st.keep(body=body, captions=captions, caption_mode=mode if captions else None, lamp_names=lamp_names, landscape=landscape, layers=layers, setup=setup, start=start, style=style,
             track=track)

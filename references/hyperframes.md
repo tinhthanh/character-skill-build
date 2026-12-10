@@ -293,6 +293,11 @@ tl.add(VGCharacter.captions(talk, document.getElementById('caption')).paused(fal
   set it), `fade` (0.15 s), `hold` (0.3 s after the line), `speaker: true` (prefix the
   character's name), and `follow: true` for a **speech bubble** — the element is placed above
   the speaker's head with `left` / `top` (give it `position: absolute`; `offsetY` is the gap).
+  **TikTok style** (wave 62): `karaoke: '#ffe14d'` (or `true`) puts each word in a
+  `<span data-caption-word>` and colours the word being said, by its share of the chunk's spoken
+  time; `pop: true` makes each chunk pop in (`scale` 0.86 → 1 in 0.14 s). Pair them with a short
+  `maxChars` (~22 in a vertical frame) and big outlined text — `tools/scene.py` does all of this
+  with `"captions": "tiktok"`.
 - Keep the caption or bubble **out of** the camera's `scene` list. A bubble follows where the
   speaker stands in the un-zoomed frame, so do not combine `follow` with camera shots — use a
   fixed caption when the camera moves.

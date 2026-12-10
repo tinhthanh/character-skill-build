@@ -3298,6 +3298,22 @@ try {
     if (!Array.isArray(cued.data.steps[0].cues) || cued.data.steps[0].cues.length !== 1) hong('sequence', 'speakCues steps do not carry their cues (tools/peek.sh --mouth needs them)');
     cued.kill();
     try { L.captions(L.sequence(a, ['wave', 'nod']), caption); hong('captions', 'a source without spoken text should throw'); } catch (error) { /* đúng */ }
+    // ĐỢT 62 — karaoke (kiểu TikTok): mỗi chữ một span, chữ đang nói tô màu (đầu câu: chữ đầu, cuối quãng nói: chữ cuối, trước khi nói: không chữ
+    // nào), cụm nảy lên (`pop`), tua ngược vẫn đúng; màu sai bị từ chối.
+    {
+      const sung = L.captions([{ start: 1, end: 3, text: 'mot hai ba bon' }], caption, { karaoke: '#ffe14d', pop: true, readable: false });
+      const lit = () => [...slot.querySelectorAll('[data-caption-word]')].map((node) => (node.style.color ? 1 : 0)).join('');
+      sung.time(1.05); if (slot.querySelectorAll('[data-caption-word]').length !== 4 || lit() !== '1000') hong('captions', `karaoke: at the start of the line the first word should be lit (${lit()})`);
+      sung.time(2.95); if (lit() !== '0001') hong('captions', `karaoke: at the end of the line the last word should be lit (${lit()})`);
+      sung.time(2.0); if (lit() !== '0010' && lit() !== '0100') hong('captions', `karaoke: halfway one middle word should be lit (${lit()})`);
+      sung.time(0.9); if (lit().includes('1')) hong('captions', `karaoke: a word is lit before the line is spoken (${lit()})`);
+      if (!(+caption.style.scale < 1)) hong('captions', `pop: the chunk does not pop in as it appears (scale ${caption.style.scale} at 0.05 s into its fade-in)`);
+      sung.time(1.5); if (+caption.style.scale !== 1) hong('captions', `pop: the chunk is not full size once shown (scale ${caption.style.scale})`);
+      sung.time(1.05); if (lit() !== '1000') hong('captions', 'karaoke: seeking backwards does not restore the first word');
+      if (sung.data.karaoke !== '#ffe14d' || Math.abs(sung.data.lines[0].spoken - 3) > 1e-6) hong('captions', 'karaoke: timeline.data does not carry the colour and the spoken span');
+      sung.kill(); slot.textContent = ''; caption.style.scale = '';
+      try { L.captions(long, caption, { karaoke: 7 }); hong('captions', 'karaoke: a number should be refused'); } catch (error) { if (!/karaoke must be/.test(error.message)) hong('captions', `karaoke: unclear message (${error.message})`); }
+    }
     // Bong bóng: nằm phía trên đầu người nói, và đổi chỗ khi đổi người nói.
     const bubble = document.createElement('div'); bubble.style.cssText = 'position:absolute;width:200px;height:60px'; stage.appendChild(bubble);
     const said = L.captions(talk, bubble, { follow: true });

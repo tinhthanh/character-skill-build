@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+**TikTok-style vertical videos** (wave 62). Captions that read like TikTok / Reels / Shorts.
+
+- **`"captions": "tiktok"`** in a scene file:
+  - big bold white words with a thick black outline and no box;
+  - a few words at a time (about 22 characters a chunk in a vertical frame, 34 in a horizontal one);
+  - the word being said in yellow, and each chunk pops in.
+  - Vertical frame: centred, 17 % down — above the characters and below the app's tab bar. Horizontal frame:
+    bottom centre.
+  - Any other value is refused.
+- **Runtime** `captions(talk, element, { karaoke, pop })`:
+  - `karaoke`: a colour, or `true` for yellow. Each word goes into a `<span data-caption-word>`. The lit word
+    follows its share of the chunk's spoken time — not the extra time a chunk stays up to be read. It works when
+    seeking backwards too.
+  - `pop`: each chunk scales 0.86 → 1.
+- **Text scripts**:
+  - `khung: tiktok` gives a 1080×1920 frame with TikTok captions.
+  - `phụ đề: tiktok | bật | tắt` sets the captions in any frame.
+- The phone point-of-view screens keep clear of the bigger caption band.
+- CI: `tools/ci/w62.py`; the check page tests the karaoke and pop.
+
 **Inpatient ward** (wave 61). Three new person actions and a combo for pets staying in.
 
 - **New person actions** (`runtime/person/ward61.js`, the pet's side in `runtime/pet/ward61.js`):

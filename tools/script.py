@@ -25,7 +25,8 @@ Một tệp kịch bản:
     ánh sáng   ngày (mặc định) · chiều (chạng vạng, nắng xiên, bóng dài) · tối (đèn là nguồn sáng)
                · "chiều → tối" (trời tối dần từ giữa cảnh, đèn tự bật)
     máy        tự động (mặc định: máy tự chọn mọi góc) · cố định (một góc toàn cảnh)
-    khung      ngang (1920×1080, mặc định) · dọc (1080×1920: TikTok, Reels, Shorts)
+    khung      ngang (1920×1080, mặc định) · dọc (1080×1920: TikTok, Reels, Shorts) · tiktok (dọc + phụ đề tiktok)
+    phụ đề     bật (mặc định: hộp chữ) · tắt · tiktok (chữ to trắng viền đen giữa khung, vài chữ một cụm, chữ đang nói tô vàng)
     mở đầu / kết thúc   tiêu đề | dòng phụ | nút (thẻ đầu / cuối phim) · logo  tệp ảnh · nhạc  tệp nhạc nền
   Dòng nhân vật: tên (mã, tuỳ chọn, …) nối bằng " · ". Mã: vet, boy, granny… hoặc loài thú dog, cat, corgi, calico,
     rabbit… Tuỳ chọn: "trên bàn" / "trên ghế" / "trên quầy" (đứng / ngồi trên hộp của bối cảnh), "ngồi" (người ngồi
@@ -243,7 +244,7 @@ MARKS = {'!': '!', '?': '?', 'tim': 'heart', 'zzz': 'zzz', 'mồ hôi': 'sweat',
 ACTIONS.update({'rửa mặt': 'groomFace', 'liếm lông': 'groomFace', 'nằm ổ bánh mì': 'loaf', 'nằm cuộn': 'loaf', 'chớp mắt chậm': 'slowBlink', 'vờn': 'batToy', 'vờn đồ chơi': 'batToy',
                 'cong lưng': 'archBack', 'dựng lông': 'archBack', 'chui hộp': 'sitInBox', 'ngồi trong hộp': 'sitInBox', 'nhảy vui': 'binky', 'binky': 'binky',
                 'nằm vật ra': 'flop', 'nằm nghiêng': 'flop', 'đứng hai chân': 'periscope', 'ngóng': 'periscope', 'giật mũi': 'noseTwitch', 'hít hít': 'noseTwitch'})      # ĐỢT 40 B — mèo & thỏ
-HEAD_KEYS = ('bối cảnh', 'máy', 'khung', 'mở đầu', 'kết thúc', 'logo', 'nhạc', 'âm lượng nhạc', 'ánh sáng')
+HEAD_KEYS = ('bối cảnh', 'máy', 'khung', 'phụ đề', 'mở đầu', 'kết thúc', 'logo', 'nhạc', 'âm lượng nhạc', 'ánh sáng')
 LIGHTS = {'ngày': 'day', 'ban ngày': 'day', 'chiều': 'evening', 'chạng vạng': 'evening', 'tối': 'night', 'đêm': 'night', 'ban đêm': 'night'}
 # ĐỢT 40 C — thú ở phòng khám: sợ run trên bàn khám, giãy trong tay người bế, lừ đừ sau thuốc mê, cào cái loa chống liếm.
 ACTIONS.update({'run sợ': 'shiverAtVet', 'sợ run': 'shiverAtVet', 'giãy': 'struggle', 'giãy giụa': 'struggle', 'vùng vẫy': 'struggle', 'lừ đừ': 'groggy', 'chưa tỉnh thuốc': 'groggy', 'mơ màng': 'groggy', 'cào loa': 'pawAtCone', 'gỡ loa': 'pawAtCone'})
@@ -459,8 +460,12 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
     if not cast: raise ScriptError('chưa có dòng nhân vật, ví dụ: bác sĩ (vet) · chó (corgi, trên bàn)')
     preset = PRESETS.get(head.get('bối cảnh', 'phòng khám').lower())
     if not preset: raise ScriptError(f'bối cảnh "{head.get("bối cảnh")}" chưa có — dùng: {", ".join(sorted(set(PRESETS)))}')
-    portrait = head.get('khung', 'ngang').lower() == 'dọc'
-    if head.get('khung', 'ngang').lower() not in ('ngang', 'dọc'): raise ScriptError(f'khung phải là "ngang" hoặc "dọc" — "{head.get("khung")}"')
+    frame = head.get('khung', 'ngang').lower()
+    if frame not in ('ngang', 'dọc', 'tiktok'): raise ScriptError(f'khung phải là "ngang", "dọc" hoặc "tiktok" — "{head.get("khung")}"')
+    portrait = frame in ('dọc', 'tiktok')
+    # ĐỢT 62 — phụ đề: "bật" (mặc định, hộp chữ), "tắt", "tiktok" (chữ to viền đen, vài chữ một cụm, chữ đang nói tô vàng). "khung: tiktok" = dọc + phụ đề tiktok.
+    subtitles = head.get('phụ đề', 'tiktok' if frame == 'tiktok' else 'bật').lower()
+    if subtitles not in ('bật', 'tắt', 'tiktok'): raise ScriptError(f'phụ đề phải là "bật", "tắt" hoặc "tiktok" — "{head.get("phụ đề")}"')
     camera = head.get('máy', 'tự động').lower()
     if camera not in ('tự động', 'cố định'): raise ScriptError(f'máy phải là "tự động" hoặc "cố định" — "{head.get("máy")}"')
 
@@ -827,6 +832,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             middle = script[len(script) // 2]
             if isinstance(middle, dict) and 'sky' not in middle: middle['sky'] = {'to': moods[1], 'dur': 6}
     if portrait: scene['width'], scene['height'] = 1080, 1920
+    if subtitles != 'bật': scene['captions'] = 'tiktok' if subtitles == 'tiktok' else False
     if camera == 'tự động': scene['camera'] = 'auto'
     for key, card in (('mở đầu', 'intro'), ('kết thúc', 'outro')):
         if head.get(key) and key == 'mở đầu' and head[key].split('|')[0].strip().lower() == 'hook':
