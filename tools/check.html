@@ -2791,6 +2791,12 @@ try {
           if (['batToy', 'archBack', 'sitInBox', 'groomFace'].includes(step[0]) && seen < 0.9) hong(step[0], 'its prop / pose channel never reaches 1');
           run.kill();
         }
+        // Đợt 65: mặt trước hộp che thân — lớp sáng tối (mask = hình thân) phải khoét chỗ mặt hộp, không thì thân hiện mờ xuyên qua hộp.
+        {
+          const front = cat.el.boxF, mask = cat.shadeEl && cat.shadeEl.cover && document.getElementById(cat.shadeEl.cover.getAttribute('mask').replace(/^url\(#|\)$/g, ''));
+          if (!front || !front.hasAttribute('data-occlude')) hong('sitInBox', 'the front of the box is not marked data-occlude');
+          else if (!mask || ![...mask.querySelectorAll('use')].some((use) => use.getAttribute('href') === '#' + front.id && /-black\)/.test(use.getAttribute('filter') || ''))) hong('sitInBox', 'the body shading is not cut out where the front of the box covers the cat (the body shows through the box)');
+        }
         let nope = ''; try { cat.binky(); } catch (error) { nope = error.message; }
         if (!nope.includes('rabbit')) hong('binky', 'a cat doing a rabbit action should be refused, naming the rabbit');
         cat.svg.remove();
