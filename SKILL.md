@@ -160,12 +160,13 @@ clips for every voice file.
    `curious`, `guilty`, `pain`, `sleepy`), held through that turn's `do` — give it a close `"view"`. `do` takes any action step; `"enter"` / `"exit"` on a turn bring a
    character in or out mid-scene; `"background": { "preset": "clinic" }` (`lobby`, `home`)
    draws a room. Vertical video: `"width": 1080,
-   "height": 1920`. **Opening and closing cards:** `"intro"` / `"outro"` (title, text, a call-to-action button, a logo).
+   "height": 1920`; **TikTok captions** `"captions": "tiktok"` (big white words with a black outline, a few at a time,
+   the word being said in yellow, each chunk popping in). **Opening and closing cards:** `"intro"` / `"outro"` (title, text, a call-to-action button, a logo).
    **A whole film from plain words:** the same script with `=== tên cảnh · bối cảnh: …` lines — one scene each,
    built and joined into one film (`mở đầu: hook | …` for a hook opening, `thông báo: … | …` for an app notification).
 
 **A scene from plain words:** `python3 tools/script.py kich-ban.txt` — a header (`bối cảnh: phòng khám · máy: tự
-   động · khung: dọc`), the cast (`bác sĩ (vet) · chó (corgi, trên bàn)`), then `bác sĩ (vui): lời`, `chó: [sợ]`,
+   động · khung: dọc`; `khung: tiktok` = vertical + TikTok captions; `phụ đề: tiktok | bật | tắt`), the cast (`bác sĩ (vet) · chó (corgi, trên bàn)`), then `bác sĩ (vui): lời`, `chó: [sợ]`,
    `bác sĩ → chó: cho thuốc`, `cùng lúc: … | …` — written to a `.scene.json` and built (`--help` for every word).
    **Voice-over** (a line over an action, the camera stays on the action): `mẹ (lồng tiếng) → mèo: [chui hộp] | Mèo nhà mình thích chui hộp lắm.`
    or `cùng lúc (quay mèo, cận): mẹ: … | mèo: [chui hộp]`. **Off-screen narrator** (voice + captions, no body, never framed): cast

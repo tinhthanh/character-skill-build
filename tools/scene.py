@@ -31,7 +31,8 @@ Scene file (every key except `characters` and `script` is optional):
       { "together": [ { "who": "vet", "do": ["wave"] }, { "who": "boy", "do": ["standUp"] } ] }
     ],
     "camera": true,            cut to whoever speaks (or { "kind": "face" }); false = static wide shot
-    "captions": true           show the words, one line at a time, at the bottom centre of the frame (false = none)
+    "captions": true           show the words, one line at a time, at the bottom centre of the frame (false = none; "tiktok" = big white words
+                               with a black outline, a few at a time, the word being said in yellow, each chunk popping in)
   }
 
 A 3D SET — a room with depth and a camera that changes angle; the characters stay 2D and face the lens

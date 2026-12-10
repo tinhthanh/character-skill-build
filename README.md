@@ -263,7 +263,8 @@ script — who says what (optionally with a voice file) and who does what, in or
 writes a complete HyperFrames composition: turns timed automatically, the camera on whoever
 speaks, captions, lip-sync cues and timed audio clips. With
 [`voice-tts`](https://github.com/tinhthanh/voice-process) installed, `"voice": "maichi"` on a
-character speaks its lines in Vietnamese — text in, talking video out. Horizontal or vertical (9:16) frames;
+character speaks its lines in Vietnamese — text in, talking video out. Horizontal or vertical (9:16) frames,
+with TikTok-style captions if you want them (`"captions": "tiktok"`: big outlined words, the spoken word in yellow);
 an explainer layout (`"layout": "presenter"`) puts titles, bullet points and pictures beside
 the presenter as they speak;
 `tools/peek.sh … --mouth` shows a line's lip-sync frame by frame.

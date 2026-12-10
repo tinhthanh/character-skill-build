@@ -19454,7 +19454,9 @@ function shot(scene, subject, kind = 'face', { duration = 0.6, ease = 'power2.in
   timeline.data = { type: 'character-shot', kind, target, subjects };
   return timeline;
 }
-function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, follow = false, offsetY = 12, readable = true, maxChars = 0, avoid = true, cuts = [] } = {}) {
+function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, follow = false, offsetY = 12, readable = true, maxChars = 0, avoid = true, cuts = [], karaoke = false, pop = false } = {}) {
+  if (karaoke !== false && karaoke !== true && !(typeof karaoke === 'string' && karaoke.trim())) throw new Error(`[character] captions: karaoke must be true, false or a CSS colour, got ${JSON.stringify(karaoke)}`);
+  const lit = karaoke === true ? '#ffe14d' : karaoke || null;
   if (!element || element.nodeType !== 1) throw new Error('[character] captions(source, element): element must be the DOM element that shows the text');
   const fromSteps = (steps, rig, shift = 0) => steps.filter((step) => step.text).map((step) => ({ start: step.start + (step.lead || 0) + shift, end: step.start + (step.lead || 0) + shift + (step.speech ?? step.duration), text: step.text, rig }));
   let lines;
@@ -19487,6 +19489,7 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
     let at = line.start;
     return parts.map((text) => { const piece = { ...line, text, start: at, end: at + span * text.length / total }; at = piece.end; return piece; });
   });
+  lines.forEach((line) => { line.spoken = line.end; });
   if (readable) lines.forEach((line, index) => {
     const words = line.text.trim().split(/\s+/).length, next = lines[index + 1], spoken = line.end;
     const wanted = line.start + Math.max(0.5 + 0.3 * words, next ? 0 : 3);
@@ -19556,18 +19559,36 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
     if (line !== shown) {
       shown = line;
       if (line) {
-        slot.textContent = label(line);
+        if (lit) {
+          slot.textContent = '';
+          const words = label(line).split(/\s+/).filter(Boolean);
+          words.forEach((word, index) => {
+            if (index) slot.append(' ');
+            const span = document.createElement('span'); span.setAttribute('data-caption-word', ''); span.textContent = word; slot.append(span);
+          });
+          let sum = 0; line.weights = words.map((word) => (sum += word.length + 1));
+        } else slot.textContent = label(line);
         if (follow && line.x !== undefined) { element.style.left = `${line.x.toFixed(1)}px`; element.style.top = `${line.y.toFixed(1)}px`; element.style.transform = 'translate(-50%, -100%)'; }
         else if (!follow && avoid) element.style.translate = line.shift ? `0 ${line.shift.toFixed(1)}px` : 'none';
       }
     }
     const opacity = !line ? 0 : Math.max(0, Math.min(1, (time - (line.start - fade)) / fade, (line.end + hold + fade - time) / fade));
     element.style.opacity = opacity.toFixed(3);
+    if (line && lit && line.weights) {
+      const span = Math.max(0.01, line.spoken - line.start), total = line.weights[line.weights.length - 1];
+      const reach = time < line.start ? -1 : Math.min(total - 0.01, (time - line.start) / span * total);
+      const on = reach < 0 ? -1 : line.weights.findIndex((edge) => reach < edge);
+      slot.querySelectorAll('[data-caption-word]').forEach((node, index) => {
+        const want = index === on ? lit : '';
+        if (node.style.color !== want) node.style.color = want;
+      });
+    }
+    if (pop) element.style.scale = line ? (0.86 + 0.14 * Math.max(0, Math.min(1, (time - (line.start - fade)) / 0.14))).toFixed(3) : '1';
   };
   const playhead = { _time: 0, get time() { return this._time; }, set time(value) { this._time = value; show(value); } };
   const timeline = gsap.timeline({ paused: true, defaults: { lazy: false } });
   timeline.to(playhead, { time: total, duration: total, ease: 'none' }, 0);
-  timeline.data = { type: 'character-captions', lines: lines.map(({ start, end, text, rig, shift }) => ({ start, end, text, character: rig ? rig.publicId || '' : '', shift: shift || 0 })) };
+  timeline.data = { type: 'character-captions', karaoke: lit, lines: lines.map(({ start, end, spoken, text, rig, shift }) => ({ start, end, spoken, text, character: rig ? rig.publicId || '' : '', shift: shift || 0 })) };
   show(0);
   return timeline;
 }
