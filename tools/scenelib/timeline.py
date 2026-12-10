@@ -1,5 +1,5 @@
 """Phases 7 and 8 of a build: host setup code, cards, the conversation lines and the camera code of the timeline."""
-import os, re
+import json, os, re
 from . import feed50c          # đợt 50 C
 from . import phone51          # đợt 51
 from .actions import CARE_REACH, CARE_ACTIONS, GESTURES, WHOLE_BODY
@@ -306,14 +306,25 @@ def cards_and_camera(st):
             # 1,6 s (≤ nửa lượt) rồi mới cắt vào — không thì góc mở đầu là góc cận ấy, sofa / TV lẹm ở mép (người chấm hỏi về đồ đạc ở đó).
             # ĐỢT 63: phụ đề kiểu TikTok — câu móc đầu video là góc cận NGAY từ khung đầu (người xem lướt đi trong một, hai giây đầu),
             # không giữ góc toàn; khoảnh khắc "opening" của moments.json khi ấy là góc cận (output.py: đồ đạc được lẹm mép).
+            # ĐỢT 64: mèo CHUI HỘP trong góc cận riêng của nó, khung dọc — góc đo cả quãng (lấy đà bên cạnh hộp, ngồi trong hộp) nên con
+            # mèo chỉ ~27 % chiều cao khung lúc ngồi trong hộp: đẩy máy vào hộp lúc nó đáp xuống, lùi ra trước khi nó nhảy ra.
+            # Nhịp của runtime/pet/species.js `sitInBox`: đáp vào hộp ~1,4 s, ngồi từ 1,5 s, nhảy ra lúc (thời lượng − 2,55 s) + 1,5 s.
+            push64 = ''
+            if (isinstance(view.get('auto'), dict) and view['auto'].get('alone') and view['auto'].get('size') == 'close' and view['cut'] and height > width * 1.2
+                    and '"sitInBox"' in json.dumps(scene.get('script', []))):
+                on = ', '.join(view['auto']['on'])
+                push64 = (f"\n    {{ const box64 = talk.turns[{view['turn']}].steps.find((step) => step.name === 'sitInBox');      // đợt 64: vào gần lúc mèo ngồi trong hộp\n"
+                          f"      if (box64) {{ const a = T0 + box64.start + 1.5, b = a + Math.max(0.8, box64.duration - 2.55);\n"
+                          f"        tl.add(set.move({{ ...frameAt(a, [{on}], 'close', {{ avoid: [], span: [a, b], fill: 0.55 }}) }}, 0.55, 'power2.inOut'), a - 0.35);\n"
+                          f"        tl.add(set.move({aim}, 0.45, 'power2.inOut'), b - 0.05); }} }}")
             if director and view['turn'] == 0 and isinstance(view.get('auto'), dict) and view['auto'].get('alone') and view['cut'] and st.__dict__.get('caption_mode') == 'tiktok':
-                moves.append(f"    tl.add({call}, 0);      // the hook: a close shot from the first frame")
+                moves.append(f"    tl.add({call}, 0);      // the hook: a close shot from the first frame" + push64)
                 st.hook63 = True
                 continue
             if director and view['turn'] == 0 and isinstance(view.get('auto'), dict) and view['auto'].get('alone') and view['cut']:
                 moves.append(f"    tl.add({call}, Math.min(T0 + talk.turns[0].start + 1.6, T0 + (talk.turns[0].start + talk.turns[0].end) / 2));      // after the opening shot")
                 continue
-            moves.append(f"    tl.add({call}, T0 + talk.turns[{view['turn']}].start);")
+            moves.append(f"    tl.add({call}, T0 + talk.turns[{view['turn']}].start);" + push64)
         pov_code = phone51.page_code(st)          # đợt 51
         if pov_code: moves.insert(0, pov_code); moves.append("    tl.seek(0, false); set.update();          // đợt 51: sau khi đo mắt người cầm máy")
         for op in lamp_ops:

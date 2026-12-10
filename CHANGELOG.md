@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Two framing fixes for vertical videos** (wave 64).
+
+- **A cat in a box** (`sitInBox`, its own close shot):
+  - The camera now measures the box as well. The box is drawn outside the pet's body group, so before, the
+    camera's sideways nudge around the sofa pushed the box (and the cat sitting in it) past the right edge.
+  - In a vertical frame the camera pushes in while the cat sits in the box and pulls back before it jumps out.
+    The cat is now 38 % of the frame height instead of 27 %.
+- **One person's medium shot that could only be as wide as the full shot** (a child talking in front of the TV
+  in a vertical frame): before keeping the full shot, the camera now tries two more things.
+  - A sideways nudge of up to 240 units, at the medium distance.
+  - If that does not work, a close shot.
+  - Scenes that already got a medium shot are unchanged.
+
 **A close-up hook at the start of a TikTok video** (wave 63). With `"captions": "tiktok"`, a video that opens on a
 pet's own action (for example `mèo: [chui hộp]`) is in close-up from the first frame. Before, it showed the
 whole room for 1.6 s first and only then cut in, and viewers swipe away in that time. In this case, the
