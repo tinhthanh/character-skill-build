@@ -27,7 +27,7 @@ run a rapid test kit (one line C, or C and T — no diagnosis words), tie a ribb
 tie a bandana round its neck, put a harness or a little shirt on it (they stay on), dangle a feather wand for a cat to bat at, scoop the litter tray, pick up dog poop with a bag,
 scan the QR code a customer shows to check in, answer the desk phone, take a queue ticket at a kiosk, stick a label on the medicine bag,
 shave a patch on a pet's leg and swab it with iodine, hold an oxygen mask over its snout, draw medicine into a syringe,
-get a notification on the phone (176 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
+get a notification on the phone (179 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
 away, keep the phone at the cheek, carry a pet, hold a leash). Pets can also lie down, sleep, look unwell, scratch an
 itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, yawn, shake off water, open the
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase
@@ -260,6 +260,10 @@ clips for every voice file.
    stays), `["oxygenMask", "@cho", { "hold": 2 }]` (a clear mask on the snout, breath fogging it, the pet calm with half-closed eyes; the mask does not
    stay). Combo `["surgeryPrep", "@cho"]` (all four, then a nod). Scripts: "→ chó: cạo lông chân", "→ chó: sát trùng", "→ chó: thở oxy", "[rút thuốc]",
    "→ chó: chuẩn bị mổ". No drug, dose or diagnosis is written anywhere.
+   After an operation (đợt 60): `["takePulse", "@cho", { "hold": 2 }]` (two fingers on the pet's side behind the front leg, the other wrist's watch
+   raised, counting — no number shown), `["checkGums", "@cho", { "hold": 1.2 }]` (the chin held, a finger lifts the lip — pink gums and teeth show;
+   dogs and cats, not rabbits), `["coverBlanket", "@cho"]` (a folded blue blanket laid on the scruff and drawn down the back — it stays on the pet).
+   Combo `["recoveryCare", "@cho"]` (all three, then a nod). Scripts: "→ chó: bắt mạch", "→ chó: xem lợi", "→ chó: đắp chăn", "→ chó: chăm sóc hồi sức".
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

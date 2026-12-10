@@ -469,6 +469,17 @@ export const COMBOS = {
     ],
     "vi": ["chuẩn bị mổ", "chuẩn bị trước mổ", "chuẩn bị ca mổ"]
   },
+  "recoveryCare": {
+    "params": ["pet"],
+    "about": "look after a pet waking up from an operation: take its pulse against a wristwatch, lift its lip to check the gums, cover it with a blanket, then nod (đợt 60)",
+    "steps": [
+      ["takePulse", "$pet"],
+      ["checkGums", "$pet"],
+      ["coverBlanket", "$pet"],
+      "nod"
+    ],
+    "vi": ["chăm sóc hồi sức", "chăm sóc sau mổ", "theo dõi hồi sức"]
+  },
   "spaFinish": {
     "params": ["pet"],
     "about": "finish a spa visit: blow-dry the pet, tie a bow on its head, spray it with perfume (it sneezes, the coat sparkles), then a selfie with it (đợt 56 — the groomer has a phone put away)",

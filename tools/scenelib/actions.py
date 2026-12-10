@@ -112,6 +112,14 @@ REACH_ACTIONS.update(SURGERY_REACH_59)
 HANDS_ON_OPTIONS.update({name: SURGERY_OPTIONS_59[name] for name in CARE_59})
 HANDS_ON_HOLD.update({name: SURGERY_HOLD_59[name] for name in CARE_59})
 HANDS_ON_GAP.update(SURGERY_GAP_59)
+# ĐỢT 60 — HỒI SỨC SAU MỔ: bắt mạch, xem lợi, đắp chăn — như đợt 55 (đứng ở phía đầu con vật, con vật đọc kênh tay người) — tools/scenelib/recovery60.py.
+from .recovery60 import CARE_60, HOLD as RECOVERY_HOLD_60, OPTIONS as RECOVERY_OPTIONS_60, GAP as RECOVERY_GAP_60, REACH as RECOVERY_REACH_60
+HANDS_ON_CARE = HANDS_ON_CARE + CARE_60
+CARE_REACH = CARE_REACH + CARE_60
+REACH_ACTIONS.update(RECOVERY_REACH_60)
+HANDS_ON_OPTIONS.update({name: RECOVERY_OPTIONS_60[name] for name in CARE_60})
+HANDS_ON_HOLD.update({name: RECOVERY_HOLD_60.get(name, (0, 0, 0)) for name in CARE_60})
+HANDS_ON_GAP.update(RECOVERY_GAP_60)
 
 
 def bath_shake_at(hold):

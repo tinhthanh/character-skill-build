@@ -30,6 +30,8 @@ What a definition can say, beyond face, hair and colours:
   (`answerDeskPhone`), take a queue ticket at a kiosk (`takeQueueNumber`), label the medicine bag (`labelMedicine`); combo `appointmentReminder`.
 - **Before an operation** — draw medicine from a vial into a syringe (`fillSyringe`), shave a patch on the front leg (`shaveSpot`),
   swab it with iodine (`disinfect`), hold an oxygen mask over the snout (`oxygenMask`); combo `surgeryPrep`.
+- **After an operation** — take the pulse against a wristwatch (`takePulse`), lift the lip to check the gums (`checkGums`),
+  spread a blanket over the pet's back (`coverBlanket`); combo `recoveryCare`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 
