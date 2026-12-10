@@ -901,6 +901,7 @@ const NGHI = Object.freeze({
   qr58L: 0, qr58R: 0, label58L: 0, label58R: 0, phone58: 0, ring58: 0, ring58t: 0, lift58: 0, kiosk58: 0, feed58: 0, num58: 0,
   buzz59L: 0, buzz59R: 0, soak59L: 0, soak59R: 0, fog59L: 0, fog59R: 0, fill59L: 0, fill59R: 0, squirt59L: 0, squirt59R: 0, petShave59: 0, petIodine59: 0, petCalm59: 0,
   pulse60L: 0, pulse60R: 0, gum60L: 0, gum60R: 0, petGum60: 0, petBlanket60: 0,
+  milk61L: 0, milk61R: 0, drip61L: 0, drip61R: 0, petDrip61: 0, petSuck61: 0,
 });
 const MAU_MAC_DINH = {
   da: '#f1c3a0', daToi: '#d9a583', toc: '#2c2a33', ao: '#4a8ed6', aoToi: '#3a74b3',
@@ -10136,6 +10137,187 @@ const __default = (RigSVG) => mix(RigSVG, class {
 });
 return { default: __default };
 })();
+__m['runtime/person/ward61.js'] = (function () {
+const { HONG, clamp, mix } = __m['runtime/person/shared.js'];
+const BAG_TAB61 = 12;              // lỗ treo ở đầu túi dịch (gadget 83, chúc xuống): chỗ mắc vào móc
+const TEAT61 = 39;                 // đầu núm bình sữa (gadget 84)
+const MILK_LEN61 = 30;             // ruột bình dài chừng ấy (sữa vơi)
+const DROP_AT61 = 4;               // giọt sữa trên cổ tay (gadget 85, tay kia): cách cổ tay chừng ấy theo bàn tay
+const SUCK_BEAT61 = 0.45;          // con vật mút một nhịp mỗi chừng ấy giây
+const TOOL61 = {
+  83: `<g data-gadget="83"><circle cx="0" cy="${BAG_TAB61}" r="2" fill="none" stroke="#7d8a96" stroke-width="1.1"/>
+        <path d="M -9 ${BAG_TAB61 + 3} Q 0 ${BAG_TAB61} 9 ${BAG_TAB61 + 3} L 9.5 ${BAG_TAB61 + 28} Q 0 ${BAG_TAB61 + 33} -9.5 ${BAG_TAB61 + 28} Z" fill="#eef7fb" fill-opacity=".9" stroke="#5f7f99" stroke-width="1"/>
+        <path d="M -8.2 ${BAG_TAB61 + 9} L 8.2 ${BAG_TAB61 + 9} L 8.6 ${BAG_TAB61 + 27.5} Q 0 ${BAG_TAB61 + 31.5} -8.6 ${BAG_TAB61 + 27.5} Z" fill="#cde8f6"/>
+        <path d="M 4 ${BAG_TAB61 + 12} h 3.5 M 4 ${BAG_TAB61 + 17} h 3.5 M 4 ${BAG_TAB61 + 22} h 3.5" stroke="#5f7f99" stroke-width=".7"/>
+        <rect x="-1.6" y="${BAG_TAB61 + 31}" width="3.2" height="5" rx=".8" fill="#ffffff" stroke="#5f7f99" stroke-width=".8"/></g>`,
+  84: `<g data-gadget="84"><rect x="-7" y="-4" width="14" height="${MILK_LEN61 + 2}" rx="4.5" fill="#f4fbff" fill-opacity=".85" stroke="#5f7f99" stroke-width="1"/>
+        <rect data-milk61="1" x="-6" width="12" rx="3.6" fill="#ffffff" stroke="#d8dde2" stroke-width=".5" style="display:none"/>
+        <path d="M -7 6 h 3 M -7 12 h 3 M -7 18 h 3" stroke="#7d8a96" stroke-width=".7"/>
+        <rect x="-7.6" y="${MILK_LEN61 - 2}" width="15.2" height="4" rx="1.4" fill="#7ec8e3" stroke="#3d7ea0" stroke-width=".8"/>
+        <path d="M -4 ${MILK_LEN61 + 2} Q -4.5 ${TEAT61 - 4} -1.4 ${TEAT61 - 1} Q 0 ${TEAT61 + 0.6} 1.4 ${TEAT61 - 1} Q 4.5 ${TEAT61 - 4} 4 ${MILK_LEN61 + 2} Z" fill="#e8b96a" stroke="#a7772d" stroke-width=".8"/>
+        <path data-drip61="1" d="M 0 ${TEAT61 + 0.5} Q 2.2 ${TEAT61 + 3.5} 0 ${TEAT61 + 5.5} Q -2.2 ${TEAT61 + 3.5} 0 ${TEAT61 + 0.5} Z" fill="#ffffff" stroke="#b9c2ca" stroke-width=".7" style="display:none"/></g>`,
+  85: `<g data-gadget="85"><ellipse cx="0" cy="${DROP_AT61}" rx="2.6" ry="1.9" fill="#ffffff" stroke="#b9c2ca" stroke-width=".7"/></g>`,
+};
+const __default = (RigSVG) => mix(RigSVG, class {
+  _drawWard61() {
+    const e = this.el, s = this.s, f = (v) => v.toFixed(2);
+    for (const side of ['L', 'R']) {
+      const box = e['gadget' + side], kind = Math.round(s['gadget' + side]);
+      if (!box || kind < 83 || kind > 85) continue;
+      let tool = [...box.children].find((child) => +child.getAttribute('data-gadget') === kind);
+      if (!tool) { box.insertAdjacentHTML('beforeend', TOOL61[kind]); tool = box.lastElementChild; }
+      tool.style.display = '';
+      if (kind === 84) {
+        const v = clamp(+s['milk61' + side] || 0, 0, 1), el = tool.querySelector('[data-milk61]'), h = (MILK_LEN61 - 3) * v;
+        el.style.display = v > 0.02 ? '' : 'none';
+        if (v > 0.02) { el.setAttribute('y', f(MILK_LEN61 - 3 - h)); el.setAttribute('height', f(h + 1)); }
+        const q = clamp(+s['drip61' + side] || 0, 0, 1), drop = tool.querySelector('[data-drip61]');
+        drop.style.display = q > 0.05 ? '' : 'none';
+        if (q > 0.05) drop.setAttribute('transform', `translate(0 ${f(TEAT61 * (1 - (0.4 + 0.6 * q)))}) scale(1 ${f(0.4 + 0.6 * q)})`);
+      }
+    }
+    for (const pet of this.held38 || []) if (pet.el && !(this.caring && this.caring.has(pet))) pet.apDung();
+  }
+  ward61Probe() {
+    const e = this.el, s = this.s, kindOf = (k) => Math.round(+s['gadget' + k] || 0);
+    const toolOf = (k, kind) => (kindOf(k) === kind ? [...e['gadget' + k].children].find((child) => +child.getAttribute('data-gadget') === kind) || null : null);
+    const at = (tool, y) => { if (!tool || !tool.getScreenCTM || !tool.getScreenCTM()) return null; const q = new DOMPoint(0, y).matrixTransform(tool.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
+    const side = (kind) => ['L', 'R'].find((k) => kindOf(k) === kind) || null;
+    const bagSide = side(83), bottleSide = side(84), dropSide = side(85);
+    const bag = bagSide ? toolOf(bagSide, 83) : null, bottle = bottleSide ? toolOf(bottleSide, 84) : null, drop = dropSide ? toolOf(dropSide, 85) : null;
+    const r3 = (v) => +clamp(+v || 0, 0, 1).toFixed(3);
+    const otherHand = bottleSide ? e['coTay' + (bottleSide === 'L' ? 'R' : 'L')] : null;
+    return { bag, tab: at(bag, BAG_TAB61), bottle, teat: at(bottle, TEAT61), milk: bottleSide ? r3(s['milk61' + bottleSide]) : 0, drop, wrist: at(otherHand, DROP_AT61),
+             drip: r3(s.petDrip61), suck: r3(s.petSuck61) };
+  }
+  _hold61(name, hold, lo, hi) {
+    if (!(Number.isFinite(hold) && hold >= lo && hold <= hi)) throw new Error(`[character] ${name}: hold must be ${lo}…${hi} seconds, got ${JSON.stringify(hold)}`);
+  }
+  hangDrip(target = null) {
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'hangDrip'), { k, o, dir } = c;
+    const Hk = c.pet ? c.spot('drip61') : c.spot('crown'), Lg = c.pet ? c.spot('drip61leg') : c.spot('paw'), B = c.spot('back'), E = c.spot('eye');
+    const hook = { x: Hk.x, y: Hk.y };
+    const below = c.armDown(k, hook.x, hook.y + 14, BAG_TAB61), on = c.armDown(k, hook.x, hook.y, BAG_TAB61), off = c.arm(k, hook.x + dir * 6, hook.y + 10, 8);
+    const mid = c.arm(k, (hook.x + Lg.x) / 2, (hook.y + Lg.y) / 2 + 8, 12), tape = c.arm(k, Lg.x, Lg.y, 12), press = c.arm(k, Lg.x, Lg.y + 2, 12);
+    const holdLeg = c.arm(o, Lg.x + dir * 5, Lg.y + 6, 14);
+    t.to(s, { petDrip61: 0.3, duration: 0.35, ease: 'sine.out' }, 0);      // cây treo dịch hiện ra sau vai (đứng sẵn ở giường nằm viện)
+    t.to(s, { ['bat' + k]: below.bat, ['cang' + k]: below.cang, ['gadgetTurn' + k]: below.spin, dauY: 2, cuoi: 0.45, chum: 0.1, mayL: 0.3, mayR: 0.3, duration: 0.6, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 83, ['tay' + k]: 'nam' }, 0.1);
+    c.look(hook, 0.05, { d: 0.5 });
+    const A = 0.7, H0 = A + 0.35;
+    t.to(s, { ['bat' + k]: on.bat, ['cang' + k]: on.cang, ['gadgetTurn' + k]: on.spin, duration: 0.3, ease: 'sine.inOut' }, A);
+    t.set(s, { ['gadget' + k]: 0, ['gadgetTurn' + k]: 0, ['tay' + k]: 'chi', petDrip61: 0.5 }, H0);
+    t.to(s, { ['bat' + k]: off.bat, ['cang' + k]: off.cang, duration: 0.2, ease: 'power2.out' }, H0);
+    const D0 = H0 + 0.25, D1 = D0 + 0.8;
+    t.to(s, { ['bat' + k]: mid.bat, ['cang' + k]: mid.cang, duration: 0.4, ease: 'sine.inOut' }, D0);
+    t.to(s, { ['bat' + k]: tape.bat, ['cang' + k]: tape.cang, duration: 0.4, ease: 'sine.inOut' }, D0 + 0.4);
+    t.fromTo(s, { petDrip61: 0.5 }, { petDrip61: 0.95, duration: D1 - D0, ease: 'sine.inOut', immediateRender: false }, D0);
+    t.to(s, { ['bat' + o]: holdLeg.bat, ['cang' + o]: holdLeg.cang, duration: 0.4, ease: 'power2.out' }, D0);
+    c.look(Lg, D0 + 0.1, { d: 0.4 });
+    t.set(s, { ['tay' + k]: 'mo' }, D1);
+    for (let i = 0; i < 2; i++) t.to(s, { ['bat' + k]: press.bat, ['cang' + k]: press.cang, duration: 0.12, ease: 'sine.inOut', yoyo: true, repeat: 1 }, D1 + 0.05 + i * 0.3);
+    t.set(s, { petDrip61: 1 }, D1 + 0.15);
+    c.look(hook, D1 + 0.7, { d: 0.35 });
+    t.to(s, { cuoi: 0.8, chum: 0, duration: 0.3 }, D1 + 0.75);
+    const end = this._finish55(t, c, D1 + 1.1, E, { stroke: [c.arm(o, B.x + dir * 8, B.y - 1, 15), c.arm(o, B.x - dir * 8, B.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, ...(c.pet ? { petDrip61: 1 } : { petDrip61: 0 }) });
+    return t;
+  }
+  bottleFeed(target = null, { hold = 2 } = {}) {
+    this._hold61('bottleFeed', hold, 1, 6);
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'bottleFeed'), { k, o, dir } = c;
+    const C0 = c.spot('chin'), C1 = c.spot('chin', 'petChin', 0.4), M = c.pet ? c.spot('mouth42f', 'petChin', 0.4) : { x: C1.x, y: C1.y - 8 }, E = c.spot('eye');
+    const hold0 = c.arm(o, C0.x, C0.y + 12, 16), hold1 = c.arm(o, C1.x, C1.y + 12, 16);
+    const ready = c.arm(k, M.x - dir * 16, M.y + 10, TEAT61), on = c.arm(k, M.x - dir * 1, M.y + 1, TEAT61);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, dauY: 8, cuoi: 0.6, chum: 0, mayL: 0.35, mayR: 0.35, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 84, ['tay' + k]: 'nam', ['milk61' + k]: 1, ['drip61' + k]: 0 }, 0.1);
+    c.look(M, 0.05, { d: 0.45 });
+    const P = 0.85, F0 = P + 0.3, E1 = F0 + hold;
+    t.to(s, { petChin: 0.4, ['bat' + o]: hold1.bat, ['cang' + o]: hold1.cang, duration: 0.35, ease: 'sine.inOut' }, 0.5);
+    t.to(s, { ['bat' + k]: on.bat, ['cang' + k]: on.cang, duration: 0.3, ease: 'power2.out' }, P);
+    t.to(s, { petSuck61: 1, duration: 0.4, ease: 'sine.out' }, F0);
+    t.fromTo(s, { ['milk61' + k]: 1 }, { ['milk61' + k]: 0.35, duration: hold, ease: 'none', immediateRender: false }, F0);
+    for (let a = F0 + 0.1; a < E1 - 0.2; a += SUCK_BEAT61) t.to(s, { petChin: 0.5, duration: SUCK_BEAT61 / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, a);
+    t.to(s, { cuoi: 0.85, chum: 0, duration: 0.4 }, F0 + 0.3);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, petSuck61: 0, duration: 0.3, ease: 'power2.out' }, E1);
+    t.to(s, { petChin: 0, ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, duration: 0.35, ease: 'sine.inOut' }, E1 + 0.1);
+    for (let i = 0; i < 2; i++) {
+      t.to(s, { ['bat' + o]: hold0.bat + 3, ['cang' + o]: hold0.cang - 5, duration: 0.18, ease: 'sine.inOut' }, E1 + 0.5 + i * 0.36)
+       .to(s, { ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, duration: 0.18, ease: 'sine.inOut' }, E1 + 0.68 + i * 0.36);
+    }
+    const end = this._finish55(t, c, E1 + 0.4, E);
+    this._khep(t, 0.5, Math.max(end, E1 + 1.4), { ...c.keep, petSuck61: 0, petChin: 0, ['milk61' + k]: 0, ['drip61' + k]: 0 });
+    return t;
+  }
+  _miss61(patch, k, o, gap) {
+    const s = this.s, keys = Object.keys(patch), was = Object.fromEntries(keys.map((key) => [key, s[key]]));
+    try {
+      Object.assign(s, patch); this.apDung();
+      const tool = (side, kind) => this.el['gadget' + side] && [...this.el['gadget' + side].children].find((child) => +child.getAttribute('data-gadget') === kind);
+      const drop = tool(o, 85), bottle = tool(k, 84), root = this.svg.getScreenCTM && this.svg.getScreenCTM();
+      if (!drop || !bottle || !root || !drop.getScreenCTM() || !bottle.getScreenCTM()) return null;
+      const at = (el, y) => new DOMPoint(0, y).matrixTransform(root.inverse().multiply(el.getScreenCTM()));
+      const w = at(drop, DROP_AT61), tip = at(bottle, TEAT61 + gap);
+      return Number.isFinite(w.x + w.y + tip.x + tip.y) ? { x: w.x - tip.x, y: w.y - tip.y } : null;
+    } catch (error) { return null; } finally { Object.assign(s, was); this.apDung(); }
+  }
+  testMilk({ hold = 1 } = {}) {
+    this._hold61('testMilk', hold, 0.5, 4);
+    const s = this.s, N = this.NGHI, t = this.tl(), c = this.nv.coThan || 1;
+    if (s.om >= 0.5) throw new Error('[character] testMilk: the character is carrying a pet — putDown() first (one hand holds the bottle, the other is held out)');
+    const keep = {};
+    for (const side of ['L', 'R']) if (this.holds[side] && s['item' + side] > 0.5) { t.to(s, { ['item' + side]: 0, ['carry' + side]: 0, duration: 0.15 }, 0); keep['item' + side] = 1; }
+    const k = s.huong < -0.1 ? 'L' : 'R', o = k === 'L' ? 'R' : 'L', m = k === 'L' ? -1 : 1;
+    const huong = clamp(s.huong, -0.1, 0.1), geo = this._poseGeo({ huong }), sy = this._shoulderY();
+    const wrist = { x: HONG.x - m * 4 * c, y: sy + 46 * c }, wp = this._tipTo57(o, wrist, geo, DROP_AT61);
+    const shake = [this._palmTo(k, { x: HONG.x + m * 34 * c, y: sy + 22 * c }, geo, true), this._palmTo(k, { x: HONG.x + m * 38 * c, y: sy + 14 * c }, geo, true)];
+    const GAP = 7;
+    const bottleAt = (x, y) => this._downTo57(k, { x, y }, geo, TEAT61 + GAP);
+    const base = { huong, aimL: 1, aimR: 1, carryL: 0, carryR: 0, itemL: 0, itemR: 0, ['bat' + o]: wp.bat, ['cang' + o]: wp.cang, ['gadget' + o]: 85, ['gadget' + k]: 84, ['tay' + o]: 'mo' };
+    let aimX = wrist.x, aimY = wrist.y, pose = bottleAt(aimX, aimY), best = null, prev = null, gain = 2;
+    for (let n = 0; n < 5; n++) {
+      const miss = this._miss61({ ...base, ['bat' + k]: pose.bat, ['cang' + k]: pose.cang, ['gadgetTurn' + k]: pose.spin }, k, o, GAP);
+      if (!miss) break;
+      const d = Math.hypot(miss.x, miss.y);
+      if (!best || d < best.d) best = { d, pose };
+      if (d < 0.5) break;
+      if (prev) { const dx = aimX - prev.x, dy = aimY - prev.y, dm = Math.hypot(prev.mx - miss.x, prev.my - miss.y), da = Math.hypot(dx, dy); if (da > 0.2 && dm > 0.2) gain = clamp(dm / da, 0.3, 4); }
+      prev = { x: aimX, y: aimY, mx: miss.x, my: miss.y };
+      aimX += miss.x / gain; aimY += miss.y / gain; pose = bottleAt(aimX, aimY);
+    }
+    if (best) pose = best.pose;
+    const lift = bottleAt(aimX, aimY - 10 * c);
+    this._stage(t, [k, o]);
+    t.set(s, { ['tay' + k]: 'nam', ['gadget' + k]: 84, ['gadgetTurn' + k]: 0, ['milk61' + k]: 1, ['drip61' + k]: 0 }, 0.2);
+    t.to(s, { huong, ['carry' + k]: 0, ['carry' + o]: 0, aimL: 1, aimR: 1, ['bat' + k]: shake[0].bat, ['cang' + k]: shake[0].cang, cuoi: 0.4, chum: 0.1, duration: 0.45, ease: 'power2.inOut' }, 0);
+    for (let i = 0; i < 2; i++) t.to(s, { ['bat' + k]: shake[1].bat, ['cang' + k]: shake[1].cang, duration: 0.14, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.5 + i * 0.3);
+    this._lookTo(t, { x: HONG.x + m * 36 * c, y: sy + 10 * c }, 0.3, { d: 0.35, huong });
+    const T0 = 1.15, D = T0 + 0.5;
+    t.to(s, { ['bat' + o]: wp.bat, ['cang' + o]: wp.cang, duration: 0.45, ease: 'power2.inOut' }, T0);
+    t.set(s, { ['tay' + o]: 'mo' }, T0 + 0.1);
+    t.to(s, { ['bat' + k]: lift.bat, ['cang' + k]: lift.cang, ['gadgetTurn' + k]: lift.spin, duration: 0.3, ease: 'power2.inOut' }, T0);
+    t.to(s, { ['bat' + k]: pose.bat, ['cang' + k]: pose.cang, ['gadgetTurn' + k]: pose.spin, duration: 0.2, ease: 'sine.out' }, T0 + 0.3);
+    this._lookTo(t, wrist, T0 + 0.1, { d: 0.35, huong });
+    t.to(s, { ['drip61' + k]: 1, duration: 0.3, ease: 'sine.out' }, D);
+    t.set(s, { ['drip61' + k]: 0, ['gadget' + o]: 85 }, D + 0.35);
+    const W = D + 0.35, E1 = W + hold;
+    t.to(s, { ['bat' + k]: lift.bat, ['cang' + k]: lift.cang, duration: 0.25, ease: 'power2.out' }, W);
+    t.to(s, { chum: 0.3, mayL: 0.2, mayR: 0.2, duration: 0.3 }, W);
+    t.to(s, { cuoi: 0.9, chum: 0, mayL: 0.55, mayR: 0.55, duration: 0.3 }, E1 - 0.3);
+    t.to(s, { dauY: 12, duration: 0.2, ease: 'sine.out', yoyo: true, repeat: 1 }, E1 - 0.2);
+    t.to(s, { ['bat' + k]: N['bat' + k], ['cang' + k]: N['cang' + k], ['aim' + k]: 0, ['bat' + o]: N['bat' + o], ['cang' + o]: N['cang' + o], ['aim' + o]: 0, duration: 0.4, ease: 'power2.inOut' }, E1 + 0.2);
+    t.set(s, { ['gadget' + k]: 0, ['gadgetTurn' + k]: 0, ['gadget' + o]: 0, ['tay' + k]: 'mo', ['tay' + o]: 'mo', ['milk61' + k]: 0 }, E1 + 0.4);
+    const end = E1 + 0.6;
+    for (const side of Object.keys(keep)) t.to(s, { [side]: 1, duration: 0.15 }, end);
+    this._khep(t, 0.5, end, { ...keep, ['milk61' + k]: 0, ['drip61' + k]: 0 });
+    return t;
+  }
+}, {
+  keep: ['petDrip61'],      // đợt 61: cây treo dịch, túi, dây truyền còn trên con vật
+  lists: { DONG_TAC: ['hangDrip', 'bottleFeed', 'testMilk'] },      // đợt 61 — nằm viện
+});
+return { default: __default };
+})();
 __m['runtime/rig-svg.js'] = (function () {
 const { KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, veKhuonMat, beRongTaiY, veChanMay, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, CONE_GRIP, KNEEL_SHIN, UPRIGHT_HANDS, HANDS_39, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, clamp, chuanHoaGoc, gieoHat, RAD, mem, pha, napTayAo, gauTayAo, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, assertColors, NV_MAC_DINH, rongGau, NV_BAC_SI_THU_Y, luuHat, traHat, mix } = __m['runtime/person/shared.js'];
 const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
@@ -10168,6 +10350,7 @@ const home57 = __m['runtime/person/home57.js'].default;
 const desk58 = __m['runtime/person/desk58.js'].default;
 const surgery59 = __m['runtime/person/surgery59.js'].default;
 const recovery60 = __m['runtime/person/recovery60.js'].default;
+const ward61 = __m['runtime/person/ward61.js'].default;
 class RigSVG {
   static KHUNG = KHUNG;
   static NGHI = NGHI;
@@ -11165,6 +11348,7 @@ class RigSVG {
     this._drawDesk58();                       // đợt 58: ống nghe, vé số, nhãn; mã QR trên điện thoại, nhãn trên túi thuốc; điện thoại bàn, cây lấy số
     this._drawSurgery59();                    // đợt 59: tông đơ, kẹp bông i-ốt, lọ thuốc, xi lanh rút thuốc, mặt nạ oxy — hình dựng lần đầu dùng
     this._drawRecovery60();                   // đợt 60: cái chăn gấp trong tay — hình dựng lần đầu dùng
+    this._drawWard61();                       // đợt 61: túi dịch, bình sữa, giọt sữa trên cổ tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
     this._veGang(e, s);                                       // đợt 38 B: găng trên từng tay, mép găng, đám bọt xà phòng
@@ -11586,7 +11770,7 @@ class RigSVG {
   }
 }
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61]) install(RigSVG);
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
 __m['runtime/pet/poses.js'] = (function () {
@@ -13517,6 +13701,85 @@ const __default = (RigThu) => mix(RigThu, class {
 });
 return { default: __default };
 })();
+__m['runtime/pet/ward61.js'] = (function () {
+const { DAT, clamp, pha, mix } = __m['runtime/pet/shared.js'];
+const HOOK_Y61 = 92;               // móc treo ở đỉnh cây (khung 400 × 330: cao hơn đỉnh đầu mọi giống ~40 đơn vị)
+const TAPE_AT61 = 0.4;              // chỗ dán dây: 40 % đoạn khuỷu → bàn chân
+const BAG_H61 = 33;                 // túi dài chừng ấy dưới móc
+const __default = (RigThu) => mix(RigThu, class {
+  _ward61Levels() {
+    let drip = 0, suck = 0;
+    for (const rig of this.heldBy38 || []) {
+      const q = rig && rig.s;
+      if (!q) continue;
+      drip = Math.max(drip, clamp(+q.petDrip61 || 0, 0, 1)); suck = Math.max(suck, clamp(+q.petSuck61 || 0, 0, 1));
+    }
+    if (!drip && !suck) return null;
+    return { drip, suck };
+  }
+  _ward61View() {
+    const L = this._ward61Levels();
+    if (!L || !L.suck) return null;
+    return { matY: (v) => Math.max(v, 0.45 * L.suck) };
+  }
+  _pole61() { const nv = this.nv; return { x: nv.S0.x - nv.dayThan * 0.25, top: HOOK_Y61 }; }
+  _tape61() {
+    if (!this._legNear) return null;
+    const { J, ban } = this._legNear;
+    return { x: pha(J.x, ban.x, TAPE_AT61), y: pha(J.y, ban.y, TAPE_AT61) };
+  }
+  _drip61Point(which) {
+    const e = this.el;
+    if (which === 'drip61') { const P = this._pole61(); return this._framePoint(e.lan, P.x, P.top); }
+    const T = this._tape61() || { x: this.nv.S0.x, y: DAT - 20 };
+    return this._framePoint(e.lan, T.x, T.y);
+  }
+  _veWard61() {
+    const L = this._ward61Levels();
+    if (!L && !this._w61) return;
+    const e = this.el, f = (v) => v.toFixed(2), v = L ? L.drip : 0;
+    if (!this._w61) this._w61 = {};
+    const C = this._w61;
+    if (v > 0.01 && !C.pole && e.lan && e.chanGan) {
+      const P = this._pole61(), b = P.top + 4;
+      e.lan.insertAdjacentHTML('afterbegin', `<g data-pole61="1" style="display:none">
+        <path d="M ${f(P.x)} ${f(DAT)} V ${f(P.top + 2)} M ${f(P.x - 16)} ${f(DAT)} L ${f(P.x)} ${f(DAT - 10)} L ${f(P.x + 16)} ${f(DAT)}" stroke="#9aa6b2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M ${f(P.x - 9)} ${f(P.top + 2)} H ${f(P.x + 9)} M ${f(P.x + 9)} ${f(P.top + 2)} q 0 4 -3 4" stroke="#7d8a96" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <g data-bag61="1" style="display:none"><path d="M ${f(P.x + 6 - 9)} ${f(b + 3)} Q ${f(P.x + 6)} ${f(b)} ${f(P.x + 6 + 9)} ${f(b + 3)} L ${f(P.x + 6 + 9.5)} ${f(b + 28)} Q ${f(P.x + 6)} ${f(b + 33)} ${f(P.x + 6 - 9.5)} ${f(b + 28)} Z" fill="#eef7fb" fill-opacity=".9" stroke="#5f7f99" stroke-width="1"/>
+          <path d="M ${f(P.x + 6 - 8.2)} ${f(b + 9)} H ${f(P.x + 6 + 8.2)} L ${f(P.x + 6 + 8.6)} ${f(b + 27.5)} Q ${f(P.x + 6)} ${f(b + 31.5)} ${f(P.x + 6 - 8.6)} ${f(b + 27.5)} Z" fill="#cde8f6"/>
+          <rect x="${f(P.x + 6 - 2.2)}" y="${f(b + BAG_H61 - 2)}" width="4.4" height="9" rx="1.6" fill="#f4fbff" stroke="#5f7f99" stroke-width=".8"/>
+          <ellipse cx="${f(P.x + 6)}" cy="${f(b + BAG_H61 + 3.5)}" rx="1.2" ry="1.6" fill="#7fc8e8"/></g></g>`);
+      C.pole = e.lan.firstElementChild; C.bag = C.pole.querySelector('[data-bag61]');
+      e.chanGan.insertAdjacentHTML('afterend', `<g data-line61="1" style="display:none"><path data-tube61="1" stroke="#dfeaf2" stroke-opacity=".95" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path data-tube61edge="1" stroke="#8fa3b4" stroke-width=".7" fill="none" stroke-linecap="round"/>
+        <rect data-tape61="1" width="11" height="6" rx="1.2" fill="#f7f2e6" stroke="#c9b99a" stroke-width=".7" style="display:none"/></g>`);
+      C.line = e.chanGan.nextElementSibling;
+    }
+    if (!C.pole) return;
+    C.pole.style.display = v > 0.01 ? '' : 'none';
+    C.pole.setAttribute('opacity', f(clamp(v / 0.3, 0, 1)));
+    C.bag.style.display = v >= 0.5 ? '' : 'none';
+    const T = this._tape61(), run = clamp((v - 0.5) / 0.45, 0, 1);
+    C.line.style.display = v >= 0.5 && T && run > 0.02 ? '' : 'none';
+    if (C.line.style.display === 'none') return;
+    const P = this._pole61(), a = { x: P.x + 6, y: P.top + 4 + BAG_H61 + 7 }, ctl = { x: pha(a.x, T.x, 0.55), y: Math.max(a.y, T.y) + 18 }, b = T;
+    const q = (u) => ({ x: (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * ctl.x + u * u * b.x, y: (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * ctl.y + u * u * b.y });
+    const c1 = { x: pha(a.x, ctl.x, run), y: pha(a.y, ctl.y, run) }, end = q(run);
+    const d = `M ${f(a.x)} ${f(a.y)} Q ${f(c1.x)} ${f(c1.y)} ${f(end.x)} ${f(end.y)}`;
+    C.line.querySelector('[data-tube61]').setAttribute('d', d); C.line.querySelector('[data-tube61edge]').setAttribute('d', d);
+    const tape = C.line.querySelector('[data-tape61]');
+    tape.style.display = v >= 0.99 ? '' : 'none';
+    if (v >= 0.99) { const { J, ban } = this._legNear, g = Math.atan2(ban.y - J.y, ban.x - J.x) * 180 / Math.PI; tape.setAttribute('x', f(-5.5)); tape.setAttribute('y', f(-3)); tape.setAttribute('transform', `translate(${f(T.x)} ${f(T.y)}) rotate(${f(g - 90)})`); }
+  }
+  ward61Probe() {
+    const C = this._w61 || {}, L = this._ward61Levels() || { drip: 0, suck: 0 }, on = (el) => (el && el.style.display !== 'none' && (!el.parentNode || !el.parentNode.style || el.parentNode.style.display !== 'none') ? el : null), r3 = (x) => +(+x || 0).toFixed(3);
+    const P = this._pole61(), m = this.el.lan && this.el.lan.getScreenCTM && this.el.lan.getScreenCTM(), q = m ? new DOMPoint(P.x, P.top).matrixTransform(m) : null;
+    return { hook: C.pole && C.pole.style.display !== 'none' && q ? { x: q.x, y: q.y, px: true } : null, pole: on(C.pole), bag: C.pole && C.pole.style.display !== 'none' ? on(C.bag) : null, line: on(C.line), tape: C.line && C.line.style.display !== 'none' ? on(C.line.querySelector('[data-tape61]')) : null,
+             dripLevel: r3(L.drip), suck: r3(L.suck), head: this.el.dau, lips: this.el.moi, leg: this.el.tn };
+  }
+});
+return { default: __default };
+})();
 __m['runtime/pet/dogs53.js'] = (function () {
 const { chinhSang, lanhMat, nhanMat } = __m['runtime/pet/shared.js'];
 const DOG_EARS53 = ['big', 'small', 'puff', 'feathered'];
@@ -13802,6 +14065,7 @@ const spa56 = __m['runtime/pet/spa56.js'].default;
 const home57 = __m['runtime/pet/home57.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
+const ward61 = __m['runtime/pet/ward61.js'].default;
 const breeds52b = __m['runtime/pet/breeds52b.js'].default;
 const { breedParts52b, dauMeo52b, checkBreed52b } = __m['runtime/pet/breeds52b.js'];
 const { hasDog53, dauCho53 } = __m['runtime/pet/dogs53.js'];
@@ -14123,6 +14387,7 @@ class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
+    this._veWard61();                  // đợt 61: cây treo dịch, túi, dây truyền tới chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
     if (held && this.carrier && !this._dongBo && (+s.vung || 0) !== this._vungCu) {
@@ -14465,7 +14730,8 @@ class RigThu {
     const x50a = this._exam50aView();  // đợt 50 A: nằm nghiêng cho siêu âm, giật mình khẽ khi bị sờ bụng
     const x55 = this._clinic55View();  // đợt 55: liếm mép sau khi uống thuốc bằng xi lanh / tháo rọ mõm
     const x59 = this._surgery59View(); // đợt 59: lim dim dưới mặt nạ oxy
-    if (!paw && !chin && !blink && !shake && !f && !g && !x50a && !x55 && !x59) return s;
+    const x61 = this._ward61View();    // đợt 61: lim dim khi bú bình
+    if (!paw && !chin && !blink && !shake && !f && !g && !x50a && !x55 && !x59 && !x61) return s;
     const add = { dau: -RigThu.CHIN_UP * chin + RigThu.SHAKE_TURN * shake, dauY: -3 * chin, dauX: 4 * shake, taiL: 1.3 * shake, taiR: -1.3 * shake };
     return new Proxy(s, { get: (o, key) => {
       if (key === 'tnNhac') return pha(o.tnNhac, 1, paw);
@@ -14475,7 +14741,8 @@ class RigThu {
       const w2 = g && key in g ? g[key](w) : w;             // đợt 49 B
       const w3 = x50a && key in x50a ? x50a[key](w2) : w2;      // đợt 50 A
       const w4 = x55 && key in x55 ? x55[key](w3) : w3;        // đợt 55
-      return x59 && key in x59 ? x59[key](w4) : w4;            // đợt 59
+      const w5 = x59 && key in x59 ? x59[key](w4) : w4;        // đợt 59
+      return x61 && key in x61 ? x61[key](w5) : w5;            // đợt 61
     } });
   }
   _framePoint(el, x, y) {
@@ -14506,6 +14773,7 @@ class RigThu {
     if (which === 'neck56') { const n = (e.vong.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g) || []; if (n.length >= 4) return this._framePoint(e.vong, (+n[0] + +n[2]) / 2, (+n[1] + +n[3]) / 2); }      // đợt 56: giữa vòng cổ (khăn, yếm)
     if (which === 'leg55') return this.legPoint(0.45);      // đợt 55: giữa ống chân trước phía người xem (lấy máu)
     if (which === 'rump49b') return this._framePoint(e.mong, nv.dayThan * 0.15, -(nv.dayThan + 1) * 0.9);      // đợt 49 B: mông (cuối đường tỉa lông)
+    if (which === 'drip61' || which === 'drip61leg') return this._drip61Point(which);      // đợt 61: móc cây treo dịch / chỗ dán dây trên ống chân trước
     throw new Error(`[character] carePoint: unknown spot ${JSON.stringify(which)} (paw, eye, ear, chin, crown, scruff, back)`);
   }
   care38Probe() {
@@ -14674,7 +14942,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -17263,6 +17531,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.ward61Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c61 = Object.fromEntries(Object.entries(rig.ward61Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.cuddle52Probe !== 'function' || !out[name]) continue;
         const q = rig.cuddle52Probe(), X = (x) => (x - box.left) * sx, Y = (y) => (y - box.top) * sy;
         if (q) out[name].u52 = { ...q, headW: q.headW * sx, chinY: Y(q.chinY), wristY: Y(q.wristY), torso: { x0: X(q.torso.x0), x1: X(q.torso.x1) },
@@ -17934,6 +18208,17 @@ const COMBOS = {
       "nod"
     ],
     "vi": ["chăm sóc hồi sức", "chăm sóc sau mổ", "theo dõi hồi sức"]
+  },
+  "wardRound": {
+    "params": ["pet"],
+    "about": "look after a pet staying in the ward: test the milk on the wrist, feed it from the bottle, hang its IV drip, then nod (đợt 61)",
+    "steps": [
+      ["testMilk"],
+      ["bottleFeed", "$pet"],
+      ["hangDrip", "$pet"],
+      "nod"
+    ],
+    "vi": ["chăm sóc nội trú", "chăm sóc nằm viện", "đi buồng"]
   },
   "spaFinish": {
     "params": ["pet"],

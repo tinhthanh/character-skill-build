@@ -149,6 +149,9 @@ const NGHI = Object.freeze({
   // ĐỢT 60 — hồi sức sau mổ: ngón tay đang bắt mạch (`pulse60L/R` 1), ngón cái đang vén môi (`gum60L/R` 1). Con vật đọc: `petGum60` 0…1 môi vén, lợi lộ
   // ra; `petBlanket60` 0…1 chăn trải trên lưng (GIỮ).
   pulse60L: 0, pulse60R: 0, gum60L: 0, gum60R: 0, petGum60: 0, petBlanket60: 0,
+  // ĐỢT 61 (runtime/person/ward61.js): `milk61L/R` 0…1 sữa trong bình, `drip61L/R` giọt ở đầu núm; `petDrip61` 0…1 cây treo dịch (0,3) → túi trên móc
+  // (0,5) → dây truyền tới chân (1 — GIỮ); `petSuck61` 0…1 con vật đang bú (lim dim).
+  milk61L: 0, milk61R: 0, drip61L: 0, drip61R: 0, petDrip61: 0, petSuck61: 0,
 });
 
 const MAU_MAC_DINH = {

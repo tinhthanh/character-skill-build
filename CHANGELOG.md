@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+**Inpatient ward** (wave 61). Three new person actions and a combo for pets staying in.
+
+- **New person actions** (`runtime/person/ward61.js`, the pet's side in `runtime/pet/ward61.js`):
+  - `hangDrip(pet)`: a drip stand appears behind the pet's shoulders and the IV bag is hung on its hook. The line is
+    run down to the near front leg and taped there. Stand, bag and line stay on the pet. The stand sits at the
+    shoulders, not the hips: from the head end the hand could not reach a hook over the hips.
+  - `bottleFeed(pet, { hold })`: the chin held and a small milk bottle's teat in the mouth. The pet sucks with
+    half-closed eyes while the milk goes down.
+  - `testMilk({ hold })`: alone. The bottle is shaken and a drop of milk falls on the inside of the other wrist.
+    The teat is placed over the wrist by measuring the drawn bottle and hand, as `fillSyringe` does.
+  - The tools, stand, bag and line are built on first use. The bag has no words; no drug or dose is shown.
+- **Combo** `wardRound(pet)`: test the milk, feed, hang the drip, nod.
+- **Scene tool** (`tools/scenelib/ward61.py`): the two pet steps are hands-on care like `drawBlood`; `testMilk` is
+  measured on its own. `acting_check` `ward61` checks:
+  - the bag in hand, then at the hook, then hanging; the line taped, and everything still there two seconds later;
+  - the teat at the mouth and the pet sucking;
+  - the teat right above the wrist, and the drop on it.
+- **Script words**: "→ chó: truyền dịch", "cho bú bình", "[thử sữa]", "→ chó: chăm sóc nội trú".
+- CI: `tools/ci/w61.py`; the check page gets a wave 61 block.
+
 **After an operation** (wave 60). Three new person actions and a combo for the recovery ward.
 
 - **New person actions** (`runtime/person/recovery60.js`, the pet's side in `runtime/pet/recovery60.js`):

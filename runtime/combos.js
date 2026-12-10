@@ -480,6 +480,17 @@ export const COMBOS = {
     ],
     "vi": ["chăm sóc hồi sức", "chăm sóc sau mổ", "theo dõi hồi sức"]
   },
+  "wardRound": {
+    "params": ["pet"],
+    "about": "look after a pet staying in the ward: test the milk on the wrist, feed it from the bottle, hang its IV drip, then nod (đợt 61)",
+    "steps": [
+      ["testMilk"],
+      ["bottleFeed", "$pet"],
+      ["hangDrip", "$pet"],
+      "nod"
+    ],
+    "vi": ["chăm sóc nội trú", "chăm sóc nằm viện", "đi buồng"]
+  },
   "spaFinish": {
     "params": ["pet"],
     "about": "finish a spa visit: blow-dry the pet, tie a bow on its head, spray it with perfume (it sneezes, the coat sparkles), then a selfie with it (đợt 56 — the groomer has a phone put away)",

@@ -72,6 +72,8 @@ Một tệp kịch bản:
                                        dâng vào xi lanh, giọt ở đầu kim) · combo: tên → chó: chuẩn bị mổ
     tên → chó: bắt mạch / xem lợi / đắp chăn   sau ca mổ (hai ngón trên sườn, tay kia giơ đồng hồ đeo tay, miệng đếm · tay đỡ cằm, ngón vén môi — lợi
                                        hồng, chó và mèo · chăn xanh trải dọc lưng — còn lại trên con vật) · combo: tên → chó: chăm sóc hồi sức
+    tên → chó: truyền dịch / cho bú bình   nằm viện (cây treo dịch sau vai, túi trên móc, dây dán ở chân trước — còn lại · bình sữa ở miệng, con vật
+                                       lim dim bú) · tên: [thử sữa] (giọt sữa trên cổ tay) · combo: tên → chó: chăm sóc nội trú
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -335,6 +337,11 @@ ACTIONS.update({word: 'fillSyringe' for word in ('rút thuốc', 'rút thuốc v
 TARGETED.update({word: ('takePulse', None) for word in ('bắt mạch', 'đếm mạch', 'đo mạch', 'bắt mạch cho', 'đếm nhịp tim')})
 TARGETED.update({word: ('checkGums', None) for word in ('xem lợi', 'kiểm tra lợi', 'xem nướu', 'kiểm tra nướu', 'vén môi xem lợi', 'xem màu lợi')})
 TARGETED.update({word: ('coverBlanket', None) for word in ('đắp chăn', 'đắp chăn cho', 'đắp mền', 'phủ chăn', 'trùm chăn', 'đắp khăn ấm')})
+# ĐỢT 61 — NẰM VIỆN: "bác sĩ → chó: truyền dịch" (cây treo dịch, túi trên móc, dây dán ở chân — còn lại), "→ mèo: cho bú bình" (bình sữa ở miệng, con vật
+# lim dim bú), "bác sĩ: [thử sữa]" (giọt sữa trên cổ tay — một mình, không cần con vật).
+TARGETED.update({word: ('hangDrip', None) for word in ('truyền dịch', 'treo dịch truyền', 'treo bình truyền', 'cắm dịch truyền', 'truyền nước', 'treo dịch')})
+TARGETED.update({word: ('bottleFeed', None) for word in ('cho bú bình', 'cho bú', 'bú bình', 'cho uống sữa bình', 'cho bú sữa')})
+ACTIONS.update({word: 'testMilk' for word in ('thử sữa', 'thử sữa trên cổ tay', 'nhỏ sữa thử', 'thử độ ấm sữa', 'thử nhiệt độ sữa')})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}

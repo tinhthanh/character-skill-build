@@ -183,6 +183,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                After an operation (wave 60): ["takePulse", "@pet", { "hold": 2 }] — fingers on its side, the watch raised;
                ["checkGums", "@pet", { "hold": 1.2 }] — the lip lifted, pink gums (dogs, cats); ["coverBlanket", "@pet"] — a blanket
                spread down its back (it stays). Combo ["recoveryCare", "@pet"].
+               Inpatient ward (wave 61): ["hangDrip", "@pet"] — an IV stand, the bag on its hook, the line taped to the front leg
+               (all stay); ["bottleFeed", "@pet", { "hold": 2 }] — a milk bottle at its mouth, it sucks; ["testMilk", { "hold": 1 }]
+               — alone, a drop of milk on the wrist. Combo ["wardRound", "@pet"].
                Procedures (wave 55): ["drawBlood", "@pet", { "hold": 1.6 }] — the paw lifted, a needle at the front leg, blood up the
                syringe; ["oralSyringe", "@pet", { "hold": 1.2 }] — a needle-free syringe at the corner of the mouth, it licks its lips
                after; ["spotOn", "@pet", { "hold": 1.2 }] — three drops between the shoulder blades, a wet mark stays; ["putMuzzle", "@pet"]
