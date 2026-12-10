@@ -125,7 +125,11 @@ def finish(st):
     # Thời gian của cảnh cho tools/film.py (phụ đề .srt của cả phim): tổng độ dài và từng câu thoại.
     json.dump({'duration': total, 'lines': timings.get('lines', [])}, open(os.path.join(out, 'timings.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if stage_set is not None:
-        json.dump(light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, names) + phone51.moments(st, timings), open(os.path.join(out, 'moments.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        moments = light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, names)
+        if st.__dict__.get('hook63'):          # đợt 63: mở bằng góc cận (phụ đề TikTok) — không hỏi đồ đạc trọn khung ở đó
+            for m in moments:
+                if m.get('what') == 'opening': m['close'], m['ask'] = True, [q for q in m['ask'] if 'furniture' not in q]
+        json.dump(moments + phone51.moments(st, timings), open(os.path.join(out, 'moments.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if outro: final = final.replace('__OUTRO_START__', f'{timings["outro"]:.2f}').replace('__OUTRO_DUR__', f'{max(0.5, total - timings["outro"]):.2f}')
     # Dấu vân tay của nội dung vừa sinh: lần chạy sau biết tệp có bị sửa tay hay chưa.
     final = final.replace('</html>\n', f'</html>\n<!-- scene.py:{fingerprint(final)} -->\n')

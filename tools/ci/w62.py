@@ -8,6 +8,9 @@ TEXT62 = ('bối cảnh: phòng khám · khung: tiktok\nbác sĩ (vet) · chó (
           'bác sĩ: Ở phòng khám này, thấy bàn là bé tự leo lên nằm luôn.\nbác sĩ → chó: bắt mạch\n'
           'chủ: Bé nhà em ngoan lắm bác sĩ ơi.\n')
 
+# Đợt 63: mở bằng động tác riêng của con vật — góc cận ngay từ khung đầu (không giữ góc toàn 1,6 s như phim thường).
+HOOK62 = 'bối cảnh: phòng khách · khung: tiktok\nmèo (calico) · chủ (owner_woman)\n\nmèo: [chớp mắt chậm]\nchủ: Ủa, mèo nhà mình kìa.\n'
+
 FLAT62 = {'id': 'flat62', 'camera': 'auto', 'captions': 'tiktok', 'set': {'preset': 'exam'},
           'characters': [{'name': 'bac_si', 'id': 'vet', 'x': -150, 'z': -480, 'faces': 'cho'},
                          {'name': 'cho', 'species': 'corgi', 'x': 100, 'z': -480, 'on': 'table', 'faces': 'bac_si'}],
@@ -23,7 +26,7 @@ def _build62(spec, work, tag):
         if os.path.exists(path): os.remove(path)
 
 
-@case('tiktok62', parts=('words62', 'flat62', 'bad62'), uses=('captions', 'acting_check', 'script'))
+@case('tiktok62', parts=('words62', 'hook62', 'flat62', 'bad62'), uses=('captions', 'acting_check', 'script'))
 def tiktok62(work, problems, part):
     if part == 'words62':
         text = os.path.join(work, 'tiktok62t.txt')
@@ -37,6 +40,17 @@ def tiktok62(work, problems, part):
             if needle not in html: problems.append(f'tiktok62: {needle} is not in the composition')
         done = subprocess.run([sys.executable, os.path.join(HERE, 'acting_check.py'), os.path.join(work, 'tiktok62t')], capture_output=True, text=True)
         if done.returncode != 0: problems.append('words62: ' + '\n'.join(line for line in done.stdout.splitlines() if '✗' in line)[-900:])
+    if part == 'hook62':
+        text = os.path.join(work, 'hook62t.txt')
+        open(text, 'w', encoding='utf-8').write(HOOK62)
+        done = subprocess.run([sys.executable, os.path.join(HERE, 'script.py'), text], capture_output=True, text=True, cwd=work)
+        if done.returncode != 0: problems.append('script.py hook62: ' + (done.stderr or done.stdout).strip()[-400:]); return
+        html = open(os.path.join(work, 'hook62t', 'index.html'), encoding='utf-8').read()
+        if '), 0);      // the hook' not in html: problems.append('hook62: a TikTok video opening on a pet close-up still holds the wide opening shot')
+        opening = next((m for m in json.load(open(os.path.join(work, 'hook62t', 'moments.json'), encoding='utf-8')) if m.get('what') == 'opening'), {})
+        if not opening.get('close') or any('furniture' in q for q in opening.get('ask', [])): problems.append(f'hook62: the opening moment is not marked as a close shot: {opening}')
+        done = subprocess.run([sys.executable, os.path.join(HERE, 'acting_check.py'), os.path.join(work, 'hook62t')], capture_output=True, text=True)
+        if done.returncode != 0: problems.append('hook62: ' + '\n'.join(line for line in done.stdout.splitlines() if '✗' in line)[-900:])
     if part == 'flat62':
         done = _build62(FLAT62, work, 'flat')
         if done.returncode != 0: problems.append('flat62: the scene does not build: ' + done.stderr.strip()[-400:]); return
