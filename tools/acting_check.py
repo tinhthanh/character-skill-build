@@ -3062,6 +3062,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'home57' for key in HOME57_KEYS for t in c.get(key) or []]      # đợt 57
     tool_times += [t for c in checks if c.get('kind') == 'desk58' for key in DESK58_KEYS for t in c.get(key) or []]      # đợt 58
     tool_times += [t for c in checks if c.get('kind') == 'surgery59' for key in SURGERY59_KEYS for t in c.get(key) or []]      # đợt 59
+    tool_times += [t for c in checks if c.get('kind') == 'recovery60' for key in RECOVERY60_KEYS for t in c.get(key) or []]      # đợt 60
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
@@ -3113,6 +3114,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'desk58':         # đợt 58
             results.extend(check_desk58(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'recovery60':     # đợt 60
+            results.extend(check_recovery60(folder, c, shots, scales))
             continue
         if c['kind'] == 'surgery59':      # đợt 59
             results.extend(check_surgery59(folder, c, shots, scales))
@@ -4211,6 +4215,59 @@ def check_surgery59(folder, c, shots, scales):
         row('the syringe fills', person(c['filled'][0]).get('fill', 0) >= 0.9, f'fill {person(c["filled"][0]).get("fill", 0):.2f} at the end (want ≥ 0.9)')
         shown(c['squirt'], lambda t: person(t).get('squirt'), 'a drop shows at the needle tip')
         shown(c['after'], lambda t: person(t).get('kind'), 'the syringe and vial are put away afterwards', want=False)
+    return out
+
+
+# ĐỢT 60 — HỒI SỨC SAU MỔ (`recovery60`, set3d `careProbe` → `c60` của người và con vật): ngón tay bắt mạch trên thân con vật và đồng hồ giơ lên; ngón cái ở
+# mép môi và lợi lộ ra; chăn gấp trong tay rồi trải trên lưng, còn lại. Mọi độ dài theo chiều cao người trên màn hình.
+TIP_ON_60 = 0.06
+RECOVERY60_KEYS = ('fingers', 'watch', 'after', 'thumb', 'gum', 'fold', 'spread', 'stays', 'look')      # 'look': lúc đo hướng nhìn (bắt mạch: lúc nhìn con vật)
+
+
+def check_recovery60(folder, c, shots, scales):
+    """ĐỢT 60: hai ngón tay trên thân con vật trong lúc đếm, đồng hồ đeo tay giơ lên rồi hạ; ngón cái ở miệng, lợi hồng lộ ra rồi khuất; chăn gấp trong
+    tay, trải trên lưng con vật và còn lại."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c60') or {}
+    pet = lambda t: ((care(t).get(pet_n) or {}).get('c60') or {}) if pet_n else {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} {pet_n} — {text}', 'ok': ok, 'note': note})
+
+    def near(times, part, label):
+        def gap(t):
+            tip, el = person(t).get('tip'), pet(t).get(part)
+            if not tip or not el or not tall(t): return None
+            return box_gap({'x0': tip['x'], 'x1': tip['x'], 'y0': tip['y'], 'y1': tip['y']}, box_of(el)) / tall(t)
+        gaps = [(t, gap(t)) for t in times]
+        seen = [g for g in gaps if g[1] is not None]
+        good = [g for g in seen if g[1] <= TIP_ON_60]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'the {label} ({len(times)} moments)', bool(seen) and len(good) >= 0.8 * len(times),
+            f'within {TIP_ON_60 * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'takePulse':
+        near(c['fingers'], 'body', 'fingers are on its side')
+        shown(c['watch'], lambda t: person(t).get('watch', 0) >= 0.5, 'the wristwatch is raised while counting')
+        shown(c['after'], lambda t: person(t).get('watch', 0) >= 0.5, 'the watch is lowered afterwards', want=False)
+    elif name == 'checkGums':
+        near(c['thumb'], 'lips', 'thumb is at its mouth')
+        shown(c['gum'], lambda t: pet(t).get('gum'), 'the pink gums show while the lip is lifted')
+        shown(c['after'], lambda t: pet(t).get('gum'), 'the lip is let go afterwards', want=False)
+    else:
+        shown(c['fold'], lambda t: person(t).get('fold'), 'the folded blanket is in hand before it is laid on')
+        def spread(t):
+            b, body = pet(t).get('blanket'), pet(t).get('body')
+            return b and body and box_gap(box_of(b), box_of(body)) == 0 and b['w'] >= 0.5 * body['w']
+        shown(c['spread'], spread, 'the blanket is spread over its back')
+        shown(c['stays'], spread, 'the blanket stays on it')
     return out
 
 

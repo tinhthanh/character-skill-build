@@ -900,6 +900,7 @@ const NGHI = Object.freeze({
   wand57: 0, tray57: 0, scoop57: 0, poop57: 0, bag57: 0, knot57: 0,
   qr58L: 0, qr58R: 0, label58L: 0, label58R: 0, phone58: 0, ring58: 0, ring58t: 0, lift58: 0, kiosk58: 0, feed58: 0, num58: 0,
   buzz59L: 0, buzz59R: 0, soak59L: 0, soak59R: 0, fog59L: 0, fog59R: 0, fill59L: 0, fill59R: 0, squirt59L: 0, squirt59R: 0, petShave59: 0, petIodine59: 0, petCalm59: 0,
+  pulse60L: 0, pulse60R: 0, gum60L: 0, gum60R: 0, petGum60: 0, petBlanket60: 0,
 });
 const MAU_MAC_DINH = {
   da: '#f1c3a0', daToi: '#d9a583', toc: '#2c2a33', ao: '#4a8ed6', aoToi: '#3a74b3',
@@ -10017,6 +10018,124 @@ const __default = (RigSVG) => mix(RigSVG, class {
 });
 return { default: __default };
 })();
+__m['runtime/person/recovery60.js'] = (function () {
+const { HONG, WATCH_POSE, clamp, mix } = __m['runtime/person/shared.js'];
+const PULSE_TIP60 = 17;            // đầu hai ngón tay cách cổ tay chừng ấy theo bàn tay (bắt mạch)
+const THUMB_AT60 = 19;             // đầu ngón trỏ vén môi (bàn tay ở dưới, xa mặt con vật — bàn tay xoè che kín mặt nó)
+const BLANKET_AT60 = 18;           // tâm cái chăn gấp trong tay (gadget 82)
+const COUNT_BEAT60 = 0.5;          // môi nhẩm một nhịp mỗi chừng ấy giây khi đếm mạch
+const TOOL60 = {
+  82: `<g data-gadget="82"><rect x="-13" y="${BLANKET_AT60 - 8}" width="26" height="16" rx="4" fill="#7fa7d9" stroke="#3d5f8a" stroke-width="1.1"/>
+        <path d="M -13 ${BLANKET_AT60 - 3} H 13 M -13 ${BLANKET_AT60 + 2} H 13" stroke="#3d5f8a" stroke-width=".8"/>
+        <path d="M -8 ${BLANKET_AT60 - 8} V ${BLANKET_AT60 + 8} M 8 ${BLANKET_AT60 - 8} V ${BLANKET_AT60 + 8}" stroke="#f3e6c4" stroke-width="2.2"/></g>`,
+};
+const __default = (RigSVG) => mix(RigSVG, class {
+  _drawRecovery60() {
+    const e = this.el, s = this.s;
+    for (const side of ['L', 'R']) {
+      const box = e['gadget' + side], kind = Math.round(s['gadget' + side]);
+      if (!box || kind !== 82) continue;
+      let tool = [...box.children].find((child) => +child.getAttribute('data-gadget') === kind);
+      if (!tool) { box.insertAdjacentHTML('beforeend', TOOL60[kind]); tool = box.lastElementChild; }
+      tool.style.display = '';
+    }
+    for (const pet of this.held38 || []) if (pet.el && !(this.caring && this.caring.has(pet))) pet.apDung();
+  }
+  recovery60Probe() {
+    const e = this.el, s = this.s, side = ['L', 'R'].find((k) => +s['pulse60' + k] > 0.5 || +s['gum60' + k] > 0.5) || null;
+    const tipY = side && +s['pulse60' + side] > 0.5 ? PULSE_TIP60 : THUMB_AT60;
+    const at = (el, y) => { if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, y).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
+    const fold = ['L', 'R'].find((k) => Math.round(+s['gadget' + k] || 0) === 82) || null;
+    const tool = fold ? [...e['gadget' + fold].children].find((child) => +child.getAttribute('data-gadget') === 82) || null : null;
+    const r3 = (v) => +clamp(+v || 0, 0, 1).toFixed(3);
+    return { side, tip: side ? at(e['coTay' + side], tipY) : null, pulse: side ? r3(s['pulse60' + side]) : 0, watch: Math.max(r3(s.watchL), r3(s.watchR)), fold: tool,
+             gum: r3(s.petGum60), blanket: r3(s.petBlanket60) };
+  }
+  _hold60(name, hold, lo, hi) {
+    if (!(Number.isFinite(hold) && hold >= lo && hold <= hi)) throw new Error(`[character] ${name}: hold must be ${lo}…${hi} seconds, got ${JSON.stringify(hold)}`);
+  }
+  takePulse(target = null, { hold = 2 } = {}) {
+    this._hold60('takePulse', hold, 1, 6);
+    const t = this.tl(), s = this.s, N = this.NGHI, c = this._care38(t, target, 'takePulse'), { k, o, dir } = c;
+    const F = c.pet ? c.spot('flank50a') : c.spot('back'), E = c.spot('eye'), sy = this._shoulderY();
+    const on = c.arm(k, F.x, F.y, PULSE_TIP60), ready = c.arm(k, F.x - dir * 14, F.y - 10, PULSE_TIP60);
+    const watchAt = { x: HONG.x - dir * 10, y: sy + 30 };
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, dauY: 8, cuoi: 0.4, chum: 0.1, duration: 0.45, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['tay' + k]: 'mo' }, 0.1);      // bàn tay áp phẳng (hình 'hai' — hai ngón dựng — đọc ra dấu chữ V)
+    c.look(F, 0.05, { d: 0.4 });
+    const P = 0.55, C0 = P + 0.45, E1 = C0 + hold;
+    t.to(s, { ['bat' + k]: on.bat, ['cang' + k]: on.cang, duration: 0.3, ease: 'power2.out' }, P);
+    t.set(s, { ['pulse60' + k]: 1 }, P + 0.3);
+    t.to(s, { ['ovBat' + o]: WATCH_POSE[0], ['ovCang' + o]: WATCH_POSE[1], ['watch' + o]: 1, duration: 0.02 }, P);
+    t.set(s, { ['tay' + o]: 'nam' }, P + 0.02);
+    t.to(s, { ['ov' + o]: 1, ['carry' + o]: 0, duration: 0.4, ease: 'power2.out' }, P);
+    c.look(watchAt, C0 - 0.1, { d: 0.3 });
+    if (hold >= 2) { c.look(F, C0 + hold * 0.45, { d: 0.3 }); c.look(watchAt, C0 + hold * 0.7, { d: 0.3 }); }
+    for (let a = C0; a < E1 - 0.2; a += COUNT_BEAT60) t.to(s, { mieng: 0.18, duration: 0.1, ease: 'sine.out', yoyo: true, repeat: 1 }, a);
+    t.to(s, { chum: 0.3, mayL: 0.15, mayR: 0.15, duration: 0.3 }, C0);
+    t.to(s, { ['ov' + o]: 0, duration: 0.35, ease: 'power2.inOut' }, E1);
+    t.set(s, { ['watch' + o]: 0, ['tay' + o]: 'mo', ['pulse60' + k]: 0 }, E1 + 0.35);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, duration: 0.25, ease: 'power2.out' }, E1);
+    const end = this._finish55(t, c, E1 + 0.3, E);
+    this._khep(t, 0.5, end, { ...c.keep, ['pulse60' + k]: 0, ['watch' + o]: 0, ['ov' + o]: 0 });
+    return t;
+  }
+  checkGums(target = null, { hold = 1.2 } = {}) {
+    this._hold60('checkGums', hold, 0.6, 4);
+    const pet = this._petOf(target);
+    if (pet && pet.nv && pet.nv.loai === 'rabbit') throw new Error('[character] checkGums: a rabbit\'s lips are not lifted for this (dogs and cats only)');
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'checkGums'), { k, o, dir } = c;
+    const C0 = c.spot('chin'), C1 = c.spot('chin', 'petChin', 0.5), M = c.pet ? c.spot('mouth42f', 'petChin', 0.5) : { x: C1.x, y: C1.y - 8 }, E = c.spot('eye');
+    const hold0 = c.arm(o, C0.x, C0.y + 13, 16), hold1 = c.arm(o, C1.x, C1.y + 13, 16);      // dưới hàm, thấp hơn đỡ cằm thường: lợi lộ ra giữa hai tay
+    const ready = c.arm(k, M.x - dir * 14, M.y + 6, THUMB_AT60), lip = c.arm(k, M.x - dir * 7, M.y + 3, THUMB_AT60), up = c.arm(k, M.x - dir * 7, M.y + 1, THUMB_AT60);      // khoé môi phía người, ngang miệng (cao hơn thì ngón tay vắt ngang mắt nó): lợi giữa miệng lộ ra cạnh ngón tay
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, dauY: 8, cuoi: 0.5, chum: 0.1, mayL: 0.3, mayR: 0.3, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['tay' + k]: 'chi' }, 0.1);
+    c.look(M, 0.05, { d: 0.45 });
+    const L0 = 0.95, E1 = L0 + 0.3 + hold;
+    t.to(s, { petChin: 0.5, ['bat' + o]: hold1.bat, ['cang' + o]: hold1.cang, duration: 0.4, ease: 'sine.inOut' }, 0.55);
+    t.to(s, { ['bat' + k]: lip.bat, ['cang' + k]: lip.cang, duration: 0.3, ease: 'power2.out' }, 0.65);
+    t.set(s, { ['gum60' + k]: 1 }, L0);
+    t.to(s, { ['bat' + k]: up.bat, ['cang' + k]: up.cang, petGum60: 1, duration: 0.3, ease: 'sine.out' }, L0);
+    t.to(s, { dauY: 11, chum: 0.3, duration: 0.35, ease: 'sine.inOut' }, L0 + 0.2);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, petGum60: 0, duration: 0.25, ease: 'power2.out' }, E1);
+    t.set(s, { ['gum60' + k]: 0 }, E1);
+    t.to(s, { petChin: 0, ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, duration: 0.35, ease: 'sine.inOut' }, E1 + 0.15);
+    for (let i = 0; i < 2; i++) {
+      t.to(s, { ['bat' + o]: hold0.bat + 3, ['cang' + o]: hold0.cang - 5, duration: 0.18, ease: 'sine.inOut' }, E1 + 0.5 + i * 0.36)
+       .to(s, { ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, duration: 0.18, ease: 'sine.inOut' }, E1 + 0.68 + i * 0.36);
+    }
+    const end = this._finish55(t, c, E1 + 0.4, E);
+    this._khep(t, 0.5, Math.max(end, E1 + 1.4), { ...c.keep, petGum60: 0, ['gum60' + k]: 0 });
+    return t;
+  }
+  coverBlanket(target = null) {
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'coverBlanket'), { k, o, dir } = c;
+    const Sc = c.spot('scruff'), B = c.spot('back'), R = c.pet ? c.spot('rump49b') : { x: B.x - (Sc.x - B.x), y: B.y }, E = c.spot('eye');
+    const above = c.arm(k, Sc.x, Sc.y - 16, BLANKET_AT60), lay = c.arm(k, Sc.x, Sc.y - 3, BLANKET_AT60);
+    const mid = c.arm(k, B.x, B.y - 2, 12), tail = c.arm(k, R.x, R.y - 2, 12);
+    const tuck = [c.arm(o, B.x + dir * 4, B.y - 1, 14), c.arm(o, B.x + dir * 4, B.y + 3, 14)];
+    t.to(s, { ['bat' + k]: above.bat, ['cang' + k]: above.cang, dauY: 8, cuoi: 0.6, chum: 0, mayL: 0.35, mayR: 0.35, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 82, ['tay' + k]: 'nam', petBlanket60: 0 }, 0.1);
+    c.look(Sc, 0.05, { d: 0.45 });
+    const D = 0.6, S0 = D + 0.35, S1 = S0 + 0.9;
+    t.to(s, { ['bat' + k]: lay.bat, ['cang' + k]: lay.cang, duration: 0.3, ease: 'sine.inOut' }, D);
+    t.set(s, { ['gadget' + k]: 0, ['tay' + k]: 'xoe' }, S0);
+    t.to(s, { ['bat' + k]: mid.bat, ['cang' + k]: mid.cang, duration: 0.45, ease: 'sine.inOut' }, S0);
+    t.to(s, { ['bat' + k]: tail.bat, ['cang' + k]: tail.cang, duration: 0.45, ease: 'sine.inOut' }, S0 + 0.45);
+    t.fromTo(s, { petBlanket60: 0.15 }, { petBlanket60: 1, duration: S1 - S0, ease: 'sine.inOut', immediateRender: false }, S0);
+    c.look(B, S0, { d: 0.4 });
+    t.to(s, { ['bat' + o]: tuck[0].bat, ['cang' + o]: tuck[0].cang, duration: 0.35, ease: 'power2.out' }, S1 - 0.2);
+    for (let i = 0; i < 2; i++) t.to(s, { ['bat' + o]: tuck[1].bat, ['cang' + o]: tuck[1].cang, duration: 0.14, ease: 'sine.inOut', yoyo: true, repeat: 1 }, S1 + 0.2 + i * 0.34);
+    const end = this._finish55(t, c, S1 + 0.95, E);
+    this._khep(t, 0.5, end, { ...c.keep, ...(c.pet ? { petBlanket60: 1 } : { petBlanket60: 0 }) });
+    return t;
+  }
+}, {
+  keep: ['petBlanket60'],      // đợt 60: chăn còn trên con vật
+  lists: { DONG_TAC: ['takePulse', 'checkGums', 'coverBlanket'] },      // đợt 60 — hồi sức sau mổ
+});
+return { default: __default };
+})();
 __m['runtime/rig-svg.js'] = (function () {
 const { KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, veKhuonMat, beRongTaiY, veChanMay, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, CONE_GRIP, KNEEL_SHIN, UPRIGHT_HANDS, HANDS_39, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, clamp, chuanHoaGoc, gieoHat, RAD, mem, pha, napTayAo, gauTayAo, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, assertColors, NV_MAC_DINH, rongGau, NV_BAC_SI_THU_Y, luuHat, traHat, mix } = __m['runtime/person/shared.js'];
 const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
@@ -10048,6 +10167,7 @@ const spa56 = __m['runtime/person/spa56.js'].default;
 const home57 = __m['runtime/person/home57.js'].default;
 const desk58 = __m['runtime/person/desk58.js'].default;
 const surgery59 = __m['runtime/person/surgery59.js'].default;
+const recovery60 = __m['runtime/person/recovery60.js'].default;
 class RigSVG {
   static KHUNG = KHUNG;
   static NGHI = NGHI;
@@ -11044,6 +11164,7 @@ class RigSVG {
     this._drawHome57();                       // đợt 57: cần câu lông vũ, xẻng xúc cát, túi nhặt phân; khay cát / cục phân trên sàn
     this._drawDesk58();                       // đợt 58: ống nghe, vé số, nhãn; mã QR trên điện thoại, nhãn trên túi thuốc; điện thoại bàn, cây lấy số
     this._drawSurgery59();                    // đợt 59: tông đơ, kẹp bông i-ốt, lọ thuốc, xi lanh rút thuốc, mặt nạ oxy — hình dựng lần đầu dùng
+    this._drawRecovery60();                   // đợt 60: cái chăn gấp trong tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
     this._veGang(e, s);                                       // đợt 38 B: găng trên từng tay, mép găng, đám bọt xà phòng
@@ -11465,7 +11586,7 @@ class RigSVG {
   }
 }
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60]) install(RigSVG);
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
 __m['runtime/pet/poses.js'] = (function () {
@@ -13338,6 +13459,64 @@ const __default = (RigThu) => mix(RigThu, class {
 });
 return { default: __default };
 })();
+__m['runtime/pet/recovery60.js'] = (function () {
+const { clamp, mix } = __m['runtime/pet/shared.js'];
+const __default = (RigThu) => mix(RigThu, class {
+  _recovery60Levels() {
+    let gum = 0, blanket = 0;
+    for (const rig of this.heldBy38 || []) {
+      const q = rig && rig.s;
+      if (!q) continue;
+      gum = Math.max(gum, clamp(+q.petGum60 || 0, 0, 1)); blanket = Math.max(blanket, clamp(+q.petBlanket60 || 0, 0, 1));
+    }
+    if (!gum && !blanket) return null;
+    return { gum, blanket };
+  }
+  _veRecovery60() {
+    const L = this._recovery60Levels();
+    if (!L && !this._r60) return;
+    const e = this.el, nv = this.nv, f = (v) => v.toFixed(2), Z = L || { gum: 0, blanket: 0 };
+    if (!this._r60) this._r60 = {};
+    const C = this._r60;
+    if (Z.blanket > 0.01 && !C.blanket && e.van) {
+      e.van.insertAdjacentHTML('afterend', `<g data-blanket60="1" style="display:none"><path data-blanket60body="1" fill="#7fa7d9" stroke="#3d5f8a" stroke-width="1.2" stroke-linejoin="round"/>
+        <path data-blanket60stripe="1" stroke="#f3e6c4" stroke-width="3" fill="none"/></g>`);
+      C.blanket = e.van.nextElementSibling;
+    }
+    if (C.blanket) {
+      const v = Z.blanket;
+      C.blanket.style.display = v > 0.01 ? '' : 'none';
+      if (v > 0.01) {
+        const rx = +e.thanE.getAttribute('rx') || nv.dayThan * 2, ry = +e.thanE.getAttribute('ry') || nv.dayThan, a = rx * 0.8;
+        const x0 = a, x1 = a - 2 * a * clamp(v, 0, 1), top = -ry * 1.12, hem = ry * 0.42;
+        const arcY = (x) => top * Math.sqrt(Math.max(0, 1 - (x / (a * 1.05)) ** 2));
+        const pts = Array.from({ length: 9 }, (_, i) => x0 + (x1 - x0) * i / 8);
+        const d = `M ${f(x0)} ${f(hem)} ` + pts.map((x) => `L ${f(x)} ${f(arcY(x))}`).join(' ') + ` L ${f(x1)} ${f(hem)} Q ${f((x0 + x1) / 2)} ${f(hem + ry * 0.25)} ${f(x0)} ${f(hem)} Z`;
+        C.blanket.setAttribute('transform', e.thanE.getAttribute('transform') || '');
+        C.blanket.querySelector('[data-blanket60body]').setAttribute('d', d);
+        const sx = [0.3, 0.7].map((u) => x0 + (x1 - x0) * u).filter((x) => Math.abs(x1 - x0) > 4);
+        C.blanket.querySelector('[data-blanket60stripe]').setAttribute('d', sx.map((x) => `M ${f(x)} ${f(arcY(x) + 1.5)} L ${f(x)} ${f(hem - 1)}`).join(' '));
+      }
+    }
+    if (Z.gum > 0.01 && !C.gum && e.dau) {
+      const k = nv.mom.co, y = nv.mom.y + 3.5 * k, x = 0;      // giữa miệng: đầu soi gương theo hướng con vật, giữa thì phía nào cũng thấy
+      e.dau.insertAdjacentHTML('beforeend', `<g data-gum60="1" style="display:none"><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(7 * k)}" ry="${f(3.4 * k)}" fill="#e7778f" stroke="#a84a5e" stroke-width="${f(0.9 * k)}"/>
+        <path d="M ${f(x - 3 * k)} ${f(y + 0.6 * k)} l ${f(1.1 * k)} ${f(2.2 * k)} l ${f(1.1 * k)} ${f(-2.2 * k)} M ${f(x + 0.6 * k)} ${f(y + 0.6 * k)} l ${f(1.1 * k)} ${f(2.2 * k)} l ${f(1.1 * k)} ${f(-2.2 * k)}" fill="#ffffff" stroke="#9aa6b2" stroke-width="${f(0.4 * k)}"/></g>`);
+      C.gum = e.dau.lastElementChild;
+    }
+    if (C.gum) {
+      const v = Z.gum;
+      C.gum.style.display = v > 0.05 ? '' : 'none';
+      if (v > 0.05) C.gum.setAttribute('opacity', f(clamp(v * 1.4, 0, 1)));
+    }
+  }
+  recovery60Probe() {
+    const C = this._r60 || {}, L = this._recovery60Levels() || { gum: 0, blanket: 0 }, on = (el) => (el && el.style.display !== 'none' ? el : null), r3 = (x) => +(+x || 0).toFixed(3);
+    return { blanket: on(C.blanket), gum: on(C.gum), blanketLevel: r3(L.blanket), gumLevel: r3(L.gum), body: this.el.thanE, head: this.el.dau, lips: this.el.moi };
+  }
+});
+return { default: __default };
+})();
 __m['runtime/pet/dogs53.js'] = (function () {
 const { chinhSang, lanhMat, nhanMat } = __m['runtime/pet/shared.js'];
 const DOG_EARS53 = ['big', 'small', 'puff', 'feathered'];
@@ -13622,6 +13801,7 @@ const clinic55 = __m['runtime/pet/clinic55.js'].default;
 const spa56 = __m['runtime/pet/spa56.js'].default;
 const home57 = __m['runtime/pet/home57.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
+const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const breeds52b = __m['runtime/pet/breeds52b.js'].default;
 const { breedParts52b, dauMeo52b, checkBreed52b } = __m['runtime/pet/breeds52b.js'];
 const { hasDog53, dauCho53 } = __m['runtime/pet/dogs53.js'];
@@ -13942,6 +14122,7 @@ class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
+    this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
     if (held && this.carrier && !this._dongBo && (+s.vung || 0) !== this._vungCu) {
@@ -14493,7 +14674,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -17076,6 +17257,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.recovery60Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c60 = Object.fromEntries(Object.entries(rig.recovery60Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.cuddle52Probe !== 'function' || !out[name]) continue;
         const q = rig.cuddle52Probe(), X = (x) => (x - box.left) * sx, Y = (y) => (y - box.top) * sy;
         if (q) out[name].u52 = { ...q, headW: q.headW * sx, chinY: Y(q.chinY), wristY: Y(q.wristY), torso: { x0: X(q.torso.x0), x1: X(q.torso.x1) },
@@ -17736,6 +17923,17 @@ const COMBOS = {
       "nod"
     ],
     "vi": ["chuẩn bị mổ", "chuẩn bị trước mổ", "chuẩn bị ca mổ"]
+  },
+  "recoveryCare": {
+    "params": ["pet"],
+    "about": "look after a pet waking up from an operation: take its pulse against a wristwatch, lift its lip to check the gums, cover it with a blanket, then nod (đợt 60)",
+    "steps": [
+      ["takePulse", "$pet"],
+      ["checkGums", "$pet"],
+      ["coverBlanket", "$pet"],
+      "nod"
+    ],
+    "vi": ["chăm sóc hồi sức", "chăm sóc sau mổ", "theo dõi hồi sức"]
   },
   "spaFinish": {
     "params": ["pet"],

@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+**After an operation** (wave 60). Three new person actions and a combo for the recovery ward.
+
+- **New person actions** (`runtime/person/recovery60.js`, the pet's side in `runtime/pet/recovery60.js`):
+  - `takePulse(pet, { hold })`: fingers on the pet's side behind the front leg, the other wrist's watch raised; the
+    eyes go from the watch to the pet while the lips count (no number shown).
+  - `checkGums(pet, { hold })`: the chin held up, a finger lifts the lip at the corner of the mouth; pink gums and
+    two teeth show, then hide again. Dogs and cats; a rabbit is refused.
+  - `coverBlanket(pet)`: a folded blue blanket laid on the scruff and drawn down the back; it spreads over the body
+    and stays on the pet. The other hand tucks it in.
+  - The blanket, the gums and the folded blanket in hand are built on first use.
+- **Combo** `recoveryCare(pet)`: pulse, gums, blanket, nod. It ends with a nod, not a stroke: the person stands at
+  the pet's head, and a stroke from there hid the head.
+- **Scene tool** (`tools/scenelib/recovery60.py`): all three are hands-on care like `drawBlood`. `acting_check`
+  `recovery60` checks:
+  - the fingertips on the side and the watch raised while counting;
+  - the finger at the lip and the gums showing;
+  - the folded blanket in hand, then spread on the pet, and still there two seconds later.
+  - While counting the pulse the person looks at the watch, so gaze is measured only at the moments they look at
+    the pet.
+- **Script words**: "→ chó: bắt mạch", "xem lợi" / "kiểm tra nướu", "đắp chăn", "→ chó: chăm sóc hồi sức".
+- CI: `tools/ci/w60.py`; the check page gets a wave 60 block.
+
 **Before an operation** (wave 59). Four new person actions and a combo for the surgery prep room.
 
 - **New person actions** (`runtime/person/surgery59.js`, the pet's side in `runtime/pet/surgery59.js`):

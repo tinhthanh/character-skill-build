@@ -2473,6 +2473,33 @@ try {
         }
         vet.svg.remove(); pet.svg.remove();
       }
+      // ĐỢT 60 — phòng hồi sức: ngón tay trên sườn và đồng hồ giơ lúc đếm mạch; môi vén, lợi hồng hiện rồi mất; chăn gấp trong tay, trải xong thì
+      // ở lại trên lưng con vật, tay không còn cầm; tham số sai và thỏ (xem lợi) bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const vet = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+        if (vet.svg.querySelector('[data-gadget="82"]')) hong('coverBlanket', 'the wave 60 blanket is built before it is used (the SVG of every character would change)');
+        const pet = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        pet.s.huong = -1; pet.apDung();
+        if (pet.svg.querySelector('[data-gum60], [data-blanket60]')) hong('checkGums', 'the gums or the blanket are built before they are needed');
+        const pulse = L.sequence(vet, [['takePulse', pet, { hold: 2 }]]); pulse.time(1.0 + 1.0);
+        const p1 = vet.recovery60Probe();
+        if (!p1.side || !(p1.pulse > 0.5) || !(p1.watch > 0.5)) hong('takePulse', `no fingers on the side or no watch raised while counting (pulse ${p1.pulse}, watch ${p1.watch})`);
+        pulse.time(pulse.duration()); if (vet.recovery60Probe().side || vet.recovery60Probe().watch > 0.05) hong('takePulse', 'the fingers or the watch stay up afterwards'); pulse.kill();
+        const gums = L.sequence(vet, [['checkGums', pet, { hold: 1.2 }]]); gums.time(0.95 + 0.3 + 0.6);
+        if (!pet.recovery60Probe().gum || !(pet.recovery60Probe().gumLevel > 0.5)) hong('checkGums', `no gums shown while the lip is lifted (${pet.recovery60Probe().gumLevel})`);
+        gums.time(gums.duration()); if (pet.recovery60Probe().gum) hong('checkGums', 'the gums stay shown afterwards'); gums.kill();
+        const cover = L.sequence(vet, [['coverBlanket', pet]]); cover.time(0.5);
+        if (!vet.recovery60Probe().fold) hong('coverBlanket', 'no folded blanket in hand before spreading it');
+        cover.time(cover.duration());
+        if (vet.recovery60Probe().fold || !pet.recovery60Probe().blanket || !(pet.recovery60Probe().blanketLevel > 0.95)) hong('coverBlanket', 'the blanket is not spread on the pet afterwards, or stays in hand');
+        const rabbit = L.createPet(spot('left:1100px;top:118px;width:100px;height:82px'), { species: 'rabbit' }).rig;
+        for (const [name, fn, needle] of [['takePulse', () => vet.takePulse(pet, { hold: 9 }), 'hold must be'], ['checkGums', () => vet.checkGums(pet, { hold: 0.1 }), 'hold must be'],
+                                          ['checkGums', () => vet.checkGums(rabbit), 'rabbit']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        cover.kill(); vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

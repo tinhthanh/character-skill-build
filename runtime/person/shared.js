@@ -146,6 +146,9 @@ const NGHI = Object.freeze({
   // xi lanh rút từ lọ (`fill59L/R` 0…1), giọt đẩy bọt khí ở đầu kim (`squirt59L/R`). Con vật đọc: `petShave59` 0…1 mảng lông đã cạo trên ống chân trước
   // (GIỮ), `petIodine59` 0…1 vệt i-ốt trên ấy (GIỮ), `petCalm59` 0…1 thở đều, mắt lim dim dưới mặt nạ.
   buzz59L: 0, buzz59R: 0, soak59L: 0, soak59R: 0, fog59L: 0, fog59R: 0, fill59L: 0, fill59R: 0, squirt59L: 0, squirt59R: 0, petShave59: 0, petIodine59: 0, petCalm59: 0,
+  // ĐỢT 60 — hồi sức sau mổ: ngón tay đang bắt mạch (`pulse60L/R` 1), ngón cái đang vén môi (`gum60L/R` 1). Con vật đọc: `petGum60` 0…1 môi vén, lợi lộ
+  // ra; `petBlanket60` 0…1 chăn trải trên lưng (GIỮ).
+  pulse60L: 0, pulse60R: 0, gum60L: 0, gum60R: 0, petGum60: 0, petBlanket60: 0,
 });
 
 const MAU_MAC_DINH = {
