@@ -3063,6 +3063,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'desk58' for key in DESK58_KEYS for t in c.get(key) or []]      # đợt 58
     tool_times += [t for c in checks if c.get('kind') == 'surgery59' for key in SURGERY59_KEYS for t in c.get(key) or []]      # đợt 59
     tool_times += [t for c in checks if c.get('kind') == 'recovery60' for key in RECOVERY60_KEYS for t in c.get(key) or []]      # đợt 60
+    tool_times += [t for c in checks if c.get('kind') == 'ward61' for key in WARD61_KEYS for t in c.get(key) or []]      # đợt 61
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
@@ -3114,6 +3115,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'desk58':         # đợt 58
             results.extend(check_desk58(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'ward61':         # đợt 61
+            results.extend(check_ward61(folder, c, shots, scales))
             continue
         if c['kind'] == 'recovery60':     # đợt 60
             results.extend(check_recovery60(folder, c, shots, scales))
@@ -4268,6 +4272,65 @@ def check_recovery60(folder, c, shots, scales):
             return b and body and box_gap(box_of(b), box_of(body)) == 0 and b['w'] >= 0.5 * body['w']
         shown(c['spread'], spread, 'the blanket is spread over its back')
         shown(c['stays'], spread, 'the blanket stays on it')
+    return out
+
+
+
+# ĐỢT 61 — NẰM VIỆN (`ward61`, set3d `careProbe` → `c61` của người và con vật): túi dịch trong tay rồi trên móc cây treo, dây dán ở chân, còn lại;
+# núm bình ở miệng con vật lúc bú, con vật lim dim; đầu núm thẳng trên cổ tay lúc nhỏ giọt, giọt sữa trên cổ tay. Mọi độ dài theo chiều cao người.
+TIP_ON_61 = 0.06
+WARD61_KEYS = ('bag', 'hook', 'hung', 'taped', 'stays', 'teat', 'suck', 'after', 'pour', 'drop', 'look')
+
+
+def check_ward61(folder, c, shots, scales):
+    """ĐỢT 61: túi dịch mắc lên móc cây treo, dây truyền dán ở chân trước và còn lại; núm bình trong miệng con vật, nó lim dim bú; thử sữa — núm thẳng
+    trên cổ tay, giọt sữa trên cổ tay, cất bình."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c61') or {}
+    pet = lambda t: ((care(t).get(pet_n) or {}).get('c61') or {}) if pet_n else {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name}' + (f' {pet_n}' if pet_n else '') + f' — {text}', 'ok': ok, 'note': note})
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    def close(times, gap, label, limit=TIP_ON_61):
+        gaps = [(t, gap(t)) for t in times]
+        seen = [g for g in gaps if g[1] is not None]
+        good = [g for g in seen if g[1] <= limit]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'{label} ({len(times)} moments)', bool(seen) and len(good) >= 0.8 * len(times),
+            f'within {limit * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+
+    point_gap = lambda a, b, t: (((a['x'] - b['x']) ** 2 + (a['y'] - b['y']) ** 2) ** 0.5 / tall(t)) if a and b and tall(t) else None
+    if name == 'hangDrip':
+        shown(c['bag'], lambda t: person(t).get('bag'), 'the IV bag is in hand before it is hung')
+        close(c['hook'], lambda t: point_gap(person(t).get('tab'), pet(t).get('hook'), t), 'the bag is at the hook of the drip stand')
+        shown(c['hung'], lambda t: pet(t).get('bag') and not person(t).get('bag'), 'the bag hangs on the stand, the hand let go')
+        shown(c['taped'], lambda t: pet(t).get('line') and pet(t).get('tape'), 'the line runs to the front leg, taped')
+        shown(c['stays'], lambda t: pet(t).get('pole') and pet(t).get('bag') and pet(t).get('line'), 'the stand, bag and line stay')
+    elif name == 'bottleFeed':
+        def teat(t):
+            tip, lips = person(t).get('teat'), pet(t).get('lips')
+            if not tip or not lips or not tall(t): return None
+            return box_gap({'x0': tip['x'], 'x1': tip['x'], 'y0': tip['y'], 'y1': tip['y']}, box_of(lips)) / tall(t)
+        close(c['teat'], teat, 'the teat is at its mouth')
+        shown(c['suck'], lambda t: (pet(t).get('suck') or 0) >= 0.5, 'it sucks with half-closed eyes')
+        shown(c['after'], lambda t: person(t).get('bottle') or (pet(t).get('suck') or 0) > 0.05, 'the bottle is taken away afterwards', want=False)
+    else:
+        def over(t):
+            tip, wrist = person(t).get('teat'), person(t).get('wrist')
+            if not tip or not wrist or not tall(t): return None
+            dx, dy = abs(tip['x'] - wrist['x']) / tall(t), (wrist['y'] - tip['y']) / tall(t)
+            return dx if 0 <= dy <= 0.08 else max(dx, 1)
+        close(c['pour'], over, 'the teat is right above the other wrist', 0.03)
+        shown(c['drop'], lambda t: person(t).get('drop'), 'a drop of milk is on the wrist')
+        shown(c['after'], lambda t: person(t).get('bottle') or person(t).get('drop'), 'the bottle is put away, the drop wiped', want=False)
     return out
 
 

@@ -32,6 +32,8 @@ What a definition can say, beyond face, hair and colours:
   swab it with iodine (`disinfect`), hold an oxygen mask over the snout (`oxygenMask`); combo `surgeryPrep`.
 - **After an operation** — take the pulse against a wristwatch (`takePulse`), lift the lip to check the gums (`checkGums`),
   spread a blanket over the pet's back (`coverBlanket`); combo `recoveryCare`.
+- **Inpatient ward** — hang an IV drip with its line taped to the front leg (`hangDrip`), feed a pet from a small milk bottle
+  (`bottleFeed`), test the milk on the inside of the wrist (`testMilk`); combo `wardRound`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 

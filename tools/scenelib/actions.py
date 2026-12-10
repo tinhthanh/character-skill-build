@@ -120,6 +120,15 @@ REACH_ACTIONS.update(RECOVERY_REACH_60)
 HANDS_ON_OPTIONS.update({name: RECOVERY_OPTIONS_60[name] for name in CARE_60})
 HANDS_ON_HOLD.update({name: RECOVERY_HOLD_60.get(name, (0, 0, 0)) for name in CARE_60})
 HANDS_ON_GAP.update(RECOVERY_GAP_60)
+# ĐỢT 61 — NẰM VIỆN: truyền dịch, cho bú bình — như đợt 55 (đứng ở phía đầu con vật, con vật đọc kênh tay người); thử sữa trên cổ tay (`testMilk`,
+# việc của một người) đi riêng — tools/scenelib/ward61.py.
+from .ward61 import CARE_61, HOLD as WARD_HOLD_61, OPTIONS as WARD_OPTIONS_61, GAP as WARD_GAP_61, REACH as WARD_REACH_61
+HANDS_ON_CARE = HANDS_ON_CARE + CARE_61
+CARE_REACH = CARE_REACH + CARE_61
+REACH_ACTIONS.update(WARD_REACH_61)
+HANDS_ON_OPTIONS.update({name: WARD_OPTIONS_61[name] for name in CARE_61})
+HANDS_ON_HOLD.update({name: WARD_HOLD_61.get(name, (0, 0, 0)) for name in CARE_61})
+HANDS_ON_GAP.update(WARD_GAP_61)
 
 
 def bath_shake_at(hold):

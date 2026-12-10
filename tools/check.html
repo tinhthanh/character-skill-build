@@ -2500,6 +2500,34 @@ try {
         }
         cover.kill(); vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 61 — nằm viện: túi dịch trong tay rồi trên móc cây treo, dây dán ở chân, cây + túi + dây còn lại; núm bình ở miệng, con vật lim dim, bình vơi;
+      // thử sữa — núm thẳng trên cổ tay, giọt sữa trên cổ tay, cất cả hai; tham số sai bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const vet = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+        if (vet.svg.querySelector('[data-gadget="83"], [data-gadget="84"], [data-gadget="85"]')) hong('hangDrip', 'the wave 61 tools are built before they are used (the SVG of every character would change)');
+        const pet = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        pet.s.huong = -1; pet.apDung();
+        if (pet.svg.querySelector('[data-pole61], [data-line61]')) hong('hangDrip', 'the drip stand is built before it is needed');
+        const drip = L.sequence(vet, [['hangDrip', pet]]); drip.time(0.5);
+        if (!vet.ward61Probe().bag || !pet.ward61Probe().pole) hong('hangDrip', 'no IV bag in hand, or no drip stand, before hanging');
+        drip.time(drip.duration());
+        const d1 = pet.ward61Probe();
+        if (vet.ward61Probe().bag || !d1.bag || !d1.line || !d1.tape) hong('hangDrip', 'the bag, the line and the tape are not on the pet afterwards, or the bag stays in hand');
+        const feed = L.sequence(vet, [['bottleFeed', pet, { hold: 2 }]]); feed.time(1.15 + 1.2);
+        const f1 = vet.ward61Probe();
+        if (!f1.bottle || !(pet.ward61Probe().suck > 0.5) || !(f1.milk < 0.9)) hong('bottleFeed', `no bottle in hand, the pet not sucking, or the milk not going down (milk ${f1.milk}, suck ${pet.ward61Probe().suck})`);
+        feed.time(feed.duration()); if (vet.ward61Probe().bottle || pet.ward61Probe().suck > 0.05) hong('bottleFeed', 'the bottle stays in hand, or the pet keeps sucking'); feed.kill(); drip.kill();
+        const test = L.sequence(vet, [['testMilk', { hold: 1 }]]); test.time(1.65 + 0.15);
+        const m1 = vet.ward61Probe(), tall = vet.svg.getBoundingClientRect().height;
+        if (!m1.teat || !m1.wrist || Math.abs(m1.teat.x - m1.wrist.x) > 0.03 * tall || m1.teat.y > m1.wrist.y) hong('testMilk', `the teat is not right above the other wrist (${m1.teat && m1.wrist ? (m1.teat.x - m1.wrist.x).toFixed(1) : '—'} px)`);
+        test.time(1.65 + 0.35 + 0.5); if (!vet.ward61Probe().drop) hong('testMilk', 'no drop of milk on the wrist');
+        test.time(test.duration()); if (vet.ward61Probe().bottle || vet.ward61Probe().drop) hong('testMilk', 'the bottle or the drop stays afterwards'); test.kill();
+        for (const [name, fn, needle] of [['bottleFeed', () => vet.bottleFeed(pet, { hold: 9 }), 'hold must be'], ['testMilk', () => vet.testMilk({ hold: 0.1 }), 'hold must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        vet.svg.remove(); pet.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

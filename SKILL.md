@@ -27,7 +27,7 @@ run a rapid test kit (one line C, or C and T — no diagnosis words), tie a ribb
 tie a bandana round its neck, put a harness or a little shirt on it (they stay on), dangle a feather wand for a cat to bat at, scoop the litter tray, pick up dog poop with a bag,
 scan the QR code a customer shows to check in, answer the desk phone, take a queue ticket at a kiosk, stick a label on the medicine bag,
 shave a patch on a pet's leg and swab it with iodine, hold an oxygen mask over its snout, draw medicine into a syringe,
-get a notification on the phone (179 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
+get a notification on the phone (182 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
 away, keep the phone at the cheek, carry a pet, hold a leash). Pets can also lie down, sleep, look unwell, scratch an
 itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, yawn, shake off water, open the
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase
@@ -264,6 +264,11 @@ clips for every voice file.
    raised, counting — no number shown), `["checkGums", "@cho", { "hold": 1.2 }]` (the chin held, a finger lifts the lip — pink gums and teeth show;
    dogs and cats, not rabbits), `["coverBlanket", "@cho"]` (a folded blue blanket laid on the scruff and drawn down the back — it stays on the pet).
    Combo `["recoveryCare", "@cho"]` (all three, then a nod). Scripts: "→ chó: bắt mạch", "→ chó: xem lợi", "→ chó: đắp chăn", "→ chó: chăm sóc hồi sức".
+   Inpatient ward (đợt 61): `["hangDrip", "@cho"]` (an IV stand behind the pet's shoulders, the bag hung on its hook, the line run down and taped to
+   the front leg — stand, bag and line stay), `["bottleFeed", "@cho", { "hold": 2 }]` (the chin held, a small milk bottle's teat in its mouth; it sucks
+   with half-closed eyes, the milk goes down), `["testMilk", { "hold": 1 }]` (alone, both hands: the bottle shaken, a drop of milk on the inside of the
+   other wrist, a nod). Combo `["wardRound", "@cho"]` (test the milk, feed, hang the drip, nod). Scripts: "→ chó: truyền dịch", "→ chó: cho bú bình",
+   "[thử sữa]", "→ chó: chăm sóc nội trú". The IV bag has no words; no drug or dose anywhere.
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),
