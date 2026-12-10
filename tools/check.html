@@ -2444,6 +2444,35 @@ try {
         }
         desk.svg.remove(); guest.svg.remove();
       }
+      // ĐỢT 59 — trước ca mổ: tông đơ chạy dọc ống chân, mảng cạo còn lại; bông i-ốt, vệt i-ốt còn lại; mặt nạ oxy, con vật lim dim, mặt nạ không ở lại;
+      // kim xi lanh trong nắp lọ, thuốc dâng, giọt ở đầu kim, cất cả hai; tham số sai bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const vet = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+        if (vet.svg.querySelector('[data-gadget="77"], [data-gadget="80"]')) hong('shaveSpot', 'the wave 59 tools are built before they are used (the SVG of every character would change)');
+        const pet = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        pet.s.huong = -1; pet.apDung();
+        if (pet.svg.querySelector('[data-shave59]')) hong('shaveSpot', 'the shaved patch is built before it is needed');
+        const shave = L.sequence(vet, [['shaveSpot', pet, { hold: 1 }]]); shave.time(1.6);
+        if (vet.surgery59Probe().kind !== 77 || !vet.surgery59Probe().buzz) hong('shaveSpot', 'no running clipper in hand while shaving');
+        shave.time(shave.duration()); if (!pet.surgery59Probe().shave || vet.surgery59Probe().kind) hong('shaveSpot', 'no shaved patch on the leg afterwards, or the clipper stays in hand');
+        const swab = L.sequence(vet, [['disinfect', pet, { hold: 1 }]]); swab.time(1.4);
+        if (vet.surgery59Probe().kind !== 78 || !(vet.surgery59Probe().soak > 0.5)) hong('disinfect', 'no iodine swab in hand while dabbing');
+        swab.time(swab.duration()); if (!pet.surgery59Probe().iodine) hong('disinfect', 'no iodine mark on the leg afterwards'); swab.kill(); shave.kill();
+        const mask = L.sequence(vet, [['oxygenMask', pet, { hold: 2 }]]); mask.time(1.15 + 1.5);
+        if (vet.surgery59Probe().kind !== 81 || !(pet.surgery59Probe().calm > 0.5)) hong('oxygenMask', `no mask in hand or the pet not calm under it (tool ${vet.surgery59Probe().kind}, calm ${pet.surgery59Probe().calm})`);
+        mask.time(mask.duration()); if (vet.surgery59Probe().kind || pet.surgery59Probe().calm > 0.05) hong('oxygenMask', 'the mask stays in hand, or the pet stays drowsy'); mask.kill();
+        const fill = L.sequence(vet, [['fillSyringe', { hold: 1 }]]); fill.time(0.95 + 0.9);
+        const f1 = vet.surgery59Probe(), tall = vet.svg.getBoundingClientRect().height;
+        if (f1.kind !== 80 || !f1.cap || !f1.tip || Math.hypot(f1.tip.x - f1.cap.x, f1.tip.y - f1.cap.y) > 0.025 * tall) hong('fillSyringe', `the needle is not in the vial cap while filling (${f1.tip && f1.cap ? Math.hypot(f1.tip.x - f1.cap.x, f1.tip.y - f1.cap.y).toFixed(1) : '—'} px)`);
+        if (!(f1.fill > 0.8)) hong('fillSyringe', `the syringe does not fill (${f1.fill})`);
+        fill.time(fill.duration()); if (vet.surgery59Probe().kind || vet.surgery59Probe().vial) hong('fillSyringe', 'the syringe or the vial stays in hand afterwards'); fill.kill();
+        for (const [name, fn, needle] of [['shaveSpot', () => vet.shaveSpot(pet, { hold: 9 }), 'hold must be'], ['oxygenMask', () => vet.oxygenMask(pet, { hold: 0.2 }), 'hold must be'],
+                                          ['fillSyringe', () => vet.fillSyringe({ hold: 'x' }), 'hold must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        vet.svg.remove(); pet.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

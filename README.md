@@ -28,6 +28,8 @@ What a definition can say, beyond face, hair and colours:
   (`pickUpPoop`); pets vomit (`vomit`), turn away from food (`refuseFood`), use the litter tray (`useLitter`), wait at the door (`waitAtDoor`).
 - **Reception** — scan the QR code the customer shows to check in (`scanCustomerQR`, `showQR`), answer the desk phone
   (`answerDeskPhone`), take a queue ticket at a kiosk (`takeQueueNumber`), label the medicine bag (`labelMedicine`); combo `appointmentReminder`.
+- **Before an operation** — draw medicine from a vial into a syringe (`fillSyringe`), shave a patch on the front leg (`shaveSpot`),
+  swab it with iodine (`disinfect`), hold an oxygen mask over the snout (`oxygenMask`); combo `surgeryPrep`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 

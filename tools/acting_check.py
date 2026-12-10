@@ -3061,6 +3061,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'spa56' for key in SPA56_KEYS for t in c.get(key) or []]      # đợt 56
     tool_times += [t for c in checks if c.get('kind') == 'home57' for key in HOME57_KEYS for t in c.get(key) or []]      # đợt 57
     tool_times += [t for c in checks if c.get('kind') == 'desk58' for key in DESK58_KEYS for t in c.get(key) or []]      # đợt 58
+    tool_times += [t for c in checks if c.get('kind') == 'surgery59' for key in SURGERY59_KEYS for t in c.get(key) or []]      # đợt 59
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
@@ -3112,6 +3113,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'desk58':         # đợt 58
             results.extend(check_desk58(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'surgery59':      # đợt 59
+            results.extend(check_surgery59(folder, c, shots, scales))
             continue
         if c['kind'] == 'home57':         # đợt 57
             results.extend(check_home57(folder, c, shots, scales))
@@ -4134,6 +4138,79 @@ def check_cuddle52(folder, c, scales):
     row('its head below the holder\'s chin', g >= -CUDDLE_CHIN52, f'the top of the pet\'s head is {g * 100:+.1f} % of the holder\'s head width below the chin at {t:g} s (least −{CUDDLE_CHIN52 * 100:g} %)')
     bad = [t for t, q in held if not q.get('accBehind')]
     row('the stethoscope / strap layer behind the pet', not bad, 'the shoulder accessory layer is drawn behind the pet at every moment' if not bad else f'the shoulder accessory layer is drawn OVER the pet at {bad[0]:g} s')
+    return out
+
+
+# ĐỢT 59 — TRƯỚC CA MỔ (`surgery59`, set3d `careProbe` → `c59` của người và con vật): tông đơ / bông i-ốt ở ống chân, mảng cạo / vệt i-ốt còn lại, mặt nạ
+# oxy trên mõm, kim trong nắp lọ. Mọi độ dài theo chiều cao người trên màn hình.
+TIP_ON_59 = 0.06            # đầu tông đơ / bông / tâm mặt nạ cách ống chân / mõm con vật ≤ chừng ấy × chiều cao người
+CAP_ON_59 = 0.025           # đầu kim cách nắp lọ ≤ chừng ấy × chiều cao người
+SURGERY59_KEYS = ('tool', 'buzz', 'lifted', 'mark', 'calm', 'after', 'needle', 'filled', 'squirt')
+
+
+def check_surgery59(folder, c, shots, scales):
+    """ĐỢT 59: tông đơ chạy dọc ống chân con vật (chân nhấc), mảng da cạo còn lại; bông i-ốt chấm ở ống chân, vệt i-ốt còn lại; mặt nạ oxy trên mõm,
+    con vật lim dim, mặt nạ không ở lại; kim xi lanh trong nắp lọ lúc rút thuốc, ống đầy, giọt ở đầu kim."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c59') or {}
+    pet = lambda t: ((care(t).get(pet_n) or {}).get('c59') or {}) if pet_n else {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name}' + (f' {pet_n}' if pet_n else '') + f' — {text}', 'ok': ok, 'note': note})
+
+    def gap(t, a, el):
+        if not a or not el or not tall(t): return None
+        return box_gap({'x0': a['x'], 'x1': a['x'], 'y0': a['y'], 'y1': a['y']}, box_of(el)) / tall(t)
+
+    def near(times, part, label, limit=TIP_ON_59):
+        gaps = [(t, gap(t, person(t).get('tip'), pet(t).get(part))) for t in times]
+        seen = [g for g in gaps if g[1] is not None]
+        good = [g for g in seen if g[1] <= limit]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'the {label} is at its {"leg" if part == "leg" else "snout"} ({len(times)} moments)', bool(seen) and len(good) >= 0.8 * len(times),
+            f'within {limit * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    def lifted(times):
+        lift = [((care(t).get(pet_n) or {}).get('c38') or {}).get('lift', 0) for t in times]
+        row('the paw is held up meanwhile', bool(lift) and min(lift) >= 0.9, f'paw lifted {min(lift or [0]):.2f} at least (want ≥ 0.9)')
+
+    def on_leg(t, key):
+        m, leg = pet(t).get(key), pet(t).get('leg')
+        return m and leg and box_gap(box_of(m), box_of(leg)) == 0
+
+    if name == 'shaveSpot':
+        near(c['tool'], 'leg', 'clipper blade')
+        shown(c['buzz'], lambda t: person(t).get('buzz'), 'the clipper runs (buzz lines, falling fur)')
+        lifted(c['lifted'])
+        shown(c['mark'], lambda t: on_leg(t, 'shave'), 'a shaved patch stays on the leg')
+    elif name == 'disinfect':
+        near(c['tool'], 'leg', 'iodine swab')
+        lifted(c['lifted'])
+        shown(c['mark'], lambda t: on_leg(t, 'iodine'), 'an iodine mark stays on the leg')
+    elif name == 'oxygenMask':
+        near(c['tool'], 'lips', 'oxygen mask', TIP_ON_59)
+        calm = [pet(t).get('calm', 0) for t in c['calm']]
+        row('the pet calms under the mask (eyes half closed)', bool(calm) and min(calm) >= 0.5, f'calm {min(calm or [0]):.2f} (want ≥ 0.5)')
+        shown(c['after'], lambda t: person(t).get('kind') == 81, 'the mask is put away afterwards', want=False)
+    else:
+        def miss(t):
+            tip, cap = person(t).get('tip'), person(t).get('cap')
+            return ((tip['x'] - cap['x']) ** 2 + (tip['y'] - cap['y']) ** 2) ** 0.5 / tall(t) if tip and cap and tall(t) else None
+        gaps = [(t, miss(t)) for t in c['needle']]
+        seen = [g for g in gaps if g[1] is not None]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'the needle is in the vial cap ({len(gaps)} moments)', len(seen) == len(gaps) and bool(gaps) and worst[1] <= CAP_ON_59,
+            f'within {CAP_ON_59 * 100:g} % of height at {sum(1 for g in seen if g[1] <= CAP_ON_59)} of {len(gaps)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+        row('the syringe fills', person(c['filled'][0]).get('fill', 0) >= 0.9, f'fill {person(c["filled"][0]).get("fill", 0):.2f} at the end (want ≥ 0.9)')
+        shown(c['squirt'], lambda t: person(t).get('squirt'), 'a drop shows at the needle tip')
+        shown(c['after'], lambda t: person(t).get('kind'), 'the syringe and vial are put away afterwards', want=False)
     return out
 
 

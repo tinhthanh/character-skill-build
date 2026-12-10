@@ -176,6 +176,10 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                { "dur": 2.4, "rings": 2 }] — a desk phone rings on the counter, the handset to the ear; ["takeQueueNumber", { "number": 12 }]
                — a ticket kiosk beside the person; ["labelMedicine"] — a label stuck on the medicine bag (it stays). Combo
                ["appointmentReminder", "@khach"]: the reminder on the customer's phone → QR check-in → the booklet → nod.
+               Before an operation (wave 59): ["fillSyringe", { "hold": 1.2 }] — alone, a vial upside down, the needle through its
+               cap, the syringe fills, a drop at the tip; ["shaveSpot", "@pet", { "hold": 1.4 }] — the paw lifted, a clipper down the front
+               leg (a shaved patch stays); ["disinfect", "@pet", { "hold": 1.2 }] — an iodine swab dabbed there (the mark stays);
+               ["oxygenMask", "@pet", { "hold": 2 }] — a clear mask on the snout, the pet calm. Combo ["surgeryPrep", "@pet"].
                Procedures (wave 55): ["drawBlood", "@pet", { "hold": 1.6 }] — the paw lifted, a needle at the front leg, blood up the
                syringe; ["oralSyringe", "@pet", { "hold": 1.2 }] — a needle-free syringe at the corner of the mouth, it licks its lips
                after; ["spotOn", "@pet", { "hold": 1.2 }] — three drops between the shoulder blades, a wet mark stays; ["putMuzzle", "@pet"]

@@ -26,7 +26,8 @@ draw blood from a pet's front leg, give a liquid dose with a needle-free syringe
 run a rapid test kit (one line C, or C and T — no diagnosis words), tie a ribbon bow on a pet's head, spray it with pet perfume (it sneezes, the coat sparkles),
 tie a bandana round its neck, put a harness or a little shirt on it (they stay on), dangle a feather wand for a cat to bat at, scoop the litter tray, pick up dog poop with a bag,
 scan the QR code a customer shows to check in, answer the desk phone, take a queue ticket at a kiosk, stick a label on the medicine bag,
-get a notification on the phone (172 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
+shave a patch on a pet's leg and swab it with iodine, hold an oxygen mask over its snout, draw medicine into a syringe,
+get a notification on the phone (176 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
 away, keep the phone at the cheek, carry a pet, hold a leash). Pets can also lie down, sleep, look unwell, scratch an
 itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, yawn, shake off water, open the
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase
@@ -253,6 +254,12 @@ clips for every voice file.
    medicine bag — given put away — it stays; then `["handOverBag", "@khach"]`). Combo `["appointmentReminder", "@khach"]` (the reminder buzzes on the
    customer's phone → QR check-in → the vaccination booklet at the date → nod; the customer `"holds": "phone"`). Scripts: "→ khách: quét mã QR" /
    "quét mã check-in", "→ lễ tân: cho xem mã QR", "[nghe điện thoại bàn]", "[lấy số]" / "[lấy số 12]", "[dán nhãn]", "→ khách: nhắc lịch tiêm".
+   Before an operation (đợt 59): `["fillSyringe", { "hold": 1.2 }]` (alone, both hands: a vial held upside down, the needle through its cap, the
+   syringe fills, a drop at the tip; things held are put away and taken out again), `["shaveSpot", "@cho", { "hold": 1.4 }]` (the paw lifted, a small
+   clipper down the front leg — the shaved patch stays), `["disinfect", "@cho", { "hold": 1.2 }]` (an iodine swab in forceps dabbed there — the mark
+   stays), `["oxygenMask", "@cho", { "hold": 2 }]` (a clear mask on the snout, breath fogging it, the pet calm with half-closed eyes; the mask does not
+   stay). Combo `["surgeryPrep", "@cho"]` (all four, then a nod). Scripts: "→ chó: cạo lông chân", "→ chó: sát trùng", "→ chó: thở oxy", "[rút thuốc]",
+   "→ chó: chuẩn bị mổ". No drug, dose or diagnosis is written anywhere.
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

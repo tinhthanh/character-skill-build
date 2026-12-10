@@ -67,6 +67,9 @@ Một tệp kịch bản:
     tên → mèo: chơi cần câu            cần câu lông vũ múa trước mặt con vật, nó vồ theo · tên: [xúc cát] (khay cát mèo, xẻng, túi) · [nhặt phân] (túi
                                        bọc tay, nhặt, buộc túi) · con vật: [nôn] (chó, mèo — vũng trên sàn) · [bỏ ăn] (ngửi bát rồi quay đi) · mèo: [đi vệ sinh]
                                        (khay cát quanh chân, cào cát) · chó / mèo: [chờ ở cửa] (ngồi, tai dựng, đợi chủ)
+    tên → chó: cạo lông chân / sát trùng / thở oxy   trước ca mổ (tông đơ nhỏ dọc ống chân trước — mảng da cạo còn lại · bông i-ốt chấm chỗ cạo —
+                                       vệt nâu cam còn lại · mặt nạ oxy úp lên mõm, con vật lim dim) · tên: [rút thuốc] (lọ dốc ngược, kim qua nắp, thuốc
+                                       dâng vào xi lanh, giọt ở đầu kim) · combo: tên → chó: chuẩn bị mổ
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -319,6 +322,12 @@ ACTIONS.update({word: 'answerDeskPhone' for word in ('nghe điện thoại bàn'
 ACTIONS.update({word: 'takeQueueNumber' for word in ('lấy số', 'lấy số thứ tự', 'bấm lấy số', 'lấy vé', 'lấy vé xếp hàng', 'bấm số thứ tự')})
 ACTIONS.update({f'lấy số {n}': ['takeQueueNumber', {'number': n}] for n in range(1, 100)})
 ACTIONS.update({word: 'labelMedicine' for word in ('dán nhãn', 'dán nhãn thuốc', 'dán nhãn túi thuốc', 'dán nhãn lên túi', 'dán tem thuốc')})
+# ĐỢT 59 — TRƯỚC CA MỔ: "bác sĩ → chó: cạo lông chân" (tông đơ nhỏ dọc ống chân trước — "cạo lông" một mình vẫn là tỉa lông bằng tông đơ), "→ chó: sát trùng"
+# (bông i-ốt trong kẹp), "→ mèo: thở oxy" (mặt nạ trên mõm), "bác sĩ: [rút thuốc]" (lọ và xi lanh — một mình, không cần con vật).
+TARGETED.update({word: ('shaveSpot', None) for word in ('cạo lông chân', 'cạo chân', 'cạo lông ống chân', 'cạo chỗ tiêm', 'cạo lông chỗ tiêm', 'cạo lông chuẩn bị mổ', 'cạo lông trước mổ')})
+TARGETED.update({word: ('disinfect', None) for word in ('sát trùng', 'sát khuẩn', 'bôi i-ốt', 'bôi iốt', 'bôi povidine', 'sát trùng chân', 'sát trùng chỗ cạo', 'sát trùng da')})
+TARGETED.update({word: ('oxygenMask', None) for word in ('thở oxy', 'cho thở oxy', 'đeo mặt nạ oxy', 'úp mặt nạ oxy', 'chụp mặt nạ oxy', 'thở oxy cho')})
+ACTIONS.update({word: 'fillSyringe' for word in ('rút thuốc', 'rút thuốc vào xi lanh', 'rút thuốc vào ống tiêm', 'hút thuốc vào xi lanh', 'lấy thuốc vào xi lanh', 'chuẩn bị ống tiêm')})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}
