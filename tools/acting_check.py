@@ -621,7 +621,7 @@ def check_props(folder, moments, cuts):
         if found is None: continue
         # Đồ đạc PHỤ (`minor`: không phải TV, không ai ngồi / đứng trên nó — đợt 31) được lẹm mép ở góc trung, không ở khoảnh khắc
         # mở cảnh (góc toàn; người chấm được hỏi về đồ đạc ở đó).
-        bad = [c for c in found if not c.get('front') and not (c.get('minor') and m.get('what') != 'opening')]
+        bad = [c for c in found if not c.get('front') and not (c.get('minor') and (m.get('what') != 'opening' or m.get('close')))]      # đợt 63: `close` — mở bằng góc cận
         minor = [c for c in found if not c.get('front') and c not in bad]
         results.append({'scene': folder, 'what': f'furniture inside the frame at {m["t"]:g} s ({m.get("what", "")})', 'ok': not bad,
                         'note': ('; '.join(f'{c["name"]} cut by the {c["edge"]} edge ({c["shown"] * 100:.0f} % shown)' for c in bad) or 'none cut by the left / right edge')

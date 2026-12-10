@@ -304,6 +304,12 @@ def cards_and_camera(st):
             call = f"set.cut({aim})" if view['cut'] else f"set.move({aim}, {view['dur']:g}, {js(view['ease'])})"
             # ĐỢT 44 B: góc cận TỰ ĐỘNG của con vật (`alone`) ở lượt ĐẦU cảnh (chó đuổi đuôi mở cảnh): giữ góc toàn mở đầu của đạo diễn tự động
             # 1,6 s (≤ nửa lượt) rồi mới cắt vào — không thì góc mở đầu là góc cận ấy, sofa / TV lẹm ở mép (người chấm hỏi về đồ đạc ở đó).
+            # ĐỢT 63: phụ đề kiểu TikTok — câu móc đầu video là góc cận NGAY từ khung đầu (người xem lướt đi trong một, hai giây đầu),
+            # không giữ góc toàn; khoảnh khắc "opening" của moments.json khi ấy là góc cận (output.py: đồ đạc được lẹm mép).
+            if director and view['turn'] == 0 and isinstance(view.get('auto'), dict) and view['auto'].get('alone') and view['cut'] and st.__dict__.get('caption_mode') == 'tiktok':
+                moves.append(f"    tl.add({call}, 0);      // the hook: a close shot from the first frame")
+                st.hook63 = True
+                continue
             if director and view['turn'] == 0 and isinstance(view.get('auto'), dict) and view['auto'].get('alone') and view['cut']:
                 moves.append(f"    tl.add({call}, Math.min(T0 + talk.turns[0].start + 1.6, T0 + (talk.turns[0].start + talk.turns[0].end) / 2));      // after the opening shot")
                 continue

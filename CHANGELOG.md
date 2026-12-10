@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**A close-up hook at the start of a TikTok video** (wave 63). With `"captions": "tiktok"`, a video that opens on a
+pet's own action (for example `mèo: [chui hộp]`) is in close-up from the first frame. Before, it showed the
+whole room for 1.6 s first and only then cut in, and viewers swipe away in that time. In this case, the
+"opening" moment in `moments.json` is marked `close`. The question about furniture being fully in the frame is
+dropped, and `acting_check` lets minor furniture be cut by the edge there. Ordinary videos keep the wide
+opening shot.
+
 **TikTok-style vertical videos** (wave 62). Captions that read like TikTok / Reels / Shorts.
 
 - **`"captions": "tiktok"`** in a scene file:

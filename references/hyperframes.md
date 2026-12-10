@@ -297,7 +297,8 @@ tl.add(VGCharacter.captions(talk, document.getElementById('caption')).paused(fal
   `<span data-caption-word>` and colours the word being said, by its share of the chunk's spoken
   time; `pop: true` makes each chunk pop in (`scale` 0.86 → 1 in 0.14 s). Pair them with a short
   `maxChars` (~22 in a vertical frame) and big outlined text — `tools/scene.py` does all of this
-  with `"captions": "tiktok"`.
+  with `"captions": "tiktok"`. With it, a scene that opens on a pet's own action starts in close-up
+  from the first frame. There is no wide opening shot, so the hook is seen at once (wave 63).
 - Keep the caption or bubble **out of** the camera's `scene` list. A bubble follows where the
   speaker stands in the un-zoomed frame, so do not combine `follow` with camera shots — use a
   fixed caption when the camera moves.
