@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**The cat no longer shows through the box** (wave 65, `sitInBox`).
+
+- **Cause:** the light-and-shade layer on a character is masked by its body shape and drawn last, so it also
+  shaded the part of the cat hidden behind the front of the box. The cat's body showed through as a faint shape.
+- **Fix:** a part drawn over the body can now be marked `data-occlude`, and the shading mask cuts it out. The
+  front of the box is marked this way.
+- **Box shape:** the front panel reaches 8 units lower, so the paws no longer poke out under the box.
+- **Check:** a test in `tools/check.html`.
+
 **Two framing fixes for vertical videos** (wave 64).
 
 - **A cat in a box** (`sitInBox`, its own close shot):

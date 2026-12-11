@@ -58,7 +58,11 @@ export function attachShade(svg, root) {
   const defs = document.createElementNS(NS, 'defs');
   defs.innerHTML = `
     <filter id="${id}-white" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
-    <mask id="${id}-mask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4400" height="4400"><use href="#${root.id}" filter="url(#${id}-white)"/></mask>
+    <filter id="${id}-black" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+    <mask id="${id}-mask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4400" height="4400"><use href="#${root.id}" filter="url(#${id}-white)"/>${
+      // ĐỢT 65: VẬT CHE vẽ đè lên nhóm gốc (`data-occlude` — mặt trước hộp các-tông của `sitInBox`): khoét khỏi mask, không thì lớp
+      // sáng tối tô lên chỗ thân bị che — thân con mèo hiện mờ xuyên qua mặt hộp.
+      [...svg.querySelectorAll(':scope > [data-occlude][id]')].map((el) => `<use href="#${el.id}" filter="url(#${id}-black)"/>`).join('')}</mask>
     <linearGradient id="${id}-grad" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.4" stop-color="#000" stop-opacity="0"/><stop offset="0.62" stop-color="#000" stop-opacity="0"/><stop offset="0.86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
     </linearGradient>
