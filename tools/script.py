@@ -381,6 +381,13 @@ PERSON_ACTIONS.update({word: 'faint' for word in ('ngất', 'ngất xỉu', 'x�
 ACTIONS.update({word: 'sneeze' for word in ('hắt xì', 'hắt xì hơi', 'nhảy mũi', 'hắt hơi một cái')})
 ACTIONS.update({word: 'stare' for word in ('lườm', 'nhìn chằm chằm', 'nhìn trân trân', 'lườm nguýt', 'nhìn đăm đăm')})
 ACTIONS.update({word: 'turnAway' for word in ('dỗi', 'quay lưng', 'dỗi quay lưng', 'giận dỗi', 'hờn dỗi', 'ngoảnh mặt đi')})
+# ĐỢT 70 — TRÒ CỦA CHÓ: "[giả chết]", "[giữ bánh trên mũi]", "[chạy điên]", "[ăn vụng]"; CHÓ "[đi hai chân]" là đi hai chân sau làm xiếc (mèo: đi như người).
+ACTIONS.update({word: 'playDead' for word in ('giả chết', 'giả vờ chết', 'nằm giả chết', 'pằng chết')})
+ACTIONS.update({word: 'balanceTreat' for word in ('giữ bánh trên mũi', 'đội bánh trên mũi', 'bánh trên mũi', 'giữ thăng bằng bánh')})
+ACTIONS.update({word: 'dashAround' for word in ('chạy điên', 'chạy loạn', 'chạy như điên', 'phóng như điên')})
+ACTIONS.update({word: 'stealFood' for word in ('ăn vụng', 'ăn trộm', 'trộm đồ ăn', 'ăn vụng đùi gà', 'ăn trộm đùi gà')})
+ACTIONS.update({word: 'walkOnHindLegs' for word in ('đi hai chân sau', 'đi bằng hai chân sau')})
+DOG_ACTIONS = {'đi hai chân': 'walkOnHindLegs', 'đi bằng hai chân': 'walkOnHindLegs', 'đi như người': 'walkOnHindLegs'}          # chữ mà CHÓ làm khác mèo
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}
@@ -599,6 +606,10 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
 
     def is_pet(name): return any(c['name'] == name and 'species' in c for c in characters)
 
+    def is_dog(name):          # đợt 70: thú không phải mèo, không phải thỏ
+        kind = next((str(c.get('species')) for c in characters if c['name'] == name and 'species' in c), '')
+        return bool(kind) and not is_cat(name) and 'rabbit' not in kind
+
     def is_cat(name):          # đợt 67: giống mèo (runtime/rig-thu.js LOAI — tên có "cat", hay một giống mèo)
         kind = next((str(c.get('species')) for c in characters if c['name'] == name and 'species' in c), '')
         return 'cat' in kind or kind in CAT_BREEDS or kind in CAT_BREEDS_52B
@@ -699,6 +710,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                     turn.setdefault('do', []).append(['holdSign', signs[int(word.split('#')[1])]] if word.startswith('giơ bảng#') else list(PRESENTER_WORDS[word]))
                 elif not pet and word in PERSON_ACTIONS: turn.setdefault('do', []).append(PERSON_ACTIONS[word])          # đợt 42 D: người "nhảy" là nhảy múa
                 elif pet and is_cat(who) and word in CAT_ACTIONS: turn.setdefault('do', []).append(CAT_ACTIONS[word])          # đợt 67: mèo "đứng hai chân" là đứng như người
+                elif pet and is_dog(who) and word in DOG_ACTIONS: turn.setdefault('do', []).append(DOG_ACTIONS[word])          # đợt 70: chó "đi hai chân" là đi hai chân sau
                 elif word in ACTIONS or re.match(r'^[a-zA-Z]+$', word): turn.setdefault('do', []).append(ACTIONS.get(word, word))
                 else: raise ScriptError(f'{where}: không biết hành động "{word}" — ví dụ: {", ".join(list(ACTIONS)[:14])}…')
         else:

@@ -1023,7 +1023,7 @@ def check_pet_act(folder, c, frames, seen=None, track=None):
     tall = pet.get('tall') or 1
     paws, back = pet.get('paws') or [], (pet.get('parts') or {}).get('back')
     if not pet.get('carried') and paws:
-        if c['name'] == 'rollOver' and back:
+        if c['name'] in ('rollOver', 'playDead') and back:          # đợt 70: giả chết cũng nằm ngửa
             off = (back['y1'] - pet['ground']) / tall
             up = all((p['y0'] + p['y1']) / 2 < (back['y0'] + back['y1']) / 2 for p in paws)
             out.append({'scene': folder, 'what': f'{what} — back on the floor, paws up', 'ok': abs(off) <= PAW_FLOOR + 0.02 and up,
@@ -3072,6 +3072,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
+    tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('t70') for key in TRICKS70_KEYS for t in c['t70'].get(key) or []]      # đợt 70
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('m66') for key in MISCHIEF66_KEYS for t in c['m66'].get(key) or []]      # đợt 66
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('u67') for key in UPRIGHT67_KEYS for t in (c['u67'].get(key) or []) if isinstance(t, (int, float))]      # đợt 67
@@ -3249,6 +3250,7 @@ def check_one_scene(folder):
             if c.get('m66'): results.extend(check_mischief66(folder, c, shots, scales))      # đợt 66
             if c.get('u67'): results.extend(check_upright67(folder, c, shots, scales))      # đợt 67
             if c.get('r69'): results.extend(check_react69_pet(folder, c, shots, scales))      # đợt 69
+            if c.get('t70'): results.extend(check_tricks70(folder, c, shots, scales))      # đợt 70
             continue
         best, asked, lap, bent = None, None, None, None
         for t, frame in zip(c['times'], frames):
@@ -4653,6 +4655,61 @@ def check_react69_pet(folder, c, shots, scales):
         shown((T.get('away') or [])[:1] + (T.get('away') or [])[-1:], lambda t: (pet(t).get('sit') or 0) >= 0.9 and -(pet(t).get('open') or 0) >= 0.6, 'sitting, eyes shut, snubbing')
         shown(T.get('glance') or [], lambda t: (pet(t).get('look') or 0) <= -1.5 and -(pet(t).get('open') or 0) <= 0.4, 'a glance back over the shoulder')
         shown(T.get('back') or [], lambda t: start is not None and side(t) == start, 'facing the way it started afterwards')
+    return out
+
+
+
+# ĐỢT 70 — TRÒ CỦA CHÓ (`tricks70`, set3d `careProbe` → `c70` của con vật). Giả chết: nằm ngửa, bốn chân chổng, lưỡi thè, mắt nhắm, hé mắt một lần,
+# rồi dậy; bánh trên mũi khi ngồi im, tung lên, mất (đã đớp); chạy điên: xa chỗ cũ rồi về đúng chỗ, đúng hướng; ăn vụng: đùi gà trên đĩa → trong
+# miệng → hết thịt, mặt "có lỗi", xong thì đĩa biến; đi hai chân: đứng thẳng, đi đúng quãng, rồi về bốn chân.
+TRICKS70_KEYS = ('dead', 'shut', 'peek', 'up', 'treat', 'flip', 'gone', 'sit', 'start', 'run', 'home', 'sneak', 'mouth', 'eaten', 'guilty', 'after', 'from', 'to', 'down')
+TRICKS70_RUN = 60          # đơn vị khung: chạy điên ra xa chỗ cũ ít nhất bấy nhiêu
+
+
+def check_tricks70(folder, c, shots, scales):
+    """ĐỢT 70 (chó): các mốc của playDead / balanceTreat / dashAround / stealFood / walkOnHindLegs (xem TRICKS70_KEYS)."""
+    name, who_n, T = c['name'], c['who'], c.get('t70') or {}
+    care = lambda t: scales.get(('care', float(t))) or {}
+    dog = lambda t: (care(t).get(who_n) or {}).get('c70') or {}
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': bool(ok), 'note': note})
+
+    def shown(times, test, label, want=True):
+        got = [bool(test(t)) for t in times]
+        good = all(got) if want else not any(got)
+        row(label, good and bool(times), f'{sum(got)} of {len(times)} moments' + ('' if want else ' (want none)'))
+
+    if name == 'playDead':
+        shown(T.get('dead') or [], lambda t: (dog(t).get('roll') or 0) >= 0.95 and (dog(t).get('legsUp') or 0) >= 0.95 and (dog(t).get('tongue') or 0) >= 0.8, 'on its back, legs in the air, tongue out')
+        shown(T.get('shut') or [], lambda t: (dog(t).get('shut') or 0) >= 0.9, 'eyes shut')
+        shown(T.get('peek') or [], lambda t: (dog(t).get('shut') or 0) <= 0.5, 'one peek with the eyes open')
+        shown(T.get('up') or [], lambda t: (dog(t).get('roll') or 0) <= 0.02, 'back on its feet afterwards')
+    elif name == 'balanceTreat':
+        shown(T.get('treat') or [], lambda t: dog(t).get('treat'), 'a biscuit on the nose')
+        shown(T.get('sit') or [], lambda t: (dog(t).get('sit') or 0) >= 0.9, 'sitting still')
+        shown(T.get('flip') or [], lambda t: dog(t).get('treat') and (dog(t).get('treatY') or 0) <= -30, 'the biscuit flipped up in the air')
+        shown(T.get('gone') or [], lambda t: dog(t).get('treat'), 'the biscuit caught (gone)', want=False)
+    elif name == 'dashAround':
+        # Chỗ và hướng lúc đầu: con chó tự nhớ (`homeX`, `homeFacing`) — lúc bước bắt đầu nó có thể chưa ở trong khung (cảnh trước còn giữ).
+        seen = [t for t in T.get('run') or [] if dog(t)]
+        far = max((abs((dog(t).get('x') or 0) - (dog(t).get('homeX') or 0)) for t in seen), default=None)
+        row(f'races at least {TRICKS70_RUN} units from where it was', far is not None and far >= TRICKS70_RUN, 'not measured' if far is None else f'{far:.0f} units at most')
+        shown(seen, lambda t: (dog(t).get('ears') or 0) <= -0.5 and (dog(t).get('tongue') or 0) >= 0.8, 'low, ears back, tongue out while racing')
+        shown(T.get('home') or [], lambda t: abs((dog(t).get('x') or 0) - (dog(t).get('homeX') or 0)) <= 2 and (dog(t).get('facing') or 0) * (dog(t).get('homeFacing') or 0) > 0, 'back on the same spot, facing the same way')
+    elif name == 'stealFood':
+        shown(T.get('sneak') or [], lambda t: dog(t).get('plate') and dog(t).get('onPlate'), 'a drumstick on a plate in front')
+        shown(T.get('mouth') or [], lambda t: dog(t).get('inMouth') and not dog(t).get('onPlate'), 'the drumstick in its mouth')
+        shown(T.get('eaten') or [], lambda t: (dog(t).get('meat') or 0) <= 0.15, 'the meat eaten')
+        shown(T.get('guilty') or [], lambda t: (dog(t).get('look') or 0) <= -1 and (dog(t).get('ears') or 0) <= -0.3 and dog(t).get('plate') and not dog(t).get('inMouth'), 'the guilty look by the empty plate')
+        shown(T.get('after') or [], lambda t: dog(t).get('plate') or dog(t).get('inMouth'), 'no plate left afterwards', want=False)
+    else:
+        F, To = (T.get('from') or [None])[0], (T.get('to') or [None])[0]
+        shown(T.get('up') or [], lambda t: (dog(t).get('up') or 0) >= 0.95, 'up on the hind legs while walking')
+        if F is not None and To is not None and dog(F).get('x') is not None and dog(To).get('x') is not None:
+            moved, want = abs(dog(To)['x'] - dog(F)['x']), abs(T.get('distance') or 0)
+            row('walks the distance asked', abs(moved - want) <= max(8, want * 0.15), f'{moved:.0f} units (asked {want:g})')
+        shown(T.get('down') or [], lambda t: (dog(t).get('up') or 0) <= 0.02, 'back on all fours afterwards')
     return out
 
 

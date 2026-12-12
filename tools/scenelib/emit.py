@@ -48,6 +48,11 @@ def emit_turn(arms, emitted, entry, gear_ops, names, reach_notes, st, stage_set,
     # (fill 0.8 cắt bàn ở mép phải, 0.75 còn 96 %; 0.6 thì con mèo chỉ 31 % chiều cao khung).
     if stage_set is not None and 'view' not in entry and names[entry['who']]['_pet'] and names[entry['who']].get('on') and 'knockOff' in acts:
         entry['view'] = {'on': [entry['who']], 'size': 'close', 'alone': True, 'fill': 0.68}
+    # ĐỢT 70: CHẠY ĐIÊN (`dashAround`) — chạy ra hai bên chỗ đứng: góc toàn cả con chó và những người trong cảnh (không có ai: cả căn phòng) cho
+    # trọn quãng chạy — khung dọc: bề ngang của góc cận chỉ vừa thân con chó, độ choán khung không nới được.
+    if stage_set is not None and 'view' not in entry and names[entry['who']]['_pet'] and 'dashAround' in acts:
+        others = [name for name in names if name != entry['who'] and not names[name]['_pet']]
+        entry['view'] = {'on': [entry['who'], *others], 'size': 'full'} if others else {'wide': True}
     if stage_set is not None and 'view' not in entry and names[entry['who']]['_pet'] and any(name in PET_CLOSE for name in acts):
         carrier = next((who for who, held in arms.items() if held == entry['who']), None) if 'struggle' in acts else None          # đợt 40 C: vùng vẫy trong tay — máy đặt tay vào ngực người bế (con vật nằm trong vòng tay: `on` con vật không dựng được góc), thấy cả hai tay đang giữ
         licked_face = [step for step in entry.get('do') if isinstance(step, list) and step[0] == 'lick' and len(step) > 1 and isinstance(step[1], str) and arms.get(step[1][1:]) == entry['who']]

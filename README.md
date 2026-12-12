@@ -36,6 +36,8 @@ What a definition can say, beyond face, hair and colours:
 - **Comic reactions** — a deep sigh with a puff of breath (`sigh`), a sneeze with a spray (`sneeze`), stamping in a tantrum with steam
   off the head (`stompFeet`), a dramatic faint with stars circling (`faint`); combo `tantrum`. Cats and dogs give the judging stare
   (`stare`) and sulk with their back turned (`turnAway`); combo `sulk`.
+- **Dog tricks** — play dead on its back (`playDead`), balance a biscuit on the nose and catch it (`balanceTreat`), the zoomies
+  (`dashAround`), steal a drumstick off a plate and look guilty (`stealFood`), walk on the hind legs (`walkOnHindLegs`); combo `dogTricks`.
 - **Reception** — scan the QR code the customer shows to check in (`scanCustomerQR`, `showQR`), answer the desk phone
   (`answerDeskPhone`), take a queue ticket at a kiosk (`takeQueueNumber`), label the medicine bag (`labelMedicine`); combo `appointmentReminder`.
 - **Before an operation** — draw medicine from a vial into a syringe (`fillSyringe`), shave a patch on the front leg (`shaveSpot`),
