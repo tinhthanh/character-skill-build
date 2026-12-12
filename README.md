@@ -46,6 +46,8 @@ What a definition can say, beyond face, hair and colours:
   spread a blanket over the pet's back (`coverBlanket`); combo `recoveryCare`.
 - **Inpatient ward** — hang an IV drip with its line taped to the front leg (`hangDrip`), feed a pet from a small milk bottle
   (`bottleFeed`), test the milk on the inside of the wrist (`testMilk`); combo `wardRound`.
+- **Follow-up visit** — dab a wound on the pet's side clean with a gauze pad (`cleanWound`), snip out the stitches of a healed cut
+  (`removeStitches`), scrape the tartar off its teeth (`dentalScale`); combo `followUpVisit`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 

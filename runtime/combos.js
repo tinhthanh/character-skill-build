@@ -541,6 +541,16 @@ export const COMBOS = {
       ["takeSelfie", 1.6, { "with": "$pet" }]
     ],
     "vi": ["hoàn thiện spa", "làm đẹp xong chụp ảnh", "spa xong chụp hình"]
+  },
+  "followUpVisit": {
+    "params": ["pet"],
+    "about": "a follow-up visit: clean the wound on the pet's side with a gauze pad, snip out the stitches of its healed cut, then nod (đợt 71)",
+    "steps": [
+      ["cleanWound", "$pet"],
+      ["removeStitches", "$pet"],
+      "nod"
+    ],
+    "vi": ["tái khám vết mổ", "chăm sóc vết mổ", "tái khám cắt chỉ"]
   }
 };
 // END COMBOS

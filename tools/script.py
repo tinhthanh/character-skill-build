@@ -365,6 +365,11 @@ TARGETED.update({word: ('coverBlanket', None) for word in ('đắp chăn', 'đ�
 TARGETED.update({word: ('hangDrip', None) for word in ('truyền dịch', 'treo dịch truyền', 'treo bình truyền', 'cắm dịch truyền', 'truyền nước', 'treo dịch')})
 TARGETED.update({word: ('bottleFeed', None) for word in ('cho bú bình', 'cho bú', 'bú bình', 'cho uống sữa bình', 'cho bú sữa')})
 ACTIONS.update({word: 'testMilk' for word in ('thử sữa', 'thử sữa trên cổ tay', 'nhỏ sữa thử', 'thử độ ấm sữa', 'thử nhiệt độ sữa')})
+# ĐỢT 71 — TÁI KHÁM: "bác sĩ → chó: rửa vết thương" (miếng gạc chấm vết thương đỏ ở sườn — vết bẩn hết), "→ mèo: cắt chỉ" (kéo cắt từng mũi chỉ xanh
+# trên vết mổ đã lành), "→ chó: cạo vôi răng" (vén môi, cây cạo cào cao răng vàng — chó, mèo).
+TARGETED.update({word: ('cleanWound', None) for word in ('rửa vết thương', 'lau vết thương', 'chấm vết thương', 'rửa vết thương cho', 'làm sạch vết thương', 'thay băng')})
+TARGETED.update({word: ('removeStitches', None) for word in ('cắt chỉ', 'cắt chỉ vết mổ', 'tháo chỉ', 'gỡ chỉ', 'cắt chỉ khâu')})
+TARGETED.update({word: ('dentalScale', None) for word in ('cạo vôi răng', 'cạo cao răng', 'lấy cao răng', 'lấy vôi răng', 'cạo răng')})
 # ĐỢT 68 — ĐỜI SỐNG TRONG NHÀ (người, một mình): "mẹ: [ăn cơm]" (chén cơm, đôi đũa), "[nấu ăn]" (bếp ga mini, chảo, xẻng), "[quét nhà]" (chổi cán dài,
 # đống rác), "[quạt]" (quạt nan bên má), "[tưới cây]" (bình tưới, chậu cây), "[phơi đồ]" (dây phơi, rổ áo). Mỗi việc tự vẽ đồ của nó.
 ACTIONS.update({word: 'eatWithChopsticks' for word in ('ăn cơm', 'gắp cơm', 'ăn cơm bằng đũa', 'cầm đũa ăn cơm', 'và cơm', 'ăn bát cơm', 'ăn chén cơm')})

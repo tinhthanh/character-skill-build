@@ -20,6 +20,7 @@ from . import mischief66          # đợt 66
 from . import upright67          # đợt 67
 from . import surgery59          # đợt 59
 from . import recovery60          # đợt 60
+from . import clinic71          # đợt 71
 from . import ward61          # đợt 61
 from . import home68          # đợt 68
 from . import react69          # đợt 69
@@ -41,6 +42,7 @@ def care_code(st, step, where, actor):
     if name in home57.WAND: return home57.care_code(st, step, where, actor)          # đợt 57: cần câu lông vũ
     if name in surgery59.CARE_59: return surgery59.care_code(st, step, where, actor)          # đợt 59: cạo lông chân, sát trùng, mặt nạ oxy
     if name in recovery60.CARE_60: return recovery60.care_code(st, step, where, actor)          # đợt 60: bắt mạch, xem lợi, đắp chăn
+    if name in clinic71.CARE_71: return clinic71.care_code(st, step, where, actor)          # đợt 71: rửa vết thương, cắt chỉ, cạo cao răng
     if name in ward61.CARE_61: return ward61.care_code(st, step, where, actor)          # đợt 61: truyền dịch, cho bú bình
     if name in clinic55.CLINIC_55: return clinic55.care_code(st, step, where, actor)          # đợt 55: lấy máu, xi lanh, nhỏ gáy, rọ mõm
     pet = step[1][1:]

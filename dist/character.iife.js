@@ -1300,7 +1300,8 @@ const NGHI = Object.freeze({
   // ĐỢT 68 (runtime/person/home68.js): cơm trên đầu đũa / cơm đã ăn; bếp, hơi, thức ăn nảy; đống rác, chỗ dời, bụi; gió quạt; chậu cây, lá tươi, tia nước,
   // nhịp chảy; dây phơi, số áo đã phơi.
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
-  stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
+  stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
+  petWound71: 0, petDirt71: 0, petStitch71: 0, petStitchN71: 0, petTartar71: 0, swab71: 0,      // đợt 71: vết thương / vết bẩn, mũi chỉ còn / tổng, cao răng (con vật đọc); gạc ngả màu      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
 });
 
 const MAU_MAC_DINH = {
@@ -14834,6 +14835,161 @@ const __default = (RigSVG) => mix(RigSVG, class {
 return { default: __default };
 })();
 
+/* ───── runtime/person/clinic71.js ───── */
+__m['runtime/person/clinic71.js'] = (function () {
+// runtime/person/clinic71.js — đợt 71: a follow-up visit at the clinic — clean a wound on the pet's side with a gauze pad (`cleanWound`), snip out
+// the stitches of a healed cut one by one (`removeStitches`), scrape the tartar off its teeth (`dentalScale`).
+// Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
+//
+// ĐỢT 71 — TÁI KHÁM. Như đợt 55 / 60: quay nghiêng về con vật (`_care38`), tay gần làm việc trên nó, tay xa buông (giơ qua thì che mặt con vật) — xong vuốt lưng. Vết thương và đường chỉ ở GIỮA
+// SƯỜN (chỗ `flank50a`; mũi chỉ thứ i ở `flank71:u` — RigThu#carePoint) — con vật đọc kênh của người (`petWound71`, `petDirt71`, `petStitch71`,
+// `petStitchN71`, `petTartar71`) và tự vẽ. Dụng cụ trong tay: miếng gạc (gadget 94), kéo (gadget 44 của đợt 49 B — `snip49b`), cây cạo cao răng
+// (gadget 96). Dụng cụ dựng lần đầu dùng.
+
+const { clamp, mix } = __m['runtime/person/shared.js'];
+
+const SWAB_TIP71 = 17;             // miếng gạc cách cổ tay chừng ấy theo bàn tay
+const SCISSORS_TIP71 = 44;         // mũi kéo (gadget 44 — SCISSORS_TIP49B)
+const SCALER_TIP71 = 30;           // đầu cây cạo cao răng
+const DAB71 = 0.45;                // giây một lần chấm gạc
+const SNIP71 = 0.7;                // giây một mũi chỉ (tới, cắt, gắp)
+const MID71 = 0.35;             // giữa vết thương / đường chỉ, theo `u` dọc thân (RigThu#_examPoint50a) — gần vai cho tay với tới
+const STITCH_GAP71 = 0.1;          // khoảng giữa hai mũi chỉ, theo `u` dọc thân (RigThu#_examPoint50a)
+
+// Dụng cụ (hệ cổ tay: lòng bàn tay ở (0, 10), chĩa theo +y).
+const TOOL71 = {
+  94: `<g data-gadget="94"><rect x="-6" y="${SWAB_TIP71 - 6}" width="12" height="11" rx="2" fill="#ffffff" stroke="#9aa6b2" stroke-width="1"/>
+        <path d="M -6 ${SWAB_TIP71 - 2} H 6 M -2 ${SWAB_TIP71 - 6} V ${SWAB_TIP71 + 5}" stroke="#dfe5ea" stroke-width=".8"/>
+        <circle data-tint71="1" cx="0" cy="${SWAB_TIP71 + 2}" r="3" fill="#c9785a" opacity="0"/></g>`,
+  96: `<g data-gadget="96"><rect x="-2.2" y="4" width="4.4" height="18" rx="2" fill="#9aa6b2" stroke="#4a5562" stroke-width="1"/>
+        <path d="M 0 22 L 0 ${SCALER_TIP71 - 2} q 0 3 3 2" stroke="#4a5562" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`,
+};
+
+const __default = (RigSVG) => mix(RigSVG, class {
+  // ── VẼ (gọi trong `_drawHeldItems`): dựng dụng cụ lần đầu dùng; gạc ngả màu theo `swab71`.
+  _drawClinic71() {
+    const e = this.el, s = this.s;
+    for (const side of ['L', 'R']) {
+      const box = e['gadget' + side], kind = Math.round(s['gadget' + side]);
+      if (!box || !TOOL71[kind]) continue;
+      let tool = [...box.children].find((child) => +child.getAttribute('data-gadget') === kind);
+      if (!tool) { box.insertAdjacentHTML('beforeend', TOOL71[kind]); tool = box.lastElementChild; }
+      tool.style.display = '';
+      if (kind === 94) tool.querySelector('[data-tint71]').setAttribute('opacity', clamp(+s.swab71 || 0, 0, 1).toFixed(2));
+    }
+    for (const pet of this.held38 || []) if (pet.el && !(this.caring && this.caring.has(pet))) pet.apDung();
+  }
+
+  /** Số đo (đợt 71 — tools/check.html, tools/acting_check.py qua `set.careProbe()` → `c71`): đầu dụng cụ trong tay, dụng cụ, phim, mức trên con vật. */
+  clinic71Probe() {
+    const e = this.el, s = this.s, side = ['L', 'R'].find((k) => [94, 44, 96].includes(Math.round(+s['gadget' + k] || 0))) || null;
+    const kind = side ? Math.round(+s['gadget' + side]) : 0, tipY = { 94: SWAB_TIP71, 44: SCISSORS_TIP71, 96: SCALER_TIP71 }[kind] || 0;
+    const at = (el, y) => { if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, y).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
+    const r3 = (v) => +(+v || 0).toFixed(3);
+    return { side, tool: kind, tip: side ? at(e['coTay' + side], tipY) : null, face: e.dau || null, wound: r3(s.petWound71), dirt: r3(s.petDirt71), stitches: r3(s.petStitch71),
+             tartar: r3(s.petTartar71), gum: r3(s.petGum60), snip: side ? r3(s['snip49b' + side]) : 0 };
+  }
+
+  _num71(name, label, v, lo, hi, int = false) {
+    if (!(Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v)))) throw new Error(`[character] ${name}: ${label} must be ${lo}…${hi}${int ? '' : ' seconds'}, got ${JSON.stringify(v)}`);
+  }
+
+  /**
+   * RỬA VẾT THƯƠNG: quay nghiêng về con vật `target`; tay gần cầm MIẾNG GẠC (hiện trong tay) chấm nhẹ lên VẾT THƯƠNG đỏ giữa sườn
+   * — mỗi lần chấm vết bẩn bớt đi, gạc ngả màu — `hold` giây (0,8…4); vết thương sạch, hồng lại. Cất gạc, vuốt lưng hai cái, cười, gật.
+   */
+  cleanWound(target = null, { hold = 1.5 } = {}) {
+    this._num71('cleanWound', 'hold', hold, 0.8, 4);
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'cleanWound'), { k, o, dir } = c;
+    const F = c.pet ? c.spot('flank71:' + MID71) : c.spot('back'), B = c.spot('back'), E = c.spot('eye');      // đúng giữa vết thương
+    const ready = c.arm(k, F.x - dir * 10, F.y - 12, SWAB_TIP71), on = (i) => c.arm(k, F.x + dir * (i % 2 ? 2 : -2), F.y + (i % 2 ? 1 : -1), SWAB_TIP71);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, dauY: 9, cuoi: 0.3, chum: 0.25, mayL: 0.2, mayR: 0.2, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 94, ['tay' + k]: 'nam', swab71: 0, petWound71: 1, petDirt71: 1 }, 0.1);
+    c.look(F, 0.05, { d: 0.45 });
+    const D0 = 0.6, n = Math.max(2, Math.round(hold / DAB71)), per = hold / n;
+    for (let i = 0; i < n; i++) {
+      const a = D0 + i * per, p = on(i);
+      t.to(s, { ['bat' + k]: p.bat, ['cang' + k]: p.cang, duration: per * 0.4, ease: 'sine.out' }, a);
+      t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, duration: per * 0.45, ease: 'sine.inOut' }, a + per * 0.5);
+      t.to(s, { petDirt71: 1 - (i + 1) / n, swab71: Math.min(1, (i + 1) / n + 0.2), duration: 0.15 }, a + per * 0.35);
+    }
+    const E1 = D0 + hold;
+    const end = this._finish55(t, c, E1 + 0.1, E, { stroke: [c.arm(o, B.x + dir * 8, B.y - 1, 15), c.arm(o, B.x - dir * 8, B.y + 1, 15)] });
+    t.to(s, { petWound71: 0, duration: 0.3 }, end - 0.3);
+    this._khep(t, 0.5, end, { ...c.keep, petWound71: 0, petDirt71: 0, swab71: 0 });
+    return t;
+  }
+
+  /**
+   * CẮT CHỈ: quay nghiêng về con vật `target`; giữa sườn nó là một đường mổ đã lành với `stitches` mũi chỉ (2…5, chỉ xanh); tay gần
+   * cầm KÉO (hiện trong tay) tới từng mũi — kéo khép "tách", mũi chỉ biến mất — lần lượt hết; cất kéo, vuốt lưng hai cái, cười, gật.
+   */
+  removeStitches(target = null, { stitches = 3 } = {}) {
+    this._num71('removeStitches', 'stitches', stitches, 2, 5, true);
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'removeStitches'), { k, o, dir } = c;
+    const n = stitches, u = (i) => MID71 + (i - (n - 1) / 2) * STITCH_GAP71;
+    const F = c.pet ? c.spot('flank50a') : c.spot('back'), B = c.spot('back'), E = c.spot('eye');
+    const P = Array.from({ length: n }, (_, i) => (c.pet ? c.spot('flank71:' + u(i).toFixed(3)) : { x: F.x + dir * (i - (n - 1) / 2) * 8, y: F.y }));
+    const ready = c.arm(k, F.x - dir * 12, F.y - 16, SCISSORS_TIP71);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, dauY: 9, cuoi: 0.3, chum: 0.3, mayL: 0.2, mayR: 0.2, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 44, ['snip49b' + k]: 0, ['tay' + k]: 'nam', petStitchN71: n, petStitch71: n }, 0.1);
+    c.look(F, 0.05, { d: 0.45 });
+    const S0 = 0.6;
+    // Cắt từ mũi xa người nhất về gần (thứ tự trên con vật không quan trọng — mũi còn lại vẽ theo số).
+    for (let i = 0; i < n; i++) {
+      const a = S0 + i * SNIP71, p = c.arm(k, P[i].x, P[i].y - 1, SCISSORS_TIP71), q = c.arm(k, P[i].x - dir * 4, P[i].y - 8, SCISSORS_TIP71);
+      t.to(s, { ['bat' + k]: p.bat, ['cang' + k]: p.cang, ['snip49b' + k]: 1, duration: 0.22, ease: 'sine.out' }, a);
+      t.to(s, { ['snip49b' + k]: 0, duration: 0.1, ease: 'power2.in' }, a + 0.28);                  // "tách"
+      t.set(s, { petStitch71: n - i - 1 }, a + 0.38);
+      t.to(s, { ['bat' + k]: q.bat, ['cang' + k]: q.cang, duration: 0.25, ease: 'sine.inOut' }, a + 0.4);
+      c.look(P[Math.min(n - 1, i + 1)], a + 0.4, { d: 0.25 });
+    }
+    const E1 = S0 + n * SNIP71;
+    t.set(s, { ['snip49b' + k]: 0 }, E1);
+    const end = this._finish55(t, c, E1 + 0.05, E, { stroke: [c.arm(o, B.x + dir * 8, B.y - 1, 15), c.arm(o, B.x - dir * 8, B.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, petStitch71: 0, petStitchN71: 0, ['snip49b' + k]: 0 });
+    return t;
+  }
+
+  /**
+   * CẠO CAO RĂNG: như `checkGums` — tay xa đỡ dưới cằm nâng nhẹ, nhưng tay gần cầm CÂY CẠO (hiện trong tay): môi vén lên thấy răng ố vàng CAO RĂNG; đầu cây
+   * cạo cào `strokes` lần (2…6) dọc chân răng — cao răng sạch dần, răng trắng lại. Thả môi, vuốt cằm, gật. Chó và mèo (thỏ: không).
+   */
+  dentalScale(target = null, { strokes = 3 } = {}) {
+    this._num71('dentalScale', 'strokes', strokes, 2, 6, true);
+    const pet = this._petOf(target);
+    if (pet && pet.nv && pet.nv.loai === 'rabbit') throw new Error('[character] dentalScale: a rabbit\'s teeth are not scaled like this (dogs and cats only)');
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'dentalScale'), { k, o, dir } = c;
+    const C0 = c.spot('chin'), C1 = c.spot('chin', 'petChin', 0.5), M = c.pet ? c.spot('mouth42f', 'petChin', 0.5) : { x: C1.x, y: C1.y - 8 }, E = c.spot('eye');
+    const hold0 = c.arm(o, C0.x, C0.y + 13, 16), hold1 = c.arm(o, C1.x, C1.y + 13, 16);
+    const ready = c.arm(k, M.x - dir * 16, M.y - 4, SCALER_TIP71), scrape = (i) => c.arm(k, M.x + dir * (i % 2 ? 3 : -3), M.y + 3, SCALER_TIP71);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, dauY: 8, cuoi: 0.3, chum: 0.3, mayL: 0.2, mayR: 0.2, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 96, ['tay' + k]: 'nam', petTartar71: 1 }, 0.1);
+    c.look(M, 0.05, { d: 0.45 });
+    // Nâng cằm, vén môi (môi tự vén — như `checkGums`, nhưng tay gần đang cầm cây cạo): răng ố lộ ra.
+    t.to(s, { petChin: 0.5, ['bat' + o]: hold1.bat, ['cang' + o]: hold1.cang, petGum60: 1, duration: 0.4, ease: 'sine.inOut' }, 0.55);
+    const S0 = 1.0, per = 0.42;
+    for (let i = 0; i < strokes; i++) {
+      const a = S0 + i * per, p = scrape(i);
+      t.to(s, { ['bat' + k]: p.bat, ['cang' + k]: p.cang, duration: per * 0.5, ease: 'sine.inOut' }, a);
+      t.to(s, { petTartar71: 1 - (i + 1) / strokes, duration: per * 0.4 }, a + per * 0.3);
+    }
+    const E1 = S0 + strokes * per;
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, duration: 0.3, ease: 'power2.out' }, E1);
+    t.to(s, { petGum60: 0, duration: 0.25 }, E1 + 0.35);
+    t.to(s, { petChin: 0, ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, duration: 0.35, ease: 'sine.inOut' }, E1 + 0.4);
+    const end = this._finish55(t, c, E1 + 0.6, E);
+    this._khep(t, 0.5, end, { ...c.keep, petGum60: 0, petTartar71: 0, petChin: 0 });
+    return t;
+  }
+}, {
+  lists: { DONG_TAC: ['cleanWound', 'removeStitches', 'dentalScale'] },      // đợt 71 — tái khám
+});
+
+
+return { default: __default };
+})();
+
 /* ───── runtime/person/ward61.js ───── */
 __m['runtime/person/ward61.js'] = (function () {
 // runtime/person/ward61.js — đợt 61: the inpatient ward — hang an IV drip for a pet (`hangDrip`), feed it from a small milk bottle
@@ -15127,6 +15283,7 @@ const react69 = __m['runtime/person/react69.js'].default;
 const desk58 = __m['runtime/person/desk58.js'].default;
 const surgery59 = __m['runtime/person/surgery59.js'].default;
 const recovery60 = __m['runtime/person/recovery60.js'].default;
+const clinic71 = __m['runtime/person/clinic71.js'].default;
 const ward61 = __m['runtime/person/ward61.js'].default;
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
@@ -16543,7 +16700,7 @@ class RigSVG {
     this._drawDesk58();                       // đợt 58: ống nghe, vé số, nhãn; mã QR trên điện thoại, nhãn trên túi thuốc; điện thoại bàn, cây lấy số
     this._drawSurgery59();                    // đợt 59: tông đơ, kẹp bông i-ốt, lọ thuốc, xi lanh rút thuốc, mặt nạ oxy — hình dựng lần đầu dùng
     this._drawRecovery60();                   // đợt 60: cái chăn gấp trong tay — hình dựng lần đầu dùng
-    this._drawHome68(); this._drawReact69();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
+    this._drawHome68(); this._drawReact69(); this._drawClinic71();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
     this._drawWard61();                       // đợt 61: túi dịch, bình sữa, giọt sữa trên cổ tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
@@ -17285,7 +17442,7 @@ class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71]) install(RigSVG);
 
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
@@ -20619,6 +20776,98 @@ const __default = (RigThu) => {
 return { default: __default };
 })();
 
+/* ───── runtime/pet/clinic71.js ───── */
+__m['runtime/pet/clinic71.js'] = (function () {
+// runtime/pet/clinic71.js — đợt 71: the pet's side of the follow-up visit (runtime/person/clinic71.js) — a wound on its side that gets cleaned,
+// a healed cut with stitches that are snipped out one by one, and tartar on its teeth that is scraped off.
+// Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
+//
+// Như đợt 60: con vật đọc kênh của NGƯỜI đang làm (tập `heldBy38`) mỗi lần vẽ; hình dựng lần đầu cần. Vết thương và đường chỉ trong nhóm thân (cùng
+// phép xoay của elip thân — `thanE`), ở giữa sườn (`_examPoint50a('flank50a')`: x = rx·(0,2 − 0,7·u), y = 0,05·ry); mũi chỉ thứ i ở u = 0,35 + (i −
+// (n − 1)/2)·0,1 — người cắt đúng chỗ ấy (`carePoint('flank71:u')`). Cao răng: lớp ố vàng trên hai chiếc răng của lợi đợt 60 (nhóm đầu).
+
+const { clamp, mix } = __m['runtime/pet/shared.js'];
+
+const GAP71 = 0.1, MID71 = 0.35;          // runtime/person/clinic71.js STITCH_GAP71, MID71
+
+const __default = (RigThu) => mix(RigThu, class {
+  _clinic71Levels() {
+    let wound = 0, dirt = 0, stitch = 0, total = 0, tartar = 0;
+    for (const rig of this.heldBy38 || []) {
+      const q = rig && rig.s;
+      if (!q) continue;
+      wound = Math.max(wound, clamp(+q.petWound71 || 0, 0, 1)); dirt = Math.max(dirt, clamp(+q.petDirt71 || 0, 0, 1));
+      stitch = Math.max(stitch, +q.petStitch71 || 0); total = Math.max(total, Math.round(+q.petStitchN71 || 0)); tartar = Math.max(tartar, clamp(+q.petTartar71 || 0, 0, 1));
+    }
+    if (!wound && !total && !tartar) return null;
+    return { wound, dirt, stitch, total, tartar };
+  }
+
+  _flankX71(u) { const rx = +this.el.thanE.getAttribute('rx') || this.nv.dayThan * 2; return rx * (0.2 - 0.7 * u); }
+
+  _veClinic71() {
+    const L = this._clinic71Levels();
+    if (!L && !this._c71) return;
+    const e = this.el, nv = this.nv, f = (v) => v.toFixed(2), Z = L || { wound: 0, dirt: 0, stitch: 0, total: 0, tartar: 0 };
+    const C = this._c71 || (this._c71 = {});
+    if ((Z.wound > 0.01 || Z.total) && !C.body && e.van) {
+      e.van.insertAdjacentHTML('afterend', `<g data-clinic71="body" style="display:none">
+          <g data-wound71="1"><ellipse rx="11" ry="5.2" fill="#ef9a9a" stroke="#b23b3b" stroke-width="1.2"/><ellipse rx="6" ry="2.4" fill="#c62828"/>
+            <g data-dirt71="1">${[[-7, -3, 2.8], [5, 2.4, 3.2], [7.5, -2, 2.4], [-3, 3.2, 2.2], [1, -3.6, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#5d4027"/>`).join('')}</g></g>
+          <g data-cut71="1"><path data-line71="1" stroke="#e8a0a0" stroke-width="2.2" stroke-linecap="round" fill="none"/><g data-stitches71="1"></g></g></g>`);
+      C.body = e.van.nextElementSibling; C.wound = C.body.querySelector('[data-wound71]'); C.dirt = C.body.querySelector('[data-dirt71]');
+      C.cut = C.body.querySelector('[data-cut71]'); C.line = C.body.querySelector('[data-line71]'); C.stitches = C.body.querySelector('[data-stitches71]');
+    }
+    if (C.body) {
+      const on = Z.wound > 0.01 || Z.total > 0;
+      C.body.style.display = on ? '' : 'none';
+      if (on) {
+        const ry = +e.thanE.getAttribute('ry') || nv.dayThan, y = ry * 0.05;
+        C.body.setAttribute('transform', e.thanE.getAttribute('transform') || '');
+        C.wound.style.display = Z.wound > 0.01 ? '' : 'none';
+        C.wound.setAttribute('transform', `translate(${f(this._flankX71(MID71))} ${f(y)})`);
+        C.wound.setAttribute('opacity', f(Z.wound));
+        C.dirt.setAttribute('opacity', f(Z.dirt));
+        C.cut.style.display = Z.total ? '' : 'none';
+        if (Z.total) {
+          const n = Z.total, u = (i) => MID71 + (i - (n - 1) / 2) * GAP71, a = this._flankX71(u(0) - GAP71 * 0.6), b = this._flankX71(u(n - 1) + GAP71 * 0.6);
+          C.line.setAttribute('d', `M ${f(a)} ${f(y)} L ${f(b)} ${f(y)}`);
+          if (+C.stitches.getAttribute('data-n') !== n) {
+            C.stitches.innerHTML = Array.from({ length: n }, (_, i) => `<path data-stitch71="${i}" transform="translate(${f(this._flankX71(u(i)))} ${f(y)})" d="M -2.6 -3.4 L 2.6 3.4 M 2.6 -3.4 L -2.6 3.4" stroke="#1f3f8a" stroke-width="1.5" stroke-linecap="round"/>`).join('');
+            C.stitches.setAttribute('data-n', n);
+          }
+          const left = Math.round(Z.stitch);
+          for (const el of C.stitches.children) el.style.display = +el.getAttribute('data-stitch71') >= n - left ? '' : 'none';
+        }
+      }
+    }
+    // CAO RĂNG: lớp ố trên hai chiếc răng (cùng chỗ với lợi của đợt 60 — giữa miệng). Hiện cùng lợi.
+    if (Z.tartar > 0.01 && !C.tartar && e.dau) {
+      const k = nv.mom.co, y = nv.mom.y + 3.5 * k;
+      e.dau.insertAdjacentHTML('beforeend', `<g data-tartar71="1" style="display:none"><path d="M ${f(-3.2 * k)} ${f(y + 0.4 * k)} l ${f(1.2 * k)} ${f(1.6 * k)} l ${f(1.2 * k)} ${f(-1.6 * k)} Z M ${f(0.4 * k)} ${f(y + 0.4 * k)} l ${f(1.2 * k)} ${f(1.6 * k)} l ${f(1.2 * k)} ${f(-1.6 * k)} Z" fill="#b8892e" stroke="#7a5a18" stroke-width="${f(0.3 * k)}"/></g>`);
+      C.tartar = e.dau.lastElementChild;
+    }
+    if (C.tartar) {
+      const gumOn = this._r60 && this._r60.gum && this._r60.gum.style.display !== 'none';
+      C.tartar.style.display = Z.tartar > 0.02 && gumOn ? '' : 'none';
+      C.tartar.setAttribute('opacity', f(Z.tartar));
+    }
+  }
+
+  /** Số đo cho tools/acting_check.py (đợt 71, `set.careProbe` → `c71`): vết thương, vết bẩn, mũi chỉ còn, cao răng, đường mổ, lợi (miệng), thân, đầu. */
+  clinic71Probe() {
+    const C = this._c71 || {}, L = this._clinic71Levels() || { wound: 0, dirt: 0, stitch: 0, total: 0, tartar: 0 }, on = (el) => (el && el.style.display !== 'none' && (!el.parentNode || el.parentNode.style.display !== 'none') ? el : null);
+    const shown = C.stitches && C.body && C.body.style.display !== 'none' ? [...C.stitches.children].filter((el) => el.style.display !== 'none').length : 0;
+    const r3 = (x) => +(+x || 0).toFixed(3);
+    return { wound: C.body && C.body.style.display !== 'none' ? on(C.wound) : null, dirt: r3(L.dirt), stitches: shown, total: L.total, tartar: C.tartar && C.tartar.style.display !== 'none' ? C.tartar : null,
+             tartarLevel: r3(L.tartar), cut: C.cut && C.body && C.body.style.display !== 'none' ? on(C.cut) : null, mouth: (this._r60 && on(this._r60.gum)) || null,
+             body: this.el.thanE, head: this.el.dau };
+  }
+});
+
+return { default: __default };
+})();
+
 /* ───── runtime/pet/surgery59.js ───── */
 __m['runtime/pet/surgery59.js'] = (function () {
 // runtime/pet/surgery59.js — đợt 59: the pet's side of the pre-surgery steps (runtime/person/surgery59.js) — the shaved patch on the near front leg,
@@ -21270,6 +21519,7 @@ const mischief66 = __m['runtime/pet/mischief66.js'].default;
 const upright67 = __m['runtime/pet/upright67.js'].default;
 const react69 = __m['runtime/pet/react69.js'].default;
 const tricks70 = __m['runtime/pet/tricks70.js'].default;
+const clinic71 = __m['runtime/pet/clinic71.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -21668,6 +21918,7 @@ class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
+    this._veClinic71();                // đợt 71: vết thương, mũi chỉ, cao răng
     this._veWard61();                  // đợt 61: cây treo dịch, túi, dây truyền tới chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
@@ -22214,7 +22465,8 @@ class RigThu {
     if (which === 'scruff') return this._framePoint(e.nguc, -nv.dayThan * 0.35, -nv.dayThan * 0.92);
     if (which === 'back') { const ry = +e.thanE.getAttribute('ry') || nv.dayThan; return this._framePoint(e.thanE, 0, -ry * 0.95); }
     if (which === 'mouth42f') return this._framePoint(e.dau, side * 9.5 * nv.mom.co * 0.45, nv.mom.y + 2);      // đợt 42 F: miệng, lệch về phía `side` (đánh răng)
-    if (which === 'belly50a' || which === 'flank50a') return this._examPoint50a(which);      // đợt 50 A: bụng / sườn (sờ nắn, đầu dò siêu âm)
+    if (which === 'belly50a' || which === 'flank50a') return this._examPoint50a(which);
+    if (typeof which === 'string' && which.startsWith('flank71:')) return this._examPoint50a('flank50a', +which.slice(8));      // đợt 71: mũi chỉ thứ i dọc sườn      // đợt 50 A: bụng / sườn (sờ nắn, đầu dò siêu âm)
     if (which === 'neck56') { const n = (e.vong.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g) || []; if (n.length >= 4) return this._framePoint(e.vong, (+n[0] + +n[2]) / 2, (+n[1] + +n[3]) / 2); }      // đợt 56: giữa vòng cổ (khăn, yếm)
     if (which === 'leg55') return this.legPoint(0.45);      // đợt 55: giữa ống chân trước phía người xem (lấy máu)
     if (which === 'rump49b') return this._framePoint(e.mong, nv.dayThan * 0.15, -(nv.dayThan + 1) * 0.9);      // đợt 49 B: mông (cuối đường tỉa lông)
@@ -22432,7 +22684,7 @@ class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71]) install(RigThu);
 
 return { RigThu };
 })();
@@ -26130,6 +26382,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c69 = Object.fromEntries(Object.entries(rig.react69Probe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 71: tái khám (`rig.clinic71Probe()` của người và con vật — như đợt 69).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.clinic71Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c71 = Object.fromEntries(Object.entries(rig.clinic71Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 70: trò của chó (`rig.tricks70Probe()` — như đợt 69).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
@@ -26949,6 +27208,16 @@ const COMBOS = {
       ["takeSelfie", 1.6, { "with": "$pet" }]
     ],
     "vi": ["hoàn thiện spa", "làm đẹp xong chụp ảnh", "spa xong chụp hình"]
+  },
+  "followUpVisit": {
+    "params": ["pet"],
+    "about": "a follow-up visit: clean the wound on the pet's side with a gauze pad, snip out the stitches of its healed cut, then nod (đợt 71)",
+    "steps": [
+      ["cleanWound", "$pet"],
+      ["removeStitches", "$pet"],
+      "nod"
+    ],
+    "vi": ["tái khám vết mổ", "chăm sóc vết mổ", "tái khám cắt chỉ"]
   }
 };
 // END COMBOS

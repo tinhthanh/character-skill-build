@@ -51,6 +51,7 @@ import mischief66 from './pet/mischief66.js';
 import upright67 from './pet/upright67.js';
 import react69 from './pet/react69.js';
 import tricks70 from './pet/tricks70.js';
+import clinic71 from './pet/clinic71.js';
 import surgery59 from './pet/surgery59.js';
 import recovery60 from './pet/recovery60.js';
 import ward61 from './pet/ward61.js';
@@ -449,6 +450,7 @@ export class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
+    this._veClinic71();                // đợt 71: vết thương, mũi chỉ, cao răng
     this._veWard61();                  // đợt 61: cây treo dịch, túi, dây truyền tới chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
@@ -995,7 +997,8 @@ export class RigThu {
     if (which === 'scruff') return this._framePoint(e.nguc, -nv.dayThan * 0.35, -nv.dayThan * 0.92);
     if (which === 'back') { const ry = +e.thanE.getAttribute('ry') || nv.dayThan; return this._framePoint(e.thanE, 0, -ry * 0.95); }
     if (which === 'mouth42f') return this._framePoint(e.dau, side * 9.5 * nv.mom.co * 0.45, nv.mom.y + 2);      // đợt 42 F: miệng, lệch về phía `side` (đánh răng)
-    if (which === 'belly50a' || which === 'flank50a') return this._examPoint50a(which);      // đợt 50 A: bụng / sườn (sờ nắn, đầu dò siêu âm)
+    if (which === 'belly50a' || which === 'flank50a') return this._examPoint50a(which);
+    if (typeof which === 'string' && which.startsWith('flank71:')) return this._examPoint50a('flank50a', +which.slice(8));      // đợt 71: mũi chỉ thứ i dọc sườn      // đợt 50 A: bụng / sườn (sờ nắn, đầu dò siêu âm)
     if (which === 'neck56') { const n = (e.vong.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g) || []; if (n.length >= 4) return this._framePoint(e.vong, (+n[0] + +n[2]) / 2, (+n[1] + +n[3]) / 2); }      // đợt 56: giữa vòng cổ (khăn, yếm)
     if (which === 'leg55') return this.legPoint(0.45);      // đợt 55: giữa ống chân trước phía người xem (lấy máu)
     if (which === 'rump49b') return this._framePoint(e.mong, nv.dayThan * 0.15, -(nv.dayThan + 1) * 0.9);      // đợt 49 B: mông (cuối đường tỉa lông)
@@ -1213,4 +1216,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71]) install(RigThu);
