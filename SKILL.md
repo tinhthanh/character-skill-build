@@ -281,6 +281,14 @@ clips for every voice file.
    with half-closed eyes, the milk goes down), `["testMilk", { "hold": 1 }]` (alone, both hands: the bottle shaken, a drop of milk on the inside of the
    other wrist, a nod). Combo `["wardRound", "@cho"]` (test the milk, feed, hang the drip, nod). Scripts: "→ chó: truyền dịch", "→ chó: cho bú bình",
    "[thử sữa]", "→ chó: chăm sóc nội trú". The IV bag has no words; no drug or dose anywhere.
+   Daily life at home (đợt 68, people, alone — each draws its own things and clears them after): `["eatWithChopsticks", { "bites": 3 }]` (a rice
+   bowl under the chin, chopsticks carry rice to the mouth, chewing; 1–6), `["cook", { "times": 3 }]` (a mini gas stove on a small table, the other
+   hand on the pan, the spatula stirs, the food jumps, a taste; 1–6), `["sweepFloor", { "strokes": 4 }]` (bent over a long broom in both hands, a pile
+   of dirt pushed along; 2–8), `["fanSelf", { "hold": 2 }]` (a woven fan by the cheek, the other hand at the collar; 1–8 s, also seated),
+   `["waterPlants", { "hold": 2 }]` (a watering can tipped over a potted plant, water falls, the leaves perk up; 1–6 s), `["hangLaundry", { "items": 2 }]`
+   (a washing line on two poles, a basket; each shirt picked up, shaken and hung — they stay on the line till the end; 1–4). Combo
+   `["familyMeal", "@meo"]` (eat, a treat for the pet, one more bite). Scripts: "[ăn cơm]", "[nấu ăn]", "[quét nhà]", "[quạt]", "[tưới cây]",
+   "[phơi đồ]", "→ mèo: bữa cơm gia đình".
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

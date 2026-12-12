@@ -365,6 +365,14 @@ TARGETED.update({word: ('coverBlanket', None) for word in ('đắp chăn', 'đ�
 TARGETED.update({word: ('hangDrip', None) for word in ('truyền dịch', 'treo dịch truyền', 'treo bình truyền', 'cắm dịch truyền', 'truyền nước', 'treo dịch')})
 TARGETED.update({word: ('bottleFeed', None) for word in ('cho bú bình', 'cho bú', 'bú bình', 'cho uống sữa bình', 'cho bú sữa')})
 ACTIONS.update({word: 'testMilk' for word in ('thử sữa', 'thử sữa trên cổ tay', 'nhỏ sữa thử', 'thử độ ấm sữa', 'thử nhiệt độ sữa')})
+# ĐỢT 68 — ĐỜI SỐNG TRONG NHÀ (người, một mình): "mẹ: [ăn cơm]" (chén cơm, đôi đũa), "[nấu ăn]" (bếp ga mini, chảo, xẻng), "[quét nhà]" (chổi cán dài,
+# đống rác), "[quạt]" (quạt nan bên má), "[tưới cây]" (bình tưới, chậu cây), "[phơi đồ]" (dây phơi, rổ áo). Mỗi việc tự vẽ đồ của nó.
+ACTIONS.update({word: 'eatWithChopsticks' for word in ('ăn cơm', 'gắp cơm', 'ăn cơm bằng đũa', 'cầm đũa ăn cơm', 'và cơm', 'ăn bát cơm', 'ăn chén cơm')})
+ACTIONS.update({word: 'cook' for word in ('nấu ăn', 'xào', 'xào rau', 'nấu cơm', 'đứng bếp', 'xào nấu', 'nấu nướng')})
+ACTIONS.update({word: 'sweepFloor' for word in ('quét nhà', 'quét sàn', 'quét dọn', 'quét nhà cửa', 'cầm chổi quét')})
+ACTIONS.update({word: 'fanSelf' for word in ('quạt', 'phe phẩy quạt', 'quạt cho mát', 'cầm quạt', 'quạt phành phạch', 'nóng quá quạt')})
+ACTIONS.update({word: 'waterPlants' for word in ('tưới cây', 'tưới hoa', 'tưới cây cảnh', 'tưới chậu cây', 'tưới nước cho cây')})
+ACTIONS.update({word: 'hangLaundry' for word in ('phơi đồ', 'phơi quần áo', 'phơi áo', 'phơi đồ lên dây', 'treo đồ phơi')})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}

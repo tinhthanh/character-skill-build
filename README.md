@@ -30,6 +30,9 @@ What a definition can say, beyond face, hair and colours:
   (`bringGift`), leap up at a cucumber (`startledJump`), sharpen claws on a scratching post (`scratchPost`); combo `catChaos`.
 - **A cat on two legs like a person** — stand up and stay up (`standUpright`, `dropToFours`), walk on two legs (`walkUpright`), point
   (`pawPoint`), fold the arms (`crossArms`), facepalm (`facepalm`), talk with the paws (`pawTalk`); combo `catLecture`.
+- **Daily life at home** — eat rice from a bowl with chopsticks (`eatWithChopsticks`), stir-fry on a mini gas stove (`cook`), sweep
+  the floor with a long broom (`sweepFloor`), fan yourself with a hand fan (`fanSelf`), water a potted plant (`waterPlants`), hang
+  shirts on a washing line (`hangLaundry`); combo `familyMeal`.
 - **Reception** — scan the QR code the customer shows to check in (`scanCustomerQR`, `showQR`), answer the desk phone
   (`answerDeskPhone`), take a queue ticket at a kiosk (`takeQueueNumber`), label the medicine bag (`labelMedicine`); combo `appointmentReminder`.
 - **Before an operation** — draw medicine from a vial into a syringe (`fillSyringe`), shave a patch on the front leg (`shaveSpot`),

@@ -21,6 +21,7 @@ from . import upright67          # đợt 67
 from . import surgery59          # đợt 59
 from . import recovery60          # đợt 60
 from . import ward61          # đợt 61
+from . import home68          # đợt 68
 from . import feed50c          # đợt 50 C
 from .actions import CARRY_STEPS52, BIG_PETS52          # đợt 52 A
 
@@ -333,6 +334,7 @@ def step_code(st, step, where, actor=None):
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in upright67.PETS and actor in names and (names[actor]['_pet'] or (step if isinstance(step, str) else step[0]) not in upright67.SHARED): return upright67.pet_code(st, step, where, actor)          # đợt 67: mèo đứng hai chân
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == surgery59.SOLO and actor in names: return surgery59.solo_code(st, step, where, actor)          # đợt 59: rút thuốc vào xi lanh
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == ward61.SOLO and actor in names: return ward61.solo_code(st, step, where, actor)          # đợt 61: thử sữa trên cổ tay
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home68.SOLO and actor in names: return home68.solo_code(st, step, where, actor)          # đợt 68: đời sống trong nhà
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in desk58.ACTIONS: return desk58.step_code(st, step, where, actor)          # đợt 58: quét mã QR, điện thoại bàn, lấy số, dán nhãn
     if isinstance(step, str): return js(step)
     if not isinstance(step, list) or not step or not isinstance(step[0], str): fail(f'{where}: a step is "name", ["name", args…] or a number — got {js(step)}')

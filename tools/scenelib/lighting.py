@@ -9,6 +9,7 @@ from . import mischief66          # đợt 66
 from . import upright67          # đợt 67
 from . import surgery59          # đợt 59
 from . import ward61          # đợt 61
+from . import home68          # đợt 68
 from . import clinic55          # đợt 55
 from .feed50c import plan_moments as feed50c_plan          # đợt 50 C
 from .actions import (HANDS_ON_CARE, CARE_ACTIONS, CHART_ACTIONS, DESK_ACTIONS, DESK_ASK, PAIR_ASK, PAIR_TIMES, CAT_RABBIT_ACTS, PET_ACT_ASK, REACH_ACTIONS,
@@ -108,6 +109,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
                          for step in timings['reaches'][n] if step['name'] == op['name']), None)
             if not step: continue
             plan = ward61.solo_plan(op, float(step['start']), float(step['duration']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] == 'home68':
+            # ĐỢT 68 — đời sống trong nhà: tools/acting_check.py `home68`.
+            step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
+                         for step in timings['reaches'][n] if step['name'] == op['name']), None)
+            if not step: continue
+            plan = home68.solo_plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
             continue
         if op['kind'] == 'desk58':
