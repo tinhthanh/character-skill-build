@@ -230,6 +230,18 @@ export const COMBOS = {
     ],
     "vi": ["bữa cơm gia đình", "ăn cơm cùng mèo", "ăn cơm cùng thú", "bữa cơm nhà"]
   },
+  "tantrum": {
+    "params": [],
+    "about": "a comic tantrum: stamp the feet with steam off the head, a long sigh, then faint onto the floor with stars circling (đợt 69)",
+    "steps": [["stompFeet", { "stomps": 4 }], ["sigh", { "hold": 0.6 }], ["faint", { "hold": 1.2 }]],
+    "vi": ["ăn vạ", "làm mình làm mẩy", "diễn sâu", "làm loạn"]
+  },
+  "sulk": {
+    "params": [],
+    "about": "a pet in a huff: a long judging stare, then it turns its back and sulks (đợt 69; cats and dogs)",
+    "steps": [["stare", 1.6], ["turnAway", 2]],
+    "vi": ["dỗi hờn", "giận lẫy", "mèo dỗi", "chó dỗi", "lườm rồi dỗi"]
+  },
   "happyBunny": {
     "params": [],
     "about": "a happy rabbit: a binky leap, stands up to look around, twitches its nose",

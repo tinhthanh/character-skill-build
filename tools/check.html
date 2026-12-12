@@ -2650,6 +2650,49 @@ try {
         }
         mom.svg.remove();
       }
+      // ĐỢT 69 — phản ứng hài: làn hơi thở dài ở miệng, tia hắt hơi, khói giận trên đầu khi dậm chân (chân nhấc cao), ngất nằm xuống sàn có vòng sao
+      // rồi đứng dậy; thú lườm (mắt to, đồng tử nở) và dỗi quay lưng (quay đi rồi quay lại); xong thì không còn hiệu ứng; sai thì bị từ chối; lớp chỉ
+      // dựng khi dùng.
+      {
+        const mom = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'owner_woman' }).rig;
+        if (mom.svg.querySelector('[data-react69], [data-stars69]')) hong('sigh', 'the wave 69 effects are built before they are used (the SVG of every character would change)');
+        const P = () => mom.react69Probe();
+        const clean = (name) => { const q = P(); if (['steam', 'puff', 'spray', 'stars'].some((key) => q[key])) hong(name, 'an effect stays on afterwards'); };
+        const sigh = L.sequence(mom, [['sigh', { hold: 1 }]]);
+        sigh.time(1.0); if (!P().puff) hong('sigh', 'no puff of breath from the mouth');
+        sigh.progress(1); clean('sigh'); sigh.kill();
+        const sneeze = L.sequence(mom, [['sneeze', { times: 2 }]]);
+        sneeze.time(1.0); if (!P().spray) hong('sneeze', 'no spray at the first "choo"');
+        sneeze.time(2.0); if (!P().spray) hong('sneeze', 'no spray at the second "choo"');
+        sneeze.progress(1); clean('sneeze'); sneeze.kill();
+        const stomp = L.sequence(mom, [['stompFeet', { stomps: 4 }]]);
+        let lifts = 0; for (let i = 0; i < 4; i++) { stomp.time(0.35 + i * 0.42 + 0.19); if (Math.max(P().liftL, P().liftR) >= 0.8) lifts++; }
+        if (lifts !== 4) hong('stompFeet', `a foot is lifted high at ${lifts} of 4 stomps`);
+        stomp.time(0.7); if (!P().steam) hong('stompFeet', 'no steam off the head');
+        stomp.progress(1); clean('stompFeet'); if (P().liftL || P().liftR) hong('stompFeet', 'a foot stays lifted afterwards'); stomp.kill();
+        const faint = L.sequence(mom, [['faint', { hold: 1.5 }]]);
+        faint.time(2.7); if (!(P().lie > 0.9) || !P().stars) hong('faint', `not lying on the floor with stars over the head (lie ${P().lie}, stars ${!!P().stars})`);
+        faint.progress(1); clean('faint'); if (P().lie || P().floor || P().kneel) hong('faint', `does not get back up (lie ${P().lie}, floor ${P().floor}, kneel ${P().kneel})`); faint.kill();
+        for (const [name, fn, needle] of [['sigh', () => mom.sigh({ hold: 9 }), 'hold must be'], ['sneeze', () => mom.sneeze({ times: 1.5 }), 'times must be'],
+                                          ['stompFeet', () => mom.stompFeet({ stomps: 1 }), 'stomps must be'], ['faint', () => mom.faint({ hold: 0 }), 'hold must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        mom.svg.remove();
+        const cat = L.createPet(spot('left:900px;top:118px;width:100px;height:82px'), { species: 'cat' }).rig, Q = () => cat.react69Probe();
+        const stare = L.sequence(cat, [['stare', 2]], { breathe: false });
+        stare.time(1.0); if (!(Q().glare > 0.95 && Q().pupil >= 1.6)) hong('stare', `the eyes are not wide with big pupils (glare ${Q().glare}, pupil ${Q().pupil})`);
+        stare.progress(1); if (Q().glare !== 0) hong('stare', 'the glare stays afterwards'); stare.kill();
+        const facing = Q().facing, sulk = L.sequence(cat, [['turnAway', 2]], { breathe: false });
+        sulk.time(1.0); if (!(Q().facing * facing < 0) || !(Q().sit > 0.9)) hong('turnAway', `the cat does not sit with its back turned (facing ${Q().facing}, sit ${Q().sit})`);
+        sulk.progress(1); if (Math.abs(Q().facing - facing) > 0.01) hong('turnAway', `the cat does not turn back (facing ${Q().facing}, was ${facing})`); sulk.kill();
+        const bunny = L.createPet(spot('left:1000px;top:118px;width:100px;height:82px'), { species: 'rabbit' }).rig;
+        for (const [name, fn, needle] of [['stare', () => cat.stare(9), 'hold must be'], ['turnAway', () => bunny.turnAway(), 'not for a rabbit']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments or a rabbit should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        cat.svg.remove(); bunny.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

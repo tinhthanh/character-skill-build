@@ -267,6 +267,12 @@ PET_ACTS += _UPRIGHT_67
 PET_ACT_ASK.update(_UPRIGHT_ASK_67)
 PET_CLOSE += _UPRIGHT_67
 PET_CLOSE_FILLS.update(_UPRIGHT_FILLS_67)
+# ĐỢT 69: lườm, dỗi quay lưng (chó, mèo — góc cận; acting_check `check_react69_pet`) — tools/scenelib/react69.py.
+from .react69 import PETS as _REACT_69, PET_ASK as _REACT_ASK_69, PET_FILLS as _REACT_FILLS_69
+PET_ACTS += _REACT_69
+PET_ACT_ASK.update(_REACT_ASK_69)
+PET_CLOSE += _REACT_69
+PET_CLOSE_FILLS.update(_REACT_FILLS_69)
 LICK_BEAT = 1.0          # đợt 40 C: giây mỗi cái liếm — runtime/rig-thu.js `LICK_BEAT` (bàn tay / má chìa ra đủ lâu)
 
 

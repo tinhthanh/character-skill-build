@@ -373,6 +373,14 @@ ACTIONS.update({word: 'sweepFloor' for word in ('quét nhà', 'quét sàn', 'qu�
 ACTIONS.update({word: 'fanSelf' for word in ('quạt', 'phe phẩy quạt', 'quạt cho mát', 'cầm quạt', 'quạt phành phạch', 'nóng quá quạt')})
 ACTIONS.update({word: 'waterPlants' for word in ('tưới cây', 'tưới hoa', 'tưới cây cảnh', 'tưới chậu cây', 'tưới nước cho cây')})
 ACTIONS.update({word: 'hangLaundry' for word in ('phơi đồ', 'phơi quần áo', 'phơi áo', 'phơi đồ lên dây', 'treo đồ phơi')})
+# ĐỢT 69 — PHẢN ỨNG HÀI: người "[thở dài]", "[hắt xì]" (cùng "[hắt hơi]" — thú hắt hơi kiểu thú), "[dậm chân]", "[ngất xỉu]"; thú (chó, mèo) "[lườm]",
+# "[dỗi]" (quay lưng). "giậm chân" của THÚ vẫn là `thump` (thỏ dậm chân) — của NGƯỜI là dậm chân ăn vạ.
+PERSON_ACTIONS.update({word: 'sigh' for word in ('thở dài', 'thở dài thườn thượt', 'thở dài ngao ngán', 'thở hắt ra', 'thở dài chán nản')})
+PERSON_ACTIONS.update({word: 'stompFeet' for word in ('dậm chân', 'giậm chân', 'dậm chân bình bịch', 'giậm chân giận dỗi', 'giãy nảy')})
+PERSON_ACTIONS.update({word: 'faint' for word in ('ngất', 'ngất xỉu', 'xỉu', 'té xỉu', 'ngất lịm', 'xỉu ngang')})
+ACTIONS.update({word: 'sneeze' for word in ('hắt xì', 'hắt xì hơi', 'nhảy mũi', 'hắt hơi một cái')})
+ACTIONS.update({word: 'stare' for word in ('lườm', 'nhìn chằm chằm', 'nhìn trân trân', 'lườm nguýt', 'nhìn đăm đăm')})
+ACTIONS.update({word: 'turnAway' for word in ('dỗi', 'quay lưng', 'dỗi quay lưng', 'giận dỗi', 'hờn dỗi', 'ngoảnh mặt đi')})
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
 SKIES = {'trời tối dần': 'night', 'trời tối': 'night', 'màn đêm': 'night', 'hoàng hôn': 'evening', 'chiều xuống': 'evening', 'trời sáng': 'day', 'bình minh': 'day'}
