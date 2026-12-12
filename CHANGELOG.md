@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+**A cat on two legs like a person** (wave 67, cats only) — the cartoon cats of TikTok that stand and act like people.
+
+- **New stance `standUpright`:** the cat rises onto its hind legs and stays up, the way `sitDown` stays seated.
+  - The shoulders sit straight over the hips, the head is on top, and the front legs hang as arms.
+  - It is a new channel (`up67`); the rig blends the hips and shoulders toward the upright pose.
+  - `dropToFours` brings the cat back down, and so do `standUp`, `sitDown`, `lieDown` and `sleep`.
+  - An ordinary `walk`, `enter`, `exit` or `sniff` drops to all fours first, then rises again.
+- **Gestures:**
+  - `walkUpright(distance)` — a two-legged walk with the arms swinging.
+  - `pawPoint` — points with a front paw.
+  - `crossArms` — paws folded across the chest; new elbow channels `tnCo67` / `txCo67`.
+  - `facepalm` — a paw drawn over the face.
+  - `pawTalk` — the mouth moves and a paw gestures; there is no voice yet.
+  - A gesture started on all fours rises first and drops back down at the end.
+- **Shared names:** `crossArms` and `facepalm` are also person actions. `tools/scene.py` sends them to the cat only when a pet does
+  them, so a person's "khoanh tay" is unchanged.
+- **Combo `catLecture`** ("mèo dạy đời"): talk, point, fold the arms, then drop to all fours.
+- **Script words:**
+  - "đứng hai chân" means `standUpright` for a cat; for a rabbit it is still `periscope`.
+  - Other words: "đi hai chân", "chỉ tay", "khoanh tay", "ôm mặt", "khua tay", "về bốn chân".
+- **acting_check:**
+  - upright: the head right above the body (2 % off sideways, against 16 % on all fours);
+  - point: the paw held out ahead;
+  - arms folded: the paw at the chest;
+  - facepalm: the paw over the face;
+  - talk: the paw moving;
+  - walk: the distance covered.
+- **Checks:** `tools/ci/w67.py` (living room, a TikTok text script, wrong steps refused), a block in `tools/check.html`, and catalog rows.
+
 **Cat mischief** (wave 66, cats only) — five new actions and a combo, each with props the cat draws only while it uses them.
 
 - **`knockOff(taps = 2)`** — a glass at the edge. The cat taps it 1–4 times, stares at you, then pushes it over, and it

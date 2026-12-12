@@ -23,7 +23,7 @@ def emit_together(emitted, entry, st, turns, where):
     # — máy quay vào động tác trong lúc người kia nói, không cắt sang người nói. Chỉ dạng đối tượng (không có "who" chung để hiểu "close").
     # ĐỢT 42 A: góc cận MỘT con thú, một mình, chưa khai `fill` — choán khung theo động tác nó làm trong nhóm (như góc tự động của lượt riêng): thỏ nhảy vui / chó chổng mông 0,9; mèo chui hộp 0,62…
     if isinstance(entry.get('view'), dict) and 'fill' not in entry['view'] and entry['view'].get('alone') and entry['view'].get('size') == 'close' and isinstance(entry['view'].get('on'), list) and len(entry['view']['on']) == 1:
-        group_fill = pet_group_fill(entry)
+        group_fill = pet_group_fill(entry) if st.names.get(entry['view']['on'][0], {}).get('_pet') else None          # đợt 67: crossArms / facepalm của NGƯỜI trùng tên động tác mèo
         if group_fill: entry['view'] = dict(entry['view'], fill=group_fill)
     if 'view' in entry:
         if not isinstance(entry['view'], dict): fail(f'{where}: "view" on a "together" entry must be an object — {{ "on": [names], "size": "close" | "medium" | "full" }} or camera values')

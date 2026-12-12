@@ -28,6 +28,8 @@ What a definition can say, beyond face, hair and colours:
   (`pickUpPoop`); pets vomit (`vomit`), turn away from food (`refuseFood`), use the litter tray (`useLitter`), wait at the door (`waitAtDoor`).
 - **Cat mischief** — knock a glass off the edge (`knockOff`), pounce on a toy mouse (`catchMouse`), bring it back as a gift
   (`bringGift`), leap up at a cucumber (`startledJump`), sharpen claws on a scratching post (`scratchPost`); combo `catChaos`.
+- **A cat on two legs like a person** — stand up and stay up (`standUpright`, `dropToFours`), walk on two legs (`walkUpright`), point
+  (`pawPoint`), fold the arms (`crossArms`), facepalm (`facepalm`), talk with the paws (`pawTalk`); combo `catLecture`.
 - **Reception** — scan the QR code the customer shows to check in (`scanCustomerQR`, `showQR`), answer the desk phone
   (`answerDeskPhone`), take a queue ticket at a kiosk (`takeQueueNumber`), label the medicine bag (`labelMedicine`); combo `appointmentReminder`.
 - **Before an operation** — draw medicine from a vial into a syringe (`fillSyringe`), shave a patch on the front leg (`shaveSpot`),

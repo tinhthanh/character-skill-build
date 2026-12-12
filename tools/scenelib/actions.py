@@ -261,6 +261,12 @@ PET_ACTS += _MISCHIEF_66
 PET_ACT_ASK.update(_MISCHIEF_ASK_66)
 PET_CLOSE += _MISCHIEF_66
 PET_CLOSE_FILLS.update(_MISCHIEF_FILLS_66)
+# ĐỢT 67: mèo đứng hai chân như người (góc cận cả con; acting_check `check_upright67`) — tools/scenelib/upright67.py.
+from .upright67 import PETS as _UPRIGHT_67, PET_ASK as _UPRIGHT_ASK_67, PET_FILLS as _UPRIGHT_FILLS_67
+PET_ACTS += _UPRIGHT_67
+PET_ACT_ASK.update(_UPRIGHT_ASK_67)
+PET_CLOSE += _UPRIGHT_67
+PET_CLOSE_FILLS.update(_UPRIGHT_FILLS_67)
 LICK_BEAT = 1.0          # đợt 40 C: giây mỗi cái liếm — runtime/rig-thu.js `LICK_BEAT` (bàn tay / má chìa ra đủ lâu)
 
 

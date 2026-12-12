@@ -3071,6 +3071,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'ward61' for key in WARD61_KEYS for t in c.get(key) or []]      # đợt 61
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('m66') for key in MISCHIEF66_KEYS for t in c['m66'].get(key) or []]      # đợt 66
+    tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('u67') for key in UPRIGHT67_KEYS for t in (c['u67'].get(key) or []) if isinstance(t, (int, float))]      # đợt 67
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
     # NẤP (đợt 35): con vật thấy bao nhiêu, đầu bao nhiêu — đo bằng pixel ở lúc được hỏi.
@@ -3237,6 +3238,7 @@ def check_one_scene(folder):
             if c['name'] in DOG_ACTS: results.extend(check_dog_act(folder, c, frames, [{a['name']: a for a in shots.get(float(t), [])} for t in c.get('samples', [])]))
             if c.get('h57'): results.extend(check_home57_pet(folder, c, shots, scales))      # đợt 57
             if c.get('m66'): results.extend(check_mischief66(folder, c, shots, scales))      # đợt 66
+            if c.get('u67'): results.extend(check_upright67(folder, c, shots, scales))      # đợt 67
             continue
         best, asked, lap, bent = None, None, None, None
         for t, frame in zip(c['times'], frames):
@@ -3817,6 +3819,77 @@ def check_mischief66(folder, c, shots, scales):
     touch(T['paws'], 'post', 'the front paws are on the post', ('paw', 'paw2'))
     shown(T['shred'], lambda t: pet(t).get('shred'), 'bits of sisal fly off')
     shown(T['claw'], lambda t: pet(t).get('claw'), 'claw marks on the post')
+    return out
+
+
+UPRIGHT67_KEYS = ('up', 'hold', 'palm', 'from', 'to', 'down')
+UPRIGHT67_SIDE = 0.08       # đứng hai chân: tâm đầu lệch ngang khỏi tâm thân ≤ chừng ấy × chiều cao con vật (bốn chân: đầu chìa ra trước 16 %)
+UPRIGHT67_ABOVE = 0.15      # … và cao hơn tâm thân ≥ chừng ấy (đo được 22–24 %)
+UPRIGHT67_POINT = 0.12      # chỉ tay: bàn chân trước chìa ra trước tâm thân ≥ chừng ấy × chiều cao (buông tay: ≈ 4 %; chỉ: 16–17 %)
+UPRIGHT67_WAVE = 0.05       # nói kèm cử chỉ: bàn chân lên xuống ≥ chừng ấy × chiều cao giữa các lúc đo
+UPRIGHT67_WALK = 0.1        # đi hai chân: quãng đi lệch quãng định đi ≤ chừng ấy (tỉ lệ)
+
+
+def check_upright67(folder, c, shots, scales):
+    """ĐỢT 67 (mèo đứng hai chân như người): đầu chồng thẳng trên thân (không chìa ra trước như lúc bốn chân); chỉ tay — bàn chân trước chìa xa ra
+    trước, cao hơn tâm thân; khoanh tay — hai chân trước co, bàn chân ở trước ngực; ôm mặt — bàn chân vẽ đè lên đầu; nói — bàn chân vung lên xuống;
+    đi hai chân — vẫn đứng giữa đường, đi đúng quãng; về bốn chân — đầu lại chìa ra trước thân."""
+    name, who_n, T = c['name'], c['who'], c.get('u67') or {}
+    care = lambda t: scales.get(('care', float(t))) or {}
+    pet = lambda t: (care(t).get(who_n) or {}).get('c67') or {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}
+    tall = lambda t: frame(t).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': bool(ok), 'note': note})
+
+    def stacked(t):
+        p, h = pet(t), tall(t)
+        head, body = p.get('head'), p.get('body')
+        if not (head and body and h): return None
+        return abs(head['x'] - body['x']) / h, (body['y'] - head['y']) / h
+
+    for t in T.get('up') or []:
+        s = stacked(t)
+        row('stands upright — the head right above the body', s is not None and (pet(t).get('up') or 0) >= 0.95 and s[0] <= UPRIGHT67_SIDE and s[1] >= UPRIGHT67_ABOVE,
+            f'up {pet(t).get("up") or 0:.2f}, head {s[0] * 100:.0f} % of its height off the body centre sideways (at most {UPRIGHT67_SIDE * 100:g} %), {s[1] * 100:.0f} % above it (least {UPRIGHT67_ABOVE * 100:g} %) at {t:g} s' if s else 'not measured')
+    for t in T.get('down') or []:
+        s = stacked(t)
+        row('back on all fours — the head ahead of the body again', s is not None and (pet(t).get('up') or 0) <= 0.01 and s[0] > UPRIGHT67_SIDE,
+            f'up {pet(t).get("up") or 0:.2f}, head {s[0] * 100:.0f} % of its height ahead of the body centre (more than {UPRIGHT67_SIDE * 100:g} %) at {t:g} s' if s else 'not measured')
+    hold = T.get('hold') or []
+    if name == 'pawPoint':
+        for t in hold[:2]:
+            p, h = pet(t), tall(t)
+            paw, body = p.get('paw'), p.get('body')
+            ahead = (paw['x'] - body['x']) * (p.get('facing') or 1) / h if paw and body and h else None
+            row('points ahead — the front paw held out in front', ahead is not None and ahead >= UPRIGHT67_POINT and paw['y'] < body['y'],
+                f'paw {ahead * 100:.0f} % of its height ahead of the body (least {UPRIGHT67_POINT * 100:g} %), ' + ('above' if paw['y'] < body['y'] else 'below') + f' the body centre at {t:g} s' if ahead is not None else 'not measured')
+    if name == 'crossArms':
+        for t in hold[:2]:
+            p, h = pet(t), tall(t)
+            paw, body, head = p.get('paw'), p.get('body'), p.get('head')
+            at_chest = paw and body and head and h and head['y'] < paw['y'] < body['y'] + 0.1 * h and abs(paw['x'] - body['x']) <= 0.3 * h
+            row('arms folded — the paw in front of the chest', at_chest and (p.get('fold') or 0) >= 0.3,
+                f'fold {p.get("fold") or 0:.2f} (least 0.3), paw ' + ('at the chest' if at_chest else 'not at the chest') + f' at {t:g} s')
+    if name == 'facepalm':
+        for t in T.get('palm') or []:
+            p = pet(t)
+            face, head = p.get('face'), p.get('head')
+            on = face and head and box_gap(box_of(face), box_of(head)) == 0
+            row('a paw over the face', p.get('palm') and on, ('the paw is drawn over the head' if on else 'no paw over the head') + f' at {t:g} s')
+    if name == 'pawTalk':
+        ys = [(pet(t).get('paw') or {}).get('y') for t in hold]
+        h = max([tall(t) for t in hold] or [0])
+        got = [y for y in ys if y is not None]
+        row('gestures with the paw as it talks', len(got) == len(ys) and h and (max(got) - min(got)) / h >= UPRIGHT67_WAVE,
+            f'paw moves {(max(got) - min(got)) / h * 100:.0f} % of its height up and down (least {UPRIGHT67_WAVE * 100:g} %)' if got and h else 'not measured')
+    if name == 'walkUpright' and T.get('from') and T.get('to'):
+        a, b = pet(T['from'][0]), pet(T['to'][0])
+        if a.get('x') is not None and b.get('x') is not None:
+            went, want = (b['x'] - a['x']) * (b.get('facing') or 1), float(T.get('distance') or 0)
+            row('walks the distance on two legs', want and abs(went - want) <= UPRIGHT67_WALK * abs(want) + 2,
+                f'{went:.0f} units the way it faces (want {want:g})')
     return out
 
 
