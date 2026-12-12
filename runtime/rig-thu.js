@@ -712,7 +712,7 @@ export class RigThu {
   };
   // đợt 40 C — bốn động tác thú ở phòng khám, cho cả ba loài; `pawAtCone` cần đang đeo loa nên không chạy trơn (như WITH_ITEM của rig người)
   static WITH_WEAR = ['pawAtCone'];
-  static KHEP_GIU = ['dir66', 'cupAt66', 'cupX66', 'cupR66', 'cupY66', 'cukeAt66', 'mouseAt66', 'mouseX66', 'postAt66', 'plateAt70', 'dir70'];      // đợt 66: kênh `_khep` không trả về dáng nghỉ
+  static KHEP_GIU = ['dir66', 'cupAt66', 'cupX66', 'cupR66', 'cupY66', 'cukeAt66', 'mouseAt66', 'mouseX66', 'postAt66', 'plateAt70', 'dir70', 'home70', 'face70'];      // đợt 66: kênh `_khep` không trả về dáng nghỉ
   static { for (const kind of Object.keys(this.DONG_TAC)) this.DONG_TAC[kind].push('shiverAtVet', 'struggle', 'groggy', 'pawAtCone'); Object.assign(this.TEN_DONG_TAC, { shiverAtVet: 'Sợ run ở phòng khám', struggle: 'Vùng vẫy', groggy: 'Lừ đừ sau thuốc mê', pawAtCone: 'Cào loa' }); }
 
   /* ------------------------------------------------------------ tiện ích */

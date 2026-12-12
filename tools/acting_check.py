@@ -4691,12 +4691,12 @@ def check_tricks70(folder, c, shots, scales):
         shown(T.get('flip') or [], lambda t: dog(t).get('treat') and (dog(t).get('treatY') or 0) <= -30, 'the biscuit flipped up in the air')
         shown(T.get('gone') or [], lambda t: dog(t).get('treat'), 'the biscuit caught (gone)', want=False)
     elif name == 'dashAround':
-        S = (T.get('start') or [None])[0]
-        x0, f0 = (dog(S).get('x'), dog(S).get('facing')) if S is not None else (None, None)
-        far = max((abs((dog(t).get('x') or 0) - x0) for t in T.get('run') or [] if x0 is not None and dog(t).get('x') is not None), default=None)
+        # Chỗ và hướng lúc đầu: con chó tự nhớ (`homeX`, `homeFacing`) — lúc bước bắt đầu nó có thể chưa ở trong khung (cảnh trước còn giữ).
+        seen = [t for t in T.get('run') or [] if dog(t)]
+        far = max((abs((dog(t).get('x') or 0) - (dog(t).get('homeX') or 0)) for t in seen), default=None)
         row(f'races at least {TRICKS70_RUN} units from where it was', far is not None and far >= TRICKS70_RUN, 'not measured' if far is None else f'{far:.0f} units at most')
-        shown(T.get('run') or [], lambda t: (dog(t).get('ears') or 0) <= -0.5 and (dog(t).get('tongue') or 0) >= 0.8, 'low, ears back, tongue out while racing')
-        shown(T.get('home') or [], lambda t: x0 is not None and abs((dog(t).get('x') or 0) - x0) <= 2 and (dog(t).get('facing') or 0) * (f0 or 0) > 0, 'back on the same spot, facing the same way')
+        shown(seen, lambda t: (dog(t).get('ears') or 0) <= -0.5 and (dog(t).get('tongue') or 0) >= 0.8, 'low, ears back, tongue out while racing')
+        shown(T.get('home') or [], lambda t: abs((dog(t).get('x') or 0) - (dog(t).get('homeX') or 0)) <= 2 and (dog(t).get('facing') or 0) * (dog(t).get('homeFacing') or 0) > 0, 'back on the same spot, facing the same way')
     elif name == 'stealFood':
         shown(T.get('sneak') or [], lambda t: dog(t).get('plate') and dog(t).get('onPlate'), 'a drumstick on a plate in front')
         shown(T.get('mouth') or [], lambda t: dog(t).get('inMouth') and not dog(t).get('onPlate'), 'the drumstick in its mouth')

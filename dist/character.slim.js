@@ -8520,7 +8520,7 @@ const NGHI = Object.freeze({
   lanh: 0, nhan: 0, nanh: 0,
   duoi: 0, duoiCong: 0,
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
-  glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
+  glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1, home70: 0, face70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
   ballMouth: 0,            // 1 = ngậm quả bóng (`fetch`)
   toy: 0, toyF: 0, toyFA: 0, toyFX: 0, howl: 0, howlT: 0, dirtA: 0, dirt: 0,
   tnX: 0, tnY: 0, tnNhac: 0, tnGoc: 0, txX: 0, txY: 0, txNhac: 0, txGoc: 0,
@@ -14700,6 +14700,7 @@ const __default = (RigThu) => {
       this._only('dashAround', ['dog']);
       if (!(Number.isInteger(laps) && laps >= 1 && laps <= 4)) throw new Error(`[character] dashAround: laps must be 1…4, got ${JSON.stringify(laps)}`);
       const t = this.tl(), s = this.s, x0 = s.x, side = s.huong < 0 ? -1 : 1;
+      t.set(s, { home70: x0, face70: side }, 0);          // chỗ và hướng lúc đầu — acting_check so với chúng (lúc đầu con chó có thể chưa ở trong khung)
       let at = this._dung(t, 0);
       const crouch = { truocY: 6, sauY: 4, dau: 8, dauY: 4, taiL: -1, taiR: -1, mieng: 0.6, luoi: 1, matY: -0.15, cuoi: 1, duoi: 18 };
       t.to(s, { ...crouch, duration: 0.2, ease: 'power2.out' }, at);
@@ -14782,7 +14783,7 @@ const __default = (RigThu) => {
       const on = (el) => (el && el.style.display !== 'none' ? el : null);
       return { head: e.dau, body: e.thanE, treat: on(C.treat), plate: on(C.plate), onPlate: on(C.plate) && on(C.onPlate), inMouth: on(C.mouth),
                roll: r3(s.lan), up: r3(s.up67), sit: r3(s.ngoi), shut: r3(s.matY), tongue: r3(s.luoi), ears: r3(Math.min(+s.taiL || 0, +s.taiR || 0)),
-               look: r3(s.nhinY), facing: r3(s.huong), x: r3(s.x), meat: r3(s.bite70), treatY: r3(s.treatY70), legsUp: r3(Math.min(+s.tnNhac || 0, +s.txNhac || 0)) };
+               look: r3(s.nhinY), facing: r3(s.huong), x: r3(s.x), homeX: r3(s.home70), homeFacing: r3(s.face70), meat: r3(s.bite70), treatY: r3(s.treatY70), legsUp: r3(Math.min(+s.tnNhac || 0, +s.txNhac || 0)) };
     }
   });
   RigThu.DONG_TAC.dog.push('playDead', 'balanceTreat', 'dashAround', 'stealFood', 'walkOnHindLegs');
@@ -15797,7 +15798,7 @@ class RigThu {
     walkOnLeash: 'Được dắt đi dạo',   // đợt 49 C
   };
   static WITH_WEAR = ['pawAtCone'];
-  static KHEP_GIU = ['dir66', 'cupAt66', 'cupX66', 'cupR66', 'cupY66', 'cukeAt66', 'mouseAt66', 'mouseX66', 'postAt66', 'plateAt70', 'dir70'];      // đợt 66: kênh `_khep` không trả về dáng nghỉ
+  static KHEP_GIU = ['dir66', 'cupAt66', 'cupX66', 'cupR66', 'cupY66', 'cukeAt66', 'mouseAt66', 'mouseX66', 'postAt66', 'plateAt70', 'dir70', 'home70', 'face70'];      // đợt 66: kênh `_khep` không trả về dáng nghỉ
   static { for (const kind of Object.keys(this.DONG_TAC)) this.DONG_TAC[kind].push('shiverAtVet', 'struggle', 'groggy', 'pawAtCone'); Object.assign(this.TEN_DONG_TAC, { shiverAtVet: 'Sợ run ở phòng khám', struggle: 'Vùng vẫy', groggy: 'Lừ đừ sau thuốc mê', pawAtCone: 'Cào loa' }); }
   tl() { return gsap.timeline({ paused: true, defaults: { lazy: false }, onUpdate: () => this.apDung(), onComplete: () => this.apDung() }); }
   _khep(t, d = 0.4, at = '>', giu = {}) {

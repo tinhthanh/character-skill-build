@@ -131,6 +131,7 @@ export default (RigThu) => {
       this._only('dashAround', ['dog']);
       if (!(Number.isInteger(laps) && laps >= 1 && laps <= 4)) throw new Error(`[character] dashAround: laps must be 1…4, got ${JSON.stringify(laps)}`);
       const t = this.tl(), s = this.s, x0 = s.x, side = s.huong < 0 ? -1 : 1;
+      t.set(s, { home70: x0, face70: side }, 0);          // chỗ và hướng lúc đầu — acting_check so với chúng (lúc đầu con chó có thể chưa ở trong khung)
       let at = this._dung(t, 0);
       const crouch = { truocY: 6, sauY: 4, dau: 8, dauY: 4, taiL: -1, taiR: -1, mieng: 0.6, luoi: 1, matY: -0.15, cuoi: 1, duoi: 18 };
       t.to(s, { ...crouch, duration: 0.2, ease: 'power2.out' }, at);
@@ -232,7 +233,7 @@ export default (RigThu) => {
       const on = (el) => (el && el.style.display !== 'none' ? el : null);
       return { head: e.dau, body: e.thanE, treat: on(C.treat), plate: on(C.plate), onPlate: on(C.plate) && on(C.onPlate), inMouth: on(C.mouth),
                roll: r3(s.lan), up: r3(s.up67), sit: r3(s.ngoi), shut: r3(s.matY), tongue: r3(s.luoi), ears: r3(Math.min(+s.taiL || 0, +s.taiR || 0)),
-               look: r3(s.nhinY), facing: r3(s.huong), x: r3(s.x), meat: r3(s.bite70), treatY: r3(s.treatY70), legsUp: r3(Math.min(+s.tnNhac || 0, +s.txNhac || 0)) };
+               look: r3(s.nhinY), facing: r3(s.huong), x: r3(s.x), homeX: r3(s.home70), homeFacing: r3(s.face70), meat: r3(s.bite70), treatY: r3(s.treatY70), legsUp: r3(Math.min(+s.tnNhac || 0, +s.txNhac || 0)) };
     }
   });
   RigThu.DONG_TAC.dog.push('playDead', 'balanceTreat', 'dashAround', 'stealFood', 'walkOnHindLegs');
