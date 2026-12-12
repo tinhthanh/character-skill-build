@@ -3069,6 +3069,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'surgery59' for key in SURGERY59_KEYS for t in c.get(key) or []]      # đợt 59
     tool_times += [t for c in checks if c.get('kind') == 'recovery60' for key in RECOVERY60_KEYS for t in c.get(key) or []]      # đợt 60
     tool_times += [t for c in checks if c.get('kind') == 'ward61' for key in WARD61_KEYS for t in c.get(key) or []]      # đợt 61
+    tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('m66') for key in MISCHIEF66_KEYS for t in c['m66'].get(key) or []]      # đợt 66
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('u67') for key in UPRIGHT67_KEYS for t in (c['u67'].get(key) or []) if isinstance(t, (int, float))]      # đợt 67
@@ -3122,6 +3123,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'desk58':         # đợt 58
             results.extend(check_desk58(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'home68':         # đợt 68
+            results.extend(check_home68(folder, c, shots, scales))
             continue
         if c['kind'] == 'ward61':         # đợt 61
             results.extend(check_ward61(folder, c, shots, scales))
@@ -4495,6 +4499,81 @@ def check_ward61(folder, c, shots, scales):
         close(c['pour'], over, 'the teat is right above the other wrist', 0.03)
         shown(c['drop'], lambda t: person(t).get('drop'), 'a drop of milk is on the wrist')
         shown(c['after'], lambda t: person(t).get('bottle') or person(t).get('drop'), 'the bottle is put away, the drop wiped', want=False)
+    return out
+
+
+
+# ĐỢT 68 — ĐỜI SỐNG TRONG NHÀ (`home68`, set3d `careProbe` → `c68` của người): đầu đũa ở miệng, chén cơm trong tay; xẻng trong chảo trên bếp, thức ăn
+# nảy; đầu chổi trên sàn, đống rác dịch đi; quạt bên mặt, có gió; tia nước rơi xuống chậu cây, lá tươi lại; áo trong tay rồi trên dây phơi. Mọi
+# độ dài theo chiều cao người. Xong việc: không còn đồ trong tay, không còn đồ người này vẽ.
+HOME68_KEYS = ('bowl', 'rice', 'mouth', 'stove', 'stir', 'toss', 'floor', 'moved', 'fan', 'pot', 'pour', 'perk', 'line', 'shirt', 'hung', 'after')
+HOME68_MOUTH, HOME68_PAN, HOME68_FLOOR, HOME68_FAN, HOME68_SPOUT = 0.05, 0.03, 0.04, 0.1, 0.12
+HOME68_LEFT = {'eatWithChopsticks': ('chopsticks', 'bowl'), 'cook': ('spatula', 'pan'), 'sweepFloor': ('broom', 'pile'), 'fanSelf': ('fan',),
+               'waterPlants': ('spout', 'pot', 'water'), 'hangLaundry': ('shirt', 'line', 'basket')}
+
+
+def check_home68(folder, c, shots, scales):
+    """ĐỢT 68: ăn cơm bằng đũa, nấu ăn, quét nhà, quạt, tưới cây, phơi đồ — cái làm nên chữ "đọc được" của từng việc, rồi dọn sạch."""
+    name, who_n = c['name'], c['who']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c68') or {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': ok, 'note': note})
+
+    def shown(times, test, label, want=True):
+        got = [bool(test(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    def close(times, gap, label, limit):
+        gaps = [(t, gap(t)) for t in times]
+        seen = [g for g in gaps if g[1] is not None]
+        good = [g for g in seen if g[1] <= limit]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'{label} ({len(times)} moments)', bool(seen) and len(good) >= 0.8 * len(times),
+            f'within {limit * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+
+    def at_box(t, tip, box):
+        p, b = me(t).get(tip), me(t).get(box)
+        if not p or not b or not b.get('w') or not tall(t): return None
+        return box_gap({'x0': p['x'], 'x1': p['x'], 'y0': p['y'], 'y1': p['y']}, box_of(b)) / tall(t)
+
+    if name == 'eatWithChopsticks':
+        shown(c['bowl'], lambda t: me(t).get('bowl') and me(t).get('chopsticks'), 'a rice bowl in one hand, chopsticks in the other')
+        shown(c['rice'], lambda t: me(t).get('rice'), 'rice between the chopsticks after each pick')
+        close(c['mouth'], lambda t: at_box(t, 'chopsticks', 'mouth'), 'the chopstick tips are at the mouth', HOME68_MOUTH)
+    elif name == 'cook':
+        shown(c['stove'], lambda t: me(t).get('pan') and me(t).get('spatula'), 'a pan on the stove, a spatula in hand')
+        close(c['stir'], lambda t: at_box(t, 'spatula', 'pan'), 'the spatula is in the pan', HOME68_PAN)
+        shown(c['toss'], lambda t: (me(t).get('toss') or 0) >= 0.5, 'the food jumps in the pan')
+    elif name == 'sweepFloor':
+        def floor(t):
+            p, b = me(t).get('broom'), me(t).get('pile')
+            if not p or not b or not tall(t): return None
+            return abs(p['y'] - (b['y'] + b['h'] / 2)) / tall(t)
+        close(c['floor'], floor, 'the broom head is on the floor', HOME68_FLOOR)
+        a, b = (me(t).get('dustX') or 0 for t in c['moved'])
+        row('the pile of dirt is pushed along', b - a >= 5, f'moved {b - a:g} units')
+    elif name == 'fanSelf':
+        shown(c['fan'], lambda t: me(t).get('wind'), 'the fan blows air')
+        close(c['fan'], lambda t: at_box(t, 'fan', 'face'), 'the fan is by the face', HOME68_FAN)
+    elif name == 'waterPlants':
+        shown(c['pot'], lambda t: me(t).get('pot') and me(t).get('spout'), 'a potted plant on the floor, a watering can in hand')
+        shown(c['pour'], lambda t: me(t).get('water'), 'water falls from the can')
+        def over(t):
+            p, b = me(t).get('spout'), me(t).get('pot')
+            if not p or not b or not tall(t): return None
+            return max(0, abs(p['x'] - b['x']) - b['w'] / 2) / tall(t) if p['y'] < b['y'] else 1
+        close(c['pour'], over, 'the spout is above the pot', HOME68_SPOUT)
+        shown(c['perk'], lambda t: (me(t).get('perk') or 0) >= 0.5, 'the plant perks up')
+    else:
+        shown(c['line'], lambda t: me(t).get('line') and me(t).get('basket'), 'a washing line and a basket of clothes')
+        shown(c['shirt'], lambda t: me(t).get('shirt'), 'a shirt in hand')
+        got = [(me(t).get('hung') or 0) >= i + 1 for i, t in enumerate(c['hung'])]
+        row(f'the shirts stay on the line ({len(got)})', all(got) and bool(got), f'{sum(got)} of {len(got)} hung in turn')
+    shown(c['after'], lambda t: any(me(t).get(k) for k in HOME68_LEFT[name]), 'everything is put away afterwards', want=False)
     return out
 
 

@@ -2609,6 +2609,47 @@ try {
         }
         cat.svg.remove(); dog.svg.remove(); bunny.svg.remove();
       }
+      // ĐỢT 68 — đời sống trong nhà: đầu đũa ở miệng, cơm giữa hai đầu đũa; xẻng trong chảo, thức ăn nảy; đầu chổi trên sàn, đống rác dịch đi; quạt
+      // bên mặt, có gió; tia nước từ vòi, cây tươi lại; áo trên dây đủ số; xong thì không còn đồ; tham số sai bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const mom = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'owner_woman' }).rig;
+        if (mom.svg.querySelector('[data-gadget="86"], [data-gadget="90"], [data-gadget="93"], [data-home68] > *')) hong('eatWithChopsticks', 'the wave 68 things are built before they are used (the SVG of every character would change)');
+        const tall = mom.svg.getBoundingClientRect().height, P = () => mom.home68Probe(), R = (el) => el && el.getBoundingClientRect();
+        const gap = (p, el) => { const b = R(el); return p && b ? Math.hypot(Math.max(0, b.left - p.x, p.x - b.right), Math.max(0, b.top - p.y, p.y - b.bottom)) : Infinity; };
+        const empty = (name) => { const q = P(); if (['chopsticks', 'bowl', 'spatula', 'broom', 'fan', 'spout', 'shirt', 'pan', 'pile', 'pot', 'line', 'water'].some((key) => q[key])) hong(name, 'something stays in hand or on the floor afterwards'); };
+        const eat = L.sequence(mom, [['eatWithChopsticks', { bites: 2 }]]);
+        eat.time(0.6 + 0.4); if (!P().rice || !P().bowl) hong('eatWithChopsticks', 'no rice between the chopsticks, or no bowl in the other hand');
+        eat.time(0.6 + 0.6); if (!(gap(P().chopsticks, P().mouth) < 0.06 * tall)) hong('eatWithChopsticks', `the chopstick tips are not at the mouth (${(gap(P().chopsticks, P().mouth) / tall * 100).toFixed(1)} % of height)`);
+        eat.progress(1); empty('eatWithChopsticks'); eat.kill();
+        const cook = L.sequence(mom, [['cook', { times: 2 }]]);
+        cook.time(0.7 + 0.3); if (!(gap(P().spatula, P().pan) < 0.04 * tall)) hong('cook', `the spatula is not in the pan (${(gap(P().spatula, P().pan) / tall * 100).toFixed(1)} % of height)`);
+        cook.time(0.7 + 0.8 * 0.68); if (!(P().toss > 0.5)) hong('cook', `the food does not jump in the pan (toss ${P().toss})`);
+        cook.progress(1); empty('cook'); cook.kill();
+        const sweep = L.sequence(mom, [['sweepFloor', { strokes: 3 }]]);
+        sweep.time(0.65 + 0.27); const floor = R(P().pile);
+        if (!floor || !(Math.abs(P().broom.y - floor.bottom) < 0.05 * tall)) hong('sweepFloor', `the broom head is not on the floor (${floor && P().broom ? ((floor.bottom - P().broom.y) / tall * 100).toFixed(1) : '—'} % of height above it)`);
+        sweep.time(0.65 + 3 * 0.6); if (!(P().dustX >= 10)) hong('sweepFloor', `the pile of dirt is not pushed along (${P().dustX})`);
+        sweep.progress(1); empty('sweepFloor'); sweep.kill();
+        const fan = L.sequence(mom, [['fanSelf', { hold: 2 }]]);
+        fan.time(1.0); if (!P().wind || !(gap(P().fan, P().face) < 0.1 * tall)) hong('fanSelf', `no air from the fan, or the fan is not by the face (${(gap(P().fan, P().face) / tall * 100).toFixed(1)} % of height)`);
+        fan.progress(1); empty('fanSelf'); fan.kill();
+        const water = L.sequence(mom, [['waterPlants', { hold: 2 }]]);
+        water.time(1.2 + 1); const pot = R(P().pot);
+        if (!P().water || !pot || !(P().spout.y < pot.top && P().spout.x > pot.left - 0.1 * tall && P().spout.x < pot.right + 0.1 * tall)) hong('waterPlants', 'no water falls from the can, or the spout is not over the pot');
+        water.time(1.2 + 2 + 0.1); if (!(P().perk > 0.5)) hong('waterPlants', `the plant does not perk up (perk ${P().perk})`);
+        water.progress(1); empty('waterPlants'); water.kill();
+        const hang = L.sequence(mom, [['hangLaundry', { items: 2 }]]);
+        hang.time(0.4 + 1.0); if (!P().shirt || !P().line || !P().basket) hong('hangLaundry', 'no shirt in hand, or no line and basket');
+        hang.time(0.4 + 2.3 + 2.0); if (P().hung !== 2) hong('hangLaundry', `${P().hung} shirts on the line, want 2`);
+        hang.progress(1); empty('hangLaundry'); hang.kill();
+        for (const [name, fn, needle] of [['eatWithChopsticks', () => mom.eatWithChopsticks({ bites: 9 }), 'bites must be'], ['cook', () => mom.cook({ times: 1.5 }), 'times must be'],
+                                          ['sweepFloor', () => mom.sweepFloor({ strokes: 1 }), 'strokes must be'], ['fanSelf', () => mom.fanSelf({ hold: 0 }), 'hold must be'],
+                                          ['waterPlants', () => mom.waterPlants({ hold: 9 }), 'hold must be'], ['hangLaundry', () => mom.hangLaundry({ items: 5 }), 'items must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        mom.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

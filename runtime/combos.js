@@ -220,6 +220,16 @@ export const COMBOS = {
     "steps": ["standUpright", ["pawTalk", 2], ["pawPoint", 1.2], ["crossArms", 1.6], "dropToFours"],
     "vi": ["mèo dạy đời", "mèo giảng bài", "mèo lên lớp", "mèo ra vẻ"]
   },
+  "familyMeal": {
+    "params": ["pet"],
+    "about": "a family meal at home: eating rice with chopsticks while the pet waits nearby, a treat for it, one more bite (đợt 68)",
+    "steps": [
+      ["eatWithChopsticks", { "bites": 2 }],
+      ["giveTreat", "$pet"],
+      ["eatWithChopsticks", { "bites": 1 }]
+    ],
+    "vi": ["bữa cơm gia đình", "ăn cơm cùng mèo", "ăn cơm cùng thú", "bữa cơm nhà"]
+  },
   "happyBunny": {
     "params": [],
     "about": "a happy rabbit: a binky leap, stands up to look around, twitches its nose",

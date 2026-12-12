@@ -152,6 +152,9 @@ const NGHI = Object.freeze({
   // ĐỢT 61 (runtime/person/ward61.js): `milk61L/R` 0…1 sữa trong bình, `drip61L/R` giọt ở đầu núm; `petDrip61` 0…1 cây treo dịch (0,3) → túi trên móc
   // (0,5) → dây truyền tới chân (1 — GIỮ); `petSuck61` 0…1 con vật đang bú (lim dim).
   milk61L: 0, milk61R: 0, drip61L: 0, drip61R: 0, petDrip61: 0, petSuck61: 0,
+  // ĐỢT 68 (runtime/person/home68.js): cơm trên đầu đũa / cơm đã ăn; bếp, hơi, thức ăn nảy; đống rác, chỗ dời, bụi; gió quạt; chậu cây, lá tươi, tia nước,
+  // nhịp chảy; dây phơi, số áo đã phơi.
+  rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
 });
 
 const MAU_MAC_DINH = {

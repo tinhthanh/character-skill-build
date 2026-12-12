@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+**Daily life in a Vietnamese home** (wave 68, people) — six everyday chores and a family meal, each drawing its own things and clearing them after.
+
+- **New actions** (all alone, from standing; `fanSelf` also seated; items held are put away and taken out again):
+  - `eatWithChopsticks({ bites })` — a rice bowl under the chin; the chopsticks carry rice to the mouth, then the person chews.
+  - `cook({ times })` — a mini gas stove on a small table with a pan; the spatula stirs, the food jumps, then a taste.
+  - `sweepFloor({ strokes })` — a long broom in both hands pushes a pile of dirt along the floor.
+    - The bend and the broom's angle are fitted to the person's arms.
+    - A person with short arms holds the broom higher up the handle (new channel `slide68`), so the head stays on the floor.
+  - `fanSelf({ hold })` — a woven hand fan by the cheek, with lines of wind.
+  - `waterPlants({ hold })` — a watering can tipped over a potted plant; water falls and the leaves perk up.
+  - `hangLaundry({ items })` — shirts from a basket onto a washing line; they stay on the line until the end.
+- **Combo `familyMeal(pet)`** ("bữa cơm gia đình"): eat, give the pet a treat, then one more bite.
+- **Script words:** "ăn cơm", "nấu ăn" / "xào", "quét nhà", "quạt", "tưới cây", "phơi đồ" and more.
+- **acting_check `home68`** (`c68` of set3d careProbe):
+  - the chopstick tips at the mouth;
+  - the spatula in the pan;
+  - the broom head on the floor and the pile moved;
+  - the fan by the face;
+  - the spout over the pot and the plant perking up;
+  - the shirts hung one by one;
+  - nothing left behind afterwards.
+- **Checks:** `tools/ci/w68.py`, which covers:
+  - a living room;
+  - the same chores facing left, done by a man;
+  - the combo;
+  - a text script;
+  - wrong steps refused.
+  - Also a block in `tools/check.html` and catalog rows.
+
 **A cat on two legs like a person** (wave 67, cats only) — the cartoon cats of TikTok that stand and act like people.
 
 - **New stance `standUpright`:** the cat rises onto its hind legs and stays up, the way `sitDown` stays seated.
