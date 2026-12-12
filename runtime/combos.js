@@ -208,6 +208,12 @@ export const COMBOS = {
     "steps": [["groomFace", 3], ["loaf", 2], ["slowBlink", 1]],
     "vi": ["mèo thư giãn", "mèo thảnh thơi", "mèo lim dim"]
   },
+  "catChaos": {
+    "params": [],
+    "about": "a naughty cat: catches the toy mouse, brings it as a gift, then pushes a cup off — looking straight at you (đợt 66)",
+    "steps": [["catchMouse", 1], "bringGift", ["knockOff", 2]],
+    "vi": ["mèo nghịch", "mèo quậy", "mèo phá phách", "mèo phá"]
+  },
   "happyBunny": {
     "params": [],
     "about": "a happy rabbit: a binky leap, stands up to look around, twitches its nose",

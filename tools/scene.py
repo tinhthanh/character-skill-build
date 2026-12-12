@@ -202,6 +202,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                ["scoopLitter", { "times": 2 }] (1…4) — squat by a litter tray (drawn for you), scoop, tip clumps into a bag; ["pickUpPoop"] —
                a bag over the hand, grab the poop on the floor, tie the bag (both from standing). Pets: ["vomit", 2] (dogs, cats), ["refuseFood",
                1.6] (sniffs the bowl, turns away), ["useLitter", 1.6] (cats), ["waitAtDoor", 2.4] (dogs, cats).
+               Cat mischief (wave 66, cats): ["knockOff", 2] (taps a glass 1…4 times, pushes it over; a cat "on" a table knocks it
+               off the edge), ["catchMouse", 1.2], ["bringGift"] (or ["bringGift", 200] — trots forward first), ["startledJump", 1] (a
+               cucumber behind it), ["scratchPost", 4] (2…8 strokes); combo "catChaos".
                Grooming 2 (wave 49 B): ["blowDry", "@pet", { "hold": 2.4 }] (dryer nozzle aimed at its back, a visible air stream, the
                fur blown about, ears back, eyes squinting — the fur turns dry and fluffy), ["trimFur", "@pet", { "tool": "scissors" |
                "clipper", "hold": 2.4 }] (tufts fall as the tool passes along the back; the coat ends neater). A sitting pet stands up.

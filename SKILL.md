@@ -248,6 +248,11 @@ clips for every voice file.
    (sniffs the bowl, turns away, sits sad), `["useLitter", 1.6]` (cats — a litter tray round its paws, squats, scratches the litter over),
    `["waitAtDoor", 2.4]` (dogs, cats — sits, ears up, a half rise at a sound). Scripts: "→ mèo: chơi cần câu", "[xúc cát]", "[nhặt phân]", "mèo: [nôn]",
    "[bỏ ăn]", "mèo: [đi vệ sinh]", "chó: [chờ ở cửa]".
+   Cat mischief (đợt 66, cats only): `["knockOff", 2]` (taps a glass at the edge 1–4 times, then pushes it over — it tips and spills; a cat
+   `"on"` a table knocks it off the edge), `["catchMouse", 1.2]` (a toy mouse: crouch, wiggle, pounce, pin it), `["bringGift"]` (carries the
+   mouse in its mouth, drops it, sits proud; `["bringGift", 200]` trots 200 units forward first), `["startledJump", 1]` (a cucumber behind it: leaps
+   straight up, lands arched, hissing), `["scratchPost", 4]` (rears up at a post, claws down it 2–8 times, shreds fall); combo `catChaos`.
+   Scripts: "mèo: [gạt ly]", "[bắt chuột]", "[mang quà]", "[giật mình nhảy dựng]", "[cào trụ]", "[mèo nghịch]".
    Reception (đợt 58): `["scanCustomerQR", "@khach", { "hold": 1 }]` (the customer steps up to the counter and shows a QR code on a phone at the same
    time — `showQR`, a phone put away in the hand towards the receptionist is given for you; red beam, beep, "✓ Check-in"), `["answerDeskPhone", "Phòng
    khám xin nghe ạ.", { "dur": 2, "rings": 2 }]` (a desk phone rings on the counter, the handset to the ear; leave the words out to listen),

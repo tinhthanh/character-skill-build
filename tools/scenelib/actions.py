@@ -255,6 +255,12 @@ PET_ACTS += _HOME_PETS_57
 PET_ACT_ASK.update(_HOME_ASK_57)
 PET_CLOSE += _HOME_PETS_57
 PET_CLOSE_FILLS.update(_HOME_FILLS_57)
+# ĐỢT 66: năm động tác mèo nghịch (góc cận; acting_check `check_mischief66`) — tools/scenelib/mischief66.py.
+from .mischief66 import PETS as _MISCHIEF_66, PET_ASK as _MISCHIEF_ASK_66, PET_FILLS as _MISCHIEF_FILLS_66
+PET_ACTS += _MISCHIEF_66
+PET_ACT_ASK.update(_MISCHIEF_ASK_66)
+PET_CLOSE += _MISCHIEF_66
+PET_CLOSE_FILLS.update(_MISCHIEF_FILLS_66)
 LICK_BEAT = 1.0          # đợt 40 C: giây mỗi cái liếm — runtime/rig-thu.js `LICK_BEAT` (bàn tay / má chìa ra đủ lâu)
 
 

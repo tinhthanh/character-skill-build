@@ -2528,6 +2528,48 @@ try {
         }
         vet.svg.remove(); pet.svg.remove();
       }
+      // ĐỢT 66 — mèo nghịch: ly ở mép, chân chạm ly rồi ly đổ (nghiêng ≥ 60°) hoặc rơi khỏi mép (`fall`); chuột đồ chơi, mèo bay lên vồ; chuột trong
+      // miệng rồi thả xuống; dưa leo, mèo bật lên cao rồi xù lưng; trụ cào, vết cào còn trên trụ lúc cào; mọi thứ biến mất khi xong; chó bị từ chối.
+      {
+        const cat = L.createPet(spot('left:900px;top:118px;width:100px;height:82px'), { species: 'cat' }).rig;
+        if (cat.svg.querySelector('[data-cup66], [data-mouse66], [data-post66]')) hong('knockOff', 'the wave 66 props are built before they are used (the SVG of every pet would change)');
+        const sweep = (tl, fn) => { let best = 0; for (let a = 0; a < tl.duration(); a += 0.05) { tl.time(a); best = Math.max(best, +fn() || 0); } return best; };
+        const gone = (label, tl) => { tl.time(tl.duration()); const p = cat.mischief66Probe(); if (p.cup || p.spill || p.cuke || p.mouse || p.mouth || p.post || p.shred) hong(label, 'a prop stays after the action'); tl.kill(); };
+        const knock = L.sequence(cat, [['knockOff', 2]]);
+        if (!sweep(knock, () => !!cat.mischief66Probe().cup)) hong('knockOff', 'no glass at the edge');
+        const tip = sweep(knock, () => cat.mischief66Probe().tilt);
+        if (!(tip >= 60)) hong('knockOff', `the glass does not tip over (${tip}°)`);
+        if (!sweep(knock, () => !!cat.mischief66Probe().spill)) hong('knockOff', 'no spill after the glass tips');
+        gone('knockOff', knock);
+        const fall = L.sequence(cat, [['knockOff', 1, { fall: true }]]);
+        const drop = sweep(fall, () => cat.mischief66Probe().fall);
+        if (!(drop > 100)) hong('knockOff', `with fall the glass does not drop off the edge (${drop})`);
+        gone('knockOff', fall);
+        const mouse = L.sequence(cat, [['catchMouse', 1.2]]);
+        if (!sweep(mouse, () => !!cat.mischief66Probe().mouse)) hong('catchMouse', 'no toy mouse');
+        if (!(sweep(mouse, () => cat.mischief66Probe().lift) > 10)) hong('catchMouse', 'the cat does not pounce (off the floor)');
+        gone('catchMouse', mouse);
+        const gift = L.sequence(cat, [['bringGift', 0]]);
+        if (!sweep(gift, () => !!cat.mischief66Probe().mouth)) hong('bringGift', 'no mouse in the mouth');
+        if (!sweep(gift, () => !!cat.mischief66Probe().mouse && !cat.mischief66Probe().mouth)) hong('bringGift', 'the mouse is not dropped on the floor');
+        gone('bringGift', gift);
+        const jump = L.sequence(cat, [['startledJump', 1]]);
+        if (!sweep(jump, () => !!cat.mischief66Probe().cuke)) hong('startledJump', 'no cucumber');
+        if (!(sweep(jump, () => cat.mischief66Probe().lift) > 60)) hong('startledJump', 'the cat does not leap up');
+        if (!(sweep(jump, () => cat.mischief66Probe().arch) > 0.5)) hong('startledJump', 'the cat does not land arched');
+        gone('startledJump', jump);
+        const post = L.sequence(cat, [['scratchPost', 4]]);
+        if (!sweep(post, () => !!cat.mischief66Probe().post)) hong('scratchPost', 'no scratching post');
+        if (!sweep(post, () => !!cat.mischief66Probe().claw)) hong('scratchPost', 'no claw marks on the post');
+        if (!sweep(post, () => !!cat.mischief66Probe().shred)) hong('scratchPost', 'no shreds fall from the post');
+        gone('scratchPost', post);
+        const dog = L.createPet(spot('left:1000px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        for (const [name, fn, needle] of [['knockOff', () => dog.knockOff(2), 'not for a dog'], ['catchMouse', () => dog.catchMouse(), 'not for a dog']]) {      // số lần ngoài khoảng: runtime kẹp lại, tools/scene.py báo lỗi
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        cat.svg.remove(); dog.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

@@ -16,6 +16,7 @@ from . import desk58          # đợt 58
 from . import clinic55          # đợt 55
 from . import spa56          # đợt 56
 from . import home57          # đợt 57
+from . import mischief66          # đợt 66
 from . import surgery59          # đợt 59
 from . import recovery60          # đợt 60
 from . import ward61          # đợt 61
@@ -327,6 +328,7 @@ def step_code(st, step, where, actor=None):
         if code: return code
     if (step == exam50a.MICRO or (isinstance(step, list) and step and step[0] == exam50a.MICRO)) and actor in names: return exam50a.micro_code(st, step, where, actor)          # đợt 50 A: kính hiển vi ("@tên")
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home57.SOLO and actor in names: return home57.solo_code(st, step, where, actor)          # đợt 57: xúc cát mèo, nhặt phân
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in mischief66.PETS and actor in names: return mischief66.pet_code(st, step, where, actor)          # đợt 66: mèo nghịch
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == surgery59.SOLO and actor in names: return surgery59.solo_code(st, step, where, actor)          # đợt 59: rút thuốc vào xi lanh
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == ward61.SOLO and actor in names: return ward61.solo_code(st, step, where, actor)          # đợt 61: thử sữa trên cổ tay
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in desk58.ACTIONS: return desk58.step_code(st, step, where, actor)          # đợt 58: quét mã QR, điện thoại bàn, lấy số, dán nhãn

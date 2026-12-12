@@ -75,6 +75,9 @@ Một tệp kịch bản:
                                        hồng, chó và mèo · chăn xanh trải dọc lưng — còn lại trên con vật) · combo: tên → chó: chăm sóc hồi sức
     tên → chó: truyền dịch / cho bú bình   nằm viện (cây treo dịch sau vai, túi trên móc, dây dán ở chân trước — còn lại · bình sữa ở miệng, con vật
                                        lim dim bú) · tên: [thử sữa] (giọt sữa trên cổ tay) · combo: tên → chó: chăm sóc nội trú
+    mèo: [gạt ly] [bắt chuột] [mang quà] [giật mình nhảy dựng] [cào trụ]   mèo nghịch: nhìn thẳng người xem, khều rồi đẩy cái ly đổ (mèo
+                                       "trên bàn" thì ly rơi khỏi mép) · vồ con chuột đồ chơi, đè dưới chân · ngậm chuột kiệu tới, nhả trước mặt, kêu
+                                       · thấy quả dưa leo sau lưng thì bật lên, quay ngoắt, khè · đứng lên cào trụ cào · combo: mèo: [mèo nghịch]
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -316,6 +319,12 @@ ACTIONS.update({word: 'vomit' for word in ('nôn', 'ói', 'nôn ói', 'ói mửa
 ACTIONS.update({word: 'refuseFood' for word in ('bỏ ăn', 'chán ăn', 'không chịu ăn', 'biếng ăn')})
 ACTIONS.update({word: 'useLitter' for word in ('đi vệ sinh', 'đi khay cát', 'đi khay', 'đi vệ sinh khay cát')})
 ACTIONS.update({word: 'waitAtDoor' for word in ('chờ ở cửa', 'đợi ở cửa', 'chờ chủ', 'đợi chủ', 'ngồi chờ ở cửa', 'ngồi đợi chủ', 'chờ chủ về', 'đợi chủ về')})
+# ĐỢT 66 — MÈO NGHỊCH: "mèo: [gạt ly]", "[bắt chuột]", "[mang quà]", "[giật mình nhảy dựng]" (quả dưa leo), "[cào trụ]" — combo "mèo: [mèo nghịch]".
+ACTIONS.update({word: 'knockOff' for word in ('gạt ly', 'gạt ly rơi', 'đẩy ly', 'hất ly', 'gạt đồ rơi', 'đẩy đồ rơi', 'hất đồ')})
+ACTIONS.update({word: 'catchMouse' for word in ('bắt chuột', 'vồ chuột', 'bắt chuột đồ chơi')})
+ACTIONS.update({word: 'bringGift' for word in ('mang quà', 'mang quà về', 'tha chuột về', 'tặng quà', 'ngậm chuột về')})
+ACTIONS.update({word: 'startledJump' for word in ('giật mình nhảy dựng', 'nhảy dựng', 'giật mình vì dưa leo', 'sợ dưa leo', 'thấy dưa leo')})
+ACTIONS.update({word: 'scratchPost' for word in ('cào trụ', 'mài móng', 'cào trụ cào', 'cào móng')})
 # ĐỢT 58 — LỄ TÂN & PHẦN MỀM: "lễ tân → khách: quét mã check-in" (khách cho xem mã QR trên điện thoại cùng lúc — điện thoại công cụ dựng cảnh tự cho, cất sẵn),
 # "khách → lễ tân: cho xem mã QR", "lễ tân: [nghe điện thoại bàn]" (máy reo trên quầy, nhấc ống nghe, nghe), "khách: [lấy số]" (cây lấy số, bấm, xé vé),
 # "lễ tân: [dán nhãn]" (nhãn lên túi thuốc — túi công cụ tự cho, cất sẵn; "đưa túi thuốc" sau đó trao cho khách).
