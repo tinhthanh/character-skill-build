@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+**Cat mischief** (wave 66, cats only) — five new actions and a combo, each with props the cat draws only while it uses them.
+
+- **`knockOff(taps = 2)`** — a glass at the edge. The cat taps it 1–4 times, stares at you, then pushes it over, and it
+  tips and spills. A cat `"on"` a table knocks the glass off the edge instead: `tools/scene.py` gives `{ fall: true }`
+  and a looser close shot (fill 0.68), so the table stays whole in the frame.
+- **`catchMouse(hold = 1.2)`** — a toy mouse. The cat crouches, wiggles, pounces and pins it.
+- **`bringGift(distance = 0)`** — the mouse in its mouth. The cat trots forward, drops it and sits proud.
+- **`startledJump(hold = 1)`** — a cucumber behind the cat. It leaps straight up, then lands arched and hissing.
+- **`scratchPost(times = 4)`** — a scratching post. The cat rears up and claws down it; shreds fall, and claw marks stay
+  while it scratches.
+- **Combo `catChaos`** — `catchMouse`, `bringGift`, `knockOff`.
+- **Script words:**
+  - actions: "gạt ly", "bắt chuột", "mang quà", "giật mình nhảy dựng", "cào trụ"
+  - combo: "mèo nghịch", "mèo quậy"
+- **Camera:** props marked `data-in-frame` are framed with the pet. The falling glass drops the mark, so the camera does
+  not follow it under the table.
+- **acting_check:** checks that the paw reaches the glass, the glass tips at least 60°, the cat leaves the floor, the
+  paws are up on the post, and props are gone afterwards. In a vertical frame a pet also counts as "big enough" when it
+  fills 45 % of the frame width.
+- **Checks:** `tools/ci/w66.py` (living room, the table fall, a TikTok text script, wrong steps refused), a block in
+  `tools/check.html`, and catalog rows.
+
 **The cat no longer shows through the box** (wave 65, `sitInBox`).
 
 - **Cause:** the light-and-shade layer on a character is masked by its body shape and drawn last, so it also

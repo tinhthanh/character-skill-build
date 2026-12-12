@@ -47,6 +47,7 @@ import exam from './pet/exam.js';
 import clinic55 from './pet/clinic55.js';
 import spa56 from './pet/spa56.js';
 import home57 from './pet/home57.js';
+import mischief66 from './pet/mischief66.js';
 import surgery59 from './pet/surgery59.js';
 import recovery60 from './pet/recovery60.js';
 import ward61 from './pet/ward61.js';
@@ -432,6 +433,7 @@ export class RigThu {
     this._veClinic55(s, H, S);         // đợt 55: rọ mõm, vệt thuốc nhỏ gáy
     this._veSpa56(s, H, S);            // đợt 56: nơ, khăn cổ, yếm, áo, lấp lánh sau khi xịt thơm
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
+    this._veMischief66(s);             // đợt 66: ly, vũng nước, dưa leo, chuột đồ chơi, trụ cào, vụn sợi
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
@@ -698,6 +700,7 @@ export class RigThu {
   };
   // đợt 40 C — bốn động tác thú ở phòng khám, cho cả ba loài; `pawAtCone` cần đang đeo loa nên không chạy trơn (như WITH_ITEM của rig người)
   static WITH_WEAR = ['pawAtCone'];
+  static KHEP_GIU = ['dir66', 'cupAt66', 'cupX66', 'cupR66', 'cupY66', 'cukeAt66', 'mouseAt66', 'mouseX66', 'postAt66'];      // đợt 66: kênh `_khep` không trả về dáng nghỉ
   static { for (const kind of Object.keys(this.DONG_TAC)) this.DONG_TAC[kind].push('shiverAtVet', 'struggle', 'groggy', 'pawAtCone'); Object.assign(this.TEN_DONG_TAC, { shiverAtVet: 'Sợ run ở phòng khám', struggle: 'Vùng vẫy', groggy: 'Lừ đừ sau thuốc mê', pawAtCone: 'Cào loa' }); }
 
   /* ------------------------------------------------------------ tiện ích */
@@ -711,6 +714,7 @@ export class RigThu {
     // đúng giá trị lúc nó bắt đầu chứ không về tư thế nghỉ — chó đã `sitDown()` thì sủa, nghiêng
     // đầu xong vẫn ngồi; con vật đã `face('left')` thì vẫn quay trái. (Như rig người.)
     const { x, ...so } = this.NGHI;
+    for (const key of RigThu.KHEP_GIU) delete so[key];          // đợt 66: chỗ của đạo cụ — giữ nguyên lúc khép
     so.ngoi = this.s.ngoi; so.huong = this.s.huong; so.nam = this.s.nam;
     // Đang NẰM (hoặc động tác này đặt nằm xuống): khép về dáng nằm, không ngồi — trừ khoá nào động tác tự giữ.
     const lying = (giu.nam ?? so.nam) > 0.5;
@@ -1193,4 +1197,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66]) install(RigThu);

@@ -8539,6 +8539,8 @@ const NGHI = Object.freeze({
   carrot: 0,               // 0…1 củ cà rốt trong miệng (`eatCarrot`) — độ dài còn lại; 0 = không có
   gape: 0,                 // 0…1 HÁ MIỆNG LỚN (đợt 36): hàm dưới hạ hẳn xuống dưới cằm, thấy lưỡi và răng nanh — đọc được ở góc trung
   puke57: 0, litter57: 0, sand57: 0,
+  cup66: 0, spill66: 0, cuke66: 0, mouse66: 0, mouseM66: 0, post66: 0, claw66: 0, shred66: 0,
+  dir66: 1, cupAt66: 0, cupX66: 0, cupR66: 0, cupY66: 0, cukeAt66: 0, mouseAt66: 0, mouseX66: 0, postAt66: 0,
 });
 const lanhMat = (p, b, rx, ry) => `<g id="${p}-lanh${b}" opacity="0"><circle cx="${(rx * 0.3).toFixed(2)}" cy="${(-ry * 0.45).toFixed(2)}" r="${(rx * 0.3).toFixed(2)}" fill="#fff"/>
       <path d="M ${(-rx * 0.62).toFixed(2)} ${(ry * 0.5).toFixed(2)} Q 0 ${(ry * 0.86).toFixed(2)} ${(rx * 0.62).toFixed(2)} ${(ry * 0.5).toFixed(2)}" stroke="#dff4ff" stroke-width="${(rx * 0.22).toFixed(2)}" fill="none" stroke-linecap="round" opacity=".9"/></g>`;
@@ -13598,6 +13600,242 @@ const __default = (RigThu) => {
 };
 return { default: __default };
 })();
+__m['runtime/pet/mischief66.js'] = (function () {
+const { DAT, clamp, mix } = __m['runtime/pet/shared.js'];
+const SHRED_N66 = 7;           // số vụn sợi bay cùng lúc lúc cào
+const SHRED_BEAT66 = 0.45;     // giây một vụn bay hết quãng
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    static CUP_OFF66 = 40;       // cái ly: cách vai chừng ấy (đơn vị khung, về phía đầu)
+    static MOUSE_OFF66 = 38;     // chuột đồ chơi: cách vai chừng ấy — chỗ hai chân trước đáp sau cú vồ
+    static CUKE_OFF66 = -46;     // dưa leo: cách hông chừng ấy (âm = sau đuôi)
+    static POST_OFF66 = 70;      // trụ cào: cách vai chừng ấy
+    _root66(off) {
+      const s = this.s, dir = s.huong < 0 ? -1 : 1;
+      return 200 + s.x + this.dropX() + dir * (s.co || 1) * off;
+    }
+    _veMischief66(s) {
+      const e = this.el, f = (v) => v.toFixed(2), C = this._m66 || (this._m66 = {});
+      const want = (+s.cup66 || 0) > 0.001 || (+s.spill66 || 0) > 0.001 || (+s.cuke66 || 0) > 0.001 || (+s.mouse66 || 0) > 0.001 || (+s.mouseM66 || 0) > 0.001 || (+s.post66 || 0) > 0.001;
+      if (!C.cup && want && e.goc && e.dau) {
+        e.goc.insertAdjacentHTML('beforebegin', `<g data-spill66="1" data-in-frame style="display:none"><ellipse rx="22" ry="5" fill="#9fd3f0" fill-opacity=".85" stroke="#4c9cc9" stroke-width="1.3"/>
+            <ellipse cx="-6" cy="-1.2" rx="6" ry="1.4" fill="#ffffff" opacity=".7"/></g>
+          <g data-cup66="1" data-in-frame style="display:none"><g data-cupbody66="1">
+            <path d="M -9 -27 L 9 -27 L 6.5 0 L -6.5 0 Z" fill="#e8f6fd" fill-opacity=".9" stroke="#5d8fa8" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M -8.2 -17 L 8.2 -17 L 6.5 -0.8 L -6.5 -0.8 Z" fill="#6fc0ea" fill-opacity=".8"/>
+            <path d="M -5.5 -23 L -4.5 -4" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></g></g>
+          <g data-cuke66="1" data-in-frame style="display:none"><rect x="-26" y="-12" width="52" height="12" rx="6" fill="#4f8f33" stroke="#24521a" stroke-width="1.6"/>
+            <path d="M -20 -8 H 18" stroke="#86c25a" stroke-width="2.4" stroke-linecap="round"/>
+            ${[-16, -6, 4, 14].map((x, n) => `<circle cx="${x}" cy="${n % 2 ? -3.5 : -6}" r="1.2" fill="#24521a"/>`).join('')}
+            <path d="M 25 -6 l 4 -2" stroke="#24521a" stroke-width="1.8" stroke-linecap="round"/></g>
+          <g data-mouse66="1" data-in-frame style="display:none">${this._mouseSVG66()}</g>
+          <g data-post66="1" data-in-frame style="display:none"><rect x="-26" y="-7" width="52" height="7" rx="2" fill="#b99363" stroke="#6e5130" stroke-width="1.6"/>
+            <rect x="-9" y="-124" width="18" height="118" fill="#dcc08a" stroke="#7d6236" stroke-width="1.6"/>
+            ${Array.from({ length: 13 }, (_, n) => `<path d="M -9 ${-118 + n * 9} L 9 ${-114 + n * 9}" stroke="#a88a54" stroke-width="1.4"/>`).join('')}
+            <rect x="-22" y="-132" width="44" height="9" rx="3" fill="#8b6fb0" stroke="#4f3a70" stroke-width="1.6"/>
+            <g data-claw66="1" style="display:none"><path d="M -4 -100 l 2 16 M 0 -102 l 2 17 M 4 -100 l 2 16" stroke="#7a4a1c" stroke-width="1.3" stroke-linecap="round"/></g></g>`);
+        C.spill = e.goc.previousElementSibling.previousElementSibling.previousElementSibling.previousElementSibling.previousElementSibling;
+        C.cup = C.spill.nextElementSibling; C.cuke = C.cup.nextElementSibling; C.mouse = C.cuke.nextElementSibling; C.post = C.mouse.nextElementSibling;
+        C.cupBody = C.cup.firstElementChild; C.claw = C.post.querySelector('[data-claw66]');
+        e.goc.insertAdjacentHTML('afterend', `<g data-shred66="1" style="display:none">${Array.from({ length: SHRED_N66 }, (_, n) => `<path d="M 0 0 l ${n % 2 ? 4 : -3} 3" stroke="${n % 3 ? '#c9a868' : '#a88a54'}" stroke-width="1.6" stroke-linecap="round"/>`).join('')}</g>`);
+        C.shred = e.goc.nextElementSibling;
+        e.dau.insertAdjacentHTML('beforeend', `<g data-mouth66="1" style="display:none" transform="translate(4 ${(this.nv.mom.y + 9).toFixed(1)}) scale(.9)">${this._mouseSVG66(true)}</g>`);
+        C.mouth = e.dau.lastElementChild;
+      }
+      if (!C.cup) return;
+      const show = (el, on) => { el.style.display = on ? '' : 'none'; return on; };
+      const dir = (+s.dir66 || 1) < 0 ? -1 : 1, co = this.s.co || 1;
+      const cup = clamp(+s.cup66 || 0, 0, 1.3);
+      if (show(C.cup, cup > 0.01)) {
+        C.cup.setAttribute('transform', `translate(${f(s.cupAt66 + dir * co * (+s.cupX66 || 0))} ${f(DAT + (+s.cupY66 || 0))}) scale(${f(dir * co * cup)} ${f(co * cup)})`);
+        C.cupBody.setAttribute('transform', `rotate(${f(+s.cupR66 || 0)} 6.5 0)`);
+        C.cup.setAttribute('opacity', f(clamp(1 - Math.max(0, (+s.cupY66 || 0) - 90) / 60, 0, 1)));
+        C.cup.toggleAttribute('data-in-frame', (+s.cupY66 || 0) < 5);          // đang rơi khỏi mép: máy quay không đuổi theo nó xuống gầm bàn
+      }
+      const spill = clamp(+s.spill66 || 0, 0, 1);
+      if (show(C.spill, spill > 0.01)) C.spill.setAttribute('transform', `translate(${f(s.cupAt66 + dir * co * ((+s.cupX66 || 0) + 16))} ${f(DAT + 1)}) scale(${f(co * (0.3 + 0.7 * spill))} ${f(co * (0.5 + 0.5 * spill))})`);
+      const cuke = clamp(+s.cuke66 || 0, 0, 1);
+      if (show(C.cuke, cuke > 0.01)) { C.cuke.setAttribute('transform', `translate(${f(s.cukeAt66)} ${f(DAT - 1)}) scale(${f(dir * co)} ${f(co)})`); C.cuke.setAttribute('opacity', f(cuke)); }
+      const mouse = clamp(+s.mouse66 || 0, 0, 1.3);
+      if (show(C.mouse, mouse > 0.01)) C.mouse.setAttribute('transform', `translate(${f(s.mouseAt66 + dir * co * (+s.mouseX66 || 0))} ${f(DAT - 1)}) scale(${f(1.3 * dir * co * Math.min(1, mouse))} ${f(1.3 * co * Math.min(1, mouse))})`);
+      if (show(C.mouse, mouse > 0.01)) C.mouse.setAttribute('opacity', f(Math.min(1, mouse)));
+      show(C.mouth, (+s.mouseM66 || 0) > 0.5);
+      const post = clamp(+s.post66 || 0, 0, 1);
+      if (show(C.post, post > 0.01)) { C.post.setAttribute('transform', `translate(${f(s.postAt66)} ${DAT}) scale(${f(dir * co)} ${f(co)})`); C.post.setAttribute('opacity', f(post)); }
+      show(C.claw, post > 0.01 && (+s.claw66 || 0) > 0.5);
+      const shred = +s.shred66 || 0;
+      if (show(C.shred, shred > 0.001 && post > 0.01)) {
+        const x0 = s.postAt66 - dir * co * 8, y0 = DAT - co * 96;
+        [...C.shred.children].forEach((bit, n) => {
+          const p = (shred + n / SHRED_N66) % 1, x = x0 - dir * co * (6 + 34 * p + (n % 3) * 5), y = y0 - co * (10 + n % 2 * 6) * 4 * p * (1 - p) + co * 70 * p * p;
+          bit.setAttribute('transform', `translate(${f(x)} ${f(y)}) rotate(${f(200 * p + n * 40)})`);
+          bit.setAttribute('opacity', f(p > 0.8 ? (1 - p) / 0.2 : 1));
+        });
+      }
+    }
+    _mouseSVG66(hang = false) {
+      return `<path d="${hang ? 'M -12 -4 Q -22 4 -18 16' : 'M -13 -3 Q -26 -2 -30 -10'}" stroke="#d98ba0" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M -14 -1 Q -14 -15 0 -15 Q 10 -15 16 -4 Q 17 -1 14 0 Z" fill="#9aa0a6" stroke="#4d5257" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="3" cy="-14" r="4.5" fill="#f2b8c6" stroke="#4d5257" stroke-width="1.3"/>
+        <circle cx="10" cy="-7" r="1.4" fill="#222"/><circle cx="16" cy="-2" r="1.6" fill="#e07a93"/>
+        <path d="M 14 -3 l 7 -2 M 14 -1 l 7 1" stroke="#4d5257" stroke-width=".8" stroke-linecap="round"/>`;
+    }
+    _rest66(t) { t.set(this.s, Object.fromEntries(this.constructor.KHEP_GIU.map((key) => [key, this.NGHI[key]])), '>'); return t; }
+    _place66(t, at, key, off) {
+      t.set(this.s, { dir66: this.s.huong < 0 ? -1 : 1, [key]: this._root66(off) }, at);
+    }
+    knockOff(taps = 2, { fall = false } = {}) {
+      this._only('knockOff', ['cat']);
+      const sat66 = !!this.s.ngoi;
+      const t = this.tl(), s = this.s, n = clamp(Math.round(+taps || 2), 1, 4);
+      let at = this._dung(t, 0);
+      this._place66(t, at, 'cupAt66', this.nv.S0.x - 200 + RigThu.CUP_OFF66);
+      t.set(s, { cupX66: 0, cupR66: 0, cupY66: 0, spill66: 0 }, at);
+      t.fromTo(s, { cup66: 0 }, { cup66: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, at);
+      t.to(s, { truocY: 10, dauY: 8, dauX: 8, dau: 8, nhinX: 2, nhinY: 1.3, taiL: 0.8, taiR: 0.8, duoi: -18, duration: 0.35, ease: 'power2.out' }, at);
+      at += 0.6;
+      const stare = { dau: 0, dauX: 2, dauY: 2, nhinX: 0, nhinY: 0, matY: 0.12, cuoi: 0, taiL: 0.5, taiR: 0.5 };
+      t.to(s, { ...stare, duration: 0.3, ease: 'power2.inOut' }, at);
+      at += 0.75;
+      for (let i = 0; i < n; i++) {
+        const a = at + i * 0.7;
+        t.to(s, { tnNhac: 1, tnGoc: 42, truocX: 2, duration: 0.22, ease: 'power2.out' }, a)
+         .to(s, { tnGoc: 70, duration: 0.12, ease: "power2.in" }, a + 0.28)
+         .to(s, { tnGoc: 42, duration: 0.2, ease: 'power2.out' }, a + 0.42);
+        t.to(s, { cupR66: 9, duration: 0.1, ease: 'power1.out' }, a + 0.38).to(s, { cupR66: -4, duration: 0.12 }, a + 0.48).to(s, { cupR66: 0, duration: 0.12 }, a + 0.6);
+      }
+      at += n * 0.7;
+      t.to(s, { tnGoc: 86, truocX: 10, truocY: 12, duration: 0.4, ease: 'power1.inOut' }, at);
+      t.to(s, { cupX66: 14, duration: 0.4, ease: 'power1.inOut' }, at);
+      at += 0.4;
+      t.to(s, { cupR66: 96, cupX66: 22, duration: 0.3, ease: 'power2.in' }, at);
+      if (fall) t.to(s, { cupY66: 170, cupX66: 34, duration: 0.5, ease: 'power2.in' }, at + 0.22);
+      else t.fromTo(s, { spill66: 0 }, { spill66: 1, duration: 0.5, ease: 'power2.out', immediateRender: false }, at + 0.25);
+      t.to(s, { tnGoc: 30, truocX: 2, dauY: 12, dauX: 10, dau: 12, nhinX: 2, nhinY: 1.6, duration: 0.3, ease: 'power2.out' }, at + 0.15);
+      at += 0.9;
+      t.to(s, { tnNhac: 0, tnGoc: 0, truocX: 0, truocY: 0, ...stare, matY: 0.35, cuoi: 0.8, duoi: 30, duoiCong: 0.5, duration: 0.35, ease: 'power2.inOut' }, at);
+      at += 0.35;
+      this._vay(t, at, 4, 14, 0.25, 26);
+      at += 1.0;
+      t.to(s, { cup66: 0, spill66: 0, duration: 0.3, ease: 'power1.in' }, at);
+      this._khep(t, 0.4, at + 0.3); this._rest66(t);
+      return this._even57(t, sat66);          // đang đứng: đợi 0,32 s như lúc đứng dậy — nhịp như nhau (tools/scenelib/mischief66.py)
+    }
+    catchMouse(hold = 1.2) {
+      this._only('catchMouse', ['cat']);
+      const sat66 = !!this.s.ngoi;
+      const t = this.tl(), s = this.s, h = clamp(+hold || 1.2, 0.6, 4);
+      let at = this._dung(t, 0);
+      this._place66(t, at, 'mouseAt66', this.nv.S0.x - 200 + RigThu.MOUSE_OFF66);
+      t.set(s, { mouseX66: 26 }, at);
+      t.fromTo(s, { mouse66: 0 }, { mouse66: 1, duration: 0.25, ease: 'power1.out', immediateRender: false }, at);
+      t.to(s, { mouseX66: 44, duration: 0.35, ease: 'sine.inOut' }, at + 0.1).to(s, { mouseX66: 18, duration: 0.45, ease: 'sine.inOut' }, at + 0.45).to(s, { mouseX66: 30, duration: 0.3, ease: 'sine.inOut' }, at + 0.9);
+      t.to(s, { truocY: 15, sauY: 5, dauY: 6, dauX: 8, taiL: 0.9, taiR: 0.9, dongTu: 1.9, duoi: -34, nhinX: 2, nhinY: 1, cuoi: 0, duration: 0.3, ease: 'power2.out' }, at);
+      for (let i = 0; i < 6; i++) t.to(s, { sauX: i % 2 ? -3 : 3, duoi: i % 2 ? -40 : -28, duration: 0.09, ease: 'sine.inOut' }, at + 0.4 + i * 0.09);   // lắc mông
+      at += 1.2;
+      t.to(s, { mouseX66: 0, duration: 0.2, ease: 'power1.inOut' }, at);
+      t.to(s, { y: -30, truocY: -8, sauY: 2, sauX: 0, tnX: 18, txX: 18, tnY: 14, txY: 14, snY: 8, sxY: 8, taiL: -0.5, taiR: -0.5, duoi: 20, mieng: 0.3, duration: 0.22, ease: 'power2.out' }, at);
+      t.to(s, { y: 0, truocY: 12, tnX: 16, txX: 12, tnY: 0, txY: 0, snY: 0, sxY: 0, mieng: 0, duration: 0.18, ease: 'power2.in' }, at + 0.22);
+      at += 0.45;
+      t.to(s, { truocY: 8, dauY: 2, dauX: 4, dau: 0, nhinX: 0, nhinY: 0, dongTu: 1.2, taiL: 0.7, taiR: 0.7, matY: 0.3, cuoi: 0.9, duoi: 30, duoiCong: 0.5, duration: 0.35, ease: 'power2.out' }, at);
+      at += 0.35;
+      this._vay(t, at, Math.max(2, Math.round(h / 0.3)), 12, h / Math.max(2, Math.round(h / 0.3)), 28);
+      at += h;
+      t.to(s, { mouse66: 0, duration: 0.35, ease: 'power1.in' }, at);
+      this._khep(t, 0.45, at + 0.35); this._rest66(t);
+      return this._even57(t, sat66);          // đang đứng: đợi 0,32 s như lúc đứng dậy — nhịp như nhau (tools/scenelib/mischief66.py)
+    }
+    bringGift(distance = 0) {
+      this._only('bringGift', ['cat']);
+      const sat66 = !!this.s.ngoi;
+      const t = this.tl(), s = this.s, x0 = s.x, held = s.huong < 0 ? -1 : 1, dx = +distance > 0 ? held * Math.max(60, +distance) : 0;
+      let at = this._dung(t, 0);
+      const proud = { dauY: -8, dauX: 4, dau: -6, truocY: -3, duoi: 40, duoiCong: 0.55, cuoi: 0.6, taiL: 0.8, taiR: 0.8, mieng: 0.08, matY: 0.2 };
+      t.set(s, { mouseM66: 1 }, at);
+      t.to(s, { ...proud, duration: 0.3, ease: 'power2.out' }, at);
+      at += 0.35;
+      const cycles = dx ? Math.max(3, Math.round(Math.abs(dx) / 46)) : 4;
+      at = this._diThem(t, at, cycles, 0.4, { quang: dx, x0, A: 13, cao: 8 }, { dauY: proud.dauY, truocY: proud.truocY, duoi: proud.duoi - 4 });
+      t.set(s, proud, at - 0.01);
+      at += 0.2;
+      t.to(s, { truocY: 12, dauY: 26, dauX: 14, dau: 14, duration: 0.25, ease: 'power2.in' }, at);
+      t.set(s, { mouseM66: 0, mouse66: 1, mouseX66: 0, dir66: held }, at + 0.25);
+      t.set(s, { mouseAt66: 200 + x0 + dx + this.dropX() + held * (s.co || 1) * (this.nv.S0.x - 200 + this.nv.dau.dx + 26) }, at + 0.25);
+      t.to(s, { ngoi: 1, truocY: 0, dauY: -6, dauX: 2, dau: -10, nhinX: 0, nhinY: -0.8, mieng: 0, matY: 0.1, cuoi: 0.7, taiL: 0.9, taiR: 0.9, duoi: 44, duration: 0.4, ease: 'power2.out' }, at + 0.3);
+      t.to(s, { mieng: 0.6, duration: 0.15 }, at + 0.85).to(s, { mieng: 0, duration: 0.2 }, at + 1.25);
+      at += 0.7;
+      this._vay(t, at, 6, 10, 0.25, 40);
+      at += 1.5;
+      t.to(s, { mouse66: 0, duration: 0.3, ease: 'power1.in' }, at);
+      this._khep(t, 0.45, at + 0.3, { x: x0 + dx }); this._rest66(t);
+      return this._even57(t, sat66);          // đang đứng: đợi 0,32 s như lúc đứng dậy — nhịp như nhau (tools/scenelib/mischief66.py)
+    }
+    startledJump(hold = 1) {
+      this._only('startledJump', ['cat']);
+      const sat66 = !!this.s.ngoi;
+      const t = this.tl(), s = this.s, h = clamp(+hold || 1, 0.6, 3), side = s.huong < 0 ? -1 : 1;
+      let at = this._dung(t, 0);
+      this._place66(t, at, 'cukeAt66', this.nv.H0.x - 200 + RigThu.CUKE_OFF66);
+      t.to(s, { truocY: 10, dauY: 22, dauX: 12, dau: 14, nhinY: 1.4, taiL: 0.5, taiR: 0.5, duoi: -10, duration: 0.35, ease: 'power2.out' }, at);
+      for (let i = 0; i < 3; i++) t.to(s, { dauY: 25, duration: 0.15, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at + 0.4 + i * 0.32);
+      t.fromTo(s, { cuke66: 0 }, { cuke66: 1, duration: 0.5, ease: 'power1.out', immediateRender: false }, at + 0.3);
+      at += 1.4;
+      t.to(s, { truocY: 0, dauY: -2, dauX: -6, dau: -4, nhinX: -2.6, nhinY: 0.6, taiL: 0.9, taiR: 0.9, duration: 0.3, ease: 'power2.out' }, at);
+      at += 0.45;
+      t.to(s, { matY: -0.35, dongTu: 0.45, mieng: 0.5, duration: 0.1 }, at);
+      at += 0.15;
+      t.to(s, { y: -112, cong: 1.6, phong: 1, xu: 1.5, tnX: 16, txX: -8, snX: 10, sxX: -14, tnY: 8, txY: 8, snY: 6, sxY: 6, duoi: 40, duoiCong: 0.9, taiL: -2.2, taiR: -2.2, duration: 0.3, ease: 'power2.out' }, at);
+      t.to(s, { huong: -side, duration: 0.24, ease: 'power1.inOut' }, at + 0.08);
+      t.to(s, { y: 0, tnX: 0, txX: 0, snX: 0, sxX: 0, tnY: 0, txY: 0, snY: 0, sxY: 0, duration: 0.26, ease: 'power2.in' }, at + 0.34);
+      at += 0.6;
+      t.to(s, { cong: 2.6, phong: 1, xu: 1.5, truocY: -10, sauY: -12, tnX: -6, snX: 6, duoi: 28, duoiCong: 0.95, taiL: -2.6, taiR: -2.6, dongTu: 0.35, matY: 0.3, cuoi: -0.8, dau: -6, dauY: 6, nhinX: 1.6, nhinY: 0.8,
+                mieng: 0.85, nanh: 1, duration: 0.25, ease: 'back.out(1.6)' }, at);
+      for (let i = 0; i < Math.round(h / 0.1); i++) t.to(s, { dauX: i % 2 ? -1.4 : 1.4, phong: i % 2 ? 0.92 : 1, duration: 0.1 }, at + 0.3 + i * 0.1);
+      at += 0.3 + h;
+      t.to(s, { cuke66: 0, mieng: 0.1, nanh: 0, duration: 0.3, ease: 'power1.in' }, at);
+      at += 0.3;
+      t.to(s, { huong: side, duration: 0.25, ease: 'power1.inOut' }, at);
+      this._khep(t, 0.5, at + 0.1, { huong: side }); this._rest66(t);
+      return this._even57(t, sat66);          // đang đứng: đợi 0,32 s như lúc đứng dậy — nhịp như nhau (tools/scenelib/mischief66.py)
+    }
+    scratchPost(times = 4) {
+      this._only('scratchPost', ['cat']);
+      const sat66 = !!this.s.ngoi;
+      const t = this.tl(), s = this.s, n = clamp(Math.round(+times || 4), 2, 8), beat = 0.4;
+      let at = this._dung(t, 0);
+      this._place66(t, at, 'postAt66', this.nv.S0.x - 200 + RigThu.POST_OFF66);
+      t.set(s, { claw66: 0 }, at);
+      t.fromTo(s, { post66: 0 }, { post66: 1, duration: 0.3, ease: 'power1.out', immediateRender: false }, at);
+      at += 0.2;
+      const up = { truocY: -40, truocX: 14, sauY: -6, sauX: -2, snX: 6, sxX: 6, tnNhac: 1, txNhac: 1, tnGoc: 122, txGoc: 112, dauY: -6, dauX: 4, dau: -6, taiL: 0.4, taiR: 0.4, duoi: -20, duoiCong: 0.3 };
+      t.to(s, { ...up, duration: 0.5, ease: 'power2.out' }, at);
+      at += 0.55;
+      t.fromTo(s, { shred66: 0.001 }, { shred66: (n * beat) / SHRED_BEAT66, duration: n * beat, ease: 'none', immediateRender: false }, at);
+      t.set(s, { claw66: 1 }, at + beat);
+      for (let i = 0; i < n; i++) {
+        const a = at + i * beat, [k, o] = i % 2 ? ['tx', 'tn'] : ['tn', 'tx'];
+        t.to(s, { [k + 'Goc']: 96, [o + 'Goc']: 124, truocY: -38 + (i % 2 ? -2 : 2), matY: 0.55, cuoi: 0.6, duration: beat * 0.55, ease: 'power1.in' }, a)
+         .to(s, { [k + 'Goc']: 122, duration: beat * 0.45, ease: 'power1.out' }, a + beat * 0.55);
+      }
+      at += n * beat;
+      t.set(s, { shred66: 0 }, at);
+      t.to(s, { truocY: 0, truocX: 0, sauY: 0, sauX: 0, snX: 0, sxX: 0, tnNhac: 0, txNhac: 0, tnGoc: 0, txGoc: 0, dauY: 0, dauX: 0, dau: 0, matY: 0.2, duration: 0.45, ease: 'power2.inOut' }, at);
+      at += 0.6;
+      t.to(s, { post66: 0, duration: 0.35, ease: 'power1.in' }, at);
+      this._khep(t, 0.4, at + 0.35); this._rest66(t);
+      return this._even57(t, sat66);          // đang đứng: đợi 0,32 s như lúc đứng dậy — nhịp như nhau (tools/scenelib/mischief66.py)
+    }
+    mischief66Probe() {
+      const C = this._m66 || {}, e = this.el, s = this.s, on = (el) => (el && el.style.display !== 'none' ? el : null), r3 = (x) => +(+x || 0).toFixed(3);
+      return { cup: on(C.cup), spill: on(C.spill), cuke: on(C.cuke), mouse: on(C.mouse), mouth: on(C.mouth), post: on(C.post), shred: on(C.shred), claw: on(C.claw),
+               head: e.dau, paw: e.tnBan, paw2: e.txBan, body: e.thanE, tilt: r3(s.cupR66), fall: r3(s.cupY66), lift: r3(-s.y), sit: r3(s.ngoi), arch: r3(s.phong), facing: r3(s.huong) };
+    }
+  });
+  RigThu.DONG_TAC.cat.push('knockOff', 'catchMouse', 'bringGift', 'startledJump', 'scratchPost');
+  Object.assign(RigThu.TEN_DONG_TAC, { knockOff: 'Gạt ly rơi', catchMouse: 'Bắt chuột', bringGift: 'Mang quà về', startledJump: 'Giật mình nhảy dựng', scratchPost: 'Cào trụ' });
+};
+return { default: __default };
+})();
 __m['runtime/pet/surgery59.js'] = (function () {
 const { clamp, pha, mix } = __m['runtime/pet/shared.js'];
 const SHAVE_FROM59 = 0.26, SHAVE_LEN59 = 0.4;      // mảng cạo: từ 26 % đoạn khuỷu → bàn chân, dài tới 40 % khi cạo xong
@@ -14065,6 +14303,7 @@ const exam = __m['runtime/pet/exam.js'].default;
 const clinic55 = __m['runtime/pet/clinic55.js'].default;
 const spa56 = __m['runtime/pet/spa56.js'].default;
 const home57 = __m['runtime/pet/home57.js'].default;
+const mischief66 = __m['runtime/pet/mischief66.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -14386,6 +14625,7 @@ class RigThu {
     this._veClinic55(s, H, S);         // đợt 55: rọ mõm, vệt thuốc nhỏ gáy
     this._veSpa56(s, H, S);            // đợt 56: nơ, khăn cổ, yếm, áo, lấp lánh sau khi xịt thơm
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
+    this._veMischief66(s);             // đợt 66: ly, vũng nước, dưa leo, chuột đồ chơi, trụ cào, vụn sợi
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
@@ -14591,10 +14831,12 @@ class RigThu {
     walkOnLeash: 'Được dắt đi dạo',   // đợt 49 C
   };
   static WITH_WEAR = ['pawAtCone'];
+  static KHEP_GIU = ['dir66', 'cupAt66', 'cupX66', 'cupR66', 'cupY66', 'cukeAt66', 'mouseAt66', 'mouseX66', 'postAt66'];      // đợt 66: kênh `_khep` không trả về dáng nghỉ
   static { for (const kind of Object.keys(this.DONG_TAC)) this.DONG_TAC[kind].push('shiverAtVet', 'struggle', 'groggy', 'pawAtCone'); Object.assign(this.TEN_DONG_TAC, { shiverAtVet: 'Sợ run ở phòng khám', struggle: 'Vùng vẫy', groggy: 'Lừ đừ sau thuốc mê', pawAtCone: 'Cào loa' }); }
   tl() { return gsap.timeline({ paused: true, defaults: { lazy: false }, onUpdate: () => this.apDung(), onComplete: () => this.apDung() }); }
   _khep(t, d = 0.4, at = '>', giu = {}) {
     const { x, ...so } = this.NGHI;
+    for (const key of RigThu.KHEP_GIU) delete so[key];          // đợt 66: chỗ của đạo cụ — giữ nguyên lúc khép
     so.ngoi = this.s.ngoi; so.huong = this.s.huong; so.nam = this.s.nam;
     const lying = (giu.nam ?? so.nam) > 0.5;
     if (lying) Object.assign(so, LIE, { ngoi: 0 });
@@ -14944,7 +15186,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -16743,7 +16985,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const mark = actor.rig.markEl, shown = mark && mark.style.display;
         if (mark) mark.style.display = 'none';
         const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect();
-        const r = [actor.rig.el && actor.rig.el.boxF].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width)
+        const r = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : [])].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width)
           .reduce((a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; }, drawnRect(part));
         if (mark) mark.style.display = shown || '';
         if (hidden) host.style.display = 'none';
@@ -17549,6 +17791,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.mischief66Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c66 = Object.fromEntries(Object.entries(rig.mischief66Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.cuddle52Probe !== 'function' || !out[name]) continue;
         const q = rig.cuddle52Probe(), X = (x) => (x - box.left) * sx, Y = (y) => (y - box.top) * sy;
         if (q) out[name].u52 = { ...q, headW: q.headW * sx, chinY: Y(q.chinY), wristY: Y(q.wristY), torso: { x0: X(q.torso.x0), x1: X(q.torso.x1) },
@@ -17948,6 +18196,12 @@ const COMBOS = {
     "about": "a relaxed cat: washes its face, settles into a loaf, slow-blinks",
     "steps": [["groomFace", 3], ["loaf", 2], ["slowBlink", 1]],
     "vi": ["mèo thư giãn", "mèo thảnh thơi", "mèo lim dim"]
+  },
+  "catChaos": {
+    "params": [],
+    "about": "a naughty cat: catches the toy mouse, brings it as a gift, then pushes a cup off — looking straight at you (đợt 66)",
+    "steps": [["catchMouse", 1], "bringGift", ["knockOff", 2]],
+    "vi": ["mèo nghịch", "mèo quậy", "mèo phá phách", "mèo phá"]
   },
   "happyBunny": {
     "params": [],

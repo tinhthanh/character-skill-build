@@ -26,6 +26,8 @@ What a definition can say, beyond face, hair and colours:
   (`putOnHarness`), a little shirt (`dressPet`) — in six colours, they stay on the pet; combo `spaFinish`.
 - **At home** — a feather wand the cat bats at (`playWand`), scooping the litter tray (`scoopLitter`), picking up dog poop
   (`pickUpPoop`); pets vomit (`vomit`), turn away from food (`refuseFood`), use the litter tray (`useLitter`), wait at the door (`waitAtDoor`).
+- **Cat mischief** — knock a glass off the edge (`knockOff`), pounce on a toy mouse (`catchMouse`), bring it back as a gift
+  (`bringGift`), leap up at a cucumber (`startledJump`), sharpen claws on a scratching post (`scratchPost`); combo `catChaos`.
 - **Reception** — scan the QR code the customer shows to check in (`scanCustomerQR`, `showQR`), answer the desk phone
   (`answerDeskPhone`), take a queue ticket at a kiosk (`takeQueueNumber`), label the medicine bag (`labelMedicine`); combo `appointmentReminder`.
 - **Before an operation** — draw medicine from a vial into a syringe (`fillSyringe`), shave a patch on the front leg (`shaveSpot`),

@@ -769,6 +769,7 @@ SPIN_TRAVEL = 1.0      # … và (lượt ba) đi ngang ≥ 1 thân con chó (đ
 SPIN_TURN = 1.2        # … mỗi vòng ≥ 1,2 s — người chấm xem thưa (~1 khung / giây)
 KNEAD_LIFT = 0.2       # nhào (lượt ba: 15 %; đợt 36: 20 % — chân giơ chéo lên trước, đo được 28 %): mỗi bàn chân trước lên xuống ≥ 20 % chiều cao HÌNH con vật
 KNEAD_BEAT = 0.5       # … mỗi lần ấn ≥ 0,5 s
+PET_SHARE_WIDE = 0.45  # đợt 66: khung dọc — hay đầu + thân con vật (không tính đuôi) rộng ≥ 45 % bề ngang khung
 PET_SHARE = 0.35       # (lượt ba) lượt động tác riêng của thú: hình con vật cao ≥ 35 % khung ở lúc được hỏi — ở góc toàn nó chỉ ~1/12 khung
 TONGUE_LONG = 0.25     # lưỡi lúc chạm đích dài ≥ 1/4 chiều cao đầu
 CLOSE_ACTS = ('rollOver', 'chaseTail', 'knead', 'eatCarrot', 'lick', 'bark')
@@ -796,6 +797,8 @@ THROUGH = 0.03         # nấp: chạy ngang qua chân người mà đường s�
 # ĐỢT 40 B — mèo & thỏ: các phép đo riêng (xem check_dog_act). Người chấm xem thưa (~1 khung / giây): dáng chính phải GIỮ ≥ 1 s.
 CLOSE_ACTS += ('groomFace', 'loaf', 'slowBlink', 'batToy', 'archBack', 'sitInBox', 'binky', 'flop', 'periscope', 'noseTwitch')      # đợt 40 B
 AIRBORNE_ACTS = ('binky', 'sitInBox')       # đợt 40 B: động tác có cú nhảy — bàn chân rời sàn là đúng
+CLOSE_ACTS += ('knockOff', 'catchMouse', 'bringGift', 'scratchPost')      # đợt 66 (`startledJump`: góc rộng hơn — cú nhảy cao)
+AIRBORNE_ACTS += ('startledJump', 'catchMouse')       # đợt 66: bật thẳng lên khi thấy quả dưa leo; cú vồ chuột
 PET_POSE_HOLD = 1.0          # dáng giữ ≥ 1 s
 LOAF_FLAT = 0.6        # nằm ổ bánh mì / nằm vật: đỉnh lưng cách sàn ≤ 60 % lúc đầu (đo theo chiều cao thân người xem thấy — máy quay có thể đổi cỡ giữa chừng)
 BLINK_SHUT = 0.3       # chớp mắt chậm: mắt nhắm khi cao ≤ 30 % lúc mở, nhắm liền ≥ 0,6 s
@@ -1043,11 +1046,13 @@ def check_pet_act(folder, c, frames, seen=None, track=None):
     track = [f for f in (track or []) if f.get(c['who'])]
     drawn = lambda a: (lambda r: (r[0], r[1]))((min(b['y0'] for b in a['parts'].values()), max(b['y1'] for b in a['parts'].values()))) if a.get('parts') else None
     if c['name'] in CLOSE_ACTS:
-        H = frame_size(folder)[1]
+        W, H = frame_size(folder)
         span = drawn(pet)
         share = (span[1] - span[0]) / H if span else 0
-        out.append({'scene': folder, 'what': f'{what} — big enough in the frame', 'ok': share >= PET_SHARE,
-                    'note': f'{c["who"]} is {share * 100:.0f} % of the frame height at {t:g} s (least {PET_SHARE * 100:g} %)'})
+        # ĐỢT 66 — KHUNG DỌC: con vật nằm ngang (mèo dài hơn cao) không cao tới 35 % khung dọc mà không bị cắt — đầu + thân (không đuôi) chiếm ≥ 45 % BỀ NGANG khung cũng là góc cận.
+        wide = (max(b['x1'] for b in pet['parts'].values()) - min(b['x0'] for b in pet['parts'].values())) / W if H > W * 1.2 and pet.get('parts') else 0
+        out.append({'scene': folder, 'what': f'{what} — big enough in the frame', 'ok': share >= PET_SHARE or wide >= PET_SHARE_WIDE,
+                    'note': f'{c["who"]} is {share * 100:.0f} % of the frame height at {t:g} s (least {PET_SHARE * 100:g} %)' + (f', {wide * 100:.0f} % of its width (vertical frame: or least {PET_SHARE_WIDE * 100:g} %)' if wide else '')})
     if c['name'] in CAT_RABBIT_ACTS and track: out.extend(check_cat_rabbit_act(folder, c, track, what))       # đợt 40 B
     if c['name'] in CLINIC_PET_ACTS and track: out.extend(check_clinic_pet(folder, c, frames, [f for f in (track or [])]))      # đợt 40 C
     if c['name'] == 'chaseTail' and track:
@@ -3065,6 +3070,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'recovery60' for key in RECOVERY60_KEYS for t in c.get(key) or []]      # đợt 60
     tool_times += [t for c in checks if c.get('kind') == 'ward61' for key in WARD61_KEYS for t in c.get(key) or []]      # đợt 61
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
+    tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('m66') for key in MISCHIEF66_KEYS for t in c['m66'].get(key) or []]      # đợt 66
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
     # NẤP (đợt 35): con vật thấy bao nhiêu, đầu bao nhiêu — đo bằng pixel ở lúc được hỏi.
@@ -3230,6 +3236,7 @@ def check_one_scene(folder):
             results.extend(check_pet_act(folder, c, frames, hidden, [{a['name']: a for a in shots.get(float(t), [])} for t in c.get('samples', [])]))
             if c['name'] in DOG_ACTS: results.extend(check_dog_act(folder, c, frames, [{a['name']: a for a in shots.get(float(t), [])} for t in c.get('samples', [])]))
             if c.get('h57'): results.extend(check_home57_pet(folder, c, shots, scales))      # đợt 57
+            if c.get('m66'): results.extend(check_mischief66(folder, c, shots, scales))      # đợt 66
             continue
         best, asked, lap, bent = None, None, None, None
         for t, frame in zip(c['times'], frames):
@@ -3726,6 +3733,90 @@ def check_home57(folder, c, shots, scales):
         row('the bagged hand reaches the poop', d is not None and person(t).get('kind') == 73 and d <= HOME57_GRAB, f'{d * 100:.1f} % of height at {t:g} s (limit {HOME57_GRAB * 100:g} %)' if d is not None else f'not measured at {t:g} s')
     shown(c['gone'], lambda t: not person(t).get('poop') and person(t).get('lump'), 'the poop is in the bag, not on the floor')
     shown(c['knot'], lambda t: person(t).get('knot'), 'the bag is tied')
+    return out
+
+
+# ĐỢT 66 — MÈO NGHỊCH (`c66` của set3d careProbe): gạt ly rơi, bắt chuột, mang quà về, giật mình vì dưa leo, cào trụ. Độ dài theo chiều cao con vật (`tall`).
+MISCHIEF66_KEYS = ('cup', 'tap', 'stare', 'tipped', 'start', 'mouse', 'pinned', 'air', 'mouth', 'dropped', 'cuke', 'ground', 'arched', 'post', 'paws', 'shred', 'claw')
+MISCHIEF66_TOUCH = 0.06     # bàn chân cách cái ly / con chuột / trụ cào ≤ chừng ấy × chiều cao con vật
+MISCHIEF66_TIP = 60         # ly lật ≥ chừng ấy độ
+MISCHIEF66_LEAP = 0.35      # giật mình: bật lên ≥ chừng ấy × chiều cao con vật
+MISCHIEF66_PAW_UP = 0.25    # cào trụ: bàn chân trước cao hơn mặt sàn ≥ chừng ấy × chiều cao con vật
+
+
+def check_mischief66(folder, c, shots, scales):
+    """ĐỢT 66 (mèo): gạt ly — ly trước chân, chân chạm ly mỗi lần khều, mèo nhìn thẳng người xem, ly lật; bắt chuột — chuột trước mặt, vồ (bốn chân rời
+    sàn), hai chân trước đè lên chuột; mang quà — chuột trong miệng, rồi nằm trên sàn trước mặt; giật mình — dưa leo sau lưng, bật cao, đáp xuống quay
+    mặt về phía nó, lông dựng; cào trụ — trụ trước mặt, hai chân trước cao trên trụ, vụn sợi, vết cào."""
+    name, who_n, T = c['name'], c['who'], c.get('m66') or {}
+    care = lambda t: scales.get(('care', float(t))) or {}
+    pet = lambda t: (care(t).get(who_n) or {}).get('c66') or {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}
+    tall = lambda t: frame(t).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': bool(ok), 'note': note})
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    def touch(times, prop, label, paws=('paw',)):
+        gaps = []
+        for t in times:
+            p, h = pet(t).get(prop), tall(t)
+            near = [box_gap(box_of(pet(t)[k]), box_of(p)) / h for k in paws if p and h and pet(t).get(k)]
+            gaps.append(min(near) if near else None)
+        got = [g for g in gaps if g is not None]
+        row(label, len(got) == len(gaps) and bool(gaps) and max(got) <= MISCHIEF66_TOUCH,
+            f'paw at most {max(got) * 100:.1f} % of its height from it (limit {MISCHIEF66_TOUCH * 100:g} %; measured {len(got)} of {len(gaps)})' if got else 'not measured')
+
+    if name == 'knockOff':
+        shown(T['cup'], lambda t: pet(t).get('cup'), 'a glass stands on the floor in front of its paws')
+        shown(T['start'], lambda t: pet(t).get('cup') and abs(pet(t).get('tilt') or 0) < 5, 'the glass stands upright at first')
+        touch(T['tap'], 'cup', 'the paw pats the glass each time')
+        tilts = [abs(pet(t).get('tilt') or 0) for t in T['tipped']]
+        row('the glass tips over', bool(tilts) and min(tilts) >= MISCHIEF66_TIP, f'tilted {", ".join(f"{v:.0f}°" for v in tilts)} (least {MISCHIEF66_TIP}°)')
+        return out
+    if name == 'catchMouse':
+        shown(T['mouse'], lambda t: pet(t).get('mouse'), 'a toy mouse on the floor in front of it')
+        for t in T['air']:
+            row('pounces — all four paws off the floor', (pet(t).get('lift') or 0) > 5, f'body up {pet(t).get("lift") or 0:.0f} units at {t:g} s')
+        touch(T['pinned'], 'mouse', 'both front paws land on the mouse', ('paw', 'paw2'))
+        return out
+    if name == 'bringGift':
+        shown(T['mouth'], lambda t: pet(t).get('mouth'), 'the toy mouse in its mouth')
+        shown(T['mouth'], lambda t: pet(t).get('mouse'), 'no mouse on the floor while carrying', want=False)
+        shown(T['dropped'], lambda t: pet(t).get('mouse') and not pet(t).get('mouth'), 'drops it on the floor in front')
+        for t in T['dropped'][:1]:
+            m, body, a = pet(t).get('mouse'), pet(t).get('body'), frame(t)
+            if m and body:
+                ahead = (m['x'] - body['x']) * (1 if (a.get('facing') or 1) >= 0 else -1) > 0
+                row('the gift lies in front of it, not behind', ahead, f'{"ahead of" if ahead else "behind"} the body at {t:g} s')
+        return out
+    if name == 'startledJump':
+        shown(T['cuke'], lambda t: pet(t).get('cuke'), 'a cucumber on the floor')
+        g0 = pet(T['ground'][0]) if T.get('ground') else {}
+        for t in T['air']:
+            h0, h1, hh = (g0.get('body') or {}).get('y'), (pet(t).get('body') or {}).get('y'), tall(t)
+            up = (h0 - h1) / hh if h0 is not None and h1 is not None and hh else None
+            row('leaps high into the air', up is not None and up >= MISCHIEF66_LEAP, f'body up {up * 100:.0f} % of its height at {t:g} s (least {MISCHIEF66_LEAP * 100:g} %)' if up is not None else 'not measured')
+        for t in T['arched'][:1]:
+            p, k, body, f0 = pet(t), pet(t).get('cuke'), pet(t).get('body'), frame(t)
+            facing = (f0.get('facing') or 0)
+            toward = k and body and (k['x'] - body['x']) * (1 if facing >= 0 else -1) > 0
+            row('lands facing the cucumber, fur on end', bool(toward) and (p.get('arch') or 0) >= 0.8, f'{"faces" if toward else "does not face"} it, fur {p.get("arch") or 0:.2f} at {t:g} s')
+        return out
+    shown(T['post'], lambda t: pet(t).get('post'), 'a scratching post in front of it')
+    ups = []
+    for t in T['paws']:
+        paw, a = pet(t).get('paw'), frame(t)
+        ups.append((a['ground'] - paw['y']) / a['tall'] if paw and a.get('tall') else None)
+    got = [u for u in ups if u is not None]
+    row('stands up, front paws high', len(got) == len(ups) and bool(ups) and min(got) >= MISCHIEF66_PAW_UP, f'front paw at least {min(got) * 100:.0f} % of its height above the floor (least {MISCHIEF66_PAW_UP * 100:g} %)' if got else 'not measured')
+    touch(T['paws'], 'post', 'the front paws are on the post', ('paw', 'paw2'))
+    shown(T['shred'], lambda t: pet(t).get('shred'), 'bits of sisal fly off')
+    shown(T['claw'], lambda t: pet(t).get('claw'), 'claw marks on the post')
     return out
 
 

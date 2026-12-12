@@ -79,6 +79,10 @@ const NGHI = Object.freeze({
   gape: 0,                 // 0…1 HÁ MIỆNG LỚN (đợt 36): hàm dưới hạ hẳn xuống dưới cằm, thấy lưỡi và răng nanh — đọc được ở góc trung
   // ĐỢT 57 — ở nhà: vũng nôn trước mõm (`vomit`, 0…1 cỡ), khay cát mèo quanh bốn chân (`useLitter`, 0…1 hiện), cát văng ra sau khi bới lấp (`sand57` pha — mỗi 1 là một lượt hạt cát bay hết quãng).
   puke57: 0, litter57: 0, sand57: 0,
+  // ĐỢT 66 — mèo nghịch: độ hiện của các đạo cụ (về 0 khi nghỉ); chỗ (toạ độ gốc), hướng, độ trượt / lật / rơi của chúng — `_khep` KHÔNG trả các kênh
+  // chỗ ấy về 0 (`RigThu.KHEP_GIU`): đạo cụ đang mờ dần không trượt đi (runtime/pet/mischief66.js đặt chúng đầu mỗi bước).
+  cup66: 0, spill66: 0, cuke66: 0, mouse66: 0, mouseM66: 0, post66: 0, claw66: 0, shred66: 0,
+  dir66: 1, cupAt66: 0, cupX66: 0, cupR66: 0, cupY66: 0, cukeAt66: 0, mouseAt66: 0, mouseX66: 0, postAt66: 0,
 });
 
 /* MẮT LONG LANH (`lanh`): mắt ướt, ngước lên — "mắt cún con" lúc buồn, hối lỗi. Một đốm sáng to thêm ở trên, một vệt

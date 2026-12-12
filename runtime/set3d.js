@@ -1205,8 +1205,8 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (mark) mark.style.display = 'none';
         const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect();
         // ĐỢT 64: hộp các-tông (`sitInBox`) vẽ NGOÀI nhóm thân con vật — đo cả nó, không thì máy dời né sofa đẩy hộp (và con mèo
-        // ngồi trong hộp) ra lẹm mép khung dọc.
-        const r = [actor.rig.el && actor.rig.el.boxF].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width)
+        // ngồi trong hộp) ra lẹm mép khung dọc. ĐỢT 66: mọi đạo cụ ở gốc SVG của con vật mang `data-in-frame` (cái ly, dưa leo, chuột, trụ cào).
+        const r = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : [])].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width)
           .reduce((a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; }, drawnRect(part));
         if (mark) mark.style.display = shown || '';
         if (hidden) host.style.display = 'none';
@@ -2296,6 +2296,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.ward61Probe !== 'function' || !out[name]) continue;
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c61 = Object.fromEntries(Object.entries(rig.ward61Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      // đợt 66: mèo nghịch (`rig.mischief66Probe()` — như đợt 57).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.mischief66Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c66 = Object.fromEntries(Object.entries(rig.mischief66Probe()).map(([key, v]) => [key, one(v)]));
       }
       // đợt 52 A: thế ôm con vật (`rig.cuddle52Probe()` — px client → px trong `view`; độ dài nhân `sx`).
       for (const actor of actors) {
