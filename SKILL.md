@@ -296,6 +296,13 @@ clips for every voice file.
    back turned, chin up, eyes shut, one glance back; 1–6 s). Combos `"tantrum"` (stomp, sigh, faint) and `"sulk"` (stare, then turn away). Scripts:
    "[thở dài]", "[hắt xì]", "[dậm chân]", "[ngất xỉu]", "mèo: [lườm]", "mèo: [dỗi]", "[ăn vạ]", "mèo: [dỗi hờn]" (combos without a target need the
    brackets). A rabbit's "giậm chân" stays its own `thump`.
+   Dog tricks (đợt 70, dogs only): `["playDead", 2]` ("bang!" — on its back, legs stiff in the air, tongue out, eyes shut, one peek; 1–5 s, then up
+   wagging), `["balanceTreat", 2]` (sits with a biscuit on its nose, cross-eyed and still; 1–5 s, then flips it up and catches it), `["dashAround", 2]`
+   (the zoomies — races away and back, 1–4 runs, ends on the same spot facing the same way; shown in a full shot), `["stealFood", 2]` (a drumstick on a
+   plate, snatched and gulped in 1–4 bites, then the guilty look by the empty plate), `["walkOnHindLegs", 120]` (−400…400 units on the hind legs, front
+   paws paddling, then down on all fours). Combo `"dogTricks"` (treat, hind legs, play dead). Scripts: "chó: [giả chết]", "chó: [giữ bánh trên mũi]",
+   "chó: [chạy điên]", "chó: [ăn vụng]", "chó: [đi hai chân]" (a cat's "[đi hai chân]" stays `walkUpright`), "chó: [chó làm xiếc]". The older combo
+   `"zoomies"` ("chó tăng động": chase the tail, jump, pant) is unchanged.
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

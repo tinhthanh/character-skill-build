@@ -273,6 +273,12 @@ PET_ACTS += _REACT_69
 PET_ACT_ASK.update(_REACT_ASK_69)
 PET_CLOSE += _REACT_69
 PET_CLOSE_FILLS.update(_REACT_FILLS_69)
+# ĐỢT 70: trò của chó (góc cận — trừ `dashAround`, chạy ra khỏi khung cận; acting_check `check_tricks70`) — tools/scenelib/tricks70.py.
+from .tricks70 import PETS as _TRICKS_70, PET_ASK as _TRICKS_ASK_70, PET_FILLS as _TRICKS_FILLS_70, CLOSE as _TRICKS_CLOSE_70
+PET_ACTS += _TRICKS_70
+PET_ACT_ASK.update(_TRICKS_ASK_70)
+PET_CLOSE += _TRICKS_CLOSE_70
+PET_CLOSE_FILLS.update({k: v for k, v in _TRICKS_FILLS_70.items() if k in _TRICKS_CLOSE_70})
 LICK_BEAT = 1.0          # đợt 40 C: giây mỗi cái liếm — runtime/rig-thu.js `LICK_BEAT` (bàn tay / má chìa ra đủ lâu)
 
 

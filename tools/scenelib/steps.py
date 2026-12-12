@@ -23,6 +23,7 @@ from . import recovery60          # đợt 60
 from . import ward61          # đợt 61
 from . import home68          # đợt 68
 from . import react69          # đợt 69
+from . import tricks70          # đợt 70
 from . import feed50c          # đợt 50 C
 from .actions import CARRY_STEPS52, BIG_PETS52          # đợt 52 A
 
@@ -338,6 +339,7 @@ def step_code(st, step, where, actor=None):
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home68.SOLO and actor in names: return home68.solo_code(st, step, where, actor)          # đợt 68: đời sống trong nhà
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in react69.SOLO and actor in names and not (names[actor]['_pet'] and (step if isinstance(step, str) else step[0]) in react69.PET_SHARED): return react69.solo_code(st, step, where, actor)          # đợt 69: phản ứng hài (người)
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in react69.PETS and actor in names: return react69.pet_code(st, step, where, actor)          # đợt 69: lườm, dỗi (thú)
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in tricks70.PETS and actor in names: return tricks70.pet_code(st, step, where, actor)          # đợt 70: trò của chó
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in desk58.ACTIONS: return desk58.step_code(st, step, where, actor)          # đợt 58: quét mã QR, điện thoại bàn, lấy số, dán nhãn
     if isinstance(step, str): return js(step)
     if not isinstance(step, list) or not step or not isinstance(step[0], str): fail(f'{where}: a step is "name", ["name", args…] or a number — got {js(step)}')

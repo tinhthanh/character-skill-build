@@ -242,6 +242,12 @@ export const COMBOS = {
     "steps": [["stare", 1.6], ["turnAway", 2]],
     "vi": ["dỗi hờn", "giận lẫy", "mèo dỗi", "chó dỗi", "lườm rồi dỗi"]
   },
+  "dogTricks": {
+    "params": [],
+    "about": "a dog showing off its tricks: a biscuit balanced on the nose and caught, walking on the hind legs, then playing dead (đợt 70; dogs)",
+    "steps": [["balanceTreat", 1.5], ["walkOnHindLegs", 90], ["playDead", 1.5]],
+    "vi": ["chó làm xiếc", "chó biểu diễn", "chó làm trò", "khoe tài", "chó diễn xiếc"]
+  },
   "happyBunny": {
     "params": [],
     "about": "a happy rabbit: a binky leap, stands up to look around, twitches its nose",

@@ -53,7 +53,7 @@ const NGHI = Object.freeze({
   lanh: 0, nhan: 0, nanh: 0,
   duoi: 0, duoiCong: 0,
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
-  glare69: 0,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
+  glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
   ballMouth: 0,            // 1 = ngậm quả bóng (`fetch`)
   // ĐỢT 40 A — đồ chơi trong mõm (`toy`: 0 không, 1 dây thừng, 2 khúc xương — `carryToy`, `tugOfWar`), đồ chơi đã nhả xuống sàn (`toyF`: loại, `toyFA`: độ hiện,
   // `toyFX`: chỗ), tiếng tru (`howl` 0…1, `howlT` pha sóng), đất bới văng ra sau (`dirtA` 0…1, `dirt` pha — mỗi 1 là một lượt cục đất bay hết quãng).

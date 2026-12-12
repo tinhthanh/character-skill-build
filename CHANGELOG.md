@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+**Dog tricks** (wave 70, dogs only) — the tricks of dog videos. The props (a biscuit, a plate with a drumstick) are drawn by the dog only while
+they are used.
+
+- **New actions:**
+  - `playDead(hold)` — "bang!": on its back, legs stiff in the air, tongue out, eyes shut, one peek; then springs up wagging.
+  - `balanceTreat(hold)` — sits still with a biscuit on its nose, then flips it up and catches it.
+  - `dashAround(laps)` — the zoomies: races away and back, ending on the same spot facing the same way (a full shot, not a close one).
+    The older combo `zoomies` (chase the tail, jump, pant) is unchanged.
+  - `stealFood(bites)` — sneaks up to a plate, snatches a drumstick, gulps it down, then gives the guilty look.
+  - `walkOnHindLegs(distance)` — up on the hind legs (the cat's upright stance of wave 67, now also for dogs), front paws paddling; then
+    back on all fours.
+- **Combo `dogTricks`** ("chó làm xiếc"): balance a treat, walk on the hind legs, play dead.
+- **Script words:** "giả chết", "giữ bánh trên mũi", "chạy điên", "ăn vụng"; a dog's "đi hai chân" is `walkOnHindLegs` (a cat's stays `walkUpright`).
+- **acting_check `tricks70`** (`c70` of set3d careProbe): on its back with the legs up and the peek; the biscuit on the nose, flipped, caught;
+  far from the spot and back on it; the drumstick on the plate, in the mouth, eaten, the guilty look, nothing left; up on the hind legs for the
+  distance asked, then down. `playDead` is measured like `rollOver` (paws up, not on the floor).
+- **Checks:** `tools/ci/w70.py` (a living room; a poodle facing left; the combo; a text script; wrong steps and other species refused), a block in
+  `tools/check.html` and catalog rows.
+
 **Comic reactions** (wave 69, people and pets) — the big cartoon reactions of short comedy videos. Nothing is held: the effects (a puff of
 breath, a spray, steam, a ring of stars) are drawn by the character only while they last.
 

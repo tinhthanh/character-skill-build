@@ -95,7 +95,7 @@ try {
     try { rig.doiMau({ ao: '#8a5ad6', toc: '#6b4b2f' }); L.applyConfig(rig, { proportions: { headSize: 1.2 }, faceShape: { halfWidth: 44 } }); if (xau(rig.svg)) hong(k, 'broken SVG attributes after setColors / applyConfig'); }
     catch (e) { hong(k, 'setColors / applyConfig threw: ' + e.message); }
   }
-  for (const k of Object.keys(RigThu.LOAI)) if (chay('pet:' + k)) { const pet = new RigThu(document.getElementById('san2'), k); quet(pet, k, pet.DONG_TAC.filter((name) => !RigThu.WITH_WEAR.includes(name)), ['exit', 'flop', 'standUpright', 'walkUpright']); }       // đợt 67: `standUpright` là thế giữ tới `dropToFours`, `walkUpright` dời chỗ; đợt 40 B: `flop` (thỏ) là thế giữ tới `standUp`; đợt 40 C: `pawAtCone` cần đang đeo loa — có bài kiểm riêng
+  for (const k of Object.keys(RigThu.LOAI)) if (chay('pet:' + k)) { const pet = new RigThu(document.getElementById('san2'), k); quet(pet, k, pet.DONG_TAC.filter((name) => !RigThu.WITH_WEAR.includes(name)), ['exit', 'flop', 'standUpright', 'walkUpright', 'walkOnHindLegs']); }       // đợt 67: `standUpright` là thế giữ tới `dropToFours`, `walkUpright` dời chỗ; đợt 40 B: `flop` (thỏ) là thế giữ tới `standUp`; đợt 40 C: `pawAtCone` cần đang đeo loa — có bài kiểm riêng
 
   // Tính tất định: gieo cùng hạt phải ra cùng timeline.
   if (chay('tinh-tat-dinh-gieo')) { const rig = new RigSVG(document.getElementById('san'), 'vet');
@@ -2692,6 +2692,41 @@ try {
           if (!why.includes(needle)) hong(name, `wrong arguments or a rabbit should be refused with a clear message (got: ${why || 'no error'})`);
         }
         cat.svg.remove(); bunny.svg.remove();
+      }
+      // ĐỢT 70 — trò của chó: giả chết nằm ngửa chân chổng rồi dậy; bánh trên mũi rồi tung lên, đớp mất; chạy điên ra xa rồi về đúng chỗ, đúng hướng;
+      // ăn vụng: đùi gà trên đĩa → trong miệng → hết, xong không còn đĩa; đi hai chân sau đúng quãng rồi về bốn chân; sai / mèo / thỏ bị từ chối; lớp chỉ
+      // dựng khi dùng.
+      {
+        const dog = L.createPet(spot('left:900px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig, P = () => dog.tricks70Probe();
+        if (dog.svg.querySelector('[data-tricks70]')) hong('balanceTreat', 'the wave 70 things are built before they are used (the SVG of every dog would change)');
+        const dead = L.sequence(dog, [['playDead', 2]], { breathe: false });
+        dead.time(0.7 + 0.75 + 0.2); if (!(P().roll > 0.95 && P().legsUp > 0.95 && P().tongue > 0.8 && P().shut > 0.9)) hong('playDead', `not on its back, legs up, tongue out, eyes shut (roll ${P().roll}, legs ${P().legsUp}, tongue ${P().tongue}, shut ${P().shut})`);
+        dead.progress(1); if (P().roll !== 0) hong('playDead', 'the dog does not get back up'); dead.kill();
+        const treat = L.sequence(dog, [['balanceTreat', 2]], { breathe: false });
+        treat.time(1.2); if (!P().treat || !(P().sit > 0.9)) hong('balanceTreat', 'no biscuit on the nose of a sitting dog');
+        treat.time(0.6 + 2 + 0.3); if (!P().treat || !(P().treatY <= -30)) hong('balanceTreat', `the biscuit is not flipped up (treatY ${P().treatY})`);
+        treat.time(0.6 + 2 + 0.8); if (P().treat) hong('balanceTreat', 'the biscuit is not caught');
+        treat.progress(1); treat.kill();
+        const x0 = dog.s.x, h0 = dog.s.huong, run = L.sequence(dog, [['dashAround', 1]], { breathe: false });
+        let far = 0; for (let time = 0; time <= run.duration(); time += 0.1) { run.time(time); far = Math.max(far, Math.abs(dog.s.x - x0)); }
+        if (!(far >= 60)) hong('dashAround', `the dog only runs ${far.toFixed(0)} units away`);
+        run.progress(1); if (Math.abs(dog.s.x - x0) > 0.5 || dog.s.huong !== h0) hong('dashAround', `the dog does not end on the same spot facing the same way (x ${dog.s.x - x0}, facing ${dog.s.huong})`); run.kill();
+        const steal = L.sequence(dog, [['stealFood', 2]], { breathe: false }), E = steal.duration() - 0.4, chew0 = E - 2 - 2 * 0.55;
+        steal.time(chew0 - 1); if (!P().plate || !P().onPlate) hong('stealFood', 'no drumstick on a plate in front');
+        steal.time(chew0 + 0.1); if (!P().inMouth || P().onPlate) hong('stealFood', 'the drumstick is not in its mouth');
+        steal.time(E - 0.2); if (!(P().look <= -1) || P().inMouth || !P().plate) hong('stealFood', `no guilty look by the empty plate (look ${P().look})`);
+        steal.progress(1); if (P().plate || P().inMouth) hong('stealFood', 'the plate or the drumstick stays afterwards'); steal.kill();
+        const xs = dog.s.x, walk = L.sequence(dog, [['walkOnHindLegs', 120]], { breathe: false });
+        walk.time(walk.duration() - 0.8 - 0.6); if (!(P().up > 0.95)) hong('walkOnHindLegs', `not up on the hind legs (up ${P().up})`);
+        walk.progress(1); if (P().up !== 0 || Math.abs(Math.abs(dog.s.x - xs) - 120) > 0.5) hong('walkOnHindLegs', `does not walk 120 units and drop to all fours (moved ${(dog.s.x - xs).toFixed(1)}, up ${P().up})`); walk.kill();
+        const cat = L.createPet(spot('left:1000px;top:118px;width:100px;height:82px'), { species: 'cat' }).rig;
+        for (const [name, fn, needle] of [['playDead', () => dog.playDead(9), 'hold must be'], ['dashAround', () => dog.dashAround(1.5), 'laps must be'],
+                                          ['stealFood', () => dog.stealFood(0), 'bites must be'], ['walkOnHindLegs', () => dog.walkOnHindLegs(900), 'distance must be'],
+                                          ['balanceTreat', () => cat.balanceTreat(), 'not for a cat']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments or a cat should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        dog.svg.remove(); cat.svg.remove();
       }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;

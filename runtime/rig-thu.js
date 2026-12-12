@@ -50,6 +50,7 @@ import home57 from './pet/home57.js';
 import mischief66 from './pet/mischief66.js';
 import upright67 from './pet/upright67.js';
 import react69 from './pet/react69.js';
+import tricks70 from './pet/tricks70.js';
 import surgery59 from './pet/surgery59.js';
 import recovery60 from './pet/recovery60.js';
 import ward61 from './pet/ward61.js';
@@ -444,6 +445,7 @@ export class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veMischief66(s);             // đợt 66: ly, vũng nước, dưa leo, chuột đồ chơi, trụ cào, vụn sợi
     this._veReact69(s);                // đợt 69: mắt trợn to khi lườm
+    this._veTricks70(s);               // đợt 70: bánh trên mũi, đĩa đùi gà
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
@@ -710,7 +712,7 @@ export class RigThu {
   };
   // đợt 40 C — bốn động tác thú ở phòng khám, cho cả ba loài; `pawAtCone` cần đang đeo loa nên không chạy trơn (như WITH_ITEM của rig người)
   static WITH_WEAR = ['pawAtCone'];
-  static KHEP_GIU = ['dir66', 'cupAt66', 'cupX66', 'cupR66', 'cupY66', 'cukeAt66', 'mouseAt66', 'mouseX66', 'postAt66'];      // đợt 66: kênh `_khep` không trả về dáng nghỉ
+  static KHEP_GIU = ['dir66', 'cupAt66', 'cupX66', 'cupR66', 'cupY66', 'cukeAt66', 'mouseAt66', 'mouseX66', 'postAt66', 'plateAt70', 'dir70'];      // đợt 66: kênh `_khep` không trả về dáng nghỉ
   static { for (const kind of Object.keys(this.DONG_TAC)) this.DONG_TAC[kind].push('shiverAtVet', 'struggle', 'groggy', 'pawAtCone'); Object.assign(this.TEN_DONG_TAC, { shiverAtVet: 'Sợ run ở phòng khám', struggle: 'Vùng vẫy', groggy: 'Lừ đừ sau thuốc mê', pawAtCone: 'Cào loa' }); }
 
   /* ------------------------------------------------------------ tiện ích */
@@ -1211,4 +1213,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70]) install(RigThu);

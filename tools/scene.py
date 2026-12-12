@@ -216,6 +216,10 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                (1…3, a spray), ["stompFeet", { "stomps": 4 }] (2…8, steam off the head) and ["faint", { "hold": 1.5 }] (0.5…4 s on the
                floor with stars, then up) — the last two from standing; combo "tantrum". Cats and dogs — ["stare", 2] (1…6 s, wide eyes),
                ["turnAway", 2] (1…6 s, a sulk with the back turned); combo "sulk".
+               Dog tricks (wave 70, dogs): ["playDead", 2] (1…5 s on its back, legs up, then up), ["balanceTreat", 2] (1…5 s, a biscuit
+               on the nose, flipped and caught), ["dashAround", 2] (1…4 there-and-back runs, back on the same spot — a full shot),
+               ["stealFood", 2] (1…4 bites of a drumstick off a plate, then the guilty look), ["walkOnHindLegs", 120] (−400…400 units,
+               then down on all fours); combo "dogTricks".
                Grooming 2 (wave 49 B): ["blowDry", "@pet", { "hold": 2.4 }] (dryer nozzle aimed at its back, a visible air stream, the
                fur blown about, ears back, eyes squinting — the fur turns dry and fluffy), ["trimFur", "@pet", { "tool": "scissors" |
                "clipper", "hold": 2.4 }] (tufts fall as the tool passes along the back; the coat ends neater). A sitting pet stands up.
