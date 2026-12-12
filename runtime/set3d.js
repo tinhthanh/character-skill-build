@@ -2318,6 +2318,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c68 = Object.fromEntries(Object.entries(rig.home68Probe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 69: phản ứng hài (`rig.react69Probe()` của người và con vật — như đợt 68).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.react69Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c69 = Object.fromEntries(Object.entries(rig.react69Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 52 A: thế ôm con vật (`rig.cuddle52Probe()` — px client → px trong `view`; độ dài nhân `sx`).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';

@@ -289,6 +289,13 @@ clips for every voice file.
    (a washing line on two poles, a basket; each shirt picked up, shaken and hung — they stay on the line till the end; 1–4). Combo
    `["familyMeal", "@meo"]` (eat, a treat for the pet, one more bite). Scripts: "[ăn cơm]", "[nấu ăn]", "[quét nhà]", "[quạt]", "[tưới cây]",
    "[phơi đồ]", "→ mèo: bữa cơm gia đình".
+   Comic reactions (đợt 69). People, alone: `["sigh", { "hold": 1 }]` (a breath in, a long sigh out — shoulders sag, a puff of breath from the mouth;
+   0.5–3 s), `["sneeze", { "times": 1 }]` ("ah… CHOO!", a spray of droplets; 1–3), `["stompFeet", { "stomps": 4 }]` (red-faced, fists down, stamping,
+   steam off the head; 2–8) and `["faint", { "hold": 1.5 }]` (a hand to the chest, down onto the floor, stars circling; 0.5–4 s, then back up) — the
+   last two from standing. Cats and dogs: `["stare", 2]` (wide eyes, big pupils, still but for the tail tip; 1–6 s) and `["turnAway", 2]` (sits with its
+   back turned, chin up, eyes shut, one glance back; 1–6 s). Combos `"tantrum"` (stomp, sigh, faint) and `"sulk"` (stare, then turn away). Scripts:
+   "[thở dài]", "[hắt xì]", "[dậm chân]", "[ngất xỉu]", "mèo: [lườm]", "mèo: [dỗi]", "[ăn vạ]", "mèo: [dỗi hờn]" (combos without a target need the
+   brackets). A rabbit's "giậm chân" stays its own `thump`.
    Two people together: `["highFive", "@boy"]`, `["hug", "@owner"]`, `["patShoulder", "@owner"]` (comfort), `["whisper", "@nurse"]`,
    `["handOverBag", "@owner"]` (with `"holds": "bag"` — a medicine bag held out in both hands; the owner gets a put-away bag to take it).
    Cashier / café (đợt 39 A): `["payByQR"]` / `["payByCard"]` (phone / bank card to a pay stand on the counter — added for you on the `reception` / `pharmacy` presets),

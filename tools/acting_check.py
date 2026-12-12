@@ -3070,6 +3070,8 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'recovery60' for key in RECOVERY60_KEYS for t in c.get(key) or []]      # đợt 60
     tool_times += [t for c in checks if c.get('kind') == 'ward61' for key in WARD61_KEYS for t in c.get(key) or []]      # đợt 61
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
+    tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
+    tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('m66') for key in MISCHIEF66_KEYS for t in c['m66'].get(key) or []]      # đợt 66
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('u67') for key in UPRIGHT67_KEYS for t in (c['u67'].get(key) or []) if isinstance(t, (int, float))]      # đợt 67
@@ -3123,6 +3125,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'desk58':         # đợt 58
             results.extend(check_desk58(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'react69':        # đợt 69
+            results.extend(check_react69(folder, c, shots, scales))
             continue
         if c['kind'] == 'home68':         # đợt 68
             results.extend(check_home68(folder, c, shots, scales))
@@ -3243,6 +3248,7 @@ def check_one_scene(folder):
             if c.get('h57'): results.extend(check_home57_pet(folder, c, shots, scales))      # đợt 57
             if c.get('m66'): results.extend(check_mischief66(folder, c, shots, scales))      # đợt 66
             if c.get('u67'): results.extend(check_upright67(folder, c, shots, scales))      # đợt 67
+            if c.get('r69'): results.extend(check_react69_pet(folder, c, shots, scales))      # đợt 69
             continue
         best, asked, lap, bent = None, None, None, None
         for t, frame in zip(c['times'], frames):
@@ -4574,6 +4580,79 @@ def check_home68(folder, c, shots, scales):
         got = [(me(t).get('hung') or 0) >= i + 1 for i, t in enumerate(c['hung'])]
         row(f'the shirts stay on the line ({len(got)})', all(got) and bool(got), f'{sum(got)} of {len(got)} hung in turn')
     shown(c['after'], lambda t: any(me(t).get(k) for k in HOME68_LEFT[name]), 'everything is put away afterwards', want=False)
+    return out
+
+
+
+# ĐỢT 69 — PHẢN ỨNG HÀI (`react69`, set3d `careProbe` → `c69` của người và con vật). Người: làn hơi thở dài ở miệng, vai sụp; đầu ngửa rồi tia
+# hắt hơi; chân nhấc cao mỗi cú dậm, khói giận trên đầu; ngã nằm ra sàn, vòng sao trên đầu, rồi đứng dậy. Thú: mắt mở to, đồng tử nở, đầu đứng
+# im (lườm); quay lưng lại, ngẩng mặt nhắm mắt, liếc lại một cái, rồi quay về như cũ (dỗi). Độ dài theo chiều cao người / con vật.
+REACT69_KEYS = ('puff', 'slump', 'build', 'spray', 'lift', 'steam', 'down', 'stars', 'up', 'after')
+REACT69_PET_KEYS = ('wide', 'start', 'away', 'glance', 'back')
+REACT69_STILL = 0.04         # lườm: tâm đầu xê dịch ≤ chừng ấy × chiều cao con vật giữa các lúc đo
+REACT69_PUPIL = 1.6          # lườm: đồng tử nở ≥ chừng ấy lần (thường: 1)
+
+
+def check_react69(folder, c, shots, scales):
+    """ĐỢT 69 (người): thở dài, hắt hơi, dậm chân, ngất — cái làm nên chữ "đọc được" của từng phản ứng, rồi không còn hiệu ứng nào."""
+    name, who_n = c['name'], c['who']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c69') or {}
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': ok, 'note': note})
+
+    def shown(times, test, label, want=True):
+        got = [bool(test(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'sigh':
+        shown(c['puff'], lambda t: me(t).get('puff'), 'a puff of breath comes out of the mouth')
+        shown(c['slump'], lambda t: (me(t).get('shoulders') or 0) >= 5 and (me(t).get('headY') or 0) >= 4, 'the shoulders sag, the head drops')
+    elif name == 'sneeze':
+        shown(c['build'], lambda t: (me(t).get('headY') or 0) <= -6 and (me(t).get('shut') or 0) >= 0.4, '"ah… ah…" — the head tips back, the eyes squeeze')
+        shown(c['spray'], lambda t: me(t).get('spray'), 'a spray of droplets bursts from the mouth at each sneeze')
+    elif name == 'stompFeet':
+        shown(c['lift'], lambda t: max(me(t).get('liftL') or 0, me(t).get('liftR') or 0) >= 0.8, 'a foot is lifted high at each stomp')
+        shown(c['steam'], lambda t: me(t).get('steam'), 'steam puffs off the head')
+    else:
+        shown(c['down'], lambda t: (me(t).get('lie') or 0) >= 0.9, 'lying flat on the floor')
+        shown(c['stars'], lambda t: me(t).get('stars'), 'stars circle over the head')
+        shown(c['up'], lambda t: (me(t).get('lie') or 0) < 0.05 and (me(t).get('floor') or 0) < 0.05 and (me(t).get('kneel') or 0) < 0.05, 'back on the feet afterwards')
+    shown(c['after'], lambda t: any(me(t).get(k) for k in ('puff', 'spray', 'steam', 'stars')), 'no effect left afterwards', want=False)
+    return out
+
+
+def check_react69_pet(folder, c, shots, scales):
+    """ĐỢT 69 (thú): lườm — mắt mở to, đồng tử nở, đầu đứng im; dỗi — quay lưng, ngẩng mặt nhắm mắt, liếc lại, rồi quay về như cũ."""
+    name, who_n, T = c['name'], c['who'], c.get('r69') or {}
+    care = lambda t: scales.get(('care', float(t))) or {}
+    pet = lambda t: (care(t).get(who_n) or {}).get('c69') or {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}
+    tall = lambda t: frame(t).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': bool(ok), 'note': note})
+
+    def shown(times, test, label):
+        got = [bool(test(t)) for t in times]
+        row(label, all(got) and bool(times), f'{sum(got)} of {len(times)} moments')
+
+    if name == 'stare':
+        W = T.get('wide') or []
+        shown(W, lambda t: (pet(t).get('pupil') or 0) >= REACT69_PUPIL and (pet(t).get('open') or 0) >= 0.3, f'eyes wide, pupils ≥ {REACT69_PUPIL:g}× (at {len(W)} moments)')
+        heads = [(pet(t).get('head'), tall(t)) for t in W]
+        heads = [(h, s) for h, s in heads if h and s]
+        move = max((((a['x'] - b['x']) ** 2 + (a['y'] - b['y']) ** 2) ** 0.5 / s for (a, s) in heads for (b, _) in heads), default=None)
+        row('the head holds still while staring', move is not None and move <= REACT69_STILL, 'not measured' if move is None else f'moves {move * 100:.1f} % of its height (limit {REACT69_STILL * 100:g} %)')
+    else:
+        side = lambda t: 1 if (pet(t).get('facing') or 0) >= 0 else -1
+        S = (T.get('start') or [None])[0]
+        start = side(S) if S is not None else None
+        shown(T.get('away') or [], lambda t: start is not None and side(t) == -start, 'the back is turned (facing the other way)')
+        shown((T.get('away') or [])[:1] + (T.get('away') or [])[-1:], lambda t: (pet(t).get('sit') or 0) >= 0.9 and -(pet(t).get('open') or 0) >= 0.6, 'sitting, eyes shut, snubbing')
+        shown(T.get('glance') or [], lambda t: (pet(t).get('look') or 0) <= -1.5 and -(pet(t).get('open') or 0) <= 0.4, 'a glance back over the shoulder')
+        shown(T.get('back') or [], lambda t: start is not None and side(t) == start, 'facing the way it started afterwards')
     return out
 
 

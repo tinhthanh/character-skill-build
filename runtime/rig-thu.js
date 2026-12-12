@@ -49,6 +49,7 @@ import spa56 from './pet/spa56.js';
 import home57 from './pet/home57.js';
 import mischief66 from './pet/mischief66.js';
 import upright67 from './pet/upright67.js';
+import react69 from './pet/react69.js';
 import surgery59 from './pet/surgery59.js';
 import recovery60 from './pet/recovery60.js';
 import ward61 from './pet/ward61.js';
@@ -442,6 +443,7 @@ export class RigThu {
     this._veSpa56(s, H, S);            // đợt 56: nơ, khăn cổ, yếm, áo, lấp lánh sau khi xịt thơm
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veMischief66(s);             // đợt 66: ly, vũng nước, dưa leo, chuột đồ chơi, trụ cào, vụn sợi
+    this._veReact69(s);                // đợt 69: mắt trợn to khi lườm
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
@@ -1209,4 +1211,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69]) install(RigThu);

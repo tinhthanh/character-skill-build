@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+**Comic reactions** (wave 69, people and pets) — the big cartoon reactions of short comedy videos. Nothing is held: the effects (a puff of
+breath, a spray, steam, a ring of stars) are drawn by the character only while they last.
+
+- **New person actions** (alone; `stompFeet` and `faint` from standing):
+  - `sigh({ hold })` — a breath in, then a long sigh out: shoulders sag, the head drops, a puff of breath drifts from the mouth.
+  - `sneeze({ times })` — "ah… ah… CHOO!": head back, eyes squeezing, then a snap forward with a spray of droplets. A pet's `sneeze` is unchanged.
+  - `stompFeet({ stomps })` — red-faced, fists pumping, the feet stamping left and right, steam puffing off the head.
+  - `faint({ hold })` — a hand to the chest, the eyes rolling up, a wobble, down onto the floor with stars circling over the head; then back up.
+- **New pet actions** (cats and dogs; a rabbit is refused):
+  - `stare(hold)` — the judging stare: wide eyes, big round pupils (new channel `glare69`), perfectly still but for the tail tip.
+  - `turnAway(hold)` — the sulk: sits with its back turned, chin up, eyes shut, one glance back over the shoulder; then turns back.
+- **Combos** `tantrum` ("ăn vạ": stomp, sigh, faint) and `sulk` ("dỗi hờn": stare, then turn away).
+- **Script words:** "thở dài", "hắt xì", "dậm chân", "ngất xỉu", "lườm", "dỗi", "quay lưng" and more.
+- **acting_check `react69`** (`c69` of set3d careProbe): the puff, the spray at each sneeze, a foot lifted at each stomp and the steam, lying on
+  the floor with the stars and standing again, no effect left afterwards; for pets (`r69`), the wide eyes and big pupils, the back turned, the
+  glance back, and the facing restored.
+- **Checks:** `tools/ci/w69.py` (a living room; the same facing left, done by a man; the combos; a text script; wrong steps refused), a block in
+  `tools/check.html` and catalog rows.
+
 **Daily life in a Vietnamese home** (wave 68, people) — six everyday chores and a family meal, each drawing its own things and clearing them after.
 
 - **New actions** (all alone, from standing; `fanSelf` also seated; items held are put away and taken out again):

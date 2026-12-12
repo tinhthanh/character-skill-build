@@ -33,6 +33,9 @@ What a definition can say, beyond face, hair and colours:
 - **Daily life at home** — eat rice from a bowl with chopsticks (`eatWithChopsticks`), stir-fry on a mini gas stove (`cook`), sweep
   the floor with a long broom (`sweepFloor`), fan yourself with a hand fan (`fanSelf`), water a potted plant (`waterPlants`), hang
   shirts on a washing line (`hangLaundry`); combo `familyMeal`.
+- **Comic reactions** — a deep sigh with a puff of breath (`sigh`), a sneeze with a spray (`sneeze`), stamping in a tantrum with steam
+  off the head (`stompFeet`), a dramatic faint with stars circling (`faint`); combo `tantrum`. Cats and dogs give the judging stare
+  (`stare`) and sulk with their back turned (`turnAway`); combo `sulk`.
 - **Reception** — scan the QR code the customer shows to check in (`scanCustomerQR`, `showQR`), answer the desk phone
   (`answerDeskPhone`), take a queue ticket at a kiosk (`takeQueueNumber`), label the medicine bag (`labelMedicine`); combo `appointmentReminder`.
 - **Before an operation** — draw medicine from a vial into a syringe (`fillSyringe`), shave a patch on the front leg (`shaveSpot`),

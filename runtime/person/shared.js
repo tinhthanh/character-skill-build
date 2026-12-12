@@ -155,6 +155,7 @@ const NGHI = Object.freeze({
   // ĐỢT 68 (runtime/person/home68.js): cơm trên đầu đũa / cơm đã ăn; bếp, hơi, thức ăn nảy; đống rác, chỗ dời, bụi; gió quạt; chậu cây, lá tươi, tia nước,
   // nhịp chảy; dây phơi, số áo đã phơi.
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
+  stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
 });
 
 const MAU_MAC_DINH = {

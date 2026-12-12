@@ -10,6 +10,7 @@ from . import upright67          # đợt 67
 from . import surgery59          # đợt 59
 from . import ward61          # đợt 61
 from . import home68          # đợt 68
+from . import react69          # đợt 69
 from . import clinic55          # đợt 55
 from .feed50c import plan_moments as feed50c_plan          # đợt 50 C
 from .actions import (HANDS_ON_CARE, CARE_ACTIONS, CHART_ACTIONS, DESK_ACTIONS, DESK_ASK, PAIR_ASK, PAIR_TIMES, CAT_RABBIT_ACTS, PET_ACT_ASK, REACH_ACTIONS,
@@ -117,6 +118,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
                          for step in timings['reaches'][n] if step['name'] == op['name']), None)
             if not step: continue
             plan = home68.solo_plan(op, float(step['start']), float(step['duration']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] == 'react69':
+            # ĐỢT 69 — phản ứng hài của người: tools/acting_check.py `react69`.
+            step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
+                         for step in timings['reaches'][n] if step['name'] == op['name']), None)
+            if not step: continue
+            plan = react69.solo_plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
             continue
         if op['kind'] == 'desk58':
@@ -446,7 +455,7 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             samples = [round(span[0] + span[2] * n, 2) for n in range(int((span[1] - span[0]) / span[2]) + 1)] if span and span[1] > span[0] else []
             moments.append({'t': times[1], 'what': f'{op["who"]} {op["name"]}' + (f' {op["target"]}' if op['target'] else ''), 'ask': [PET_ACT_ASK[op['name']]],
                             'check': dict({'kind': 'petAct', 'name': op['name'], 'who': op['who'], 'target': op['target'], 'carried': op.get('carried', False), 'times': times},
-                                          **({'samples': samples} if samples else {}), **({'h57': home57.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in home57.PETS else {}), **({'m66': mischief66.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in mischief66.PETS else {}), **({'u67': upright67.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in upright67.PETS else {}))})
+                                          **({'samples': samples} if samples else {}), **({'h57': home57.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in home57.PETS else {}), **({'m66': mischief66.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in mischief66.PETS else {}), **({'u67': upright67.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in upright67.PETS else {}), **({'r69': react69.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in react69.PETS else {}))})
             continue
         if op['kind'] == 'putDown':
             # ĐẶT XUỐNG (đợt 30): con vật nằm trên sàn sát chân người đặt, và đứng yên — từ lúc tay thả (60 % bước) tới 0,8 s sau

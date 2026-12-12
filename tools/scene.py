@@ -212,6 +212,10 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                ["cook", { "times": 3 }] (1…6, a mini stove and a pan), ["sweepFloor", { "strokes": 4 }] (2…8, a long broom, a pile of
                dirt), ["fanSelf", { "hold": 2 }] (1…8 s, also seated), ["waterPlants", { "hold": 2 }] (1…6 s, a potted plant),
                ["hangLaundry", { "items": 2 }] (1…4 shirts onto a washing line); combo ["familyMeal", "@pet"].
+               Comic reactions (wave 69): people, alone — ["sigh", { "hold": 1 }] (0.5…3 s, a puff of breath), ["sneeze", { "times": 1 }]
+               (1…3, a spray), ["stompFeet", { "stomps": 4 }] (2…8, steam off the head) and ["faint", { "hold": 1.5 }] (0.5…4 s on the
+               floor with stars, then up) — the last two from standing; combo "tantrum". Cats and dogs — ["stare", 2] (1…6 s, wide eyes),
+               ["turnAway", 2] (1…6 s, a sulk with the back turned); combo "sulk".
                Grooming 2 (wave 49 B): ["blowDry", "@pet", { "hold": 2.4 }] (dryer nozzle aimed at its back, a visible air stream, the
                fur blown about, ears back, eyes squinting — the fur turns dry and fluffy), ["trimFur", "@pet", { "tool": "scissors" |
                "clipper", "hold": 2.4 }] (tufts fall as the tool passes along the back; the coat ends neater). A sitting pet stands up.
