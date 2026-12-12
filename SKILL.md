@@ -253,6 +253,12 @@ clips for every voice file.
    mouse in its mouth, drops it, sits proud; `["bringGift", 200]` trots 200 units forward first), `["startledJump", 1]` (a cucumber behind it: leaps
    straight up, lands arched, hissing), `["scratchPost", 4]` (rears up at a post, claws down it 2–8 times, shreds fall); combo `catChaos`.
    Scripts: "mèo: [gạt ly]", "[bắt chuột]", "[mang quà]", "[giật mình nhảy dựng]", "[cào trụ]", "[mèo nghịch]".
+   A cat on two legs like a person (đợt 67, cats only): `["standUpright"]` rises and STAYS up (a held stance, like `sitDown`) for the steps
+   after it; `["walkUpright", 200]` (two-legged walk, −600…600 units, negative backs up), `["pawPoint", 1.2]`, `["crossArms", 1.6]`,
+   `["facepalm", 1.4]`, `["pawTalk", 2]` (mouth moving, paw gestures — no voice yet); `["dropToFours"]` (or `standUp`, `sitDown`) ends it. The
+   gestures rise by themselves and drop back when the cat was on all fours; an ordinary walk drops to all fours and rises again. Scripts:
+   "mèo: [đứng hai chân]" (a rabbit's is still `periscope`), "[đi hai chân]", "[chỉ tay]", "[khoanh tay]", "[ôm mặt]", "[khua tay]",
+   "[về bốn chân]", combo "[mèo dạy đời]" (`catLecture`).
    Reception (đợt 58): `["scanCustomerQR", "@khach", { "hold": 1 }]` (the customer steps up to the counter and shows a QR code on a phone at the same
    time — `showQR`, a phone put away in the hand towards the receptionist is given for you; red beam, beep, "✓ Check-in"), `["answerDeskPhone", "Phòng
    khám xin nghe ạ.", { "dur": 2, "rings": 2 }]` (a desk phone rings on the counter, the handset to the ear; leave the words out to listen),

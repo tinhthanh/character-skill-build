@@ -78,6 +78,9 @@ Một tệp kịch bản:
     mèo: [gạt ly] [bắt chuột] [mang quà] [giật mình nhảy dựng] [cào trụ]   mèo nghịch: nhìn thẳng người xem, khều rồi đẩy cái ly đổ (mèo
                                        "trên bàn" thì ly rơi khỏi mép) · vồ con chuột đồ chơi, đè dưới chân · ngậm chuột kiệu tới, nhả trước mặt, kêu
                                        · thấy quả dưa leo sau lưng thì bật lên, quay ngoắt, khè · đứng lên cào trụ cào · combo: mèo: [mèo nghịch]
+    mèo: [đứng hai chân] [đi hai chân] [chỉ tay] [khoanh tay] [ôm mặt] [khua tay] [về bốn chân]   mèo đứng hai chân như người (đứng rồi GIỮ
+                                       dáng ấy cho các cử chỉ sau, tới [về bốn chân]) · [khua tay]: miệng mấp máy, chân trước vung theo câu nói (chưa
+                                       có tiếng) · combo: mèo: [mèo dạy đời]
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
                                        "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
@@ -226,6 +229,7 @@ TARGETED.update({'đập tay': ('highFive', None), 'high five': ('highFive', Non
 # ngoặc ("lễ tân: [chào khách]"); combo có đích viết "→" ("bác sĩ → chó: khám tổng quát", "bác sĩ → chó → bé trai: trả thú").
 sys.path.insert(0, HERE)
 from scene import COMBOS, expand_combos       # noqa: E402
+from scenelib.schema import CAT_BREEDS, CAT_BREEDS_52B       # noqa: E402
 # ĐỢT 38 B — phối hợp và chuẩn bị ở phòng khám: giữ con vật cho người khác làm ("cùng lúc: y tá → chó: giữ | bác sĩ → chó: tiêm"),
 # rửa tay, đeo / tháo găng tay ("bác sĩ: [rửa tay, đeo găng]").
 TARGETED.update({'giữ': ('restrain', None), 'giữ con vật': ('restrain', None), 'giữ chặt': ('restrain', None)})
@@ -325,6 +329,15 @@ ACTIONS.update({word: 'catchMouse' for word in ('bắt chuột', 'vồ chuột',
 ACTIONS.update({word: 'bringGift' for word in ('mang quà', 'mang quà về', 'tha chuột về', 'tặng quà', 'ngậm chuột về')})
 ACTIONS.update({word: 'startledJump' for word in ('giật mình nhảy dựng', 'nhảy dựng', 'giật mình vì dưa leo', 'sợ dưa leo', 'thấy dưa leo')})
 ACTIONS.update({word: 'scratchPost' for word in ('cào trụ', 'mài móng', 'cào trụ cào', 'cào móng')})
+# ĐỢT 67 — MÈO ĐỨNG HAI CHÂN NHƯ NGƯỜI: "mèo: [đứng hai chân]" (thỏ: vẫn là ngóng — `periscope`), "[đi hai chân]", "[chỉ tay]", "[khoanh tay]",
+# "[ôm mặt]", "[khua tay]" (nói kèm cử chỉ), "[về bốn chân]" — combo "mèo: [mèo dạy đời]". "khoanh tay" / "ôm mặt" của người vẫn là của người.
+ACTIONS.update({word: 'standUpright' for word in ('đứng bằng hai chân', 'đứng như người', 'đứng lên như người', 'đứng thẳng lên')})
+ACTIONS.update({word: 'dropToFours' for word in ('về bốn chân', 'xuống bốn chân', 'hạ bốn chân')})
+ACTIONS.update({word: 'walkUpright' for word in ('đi hai chân', 'đi bằng hai chân', 'đi như người')})
+ACTIONS.update({word: 'pawPoint' for word in ('chỉ tay', 'giơ tay chỉ')})
+ACTIONS.update({word: 'pawTalk' for word in ('khua tay', 'múa tay', 'khoa tay múa chân', 'nói như người', 'khua tay nói')})
+ACTIONS.update({'ôm mặt': 'facepalm'})
+CAT_ACTIONS = {'đứng hai chân': 'standUpright'}          # chữ mà MÈO làm khác loài khác ("đứng hai chân" của thỏ là ngóng)
 # ĐỢT 58 — LỄ TÂN & PHẦN MỀM: "lễ tân → khách: quét mã check-in" (khách cho xem mã QR trên điện thoại cùng lúc — điện thoại công cụ dựng cảnh tự cho, cất sẵn),
 # "khách → lễ tân: cho xem mã QR", "lễ tân: [nghe điện thoại bàn]" (máy reo trên quầy, nhấc ống nghe, nghe), "khách: [lấy số]" (cây lấy số, bấm, xé vé),
 # "lễ tân: [dán nhãn]" (nhãn lên túi thuốc — túi công cụ tự cho, cất sẵn; "đưa túi thuốc" sau đó trao cho khách).
@@ -570,6 +583,10 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
 
     def is_pet(name): return any(c['name'] == name and 'species' in c for c in characters)
 
+    def is_cat(name):          # đợt 67: giống mèo (runtime/rig-thu.js LOAI — tên có "cat", hay một giống mèo)
+        kind = next((str(c.get('species')) for c in characters if c['name'] == name and 'species' in c), '')
+        return 'cat' in kind or kind in CAT_BREEDS or kind in CAT_BREEDS_52B
+
     def together_entry(turns, option, where):
         """Các lượt của một nhóm `cùng lúc` → mục `together`. Có "(quay …)" hay có người dẫn không hiện hình: thêm "view" — máy quay vào
         những ai đang DIỄN (không phải người nói): một con thú → cận, một mình (độ choán khung do scene.py chọn theo động tác); thú + người hay nhiều thú → trung."""
@@ -665,6 +682,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                         raise ScriptError(f'{where}: "giơ bảng" cần chữ trên bảng — "{m.group(1).strip()}: [giơ bảng: Giảm 20%]" (1–3 dòng ngắn, ngắt bằng |)')
                     turn.setdefault('do', []).append(['holdSign', signs[int(word.split('#')[1])]] if word.startswith('giơ bảng#') else list(PRESENTER_WORDS[word]))
                 elif not pet and word in PERSON_ACTIONS: turn.setdefault('do', []).append(PERSON_ACTIONS[word])          # đợt 42 D: người "nhảy" là nhảy múa
+                elif pet and is_cat(who) and word in CAT_ACTIONS: turn.setdefault('do', []).append(CAT_ACTIONS[word])          # đợt 67: mèo "đứng hai chân" là đứng như người
                 elif word in ACTIONS or re.match(r'^[a-zA-Z]+$', word): turn.setdefault('do', []).append(ACTIONS.get(word, word))
                 else: raise ScriptError(f'{where}: không biết hành động "{word}" — ví dụ: {", ".join(list(ACTIONS)[:14])}…')
         else:

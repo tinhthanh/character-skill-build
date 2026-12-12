@@ -205,6 +205,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                Cat mischief (wave 66, cats): ["knockOff", 2] (taps a glass 1…4 times, pushes it over; a cat "on" a table knocks it
                off the edge), ["catchMouse", 1.2], ["bringGift"] (or ["bringGift", 200] — trots forward first), ["startledJump", 1] (a
                cucumber behind it), ["scratchPost", 4] (2…8 strokes); combo "catChaos".
+               A cat on two legs (wave 67, cats): ["standUpright"] — rises and STAYS up for the next steps; ["walkUpright", 200]
+               (−600…600), ["pawPoint", 1.2], ["crossArms", 1.6], ["facepalm", 1.4], ["pawTalk", 2] (no voice); ["dropToFours"]
+               ends it (so do standUp / sitDown); combo "catLecture".
                Grooming 2 (wave 49 B): ["blowDry", "@pet", { "hold": 2.4 }] (dryer nozzle aimed at its back, a visible air stream, the
                fur blown about, ears back, eyes squinting — the fur turns dry and fluffy), ["trimFur", "@pet", { "tool": "scissors" |
                "clipper", "hold": 2.4 }] (tufts fall as the tool passes along the back; the coat ends neater). A sitting pet stands up.

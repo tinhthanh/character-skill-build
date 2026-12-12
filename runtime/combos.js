@@ -214,6 +214,12 @@ export const COMBOS = {
     "steps": [["catchMouse", 1], "bringGift", ["knockOff", 2]],
     "vi": ["mèo nghịch", "mèo quậy", "mèo phá phách", "mèo phá"]
   },
+  "catLecture": {
+    "params": [],
+    "about": "a cat that stands up like a person and lectures you: talks with its paws, points at you, then folds its arms (đợt 67)",
+    "steps": ["standUpright", ["pawTalk", 2], ["pawPoint", 1.2], ["crossArms", 1.6], "dropToFours"],
+    "vi": ["mèo dạy đời", "mèo giảng bài", "mèo lên lớp", "mèo ra vẻ"]
+  },
   "happyBunny": {
     "params": [],
     "about": "a happy rabbit: a binky leap, stands up to look around, twitches its nose",

@@ -81,6 +81,7 @@ const NGHI = Object.freeze({
   puke57: 0, litter57: 0, sand57: 0,
   // ĐỢT 66 — mèo nghịch: độ hiện của các đạo cụ (về 0 khi nghỉ); chỗ (toạ độ gốc), hướng, độ trượt / lật / rơi của chúng — `_khep` KHÔNG trả các kênh
   // chỗ ấy về 0 (`RigThu.KHEP_GIU`): đạo cụ đang mờ dần không trượt đi (runtime/pet/mischief66.js đặt chúng đầu mỗi bước).
+  up67: 0, tnCo67: 0, txCo67: 0,
   cup66: 0, spill66: 0, cuke66: 0, mouse66: 0, mouseM66: 0, post66: 0, claw66: 0, shred66: 0,
   dir66: 1, cupAt66: 0, cupX66: 0, cupR66: 0, cupY66: 0, cukeAt66: 0, mouseAt66: 0, mouseX66: 0, postAt66: 0,
 });

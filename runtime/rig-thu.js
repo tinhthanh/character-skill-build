@@ -48,6 +48,7 @@ import clinic55 from './pet/clinic55.js';
 import spa56 from './pet/spa56.js';
 import home57 from './pet/home57.js';
 import mischief66 from './pet/mischief66.js';
+import upright67 from './pet/upright67.js';
 import surgery59 from './pet/surgery59.js';
 import recovery60 from './pet/recovery60.js';
 import ward61 from './pet/ward61.js';
@@ -281,6 +282,11 @@ export class RigThu {
     // ở cao độ lúc đứng thì chân trước khuỵu gập, nhìn ra con vật đang giơ tay chứ không ngồi.
     const T = nv.chanT, vaiNgoi = Math.min(nv.S0.y, DAT - T.rong * 0.36 - 4 - 0.96 * (T.a + T.b));
     const S = { x: nv.S0.x - 9 * ng + s.truocX, y: pha(nv.S0.y, vaiNgoi, ng) + (D ? drop(s.truocY, D.S) : s.truocY) };
+    const up = clamp(+s.up67 || 0, 0, 1);
+    if (up > 0) {          // đợt 66→67: ĐỨNG HAI CHÂN như người — hông nhấc lên trên hai chân sau gần thẳng, vai dựng thẳng trên hông
+      const U = this._upright67(s);
+      H.x = pha(H.x, U.H.x, up); H.y = pha(H.y, U.H.y, up); S.x = pha(S.x, U.S.x, up); S.y = pha(S.y, U.S.y, up);
+    }
     return { H, S, ng };
   }
 
@@ -325,12 +331,13 @@ export class RigThu {
 
     // ---- chân. Điểm đặt chân sau dịch theo dáng ngồi; chân trước treo theo vai khi `Nhac`.
     const T = nv.chanT, C = nv.chanS;
+    const up67 = clamp(+s.up67 || 0, 0, 1);
     const dat = (k, goc0, xa) => {
       const truoc = k[0] === 't', R = truoc ? { x: S.x + (xa ? 9 : -1), y: S.y + 4 } : { x: H.x + (xa ? 9 : -1), y: H.y + 3 };
       const c = truoc ? T : C, x0 = goc0 + (xa ? 10 : 0);
       let dich = { x: x0 + s[k + 'X'], y: DAT - c.rong * 0.36 - s[k + 'Y'] };
       if (truoc) {
-        const nh = clamp(s[k + 'Nhac'], 0, 1), g = s[k + 'Goc'] * RAD, dai = (c.a + c.b) * 0.8;
+        const nh = clamp(Math.max(s[k + 'Nhac'], up67), 0, 1), g = s[k + 'Goc'] * RAD, dai = (c.a + c.b) * clamp(0.8 - (+s[k + 'Co67'] || 0), 0.3, 0.97);      // đợt 67: `tnCo67` — co khuỷu (tay khoanh, chống nạnh)
         const treo = { x: R.x + dai * Math.sin(g), y: R.y + dai * Math.cos(g) };
         dich = { x: pha(dich.x, treo.x, nh), y: pha(dich.y, treo.y, nh) };
       }
@@ -341,7 +348,7 @@ export class RigThu {
       e[k + 'Ban'].setAttribute('transform', `translate(${fx(ban.x + c.rong * 0.22)} ${fx(ban.y)})`);
       return R;
     };
-    const xTruoc = pha(nv.S0.x + 3, nv.S0.x - 5, ng), xSau = pha(nv.H0.x - 3, nv.H0.x + 52, ng);
+    const xTruoc = pha(nv.S0.x + 3, nv.S0.x - 5, ng), xSau = pha(pha(nv.H0.x - 3, nv.H0.x + 52, ng), H.x - 4, up67);      // đợt 67: đứng hai chân — bàn chân sau ngay dưới hông
     dat('tn', xTruoc, false); dat('tx', xTruoc, true);
     const hn = dat('sn', xSau, false), hx = dat('sx', xSau, true);
     e.duiN.setAttribute('transform', `translate(${fx(hn.x + 3)} ${fx(hn.y)})`);
@@ -392,6 +399,7 @@ export class RigThu {
     // ---- cổ, vòng cổ, đầu
     const dd = nv.dau;
     let tam = { x: S.x + dd.dx + s.dauX, y: S.y + dd.dy + s.dauY - ng * 2 };
+    if (up67 > 0) { tam.x -= up67 * (dd.dx - 3); tam.y += up67 * 6; }          // đợt 67: đứng hai chân — đầu ngay trên vai, không chìa ra trước
     let goi = { x: S.x + 4, y: S.y - 8 }, coTam = tam;
     const goi0 = goi;
     if (roll) {
@@ -716,6 +724,8 @@ export class RigThu {
     const { x, ...so } = this.NGHI;
     for (const key of RigThu.KHEP_GIU) delete so[key];          // đợt 66: chỗ của đạo cụ — giữ nguyên lúc khép
     so.ngoi = this.s.ngoi; so.huong = this.s.huong; so.nam = this.s.nam;
+    // Đợt 67: ĐỨNG HAI CHÂN (`up67`) cũng là thế đứng — giữ nguyên như `ngoi`; động tác đổi thế (ngồi, đứng dậy, nằm) thì về bốn chân.
+    so.up67 = ('ngoi' in giu || 'nam' in giu) ? 0 : this.s.up67;
     // Đang NẰM (hoặc động tác này đặt nằm xuống): khép về dáng nằm, không ngồi — trừ khoá nào động tác tự giữ.
     const lying = (giu.nam ?? so.nam) > 0.5;
     if (lying) Object.assign(so, LIE, { ngoi: 0 });
@@ -733,6 +743,8 @@ export class RigThu {
   }
   // Đứng dậy nếu đang ngồi (mèo nghỉ ở dáng ngồi; chó sau `sitDown`); trả về thời điểm đứng xong.
   _dung(t, at = 0) {
+    // Đợt 67: đang ĐỨNG HAI CHÂN thì hạ xuống bốn chân trước (đi, chạy, đánh hơi…); `_khep` cuối động tác dựng lại như lúc đầu.
+    if (this.s.up67 > 0.01) { t.to(this.s, { up67: 0, duration: 0.4, ease: 'power2.inOut' }, at); at += 0.4; }
     if (!this.s.ngoi) return at;
     t.to(this.s, { ngoi: 0, duration: 0.32, ease: 'power2.inOut' }, at);
     return at + 0.32;
@@ -1197,4 +1209,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67]) install(RigThu);

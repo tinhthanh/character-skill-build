@@ -95,7 +95,7 @@ try {
     try { rig.doiMau({ ao: '#8a5ad6', toc: '#6b4b2f' }); L.applyConfig(rig, { proportions: { headSize: 1.2 }, faceShape: { halfWidth: 44 } }); if (xau(rig.svg)) hong(k, 'broken SVG attributes after setColors / applyConfig'); }
     catch (e) { hong(k, 'setColors / applyConfig threw: ' + e.message); }
   }
-  for (const k of Object.keys(RigThu.LOAI)) if (chay('pet:' + k)) { const pet = new RigThu(document.getElementById('san2'), k); quet(pet, k, pet.DONG_TAC.filter((name) => !RigThu.WITH_WEAR.includes(name)), ['exit', 'flop']); }       // đợt 40 B: `flop` (thỏ) là thế giữ tới `standUp`; đợt 40 C: `pawAtCone` cần đang đeo loa — có bài kiểm riêng
+  for (const k of Object.keys(RigThu.LOAI)) if (chay('pet:' + k)) { const pet = new RigThu(document.getElementById('san2'), k); quet(pet, k, pet.DONG_TAC.filter((name) => !RigThu.WITH_WEAR.includes(name)), ['exit', 'flop', 'standUpright', 'walkUpright']); }       // đợt 67: `standUpright` là thế giữ tới `dropToFours`, `walkUpright` dời chỗ; đợt 40 B: `flop` (thỏ) là thế giữ tới `standUp`; đợt 40 C: `pawAtCone` cần đang đeo loa — có bài kiểm riêng
 
   // Tính tất định: gieo cùng hạt phải ra cùng timeline.
   if (chay('tinh-tat-dinh-gieo')) { const rig = new RigSVG(document.getElementById('san'), 'vet');
@@ -2569,6 +2569,45 @@ try {
           if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
         }
         cat.svg.remove(); dog.svg.remove();
+      }
+      // ĐỢT 67 — mèo đứng hai chân: dựng lên (vai thẳng trên hông) và GIỮ dáng qua động tác sau; cử chỉ tự đứng lên rồi về bốn chân; chỉ tay — bàn chân
+      // chìa ra trước; khoanh tay — khuỷu co; ôm mặt — bàn chân vẽ đè lên mặt; đi hai chân — đúng quãng, vẫn đứng; động tác đi bộ hạ xuống rồi dựng lại;
+      // ngồi / đứng dậy về bốn chân; chó, thỏ bị từ chối.
+      {
+        const cat = L.createPet(spot('left:900px;top:118px;width:100px;height:82px'), { species: 'cat' }).rig;
+        const sweep = (tl, fn) => { let best = -Infinity; for (let a = 0; a <= tl.duration(); a += 0.05) { tl.time(a); best = Math.max(best, +fn() || 0); } return best; };
+        const P = () => cat.upright67Probe();
+        const rise = L.sequence(cat, [['standUpright', 0.4]], { breathe: false }); rise.progress(1);
+        if (!(P().up === 1 && P().rise > 50 && Math.abs(P().lean) < 15)) hong('standUpright', `the cat does not stand upright, shoulders over the hips (up ${P().up}, rise ${P().rise}, lean ${P().lean})`);
+        const point = L.sequence(cat, [['pawPoint', 1.2]], { breathe: false });
+        point.time(1.0); const reach = cat.el.tnBan.getBoundingClientRect().left - cat.el.thanE.getBoundingClientRect().right;
+        if (!(reach > 0)) hong('pawPoint', `the paw is not held out in front of the body (${reach.toFixed(1)} px past the body)`);
+        point.progress(1); if (P().up !== 1) hong('pawPoint', 'an upright cat drops to all fours after pointing — it should stay up'); point.kill();
+        const fold = L.sequence(cat, [['crossArms', 1.6]], { breathe: false });
+        if (!(sweep(fold, () => P().fold) >= 0.4)) hong('crossArms', 'the elbows do not fold'); fold.progress(1); fold.kill();
+        const palm = L.sequence(cat, [['facepalm', 1.4]], { breathe: false });
+        if (!sweep(palm, () => P().palm)) hong('facepalm', 'no paw drawn over the face');
+        palm.progress(1); if (P().palm) hong('facepalm', 'the paw stays over the face afterwards'); palm.kill();
+        const x0 = cat.s.x, walk = L.sequence(cat, [['walkUpright', 120]], { breathe: false });
+        let low = 1; for (let a = 0; a <= walk.duration(); a += 0.05) { walk.time(a); low = Math.min(low, P().up); }
+        walk.progress(1);
+        if (low < 0.99) hong('walkUpright', `an upright cat drops while walking on two legs (up ${low})`);
+        if (Math.abs(Math.abs(cat.s.x - x0) - 120) > 1) hong('walkUpright', `walks ${Math.abs(cat.s.x - x0).toFixed(1)} units, want 120`); walk.kill();
+        const fours = L.sequence(cat, [['walk', 2, 40]], { breathe: false });
+        let dip = 1; for (let a = 0; a <= fours.duration(); a += 0.05) { fours.time(a); dip = Math.min(dip, P().up); }
+        fours.progress(1); if (!(dip < 0.01 && P().up === 1)) hong('standUpright', `an ordinary walk should drop to all fours, then rise again (lowest up ${dip}, end ${P().up})`); fours.kill();
+        const sit = L.sequence(cat, ['sitDown'], { breathe: false }); sit.progress(1);
+        if (P().up !== 0 || cat.s.ngoi !== 1) hong('standUpright', 'sitDown does not bring an upright cat down to sit'); sit.kill();
+        const stand = L.sequence(cat, [['pawTalk', 1]], { breathe: false });
+        if (!(sweep(stand, () => P().up) >= 0.99)) hong('pawTalk', 'a sitting cat does not stand up to talk with its paws');
+        stand.progress(1); if (P().up !== 0 || cat.s.ngoi !== 1) hong('pawTalk', 'the cat does not go back to sitting after the gesture'); stand.kill();
+        const dog = L.createPet(spot('left:1000px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        const bunny = L.createPet(spot('left:1100px;top:118px;width:100px;height:82px'), { species: 'rabbit' }).rig;
+        for (const [name, fn, needle] of [['standUpright', () => dog.standUpright(), 'not for a dog'], ['crossArms', () => bunny.crossArms(), 'not for a rabbit']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `a dog or rabbit should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        cat.svg.remove(); dog.svg.remove(); bunny.svg.remove();
       }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;

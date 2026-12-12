@@ -12066,6 +12066,7 @@ const NGHI = Object.freeze({
   puke57: 0, litter57: 0, sand57: 0,
   // ĐỢT 66 — mèo nghịch: độ hiện của các đạo cụ (về 0 khi nghỉ); chỗ (toạ độ gốc), hướng, độ trượt / lật / rơi của chúng — `_khep` KHÔNG trả các kênh
   // chỗ ấy về 0 (`RigThu.KHEP_GIU`): đạo cụ đang mờ dần không trượt đi (runtime/pet/mischief66.js đặt chúng đầu mỗi bước).
+  up67: 0, tnCo67: 0, txCo67: 0,
   cup66: 0, spill66: 0, cuke66: 0, mouse66: 0, mouseM66: 0, post66: 0, claw66: 0, shred66: 0,
   dir66: 1, cupAt66: 0, cupX66: 0, cupR66: 0, cupY66: 0, cukeAt66: 0, mouseAt66: 0, mouseX66: 0, postAt66: 0,
 });
@@ -19402,6 +19403,179 @@ const __default = (RigThu) => {
 return { default: __default };
 })();
 
+/* ───── runtime/pet/upright67.js ───── */
+__m['runtime/pet/upright67.js'] = (function () {
+// runtime/pet/upright67.js — đợt 67: a cat standing on its hind legs like a person (the TikTok cartoon cats that talk and act like people):
+// rise (`standUpright`) and stay up — a held stance like sitting — walk on two legs (`walkUpright`), point (`pawPoint`), cross the arms
+// (`crossArms`), facepalm (`facepalm`), talk with the paws (`pawTalk`), and back on all fours (`dropToFours`).
+// Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
+//
+// ĐỨNG HAI CHÂN là kênh `up67` (0…1), THẾ ĐỨNG như `ngoi`: `_khep` giữ nguyên giá trị lúc bắt đầu động tác (rig-thu.js), động tác đổi thế
+// (sitDown, standUp, lieDown, sleep) về bốn chân; động tác đi / đánh hơi (gọi `_dung`) hạ xuống bốn chân trước rồi dựng lại. `_khung` pha hông
+// và vai về dáng đứng (`_upright67`): hông nhấc lên trên hai chân sau gần thẳng, vai ngay trên hông; `apDung` đặt bàn chân sau dưới hông và
+// đầu lên trên vai. Lúc đứng, hai chân trước là TAY: treo từ vai theo góc `tnGoc` / `txGoc` (0 = buông xuống, 90 = chìa ra trước, 180 = giơ
+// thẳng lên), `tnCo67` / `txCo67` co khuỷu (tầm với 0,8 − co của cả chân). Ôm mặt: bàn chân gần vẽ đè lên mặt (`gp`, như `groomFace`).
+// Các động tác cử chỉ tự đứng lên nếu đang bốn chân, xong thì về thế lúc đầu.
+
+const { DAT, clamp, mix } = __m['runtime/pet/shared.js'];
+
+const RISE67 = 0.6;            // giây dựng người lên / hạ xuống
+const STEP67 = 0.34;           // giây một bước đi hai chân
+const STRIDE67 = 26;           // đơn vị khung một bước
+
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    // Dáng ĐỨNG HAI CHÂN: hông trên hai chân sau gần thẳng (90 % chiều dài), vai thẳng trên hông (lệch tới trước 6 đơn vị), thân dài như lúc đứng.
+    _upright67(s) {
+      const nv = this.nv, C = nv.chanS, foot = DAT - C.rong * 0.36;
+      const H = { x: nv.H0.x + 34 + s.sauX, y: foot - (C.a + C.b) * 0.96 + s.sauY };
+      const len = Math.hypot(nv.S0.x - nv.H0.x, nv.S0.y - nv.H0.y);
+      return { H, S: { x: H.x + 6 + s.truocX, y: H.y - len * 0.95 + s.truocY } };
+    }
+
+    // Dựng lên (nếu đang bốn chân): trả về thời điểm đã đứng. Ngồi thì đứng dậy luôn trong cùng nhịp.
+    _rise67(t, at) {
+      const s = this.s;
+      if (s.up67 > 0.99 && !s.ngoi && !s.nam) return at;
+      t.to(s, { sauY: 6, truocY: 6, duration: 0.18, ease: 'power1.in' }, at);                 // nhún xuống lấy đà
+      t.to(s, { up67: 1, ngoi: 0, nam: 0, sauY: 0, truocY: 0, duoi: -30, duration: RISE67, ease: 'back.out(1.3)' }, at + 0.18);
+      return at + 0.18 + RISE67;
+    }
+
+    /**
+     * ĐỨNG HAI CHÂN (mèo): nhún, dựng thẳng người trên hai chân sau, hai tay buông, đuôi chấm đất — và GIỮ dáng ấy (như `sitDown`) cho các động tác
+     * sau (`pawPoint`, `crossArms`, `facepalm`, `pawTalk`, `walkUpright`); `dropToFours` (hay `standUp`, `sitDown`) về bốn chân. `hold` giây đứng yên
+     * sau khi dựng (0…4).
+     */
+    standUpright(hold = 0.4) {
+      this._only('standUpright', ['cat']);
+      const t = this.tl(), s = this.s;
+      let at = this._rise67(t, 0);
+      t.to(s, { dau: -4, nhinY: -0.3, taiL: 0.2, taiR: 0.2, duration: 0.3, ease: 'sine.out' }, at - 0.2);
+      at += clamp(+hold || 0, 0, 4);
+      this._khep(t, 0.3, at, { up67: 1, ngoi: 0, nam: 0, duoi: -30 });
+      return t;
+    }
+
+    /** VỀ BỐN CHÂN (mèo): hạ người xuống, hai chân trước chạm sàn. Đang bốn chân thì chỉ đứng yên một nhịp. */
+    dropToFours() {
+      this._only('dropToFours', ['cat']);
+      const t = this.tl(), s = this.s;
+      if (s.up67 > 0.01) t.to(s, { up67: 0, duration: RISE67, ease: 'power2.inOut' }, 0);
+      this._khep(t, 0.3, s.up67 > 0.01 ? RISE67 : 0.3, { up67: 0 });
+      return t;
+    }
+
+    /**
+     * ĐI HAI CHÂN (mèo): đứng lên nếu chưa đứng, đi `distance` đơn vị khung về phía đang quay mặt (âm = lùi lại phía sau, 0…±600) — hai chân sau
+     * bước luân phiên, người nhún theo bước, hai tay đánh ngược chân, đuôi lắc. Xong vẫn đứng (thế lúc đầu: bốn chân thì hạ xuống).
+     */
+    walkUpright(distance = 200) {
+      this._only('walkUpright', ['cat']);
+      const t = this.tl(), s = this.s, x0 = s.x, dir = s.huong < 0 ? -1 : 1, far = clamp(+distance || 0, -600, 600);
+      let at = this._rise67(t, 0);
+      const n = Math.max(2, Math.round(Math.abs(far) / STRIDE67)), back = far < 0 ? -1 : 1, A = 11 * back;
+      t.to(s, { x: x0 + dir * far, duration: n * STEP67, ease: 'none' }, at);
+      for (let i = 0; i < n; i++) {
+        const a = at + i * STEP67, odd = i % 2;
+        // chân bước nhấc lên đưa tới, chân trụ lùi về; người nhô lên giữa bước
+        t.to(s, { ...(odd ? { sxX: A, sxY: 7, snX: -A, snY: 0 } : { snX: A, snY: 7, sxX: -A, sxY: 0 }), duration: STEP67 * 0.5, ease: 'sine.out' }, a);
+        t.to(s, { ...(odd ? { sxY: 0 } : { snY: 0 }), duration: STEP67 * 0.5, ease: 'sine.in' }, a + STEP67 * 0.5);
+        t.to(s, { sauY: -3, duration: STEP67 * 0.5, ease: 'sine.out' }, a).to(s, { sauY: 0, duration: STEP67 * 0.5, ease: 'sine.in' }, a + STEP67 * 0.5);
+        t.to(s, { tnGoc: odd ? 26 : -14, txGoc: odd ? -14 : 26, duoi: odd ? -22 : -38, duration: STEP67, ease: 'sine.inOut' }, a);
+      }
+      at += n * STEP67;
+      t.to(s, { snX: 0, sxX: 0, snY: 0, sxY: 0, tnGoc: 0, txGoc: 0, duration: 0.2 }, at);
+      this._khep(t, 0.3, at + 0.15, { x: x0 + dir * far });
+      return t;
+    }
+
+    /**
+     * CHỈ TAY (mèo): đứng lên nếu chưa đứng, giơ thẳng chân trước gần về phía trước (hơi chếch lên), mắt nhìn theo, giữ `hold` giây (0,6…4) rồi hạ.
+     */
+    pawPoint(hold = 1.2) {
+      this._only('pawPoint', ['cat']);
+      const t = this.tl(), s = this.s;
+      let at = this._rise67(t, 0);
+      t.to(s, { tnGoc: 102, tnCo67: -0.15, dau: -5, nhinX: 1.2, nhinY: -0.3, taiL: 0.5, taiR: 0.5, mieng: 0.25, duration: 0.3, ease: 'back.out(2)' }, at);
+      t.to(s, { tnGoc: 96, duration: 0.15, ease: 'sine.inOut' }, at + 0.35).to(s, { tnGoc: 102, mieng: 0, duration: 0.15, ease: 'sine.inOut' }, at + 0.5);
+      at += 0.3 + clamp(+hold || 1.2, 0.6, 4);
+      t.to(s, { tnGoc: 0, tnCo67: 0, nhinX: 0, duration: 0.3, ease: 'power2.inOut' }, at);
+      this._khep(t, 0.3, at + 0.25);
+      return t;
+    }
+
+    /**
+     * KHOANH TAY (mèo): đứng lên nếu chưa đứng, hai chân trước co lại bắt chéo trước ngực, cằm hếch lên, mắt lim dim kênh kiệu, đuôi quất qua lại;
+     * giữ `hold` giây (0,8…6).
+     */
+    crossArms(hold = 1.6) {
+      this._only('crossArms', ['cat']);
+      const t = this.tl(), s = this.s, h = clamp(+hold || 1.6, 0.8, 6);
+      let at = this._rise67(t, 0);
+      t.to(s, { tnGoc: 44, txGoc: 40, tnCo67: 0.47, txCo67: 0.45, dau: -8, dauY: -2, matY: 0.45, nhinY: -0.2, taiL: 0.3, taiR: 0.3, cuoi: 0.2, duration: 0.35, ease: 'power2.out' }, at);
+      at += 0.35;
+      this._vay(t, at, Math.max(2, Math.round(h / 0.4)), 14, 0.4, -30);
+      at += h;
+      t.to(s, { tnGoc: 0, txGoc: 0, tnCo67: 0, txCo67: 0, duration: 0.3, ease: 'power2.inOut' }, at);
+      this._khep(t, 0.3, at + 0.25);
+      return t;
+    }
+
+    /**
+     * ÔM MẶT (mèo, "facepalm"): đứng lên nếu chưa đứng, cúi đầu, một chân trước đưa lên úp lên mặt (bàn chân vẽ đè lên mặt), tai cụp, lắc đầu
+     * chậm; giữ `hold` giây (0,8…4) rồi bỏ tay xuống, thở dài.
+     */
+    facepalm(hold = 1.4) {
+      this._only('facepalm', ['cat']);
+      const t = this.tl(), s = this.s, h = clamp(+hold || 1.4, 0.8, 4);
+      let at = this._rise67(t, 0);
+      t.to(s, { tnGoc: 168, tnCo67: 0.26, dau: 12, dauY: 6, taiL: -0.6, taiR: -0.6, matY: 0.9, duration: 0.35, ease: 'power2.out' }, at);
+      t.set(s, { gp: 1 }, at + 0.25);
+      at += 0.35;
+      for (let i = 0; i < Math.max(2, Math.round(h / 0.5)); i++) t.to(s, { dau: i % 2 ? 9 : 15, duration: 0.25, ease: 'sine.inOut' }, at + i * 0.5).to(s, { dau: 12, duration: 0.25, ease: 'sine.inOut' }, at + i * 0.5 + 0.25);
+      at += h;
+      t.set(s, { gp: 0 }, at + 0.1);
+      t.to(s, { tnGoc: 0, tnCo67: 0, dau: 0, dauY: 0, matY: 0.3, sauY: 2, duration: 0.35, ease: 'power2.inOut' }, at);
+      t.to(s, { sauY: 0, matY: 0, duration: 0.3, ease: 'sine.inOut' }, at + 0.4);
+      this._khep(t, 0.3, at + 0.6);
+      return t;
+    }
+
+    /**
+     * NÓI KÈM CỬ CHỈ (mèo): đứng lên nếu chưa đứng, miệng mấp máy như đang nói, chân trước gần vung lên ngửa ra theo nhịp câu nói, đầu gật nhẹ,
+     * `hold` giây (0,8…8). (Chưa có tiếng — lời thoại vẫn do người dẫn hay người nói.)
+     */
+    pawTalk(hold = 2) {
+      this._only('pawTalk', ['cat']);
+      const t = this.tl(), s = this.s, h = clamp(+hold || 2, 0.8, 8);
+      let at = this._rise67(t, 0);
+      const beat = 0.14, n = Math.floor(h / beat);
+      for (let i = 0; i < n; i++) t.to(s, { mieng: i % 2 ? 0.08 : 0.3 + 0.2 * ((i * 7) % 3) / 2, duration: beat, ease: 'sine.inOut' }, at + i * beat);
+      const g = [[70, 0.25, -4], [40, 0.15, 3], [85, 0.3, -2], [55, 0.2, 4]];
+      const k = Math.max(2, Math.round(h / 0.5));
+      for (let i = 0; i < k; i++) { const [goc, co, d] = g[i % 4]; t.to(s, { tnGoc: goc, tnCo67: co, txGoc: goc * 0.4, dau: d, duration: h / k, ease: 'sine.inOut' }, at + i * (h / k)); }
+      at += h;
+      t.to(s, { mieng: 0, tnGoc: 0, txGoc: 0, tnCo67: 0, dau: 0, duration: 0.3, ease: 'power2.inOut' }, at);
+      this._khep(t, 0.3, at + 0.25);
+      return t;
+    }
+
+    // Số đo cho tools/check.html, acting_check: đang đứng hai chân bao nhiêu, vai cao hơn hông bao nhiêu (đơn vị khung), tay ở đâu.
+    upright67Probe() {
+      const { H, S } = this._khung(), e = this.el, s = this.s, r3 = (x) => +(+x || 0).toFixed(3);
+      return { up: r3(s.up67), rise: r3(H.y - S.y), lean: r3(S.x - H.x), hip: { x: r3(H.x), y: r3(H.y) }, shoulder: { x: r3(S.x), y: r3(S.y) },
+               arm: r3(s.tnGoc), fold: r3(s.tnCo67), palm: !!(e.gPaw && e.gPaw.style.display !== 'none'), x: r3(s.x), facing: s.huong < 0 ? -1 : 1,
+               head: e.dau, paw: e.tnBan, body: e.thanE, face: e.gBan };
+    }
+  });
+  RigThu.DONG_TAC.cat.push('standUpright', 'dropToFours', 'walkUpright', 'pawPoint', 'crossArms', 'facepalm', 'pawTalk');
+  Object.assign(RigThu.TEN_DONG_TAC, { standUpright: 'Đứng hai chân', dropToFours: 'Về bốn chân', walkUpright: 'Đi hai chân', pawPoint: 'Chỉ tay', crossArms: 'Khoanh tay', facepalm: 'Ôm mặt', pawTalk: 'Nói kèm cử chỉ' });
+};
+
+return { default: __default };
+})();
+
 /* ───── runtime/pet/surgery59.js ───── */
 __m['runtime/pet/surgery59.js'] = (function () {
 // runtime/pet/surgery59.js — đợt 59: the pet's side of the pre-surgery steps (runtime/person/surgery59.js) — the shaved patch on the near front leg,
@@ -20050,6 +20224,7 @@ const clinic55 = __m['runtime/pet/clinic55.js'].default;
 const spa56 = __m['runtime/pet/spa56.js'].default;
 const home57 = __m['runtime/pet/home57.js'].default;
 const mischief66 = __m['runtime/pet/mischief66.js'].default;
+const upright67 = __m['runtime/pet/upright67.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -20283,6 +20458,11 @@ class RigThu {
     // ở cao độ lúc đứng thì chân trước khuỵu gập, nhìn ra con vật đang giơ tay chứ không ngồi.
     const T = nv.chanT, vaiNgoi = Math.min(nv.S0.y, DAT - T.rong * 0.36 - 4 - 0.96 * (T.a + T.b));
     const S = { x: nv.S0.x - 9 * ng + s.truocX, y: pha(nv.S0.y, vaiNgoi, ng) + (D ? drop(s.truocY, D.S) : s.truocY) };
+    const up = clamp(+s.up67 || 0, 0, 1);
+    if (up > 0) {          // đợt 66→67: ĐỨNG HAI CHÂN như người — hông nhấc lên trên hai chân sau gần thẳng, vai dựng thẳng trên hông
+      const U = this._upright67(s);
+      H.x = pha(H.x, U.H.x, up); H.y = pha(H.y, U.H.y, up); S.x = pha(S.x, U.S.x, up); S.y = pha(S.y, U.S.y, up);
+    }
     return { H, S, ng };
   }
 
@@ -20327,12 +20507,13 @@ class RigThu {
 
     // ---- chân. Điểm đặt chân sau dịch theo dáng ngồi; chân trước treo theo vai khi `Nhac`.
     const T = nv.chanT, C = nv.chanS;
+    const up67 = clamp(+s.up67 || 0, 0, 1);
     const dat = (k, goc0, xa) => {
       const truoc = k[0] === 't', R = truoc ? { x: S.x + (xa ? 9 : -1), y: S.y + 4 } : { x: H.x + (xa ? 9 : -1), y: H.y + 3 };
       const c = truoc ? T : C, x0 = goc0 + (xa ? 10 : 0);
       let dich = { x: x0 + s[k + 'X'], y: DAT - c.rong * 0.36 - s[k + 'Y'] };
       if (truoc) {
-        const nh = clamp(s[k + 'Nhac'], 0, 1), g = s[k + 'Goc'] * RAD, dai = (c.a + c.b) * 0.8;
+        const nh = clamp(Math.max(s[k + 'Nhac'], up67), 0, 1), g = s[k + 'Goc'] * RAD, dai = (c.a + c.b) * clamp(0.8 - (+s[k + 'Co67'] || 0), 0.3, 0.97);      // đợt 67: `tnCo67` — co khuỷu (tay khoanh, chống nạnh)
         const treo = { x: R.x + dai * Math.sin(g), y: R.y + dai * Math.cos(g) };
         dich = { x: pha(dich.x, treo.x, nh), y: pha(dich.y, treo.y, nh) };
       }
@@ -20343,7 +20524,7 @@ class RigThu {
       e[k + 'Ban'].setAttribute('transform', `translate(${fx(ban.x + c.rong * 0.22)} ${fx(ban.y)})`);
       return R;
     };
-    const xTruoc = pha(nv.S0.x + 3, nv.S0.x - 5, ng), xSau = pha(nv.H0.x - 3, nv.H0.x + 52, ng);
+    const xTruoc = pha(nv.S0.x + 3, nv.S0.x - 5, ng), xSau = pha(pha(nv.H0.x - 3, nv.H0.x + 52, ng), H.x - 4, up67);      // đợt 67: đứng hai chân — bàn chân sau ngay dưới hông
     dat('tn', xTruoc, false); dat('tx', xTruoc, true);
     const hn = dat('sn', xSau, false), hx = dat('sx', xSau, true);
     e.duiN.setAttribute('transform', `translate(${fx(hn.x + 3)} ${fx(hn.y)})`);
@@ -20394,6 +20575,7 @@ class RigThu {
     // ---- cổ, vòng cổ, đầu
     const dd = nv.dau;
     let tam = { x: S.x + dd.dx + s.dauX, y: S.y + dd.dy + s.dauY - ng * 2 };
+    if (up67 > 0) { tam.x -= up67 * (dd.dx - 3); tam.y += up67 * 6; }          // đợt 67: đứng hai chân — đầu ngay trên vai, không chìa ra trước
     let goi = { x: S.x + 4, y: S.y - 8 }, coTam = tam;
     const goi0 = goi;
     if (roll) {
@@ -20718,6 +20900,8 @@ class RigThu {
     const { x, ...so } = this.NGHI;
     for (const key of RigThu.KHEP_GIU) delete so[key];          // đợt 66: chỗ của đạo cụ — giữ nguyên lúc khép
     so.ngoi = this.s.ngoi; so.huong = this.s.huong; so.nam = this.s.nam;
+    // Đợt 67: ĐỨNG HAI CHÂN (`up67`) cũng là thế đứng — giữ nguyên như `ngoi`; động tác đổi thế (ngồi, đứng dậy, nằm) thì về bốn chân.
+    so.up67 = ('ngoi' in giu || 'nam' in giu) ? 0 : this.s.up67;
     // Đang NẰM (hoặc động tác này đặt nằm xuống): khép về dáng nằm, không ngồi — trừ khoá nào động tác tự giữ.
     const lying = (giu.nam ?? so.nam) > 0.5;
     if (lying) Object.assign(so, LIE, { ngoi: 0 });
@@ -20735,6 +20919,8 @@ class RigThu {
   }
   // Đứng dậy nếu đang ngồi (mèo nghỉ ở dáng ngồi; chó sau `sitDown`); trả về thời điểm đứng xong.
   _dung(t, at = 0) {
+    // Đợt 67: đang ĐỨNG HAI CHÂN thì hạ xuống bốn chân trước (đi, chạy, đánh hơi…); `_khep` cuối động tác dựng lại như lúc đầu.
+    if (this.s.up67 > 0.01) { t.to(this.s, { up67: 0, duration: 0.4, ease: 'power2.inOut' }, at); at += 0.4; }
     if (!this.s.ngoi) return at;
     t.to(this.s, { ngoi: 0, duration: 0.32, ease: 'power2.inOut' }, at);
     return at + 0.32;
@@ -21199,7 +21385,7 @@ class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67]) install(RigThu);
 
 return { RigThu };
 })();
@@ -24876,6 +25062,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c66 = Object.fromEntries(Object.entries(rig.mischief66Probe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 67: mèo đứng hai chân (`rig.upright67Probe()` — như đợt 66).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.upright67Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v);
+        out[name].c67 = Object.fromEntries(Object.entries(rig.upright67Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 52 A: thế ôm con vật (`rig.cuddle52Probe()` — px client → px trong `view`; độ dài nhân `sx`).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
@@ -25360,6 +25553,12 @@ const COMBOS = {
     "about": "a naughty cat: catches the toy mouse, brings it as a gift, then pushes a cup off — looking straight at you (đợt 66)",
     "steps": [["catchMouse", 1], "bringGift", ["knockOff", 2]],
     "vi": ["mèo nghịch", "mèo quậy", "mèo phá phách", "mèo phá"]
+  },
+  "catLecture": {
+    "params": [],
+    "about": "a cat that stands up like a person and lectures you: talks with its paws, points at you, then folds its arms (đợt 67)",
+    "steps": ["standUpright", ["pawTalk", 2], ["pawPoint", 1.2], ["crossArms", 1.6], "dropToFours"],
+    "vi": ["mèo dạy đời", "mèo giảng bài", "mèo lên lớp", "mèo ra vẻ"]
   },
   "happyBunny": {
     "params": [],
