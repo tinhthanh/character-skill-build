@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**X-ray** (wave 77) — positioning a pet for an X-ray.
+
+- **`xrayPosition(target, { hold })`** (person rig): the pet lies on its side with its legs stretched out, one hand on its front paw and the other on
+  its hind paw (whichever way both reach), held still 1.5–6 s; half way a short blue-white flash on the pet (the picture), the person squints; then
+  let go, a stroke on its back. The pet's side (runtime/pet/xray77.js) reads the person's channels `petXray77`, `petXflash77`; `carePoint('hind77')`
+  is its hind paw. `set.careProbe()` reports `c77`.
+- **tools/scene.py:** `["xrayPosition", "@pet", { "hold": 2.4 }]` — hands-on care like `useUltrasound`; the pet must be on a table; the person stands
+  right by its head.
+- **Combo `xrayVisit`** ("chụp x-quang"): position, nod. **Script words:** "→ chó: đặt tư thế chụp", "→ chó: chụp x-quang".
+- **acting_check `check_xray77`:** both hands on the two paws while held, lying stretched, the flash only when the picture is taken, up afterwards.
+
 **Cat on the laptop** (wave 76, all pets in a 3D set) — the cat that takes over the laptop you are working on.
 
 - **`sitOnLaptop({ step, hold })`** (pet rig): steps over, sits down, pats the keys twice, slow-blinks at the viewer, swishes its tail — and stays

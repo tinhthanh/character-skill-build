@@ -306,6 +306,11 @@ clips for every voice file.
    half closes its eyes, little purple curls by its head), `["laserTherapy", "@cho", { "hold": 2 }]` (a laser pen held just over the pet's side, a
    glowing red spot on the fur, the pen circling slowly for 1–6 s; nothing is touched). Dogs, cats, rabbits. Combo `["rehabSession", "@cho"]`
    (massage, flex the leg, laser, nod). Scripts: "→ chó: gập duỗi chân", "→ mèo: xoa bóp", "→ chó: chiếu laser", "→ chó: vật lý trị liệu".
+   X-ray (đợt 77): `["xrayPosition", "@cho", { "hold": 2.4 }]` — the pet must be ON A TABLE; it lies on its side with its legs stretched, the
+   person holds its front paw with one hand and its hind paw with the other for 1.5–6 s, a short blue-white flash on the pet half way (the
+   picture), then lets it up. Dogs, cats, rabbits. Combo `["xrayVisit", "@cho"]` (position, nod). Point at the film with a separate
+   `["showXray", "@film"]` (place the viewer near where the person stands AFTER positioning — right by the pet's head). Scripts:
+   "→ chó: đặt tư thế chụp", "→ chó: chụp x-quang".
    Lap jump (đợt 74): `["carry", "@meo", { "jump": true }]` — the person must be SITTING (on the sofa, a chair, or `sitOnFloor`; standing is
    refused): they pat their thigh twice, open the arms, and the pet leaps up in an arc into the lap and is cuddled; a later `"putDown"` makes it
    hop back down. Small pets only, like any carry. Combo `["lapCat", "@meo"]` (jump up, a smitten face, hop down). Scripts: "bà → mèo: gọi lên

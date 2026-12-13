@@ -575,6 +575,15 @@ export const COMBOS = {
     ],
     "vi": ["vật lý trị liệu", "tập vật lý trị liệu", "tập phục hồi", "phục hồi chức năng"]
   },
+  "xrayVisit": {
+    "params": ["pet"],
+    "about": "an X-ray: lay the pet on its side on the table, hold its legs stretched while the picture is taken (a flash), let it up, stroke it, nod (đợt 77; the film itself: a separate \"showXray\")",
+    "steps": [
+      ["xrayPosition", "$pet", { "hold": 3 }],
+      "nod"
+    ],
+    "vi": ["chụp x-quang", "chụp phim x-quang", "chụp x quang", "chụp phim"]
+  },
   "lapCat": {
     "params": ["pet"],
     "about": "a sitting person pats their lap, the pet jumps up into it and is cuddled — a smitten face with little hearts — then hops back down (đợt 74; the person sits first)",

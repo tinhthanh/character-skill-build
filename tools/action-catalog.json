@@ -224,6 +224,7 @@
     { "label": "flexLeg (pet)", "steps": [["flexLeg", "@pet", { "reps": 3 }]], "pet": "dog" },
     { "label": "massagePet (pet)", "steps": [["massagePet", "@pet"]], "pet": "cat" },
     { "label": "laserTherapy (pet)", "steps": [["laserTherapy", "@pet"]], "pet": "dog" },
+    { "label": "xrayPosition (pet)", "steps": [["xrayPosition", "@pet", { "hold": 2 }]], "pet": "dog" },
     { "label": "combo rehabSession (pet)", "steps": [["rehabSession", "@pet"]], "pet": "dog" },
     { "label": "sitDown → carry jump: true → putDown (pet jumps onto the lap)", "steps": ["sitDown", ["carry", "@pet", { "jump": true }], ["idle", 1.2], "putDown"], "pet": "cat", "petOnFloor": true },
     { "label": "sitOnFloor → carry jump: true → putDown (pet)", "steps": ["sitOnFloor", ["carry", "@pet", { "jump": true }], ["idle", 1.2], "putDown", "standUp"], "pet": "rabbit", "petOnFloor": true },

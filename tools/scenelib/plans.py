@@ -9,6 +9,7 @@ from . import surgery59          # đợt 59
 from . import recovery60          # đợt 60
 from . import clinic71          # đợt 71
 from . import physio73          # đợt 73
+from . import xray77          # đợt 77
 from . import ward61          # đợt 61
 
 
@@ -27,6 +28,7 @@ def care_plan_tools(op, t0):
     if op['kind'] in recovery60.CARE_60: return recovery60.care_plan(op, t0)          # đợt 60
     if op['kind'] in clinic71.CARE_71: return clinic71.care_plan(op, t0)          # đợt 71
     if op['kind'] in physio73.CARE_73: return physio73.care_plan(op, t0)          # đợt 73
+    if op['kind'] in xray77.CARE_77: return xray77.care_plan(op, t0)          # đợt 77
     if op['kind'] in ward61.CARE_61: return ward61.care_plan(op, t0)          # đợt 61
     kind, hold = op['kind'], float(op.get('hold') or HANDS_ON_HOLD[op['kind']][2])
     r = lambda a: round(t0 + a, 2)

@@ -145,6 +145,14 @@ REACH_ACTIONS.update(PHYSIO_REACH_73)
 HANDS_ON_OPTIONS.update({name: PHYSIO_OPTIONS_73[name] for name in CARE_73})
 HANDS_ON_HOLD.update({name: PHYSIO_HOLD_73.get(name, (0, 0, 0)) for name in CARE_73})
 HANDS_ON_GAP.update(PHYSIO_GAP_73)
+# ĐỢT 77 — CHỤP X-QUANG: đặt con vật nằm nghiêng, giữ duỗi hai chân — như đợt 73 (đứng ở phía đầu con vật, con vật đọc kênh tay người) — tools/scenelib/xray77.py.
+from .xray77 import CARE_77, HOLD as XRAY_HOLD_77, OPTIONS as XRAY_OPTIONS_77, GAP as XRAY_GAP_77, REACH as XRAY_REACH_77
+HANDS_ON_CARE = HANDS_ON_CARE + CARE_77
+CARE_REACH = CARE_REACH + CARE_77
+REACH_ACTIONS.update(XRAY_REACH_77)
+HANDS_ON_OPTIONS.update({name: XRAY_OPTIONS_77[name] for name in CARE_77})
+HANDS_ON_HOLD.update({name: XRAY_HOLD_77[name] for name in CARE_77})
+HANDS_ON_GAP.update(XRAY_GAP_77)
 
 
 def bath_shake_at(hold):

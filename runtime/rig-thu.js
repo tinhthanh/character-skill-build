@@ -55,6 +55,7 @@ import clinic71 from './pet/clinic71.js';
 import physio73 from './pet/physio73.js';
 import perch75 from './pet/perch75.js';
 import laptop76 from './pet/laptop76.js';
+import xray77 from './pet/xray77.js';
 import surgery59 from './pet/surgery59.js';
 import recovery60 from './pet/recovery60.js';
 import ward61 from './pet/ward61.js';
@@ -453,7 +454,7 @@ export class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
-    this._veClinic71(); this._vePhysio73();                // đợt 71: vết thương, mũi chỉ, cao răng
+    this._veClinic71(); this._vePhysio73(); this._veXray77();                // đợt 71: vết thương, mũi chỉ, cao răng
     this._veWard61();                  // đợt 61: cây treo dịch, túi, dây truyền tới chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
@@ -953,7 +954,8 @@ export class RigThu {
     const x55 = this._clinic55View();  // đợt 55: liếm mép sau khi uống thuốc bằng xi lanh / tháo rọ mõm
     const x59 = this._surgery59View(); // đợt 59: lim dim dưới mặt nạ oxy
     const x61 = this._ward61View();    // đợt 61: lim dim khi bú bình
-    if (!paw && !chin && !blink && !shake && !f && !g && !x50a && !x55 && !x59 && !x61) return s;
+    const x77 = this._xray77View();    // đợt 77: nằm nghiêng duỗi chân cho chụp X-quang, nheo mắt lúc chớp
+    if (!paw && !chin && !blink && !shake && !f && !g && !x50a && !x55 && !x59 && !x61 && !x77) return s;
     const add = { dau: -RigThu.CHIN_UP * chin + RigThu.SHAKE_TURN * shake, dauY: -3 * chin, dauX: 4 * shake, taiL: 1.3 * shake, taiR: -1.3 * shake };
     return new Proxy(s, { get: (o, key) => {
       if (key === 'tnNhac') return pha(o.tnNhac, 1, paw);
@@ -964,7 +966,8 @@ export class RigThu {
       const w3 = x50a && key in x50a ? x50a[key](w2) : w2;      // đợt 50 A
       const w4 = x55 && key in x55 ? x55[key](w3) : w3;        // đợt 55
       const w5 = x59 && key in x59 ? x59[key](w4) : w4;        // đợt 59
-      return x61 && key in x61 ? x61[key](w5) : w5;            // đợt 61
+      const w6 = x61 && key in x61 ? x61[key](w5) : w5;        // đợt 61
+      return x77 && key in x77 ? x77[key](w6) : w6;            // đợt 77
     } });
   }
 
@@ -993,6 +996,7 @@ export class RigThu {
     this.apDung();
     const e = this.el, nv = this.nv, r = nv.dau.r, pick = (a, b) => ((a.x - b.x) * side >= 0 ? a : b);
     if (which === 'paw') return this._framePoint(e.tnBan, 0, 0);
+    if (which === 'hind77') return this._framePoint(e.snBan, 0, 0);      // đợt 77: bàn chân sau phía người xem (giữ duỗi khi chụp X-quang)
     if (which === 'eye') return pick(this._framePoint(e.matL, 0, 0), this._framePoint(e.matR, 0, 0));
     if (which === 'ear') { const [tx, ty] = nv.taiTam; return pick(this._framePoint(e.dau, -tx * 0.95, ty - 3), this._framePoint(e.dau, tx * 0.95, ty - 3)); }
     if (which === 'chin') return this._framePoint(e.dau, 0, r * 0.84);
@@ -1219,4 +1223,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77]) install(RigThu);

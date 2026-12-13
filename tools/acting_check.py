@@ -3092,6 +3092,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'ward61' for key in WARD61_KEYS for t in c.get(key) or []]      # đợt 61
     tool_times += [t for c in checks if c.get('kind') == 'clinic71' for key in CLINIC71_KEYS for t in c.get(key) or []]      # đợt 71
     tool_times += [t for c in checks if c.get('kind') == 'physio73' for key in PHYSIO73_KEYS for t in c.get(key) or []]      # đợt 73
+    tool_times += [t for c in checks if c.get('kind') == 'xray77' for key in XRAY77_KEYS for t in c.get(key) or []]      # đợt 77
     tool_times += [c2[0] for c in checks if c.get('kind') == 'clinic71' for c2 in c.get('counts') or []]      # đợt 71
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
@@ -3165,6 +3166,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'physio73':       # đợt 73
             results.extend(check_physio73(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'xray77':       # đợt 77
+            results.extend(check_xray77(folder, c, shots, scales))
             continue
         if c['kind'] == 'clinic71':       # đợt 71
             results.extend(check_clinic71(folder, c, shots, scales))
@@ -4596,6 +4600,57 @@ def check_physio73(folder, c, shots, scales):
         near(c['beam'], ('tip',), 'laser', 'laser pen is just over the red spot')
         shown(c['beam'], lambda t: pet(t).get('laser'), 'a glowing red spot shows on its side')
         shown(c['after'], lambda t: pet(t).get('laser') or person(t).get('tool') == 97, 'the laser is off and the pen put away', want=False)
+    return out
+
+
+# ĐỢT 77 — CHỤP X-QUANG (`xray77`, set3d `careProbe` → `c77` của người và con vật): con vật nằm nghiêng duỗi chân suốt lúc giữ, một lòng bàn tay ở bàn
+# chân trước, lòng kia ở bàn chân sau; chớp sáng trên nó lúc chụp (chỉ lúc ấy); xong thì dậy, hết chớp. Theo chiều cao người.
+PAW_ON_77 = 0.06
+XRAY77_KEYS = ('held', 'flash', 'dark', 'after', 'look')
+
+
+def check_xray77(folder, c, shots, scales):
+    """ĐỢT 77: nằm nghiêng, hai tay nắm bàn chân trước và sau suốt lúc giữ; chớp đúng lúc chụp; buông xong thì nó dậy."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c77') or {}
+    pet = lambda t: ((care(t).get(pet_n) or {}).get('c77') or {}) if pet_n else {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} {pet_n} — {text}', 'ok': ok, 'note': note})
+
+    def gap(t, part, palm):
+        el, h, p = pet(t).get(part), tall(t), person(t).get(palm)
+        if not el or not h or not p: return None
+        box = box_of(el) if 'w' in el or 'x0' in el else {'x0': el['x'], 'x1': el['x'], 'y0': el['y'], 'y1': el['y']}
+        return box_gap({'x0': p['x'], 'x1': p['x'], 'y0': p['y'], 'y1': p['y']}, box) / h
+
+    def held(t):
+        side = person(t).get('front')
+        if side not in ('L', 'R'): return None
+        other = 'R' if side == 'L' else 'L'
+        a, b = gap(t, 'front', 'palm' + side), gap(t, 'hind', 'palm' + other)
+        if a is not None and b is not None: parts77[t] = (a, b)
+        return None if a is None or b is None else max(a, b)
+
+    times, parts77 = c['held'], {}
+    gaps = [(t, held(t)) for t in times]
+    seen = [g for g in gaps if g[1] is not None]
+    good = [g for g in seen if g[1] <= PAW_ON_77]
+    worst = max(seen, key=lambda g: g[1], default=None)
+    row(f'one hand holds the front paw, the other the hind paw ({len(times)} moments)', bool(seen) and len(good) >= 0.8 * len(times),
+        f'both within {PAW_ON_77 * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s (front paw {parts77[worst[0]][0] * 100:.1f} %, hind {parts77[worst[0]][1] * 100:.1f} %)' if worst else '; not measured'))
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    shown(times, lambda t: (pet(t).get('pose') or 0) >= 0.95, 'it lies on its side, legs stretched, all the while it is held')
+    shown(c['flash'], lambda t: pet(t).get('glow'), 'a flash shows on it when the picture is taken')
+    shown(c['dark'], lambda t: pet(t).get('glow'), 'no flash before or after the picture', want=False)
+    shown(c['after'], lambda t: (pet(t).get('pose') or 0) > 0.05 or pet(t).get('glow'), 'it is let go and gets up afterwards', want=False)
     return out
 
 
