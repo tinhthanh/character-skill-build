@@ -58,6 +58,21 @@ SET_PRESETS = {
         'cutouts': [{'kind': 'lamp', 'x': -900, 'z': -700}, {'kind': 'tree', 'x': 820, 'z': -750}, {'kind': 'lamp', 'x': 500, 'z': -700}],
         'spots': 'pedestrians along x -700…700, z -400 · a shop door at x -115 on the back wall',
     },
+    # ĐỢT 78 — SÂN NHÀ QUÊ: nền gạch tàu đỏ, tường nhà vôi vàng có cửa gỗ hai cánh và hai cửa sổ chớp xanh (tường sau), hai bên là trời và hàng
+    # rào cây xanh (như công viên). Chõng tre giữa sân (ngồi được — cao 100 như ghế đá; thú nhảy lên được), chum nước, cây chuối, đống rơm.
+    'yard': {
+        'room': {'width': 2000, 'depth': 1400, 'floor': '#b5573f', 'floor2': '#a74d37', 'tile': 130,
+                 'wall': 'linear-gradient(#e9cf7d 0%, #e9cf7d 86%, #b99c55 86%, #a88c48 100%)',
+                 'sideWall': 'linear-gradient(#bfe0f2 0%, #e3f2f9 52%, #7fae5f 52%, #6a9a4f 100%)'},
+        'boxes': [{'name': 'chong', 'x': 120, 'z': -820, 'width': 320, 'depth': 130, 'height': 100, 'color': '#b8955a', 'top': '#d8bb7e', 'side': '#9c7b45'}],
+        'panels': [{'wall': 'back', 'at': -120, 'y': 330, 'width': 220, 'height': 330, 'color': '#7a4a2c', 'border': '10px solid #5a3420'},
+                   {'wall': 'back', 'at': -560, 'y': 400, 'width': 190, 'height': 170, 'color': '#3f7f9a', 'border': '10px solid #f3ead2'},
+                   {'wall': 'back', 'at': 300, 'y': 400, 'width': 190, 'height': 170, 'color': '#3f7f9a', 'border': '10px solid #f3ead2'}],
+        'cutouts': [{'kind': 'banana', 'x': -820, 'z': -1050}, {'kind': 'jar', 'name': 'jar', 'x': -560, 'z': -980},
+                    {'kind': 'haystack', 'x': 820, 'z': -1100}, {'kind': 'plant', 'x': 860, 'z': 40, 'height': 520, 'color': '#a47551'}],
+        'vertical': {'cutouts': {'banana': {'x': -600}, 'haystack': {'x': 600}}, 'boxes': {'chong': {'x': -40, 'width': 280}}},
+        'spots': 'people in the yard: x -500…500, z -560 · on the bamboo bed: "on": "chong", x 280, z -780, "seated": true (sits in front of it) · a pet on the bed: ["jumpOnto", "chong"] from the floor in front of it',
+    },
     'living-room': {
         'room': {'floor': '#d9c4a8', 'floor2': '#cdb596', 'wall': '#f3ead9', 'sideWall': '#eadfcb'},
         'boxes': [{'name': 'sofa', 'x': -560, 'z': -860, 'width': 520, 'depth': 180, 'height': 110, 'color': '#7a9e9f', 'top': '#8fb3b4', 'side': '#68898a'},

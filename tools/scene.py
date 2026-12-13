@@ -47,8 +47,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                       scooter ("facing": "right" | "left"), xray (an X-ray viewer, "spot", "screen"), paystand (QR stand + card reader — "y" is the counter height); any cutout may "drive": { "from": -1500, "dur": 3.2, "ease" } in
                       at the start (the conversation waits until it stops; a scooter's wheels turn)
            panels also take "image": "dash.png" (a TV / wall screen, a poster, an X-ray)
-           "preset": "reception" | "exam" | "pharmacy" | "living-room" | "park" | "street" — a ready-made room or an
-           outdoor place (your boxes etc. are added). A person "seated": true with "on": "<box>" sits on that box's front edge
+           "preset": "reception" | "exam" | "pharmacy" | "living-room" | "park" | "street" | "yard" — a ready-made room or an
+           outdoor place ("yard": a Vietnamese country yard — brick tiles, a house wall, a bamboo bed "chong" to sit on, a water jar,
+           a banana tree, a haystack) (your boxes etc. are added). A person "seated": true with "on": "<box>" sits on that box's front edge
            "camera": { "yaw": 0, "pitch": 6, "distance": 1750, "blur": 4 } }   blur: depth of field, 0 = off
            "light": "day" | "evening" | "night",  "lamps": [ { "name", "x", "y", "z", "color", "power", "on",
            "kind": "point" | "ceiling" } ] — a "lamp" cutout is a light too; a back-wall panel "window": true casts
