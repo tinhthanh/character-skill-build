@@ -1301,6 +1301,7 @@ const NGHI = Object.freeze({
   // nhịp chảy; dây phơi, số áo đã phơi.
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
+  petLaser73: 0, laserT73: 0, petRelax73: 0,      // đợt 73: đốm laser trên vai con vật (0…1) và nhịp sáng; dấu dễ chịu khi xoa bóp
   tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
   petWound71: 0, petDirt71: 0, petStitch71: 0, petStitchN71: 0, petTartar71: 0, swab71: 0,      // đợt 71: vết thương / vết bẩn, mũi chỉ còn / tổng, cao răng (con vật đọc); gạc ngả màu      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
 });
@@ -14079,6 +14080,153 @@ const __default = (RigSVG) => {
 return { FACES72, default: __default };
 })();
 
+/* ───── runtime/person/physio73.js ───── */
+__m['runtime/person/physio73.js'] = (function () {
+// runtime/person/physio73.js — đợt 73: physiotherapy for a pet — bend and stretch its front leg (`flexLeg`), massage its shoulders in small circles
+// (`massagePet`), hold a red therapy laser over its shoulder (`laserTherapy`).
+// Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
+//
+// ĐỢT 73 — VẬT LÝ TRỊ LIỆU. Như đợt 59 / 71: quay nghiêng về con vật (`_care38`) ở phía đầu nó. Gập duỗi chân: tay xa đỡ dưới BÀN CHÂN TRƯỚC phía người
+// xem (như `shaveSpot` — kênh `petPaw` nhấc chân), tay gần đỡ khuỷu; chân đưa ra (petPaw 1) rồi co về (petPaw 0,35) `reps` lần. Xoa bóp: tay gần vẽ
+// những vòng tròn nhỏ trên gáy / vai (`scruff`), con vật lim dim (`petBlink`), dấu "dễ chịu" bên đầu nó (`petRelax73`). Laser: tay gần cầm BÚT LASER
+// (gadget 97, dựng lần đầu dùng) chĩa vào vai (`flank71:0,2` — RigThu#carePoint), cách da một chút; con vật vẽ đốm đỏ phát sáng (`petLaser73`, nhịp
+// `laserT73`). Tay xa buông trong lúc làm (giơ qua thì che mặt con vật — bài học đợt 71), xong vuốt lưng.
+
+const { clamp, mix } = __m['runtime/person/shared.js'];
+
+const LASER_TIP73 = 30;          // đầu bút laser cách cổ tay chừng ấy theo bàn tay
+const LASER_GAP73 = 7;           // đầu bút cách đốm sáng trên da chừng ấy (không chạm)
+const SHOULDER73 = 0.2;          // chỗ chiếu laser, theo `u` dọc sườn (RigThu#_examPoint50a) — gần vai
+const REP73 = 0.8;               // giây một lần gập — duỗi
+const CIRCLE73 = 0.5;            // giây một vòng xoa
+const BENT73 = 0.35;             // `petPaw` lúc chân co về
+
+const TOOL73 = {
+  97: `<g data-gadget="97"><rect x="-2.6" y="2" width="5.2" height="${LASER_TIP73 - 6}" rx="2.4" fill="#37474f" stroke="#1c262b" stroke-width="1"/>
+        <rect x="-2.6" y="8" width="5.2" height="3" fill="#90a4ae"/><circle cx="0" cy="${LASER_TIP73 - 3}" r="2.4" fill="#ff1744" stroke="#b71c1c" stroke-width=".8"/>
+        <circle data-glow73="1" cx="0" cy="${LASER_TIP73 - 2}" r="5" fill="#ff5252" opacity="0"/></g>`,
+};
+
+const __default = (RigSVG) => mix(RigSVG, class {
+  // ── VẼ (gọi trong `_drawHeldItems`): bút laser lần đầu dùng; đầu bút sáng theo `petLaser73`.
+  _drawPhysio73() {
+    const e = this.el, s = this.s;
+    for (const side of ['L', 'R']) {
+      const box = e['gadget' + side], kind = Math.round(s['gadget' + side]);
+      if (!box || !TOOL73[kind]) continue;
+      let tool = [...box.children].find((child) => +child.getAttribute('data-gadget') === kind);
+      if (!tool) { box.insertAdjacentHTML('beforeend', TOOL73[kind]); tool = box.lastElementChild; }
+      tool.style.display = '';
+      tool.querySelector('[data-glow73]').setAttribute('opacity', (0.55 * clamp(+s.petLaser73 || 0, 0, 1)).toFixed(2));
+    }
+  }
+
+  /** Số đo (đợt 73 — tools/check.html, tools/acting_check.py qua `set.careProbe()` → `c73`): đầu bút laser, hai lòng bàn tay, các mức. */
+  physio73Probe() {
+    const e = this.el, s = this.s, side = ['L', 'R'].find((k) => Math.round(+s['gadget' + k] || 0) === 97) || null;
+    const at = (el, y) => { if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, y).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
+    const r3 = (v) => +(+v || 0).toFixed(3);
+    return { side, tool: side ? 97 : 0, tip: side ? at(e['coTay' + side], LASER_TIP73) : null, palmL: at(e.coTayL, 10), palmR: at(e.coTayR, 10), face: e.dau || null,
+             paw: r3(s.petPaw), laser: r3(s.petLaser73), relax: r3(s.petRelax73), blink: r3(s.petBlink) };
+  }
+
+  _num73(name, label, v, lo, hi, int = false) {
+    if (!(Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v)))) throw new Error(`[character] ${name}: ${label} must be ${lo}…${hi}${int ? '' : ' seconds'}, got ${JSON.stringify(v)}`);
+  }
+
+  /**
+   * GẬP DUỖI CHÂN (tập vận động thụ động): quay nghiêng về con vật `target`, cúi; tay xa đỡ dưới BÀN CHÂN TRƯỚC phía người xem và nhấc ra, tay gần đỡ
+   * khuỷu; chân DUỖI ra trước rồi CO về — `reps` lần (2…6), mỗi lần ~0,8 s, chậm rãi; hạ chân, vuốt lưng, cười.
+   */
+  flexLeg(target = null, { reps = 3 } = {}) {
+    this._num73('flexLeg', 'reps', reps, 2, 6, true);
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'flexLeg', 0.3), { k, o, dir } = c;
+    const P0 = c.spot('paw'), P1 = c.spot('paw', 'petPaw', 1), PB = c.spot('paw', 'petPaw', BENT73), S = c.spot('back'), E = c.spot('eye');
+    const V1 = c.pet ? c.spot('leg55', 'petPaw', 1) : { x: P1.x - dir * 2, y: P1.y - 14 }, VB = c.pet ? c.spot('leg55', 'petPaw', BENT73) : { x: PB.x - dir * 2, y: PB.y - 14 };
+    const paw = (P) => c.arm(o, P.x + dir * 6, P.y + 9, 15), elbow = (V) => c.arm(k, V.x - dir * 3, V.y + 2, 14);
+    const ready = c.arm(k, V1.x - dir * 14, V1.y - 8, 14), p0 = paw(P0), p1 = paw(P1), pB = paw(PB), v1 = elbow(V1), vB = elbow(VB);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, ['bat' + o]: p0.bat, ['cang' + o]: p0.cang, dauY: 8, cuoi: 0.5, chum: 0.1, mayL: 0.35, mayR: 0.35, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['tay' + k]: 'mo' }, 0.1);
+    c.look(P0, 0.05, { d: 0.45 });
+    // Nhấc chân ra (duỗi), tay gần tới khuỷu.
+    t.to(s, { petPaw: 1, ['bat' + o]: p1.bat, ['cang' + o]: p1.cang, ['bat' + k]: v1.bat, ['cang' + k]: v1.cang, duration: 0.45, ease: 'sine.inOut' }, 0.6);
+    c.look(V1, 0.6, { d: 0.45 });
+    const R0 = 1.1;
+    for (let i = 0; i < reps; i++) {
+      const a = R0 + i * REP73;
+      t.to(s, { petPaw: BENT73, ['bat' + o]: pB.bat, ['cang' + o]: pB.cang, ['bat' + k]: vB.bat, ['cang' + k]: vB.cang, duration: REP73 * 0.5, ease: 'sine.inOut' }, a);
+      t.to(s, { petPaw: 1, ['bat' + o]: p1.bat, ['cang' + o]: p1.cang, ['bat' + k]: v1.bat, ['cang' + k]: v1.cang, duration: REP73 * 0.5, ease: 'sine.inOut' }, a + REP73 * 0.5);
+    }
+    const E1 = R0 + reps * REP73;
+    t.to(s, { petPaw: 0, ['bat' + o]: p0.bat, ['cang' + o]: p0.cang, ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, duration: 0.4, ease: 'sine.inOut' }, E1);
+    const end = this._finish55(t, c, E1 + 0.35, E, { stroke: [c.arm(o, S.x + dir * 8, S.y - 1, 15), c.arm(o, S.x - dir * 8, S.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, petPaw: 0 });
+    return t;
+  }
+
+  /**
+   * XOA BÓP: quay nghiêng về con vật `target`; bàn tay gần đặt lên gáy / vai nó và xoa những VÒNG TRÒN nhỏ — `hold` giây (1…6), mỗi vòng ~0,5 s; con
+   * vật lim dim, dấu "dễ chịu" bên đầu. Nhấc tay, vuốt lưng, cười.
+   */
+  massagePet(target = null, { hold = 2 } = {}) {
+    this._num73('massagePet', 'hold', hold, 1, 6);
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'massagePet'), { k, o, dir } = c;
+    const M = c.spot('scruff'), S = c.spot('back'), E = c.spot('eye');
+    const at = (a) => c.arm(k, M.x + dir * 2 + Math.cos(a) * 4, M.y + 3 + Math.sin(a) * 3, 13);
+    const ready = c.arm(k, M.x - dir * 10, M.y - 10, 13), on = at(0);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, dauY: 7, cuoi: 0.6, chum: 0, mayL: 0.45, mayR: 0.45, duration: 0.45, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['tay' + k]: 'mo' }, 0.1);
+    c.look(M, 0.05, { d: 0.45 });
+    t.to(s, { ['bat' + k]: on.bat, ['cang' + k]: on.cang, duration: 0.3, ease: 'sine.out' }, 0.5);
+    const M0 = 0.8, n = Math.max(2, Math.round(hold / CIRCLE73)), per = hold / n;
+    for (let i = 0; i < n; i++) for (let j = 1; j <= 4; j++) {
+      const p = at((j / 4) * Math.PI * 2);
+      t.to(s, { ['bat' + k]: p.bat, ['cang' + k]: p.cang, duration: per / 4, ease: 'none' }, M0 + i * per + (j - 1) * per / 4);
+    }
+    t.to(s, { petBlink: 0.6, petRelax73: 1, duration: 0.4, ease: 'sine.inOut' }, M0 + 0.1);
+    const E1 = M0 + hold;
+    t.to(s, { petBlink: 0, petRelax73: 0, duration: 0.3 }, E1 + 0.1);
+    const end = this._finish55(t, c, E1, E, { stroke: [c.arm(o, S.x + dir * 8, S.y - 1, 15), c.arm(o, S.x - dir * 8, S.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, petBlink: 0, petRelax73: 0 });
+    return t;
+  }
+
+  /**
+   * CHIẾU LASER TRỊ LIỆU: quay nghiêng về con vật `target`; tay gần cầm BÚT LASER (hiện trong tay) chĩa vào VAI nó, cách da một chút — một ĐỐM ĐỎ phát
+   * sáng trên vai, đầu bút lia những vòng nhỏ chậm — `hold` giây (1…6); con vật nằm yên, lim dim. Tắt, cất bút, vuốt lưng, cười.
+   */
+  laserTherapy(target = null, { hold = 2 } = {}) {
+    this._num73('laserTherapy', 'hold', hold, 1, 6);
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'laserTherapy'), { k, o, dir } = c;
+    const L = c.pet ? c.spot('flank71:' + SHOULDER73) : c.spot('back'), S = c.spot('back'), E = c.spot('eye');
+    const aim = (a) => c.arm(k, L.x + Math.cos(a) * 2.5, L.y - LASER_GAP73 + Math.sin(a) * 1.5, LASER_TIP73);
+    const ready = c.arm(k, L.x - dir * 12, L.y - 18, LASER_TIP73), on = aim(0);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, dauY: 8, cuoi: 0.35, chum: 0.15, mayL: 0.3, mayR: 0.3, duration: 0.5, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['gadget' + k]: 97, ['tay' + k]: 'nam', petLaser73: 0 }, 0.1);
+    c.look(L, 0.05, { d: 0.45 });
+    t.to(s, { ['bat' + k]: on.bat, ['cang' + k]: on.cang, duration: 0.35, ease: 'sine.out' }, 0.55);
+    const B0 = 0.95, E1 = B0 + hold, loops = Math.max(1, Math.round(hold / 0.8));
+    t.to(s, { petLaser73: 1, duration: 0.15 }, B0);
+    t.fromTo(s, { laserT73: 0 }, { laserT73: Math.max(1, Math.round(hold / 0.6)), duration: hold, ease: 'none', immediateRender: false }, B0);
+    for (let i = 0; i < loops; i++) for (let j = 1; j <= 4; j++) {
+      const p = aim((j / 4) * Math.PI * 2), per = hold / loops;
+      t.to(s, { ['bat' + k]: p.bat, ['cang' + k]: p.cang, duration: per / 4, ease: 'none' }, B0 + i * per + (j - 1) * per / 4);
+    }
+    t.to(s, { petBlink: 0.45, duration: 0.4 }, B0 + 0.2);
+    t.set(s, { petLaser73: 0 }, E1);
+    t.to(s, { petBlink: 0, duration: 0.3 }, E1);
+    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, duration: 0.3, ease: 'power2.out' }, E1);
+    const end = this._finish55(t, c, E1 + 0.3, E, { stroke: [c.arm(o, S.x + dir * 8, S.y - 1, 15), c.arm(o, S.x - dir * 8, S.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, petLaser73: 0, laserT73: 0, petBlink: 0 });
+    return t;
+  }
+}, {
+  lists: { DONG_TAC: ['flexLeg', 'massagePet', 'laserTherapy'] },      // đợt 73 — vật lý trị liệu
+});
+
+return { default: __default };
+})();
+
 /* ───── runtime/person/desk58.js ───── */
 __m['runtime/person/desk58.js'] = (function () {
 // runtime/person/desk58.js — đợt 58: reception and software (after wave 54) — check a customer in by scanning the QR code on their phone
@@ -15454,6 +15602,7 @@ const home57 = __m['runtime/person/home57.js'].default;
 const home68 = __m['runtime/person/home68.js'].default;
 const react69 = __m['runtime/person/react69.js'].default;
 const face72 = __m['runtime/person/face72.js'].default;
+const physio73 = __m['runtime/person/physio73.js'].default;
 const desk58 = __m['runtime/person/desk58.js'].default;
 const surgery59 = __m['runtime/person/surgery59.js'].default;
 const recovery60 = __m['runtime/person/recovery60.js'].default;
@@ -16874,7 +17023,7 @@ class RigSVG {
     this._drawDesk58();                       // đợt 58: ống nghe, vé số, nhãn; mã QR trên điện thoại, nhãn trên túi thuốc; điện thoại bàn, cây lấy số
     this._drawSurgery59();                    // đợt 59: tông đơ, kẹp bông i-ốt, lọ thuốc, xi lanh rút thuốc, mặt nạ oxy — hình dựng lần đầu dùng
     this._drawRecovery60();                   // đợt 60: cái chăn gấp trong tay — hình dựng lần đầu dùng
-    this._drawHome68(); this._drawReact69(); this._drawClinic71(); this._drawFace72();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
+    this._drawHome68(); this._drawReact69(); this._drawClinic71(); this._drawFace72(); this._drawPhysio73();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
     this._drawWard61();                       // đợt 61: túi dịch, bình sữa, giọt sữa trên cổ tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
@@ -17616,7 +17765,7 @@ class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73]) install(RigSVG);
 
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
@@ -21042,6 +21191,75 @@ const __default = (RigThu) => mix(RigThu, class {
 return { default: __default };
 })();
 
+/* ───── runtime/pet/physio73.js ───── */
+__m['runtime/pet/physio73.js'] = (function () {
+// runtime/pet/physio73.js — đợt 73: the pet's side of physiotherapy (runtime/person/physio73.js) — a glowing red laser spot on its shoulder, and
+// little "relaxed" curls by its head while it is massaged.
+// Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
+//
+// Như đợt 71: con vật đọc kênh của NGƯỜI đang làm (tập `heldBy38`) mỗi lần vẽ; hình dựng lần đầu cần. Đốm laser trong nhóm thân (cùng phép xoay của elip
+// thân — `thanE`) ở sườn gần vai (u = 0,2 — `_flankX71`, như `carePoint('flank71:0.2')` mà người chĩa bút vào). Dấu dễ chịu: hai nét cong cạnh đầu.
+
+const { clamp, mix } = __m['runtime/pet/shared.js'];
+
+const SHOULDER73 = 0.2;          // runtime/person/physio73.js SHOULDER73
+
+const __default = (RigThu) => mix(RigThu, class {
+  _physio73Levels() {
+    let laser = 0, beat = 0, relax = 0;
+    for (const rig of this.heldBy38 || []) {
+      const q = rig && rig.s;
+      if (!q) continue;
+      if ((+q.petLaser73 || 0) > laser) { laser = clamp(+q.petLaser73 || 0, 0, 1); beat = +q.laserT73 || 0; }
+      relax = Math.max(relax, clamp(+q.petRelax73 || 0, 0, 1));
+    }
+    return laser || relax ? { laser, beat, relax } : null;
+  }
+
+  _vePhysio73() {
+    const L = this._physio73Levels();
+    if (!L && !this._p73) return;
+    const e = this.el, nv = this.nv, f = (v) => v.toFixed(2), Z = L || { laser: 0, beat: 0, relax: 0 };
+    const C = this._p73 || (this._p73 = {});
+    if (Z.laser > 0.01 && !C.spot && e.van) {
+      e.van.insertAdjacentHTML('afterend', `<g data-laser73="1" style="display:none"><circle r="9" fill="#ff5252" opacity=".28"/><circle r="5" fill="#ff1744" opacity=".55"/>
+        <circle r="2.2" fill="#fff1f1"/></g>`);
+      C.spot = e.van.nextElementSibling;
+    }
+    if (C.spot) {
+      C.spot.style.display = Z.laser > 0.01 ? '' : 'none';
+      if (Z.laser > 0.01) {
+        const ry = +e.thanE.getAttribute('ry') || nv.dayThan, pulse = 1 + 0.18 * Math.sin(Z.beat * Math.PI * 2);
+        C.spot.setAttribute('transform', `${e.thanE.getAttribute('transform') || ''} translate(${f(this._flankX71(SHOULDER73))} ${f(ry * 0.05)}) scale(${f(pulse)})`);
+        C.spot.setAttribute('opacity', f(Z.laser));
+      }
+    }
+    if (Z.relax > 0.01 && !C.relax && e.dau) {
+      const r = nv.dau.r;
+      e.dau.insertAdjacentHTML('beforeend', `<g data-relax73="1" style="display:none" fill="none" stroke="#7e57c2" stroke-width="1.8" stroke-linecap="round">
+        <path d="M ${f(r * 0.85)} ${f(-r * 0.55)} q 4 -5 8 0 t 8 0"/><path d="M ${f(r * 0.95)} ${f(-r * 0.2)} q 4 -5 8 0 t 8 0"/></g>`);
+      C.relax = e.dau.lastElementChild;
+    }
+    if (C.relax) {
+      C.relax.style.display = Z.relax > 0.02 ? '' : 'none';
+      C.relax.setAttribute('opacity', f(Z.relax));
+    }
+  }
+
+  /** Số đo cho tools/acting_check.py (đợt 73, `set.careProbe` → `c73`): đốm laser, dấu dễ chịu, chân trước, thân, đầu, gáy (điểm `scruff` của carePoint, toạ độ màn hình). */
+  physio73Probe() {
+    const C = this._p73 || {}, L = this._physio73Levels() || { laser: 0, relax: 0 }, r3 = (x) => +(+x || 0).toFixed(3);
+    const shown = (el) => (el && el.style.display !== 'none' ? el : null);
+    const e = this.el, nv = this.nv, m = e.nguc && e.nguc.getScreenCTM && e.nguc.getScreenCTM();
+    const q = m ? new DOMPoint(-nv.dayThan * 0.35, -nv.dayThan * 0.92).matrixTransform(m) : null;
+    return { laser: shown(C.spot), relax: shown(C.relax), laserLevel: r3(L.laser), relaxLevel: r3(L.relax), paw: e.tnBan || null, body: e.thanE, head: e.dau,
+             scruff: q ? { x: q.x, y: q.y, px: true } : null };
+  }
+});
+
+return { default: __default };
+})();
+
 /* ───── runtime/pet/surgery59.js ───── */
 __m['runtime/pet/surgery59.js'] = (function () {
 // runtime/pet/surgery59.js — đợt 59: the pet's side of the pre-surgery steps (runtime/person/surgery59.js) — the shaved patch on the near front leg,
@@ -21694,6 +21912,7 @@ const upright67 = __m['runtime/pet/upright67.js'].default;
 const react69 = __m['runtime/pet/react69.js'].default;
 const tricks70 = __m['runtime/pet/tricks70.js'].default;
 const clinic71 = __m['runtime/pet/clinic71.js'].default;
+const physio73 = __m['runtime/pet/physio73.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -22092,7 +22311,7 @@ class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
-    this._veClinic71();                // đợt 71: vết thương, mũi chỉ, cao răng
+    this._veClinic71(); this._vePhysio73();                // đợt 71: vết thương, mũi chỉ, cao răng
     this._veWard61();                  // đợt 61: cây treo dịch, túi, dây truyền tới chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
@@ -22858,7 +23077,7 @@ class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73]) install(RigThu);
 
 return { RigThu };
 })();
@@ -26556,6 +26775,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c69 = Object.fromEntries(Object.entries(rig.react69Probe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 73: vật lý trị liệu (`rig.physio73Probe()` của người và con vật — như đợt 71).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.physio73Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c73 = Object.fromEntries(Object.entries(rig.physio73Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 72: biểu cảm hài & ho (`rig.face72Probe()` của người — như đợt 69).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
@@ -27411,6 +27637,17 @@ const COMBOS = {
       "nod"
     ],
     "vi": ["tái khám vết mổ", "chăm sóc vết mổ", "tái khám cắt chỉ"]
+  },
+  "rehabSession": {
+    "params": ["pet"],
+    "about": "a physiotherapy session: massage the pet's shoulders, bend and stretch its front leg, a red therapy laser on its side, then nod (đợt 73)",
+    "steps": [
+      ["massagePet", "$pet"],
+      ["flexLeg", "$pet"],
+      ["laserTherapy", "$pet"],
+      "nod"
+    ],
+    "vi": ["vật lý trị liệu", "tập vật lý trị liệu", "tập phục hồi", "phục hồi chức năng"]
   }
 };
 // END COMBOS

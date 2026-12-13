@@ -3070,6 +3070,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'recovery60' for key in RECOVERY60_KEYS for t in c.get(key) or []]      # đợt 60
     tool_times += [t for c in checks if c.get('kind') == 'ward61' for key in WARD61_KEYS for t in c.get(key) or []]      # đợt 61
     tool_times += [t for c in checks if c.get('kind') == 'clinic71' for key in CLINIC71_KEYS for t in c.get(key) or []]      # đợt 71
+    tool_times += [t for c in checks if c.get('kind') == 'physio73' for key in PHYSIO73_KEYS for t in c.get(key) or []]      # đợt 73
     tool_times += [c2[0] for c in checks if c.get('kind') == 'clinic71' for c2 in c.get('counts') or []]      # đợt 71
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
@@ -3138,6 +3139,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'home68':         # đợt 68
             results.extend(check_home68(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'physio73':       # đợt 73
+            results.extend(check_physio73(folder, c, shots, scales))
             continue
         if c['kind'] == 'clinic71':       # đợt 71
             results.extend(check_clinic71(folder, c, shots, scales))
@@ -4457,6 +4461,57 @@ def check_recovery60(folder, c, shots, scales):
             return b and body and box_gap(box_of(b), box_of(body)) == 0 and b['w'] >= 0.5 * body['w']
         shown(c['spread'], spread, 'the blanket is spread over its back')
         shown(c['stays'], spread, 'the blanket stays on it')
+    return out
+
+# ĐỢT 73 — VẬT LÝ TRỊ LIỆU (`physio73`, set3d `careProbe` → `c73` của người và con vật): một lòng bàn tay ở bàn chân trước, chân duỗi ra / co về đúng
+# nhịp; lòng bàn tay ở gáy lúc xoa, con vật lim dim, dấu dễ chịu hiện rồi mất; đầu bút laser ngay trên đốm đỏ, đốm sáng rồi tắt, cất bút. Theo chiều cao người.
+TIP_ON_73 = 0.06
+PHYSIO73_KEYS = ('out', 'bent', 'rub', 'relax', 'beam', 'after', 'look')
+
+
+def check_physio73(folder, c, shots, scales):
+    """ĐỢT 73: gập duỗi chân trước theo nhịp, tay ở bàn chân; xoa bóp ở gáy, con vật lim dim; bút laser chĩa vào đốm đỏ trên sườn; xong thì hết."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c73') or {}
+    pet = lambda t: ((care(t).get(pet_n) or {}).get('c73') or {}) if pet_n else {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} {pet_n} — {text}', 'ok': ok, 'note': note})
+
+    def near(times, points, part, label, share=0.8):
+        def gap(t):
+            el, h = pet(t).get(part), tall(t)
+            if not el or not h: return None
+            box = box_of(el) if 'w' in el or 'x0' in el else {'x0': el['x'], 'x1': el['x'], 'y0': el['y'], 'y1': el['y']}
+            got = [box_gap({'x0': p['x'], 'x1': p['x'], 'y0': p['y'], 'y1': p['y']}, box) / h for p in (person(t).get(k) for k in points) if p]
+            return min(got) if got else None
+        gaps = [(t, gap(t)) for t in times]
+        seen = [g for g in gaps if g[1] is not None]
+        good = [g for g in seen if g[1] <= TIP_ON_73]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'the {label} ({len(times)} moments)', bool(seen) and len(good) >= share * len(times),
+            f'within {TIP_ON_73 * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'flexLeg':
+        near(c['out'] + c['bent'], ('palmL', 'palmR'), 'paw', 'hand holds the front paw')
+        shown(c['out'], lambda t: (person(t).get('paw') or 0) >= 0.95, f'the leg is stretched out ({c["reps"]} times and at the end)')
+        shown(c['bent'], lambda t: (person(t).get('paw') or 1) <= 0.45, f'the leg is bent back between ({c["reps"]} times)')
+        shown(c['after'], lambda t: (person(t).get('paw') or 0) > 0.05, 'the paw is put down afterwards', want=False)
+    elif name == 'massagePet':
+        near(c['rub'], ('palmL', 'palmR'), 'scruff', 'hand rubs its scruff')
+        shown(c['relax'], lambda t: pet(t).get('relax') and (person(t).get('blink') or 0) >= 0.5, 'it half closes its eyes, relaxed curls by its head')
+        shown(c['after'], lambda t: pet(t).get('relax'), 'the relaxed curls are gone afterwards', want=False)
+    else:
+        near(c['beam'], ('tip',), 'laser', 'laser pen is just over the red spot')
+        shown(c['beam'], lambda t: pet(t).get('laser'), 'a glowing red spot shows on its side')
+        shown(c['after'], lambda t: pet(t).get('laser') or person(t).get('tool') == 97, 'the laser is off and the pen put away', want=False)
     return out
 
 

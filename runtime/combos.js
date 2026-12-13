@@ -563,6 +563,17 @@ export const COMBOS = {
       "nod"
     ],
     "vi": ["tái khám vết mổ", "chăm sóc vết mổ", "tái khám cắt chỉ"]
+  },
+  "rehabSession": {
+    "params": ["pet"],
+    "about": "a physiotherapy session: massage the pet's shoulders, bend and stretch its front leg, a red therapy laser on its side, then nod (đợt 73)",
+    "steps": [
+      ["massagePet", "$pet"],
+      ["flexLeg", "$pet"],
+      ["laserTherapy", "$pet"],
+      "nod"
+    ],
+    "vi": ["vật lý trị liệu", "tập vật lý trị liệu", "tập phục hồi", "phục hồi chức năng"]
   }
 };
 // END COMBOS

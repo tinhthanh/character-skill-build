@@ -2758,6 +2758,32 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 73 — vật lý trị liệu: chân trước duỗi / co theo nhịp rồi hạ; xoa bóp — con vật lim dim, dấu dễ chịu hiện rồi mất; laser — bút trong tay,
+      // đốm đỏ trên sườn, tắt và cất bút; tham số sai bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const vet = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+        if (vet.svg.querySelector('[data-gadget="97"]')) hong('laserTherapy', 'the laser pen is built before it is used (the SVG of every character would change)');
+        const pet = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        pet.s.huong = -1; pet.apDung();
+        if (pet.svg.querySelector('[data-laser73], [data-relax73]')) hong('laserTherapy', 'the laser spot or the relaxed curls are built before they are needed');
+        const V = () => vet.physio73Probe(), P = () => pet.physio73Probe();
+        const flex = L.sequence(vet, [['flexLeg', pet, { reps: 2 }]]), paws = [];
+        for (const t of [1.08, 1.5, 1.88, 2.3, 2.68]) { flex.time(t); paws.push(V().paw); }
+        if (!(paws[0] > 0.95 && paws[1] < 0.45 && paws[2] > 0.95 && paws[3] < 0.45 && paws[4] > 0.95)) hong('flexLeg', `the leg does not stretch and bend twice (${paws.join(', ')})`);
+        flex.time(flex.duration()); if (V().paw > 0.01) hong('flexLeg', 'the paw stays lifted afterwards'); flex.kill();
+        const rub = L.sequence(vet, [['massagePet', pet, { hold: 2 }]]); rub.time(1.6);
+        if (!P().relax || !(V().blink > 0.5)) hong('massagePet', `no relaxed curls or the eyes do not half close (blink ${V().blink})`);
+        rub.time(rub.duration()); if (P().relax) hong('massagePet', 'the relaxed curls stay afterwards'); rub.kill();
+        const beam = L.sequence(vet, [['laserTherapy', pet, { hold: 2 }]]); beam.time(1.6);
+        if (V().tool !== 97 || !P().laser) hong('laserTherapy', `no laser pen in hand or no red spot (tool ${V().tool})`);
+        beam.time(beam.duration()); if (V().tool || P().laser) hong('laserTherapy', 'the pen or the spot stays afterwards'); beam.kill();
+        for (const [name, fn, needle] of [['flexLeg', () => vet.flexLeg(pet, { reps: 9 }), 'reps must be'], ['flexLeg', () => vet.flexLeg(pet, { reps: 2.5 }), 'reps must be'],
+                                          ['massagePet', () => vet.massagePet(pet, { hold: 0.2 }), 'hold must be'], ['laserTherapy', () => vet.laserTherapy(pet, { hold: 9 }), 'hold must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        vet.svg.remove(); pet.svg.remove();
+      }
       // ĐỢT 72 — nét mặt hài & ho: bốn nét mới có trong EXPRESSIONS; mỗi nét hiện dấu hiệu của nó lúc giữ (sao, vạch sợ, mặt xanh, mắt tim) rồi mất;
       // nói với `mood` giữ dấu hiệu suốt câu; ho — đầu gập, cụm hơi ở miệng, rồi không còn; tham số sai bị từ chối; hình chỉ dựng khi dùng.
       {
