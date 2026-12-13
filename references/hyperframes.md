@@ -295,7 +295,11 @@ tl.add(VGCharacter.captions(talk, document.getElementById('caption')).paused(fal
   the speaker's head with `left` / `top` (give it `position: absolute`; `offsetY` is the gap).
   **TikTok style** (wave 62): `karaoke: '#ffe14d'` (or `true`) puts each word in a
   `<span data-caption-word>` and colours the word being said, by its share of the chunk's spoken
-  time; `pop: true` makes each chunk pop in (`scale` 0.86 → 1 in 0.14 s). Pair them with a short
+  time — or, for a voiced line (wave 81), by the time each word is really said: `tools/cues.py --text`
+  stores `metadata.words` (`[start, end]` seconds per word, measured from the audio) and `speakCues`
+  passes them on; a line given to `captions()` as `{ start, end, text, words }` uses them too (ignored
+  when their count does not match the words). A long line split by `maxChars` then starts each part
+  when its first word is said; `pop: true` makes each chunk pop in (`scale` 0.86 → 1 in 0.14 s). Pair them with a short
   `maxChars` (~22 in a vertical frame) and big outlined text — `tools/scene.py` does all of this
   with `"captions": "tiktok"`. With it, a scene that opens on a pet's own action starts in close-up
   from the first frame. There is no wide opening shot, so the hook is seen at once (wave 63).

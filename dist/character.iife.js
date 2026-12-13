@@ -29914,6 +29914,10 @@ function sequence(rig, stepList, { gap = 0.1, sampleRate = 60, breathe = true } 
     if (SPEECH_STEPS.includes(name)) {
       const text = name === 'speakCues' ? (args[2] && args[2].text) || (args[0] && args[0].metadata && args[0].metadata.text) : args[0];
       if (typeof text === 'string' && text.trim()) entry.text = text.trim();
+      // ĐỢT 81: GIỜ TỪNG CHỮ đo từ chính tệp tiếng (`tools/cues.py` → `metadata.words`, [bắt đầu, kết thúc] giây từ đầu bước) — chữ karaoke
+      // tô theo giọng thật. Chỉ dùng khi khớp đúng số chữ của lời hiện trên phụ đề.
+      const timed = name === 'speakCues' && args[0] && args[0].metadata && args[0].metadata.words;
+      if (entry.text && Array.isArray(timed) && timed.length === entry.text.split(/\s+/).length && timed.every((w) => Array.isArray(w) && w.length === 2 && w.every(Number.isFinite))) entry.words = timed.map((w) => [w[0], w[1]]);
       entry.speech = Math.max(0, entry.duration - SPEECH_SETTLE);          // tiếng nói ngắn hơn bước đúng quãng "về chỗ"
       // Tệp tiếng mà bộ cue này được tạo ra từ đó — tools/peek.sh ghép <audio> với bước theo tên tệp.
       if (name === 'speakCues' && args[0] && args[0].metadata && args[0].metadata.soundFile) entry.sound = args[0].metadata.soundFile;
@@ -30141,7 +30145,8 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
   if (karaoke !== false && karaoke !== true && !(typeof karaoke === 'string' && karaoke.trim())) throw new Error(`[character] captions: karaoke must be true, false or a CSS colour, got ${JSON.stringify(karaoke)}`);
   const lit = karaoke === true ? '#ffe14d' : karaoke || null;
   if (!element || element.nodeType !== 1) throw new Error('[character] captions(source, element): element must be the DOM element that shows the text');
-  const fromSteps = (steps, rig, shift = 0) => steps.filter((step) => step.text).map((step) => ({ start: step.start + (step.lead || 0) + shift, end: step.start + (step.lead || 0) + shift + (step.speech ?? step.duration), text: step.text, rig }));
+  const fromSteps = (steps, rig, shift = 0) => steps.filter((step) => step.text).map((step) => ({ start: step.start + (step.lead || 0) + shift, end: step.start + (step.lead || 0) + shift + (step.speech ?? step.duration), text: step.text, rig,
+    ...(step.words ? { words: step.words.map(([a, b]) => [a - (step.lead || 0), b - (step.lead || 0)]) } : {}) }));      // đợt 81: giờ từng chữ, tính từ đầu câu
   let lines;
   if (Array.isArray(source)) lines = source.map((line) => ({ ...line }));
   else if (source && Array.isArray(source.turns)) lines = source.turns.flatMap((turn) => fromSteps(turn.steps, turn.rig));
@@ -30177,7 +30182,16 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
     if (parts.length < 2) return [line];
     const total = parts.reduce((sum, part) => sum + part.length, 0), span = line.end - line.start;
     let at = line.start;
-    return parts.map((text) => { const piece = { ...line, text, start: at, end: at + span * text.length / total }; at = piece.end; return piece; });
+    // ĐỢT 81: có giờ từng chữ — mỗi cụm bắt đầu đúng lúc chữ đầu của nó được nói (không chia theo độ dài chữ).
+    if (line.words && line.words.length === line.text.trim().split(/\s+/).length) {
+      let first = 0;
+      const pieces = parts.map((text) => { const count = text.split(/\s+/).length, words = line.words.slice(first, first + count); first += count; return { ...line, text, words }; });
+      return pieces.map((piece, index) => {
+        const start = index ? line.start + piece.words[0][0] : line.start, end = index < pieces.length - 1 ? line.start + pieces[index + 1].words[0][0] : line.end;
+        return { ...piece, start, end, words: piece.words.map(([a, b]) => [a - (start - line.start), b - (start - line.start)]) };
+      });
+    }
+    return parts.map((text) => { const piece = { ...line, text, start: at, end: at + span * text.length / total }; at = piece.end; delete piece.words; return piece; });
   });
   // Quãng NÓI thật của từng cụm (trước khi kéo dài cho đủ giờ đọc): chữ karaoke chạy trong quãng này.
   lines.forEach((line) => { line.spoken = line.end; });
@@ -30296,7 +30310,10 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
       // Chữ đang nói: theo tỉ lệ thời gian trong quãng nói của cụm; trước khi nói — chưa chữ nào; nói xong — chữ cuối giữ màu.
       const span = Math.max(0.01, line.spoken - line.start), total = line.weights[line.weights.length - 1];
       const reach = time < line.start ? -1 : Math.min(total - 0.01, (time - line.start) / span * total);
-      const on = reach < 0 ? -1 : line.weights.findIndex((edge) => reach < edge);
+      let on = reach < 0 ? -1 : line.weights.findIndex((edge) => reach < edge);
+      // ĐỢT 81: giờ từng chữ đo từ tệp tiếng — chữ sáng là chữ cuối cùng đã bắt đầu được nói (chữ "Tên:" phía trước, nếu có, không sáng).
+      const lead = line.words ? line.weights.length - line.words.length : -1;
+      if (line.words && lead >= 0) { const t = time - line.start; let k = -1; line.words.forEach(([a], index) => { if (t >= a - 0.02) k = index; }); on = time < line.start || k < 0 ? -1 : lead + k; }
       slot.querySelectorAll('[data-caption-word]').forEach((node, index) => {
         const want = index === on ? lit : '';
         if (node.style.color !== want) node.style.color = want;
@@ -30307,7 +30324,7 @@ function captions(source, element, { fade = 0.15, hold = 0.3, speaker = false, f
   const playhead = { _time: 0, get time() { return this._time; }, set time(value) { this._time = value; show(value); } };
   const timeline = gsap.timeline({ paused: true, defaults: { lazy: false } });
   timeline.to(playhead, { time: total, duration: total, ease: 'none' }, 0);
-  timeline.data = { type: 'character-captions', karaoke: lit, lines: lines.map(({ start, end, spoken, text, rig, shift }) => ({ start, end, spoken, text, character: rig ? rig.publicId || '' : '', shift: shift || 0 })) };
+  timeline.data = { type: 'character-captions', karaoke: lit, lines: lines.map(({ start, end, spoken, text, rig, shift, words }) => ({ start, end, spoken, text, character: rig ? rig.publicId || '' : '', shift: shift || 0, ...(words ? { words } : {}) })) };
   show(0);
   return timeline;
 }
