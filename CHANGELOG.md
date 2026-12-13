@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Country yard** (wave 78) — the first Vietnamese countryside set.
+
+- **`"set": { "preset": "yard" }`**: red brick tiles, a lime-washed house wall with a wooden door and blue-shuttered windows, sky and a green
+  hedge at the sides; a bamboo bed `"chong"` (sit on it, a pet can `jumpOnto` it), a water jar, a banana tree, a haystack; a vertical layout.
+- **New drawn props** (`createProp` / set cutouts): `banana`, `jar`, `haystack`.
+- **Script words:** "bối cảnh: sân nhà" (also "sân", "nhà quê", "quê", "sân vườn"), "(trên chõng)" seats a person on the bed, "[nhảy lên chõng]".
+
 **X-ray** (wave 77) — positioning a pet for an X-ray.
 
 - **`xrayPosition(target, { hold })`** (person rig): the pet lies on its side with its legs stretched out, one hand on its front paw and the other on

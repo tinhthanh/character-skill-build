@@ -168,6 +168,8 @@ clips for every voice file.
 **A scene from plain words:** `python3 tools/script.py kich-ban.txt` — a header (`bối cảnh: phòng khám · máy: tự
    động · khung: dọc`; `khung: tiktok` = vertical + TikTok captions; `phụ đề: tiktok | bật | tắt`), the cast (`bác sĩ (vet) · chó (corgi, trên bàn)`), then `bác sĩ (vui): lời`, `chó: [sợ]`,
    `bác sĩ → chó: cho thuốc`, `cùng lúc: … | …` — written to a `.scene.json` and built (`--help` for every word).
+   **Country yard** (đợt 78): `bối cảnh: sân nhà` (`"set": { "preset": "yard" }`) — brick tiles, a house wall, a bamboo bed: cast `bà (granny,
+   trên chõng)` sits on it, `chó: [nhảy lên chõng]` jumps onto it; a water jar, a banana tree, a haystack (cutout kinds `jar`, `banana`, `haystack`).
    **Voice-over** (a line over an action, the camera stays on the action): `mẹ (lồng tiếng) → mèo: [chui hộp] | Mèo nhà mình thích chui hộp lắm.`
    or `cùng lúc (quay mèo, cận): mẹ: … | mèo: [chui hộp]`. **Off-screen narrator** (voice + captions, no body, never framed): cast
    `lời dẫn (lồng tiếng, giọng baotrang)`, then `lời dẫn: …`; scene file `{ "name": "loi_dan", "narrator": true, "voice": "baotrang" }`.

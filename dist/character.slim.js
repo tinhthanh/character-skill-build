@@ -302,6 +302,45 @@ const DRAW = {
     <circle cx="200" cy="${F - 430}" r="${r * 1.05}" fill="${color}" stroke="${line}" stroke-width="1.6"/>
     <circle cx="${200 - r * 0.35}" cy="${F - 455}" r="${r * 0.3}" fill="#ffffff" opacity=".18"/>`;
   },
+  banana: ({ color, dark, line }) => {
+    const F = PROP_FRAME.floor, top = F - 330;
+    const leaf = (side, lift, length, tone) => {
+      const x0 = 200 + side * 6, y0 = top + lift, x1 = 200 + side * length, y1 = y0 + 40 + lift * 0.3;
+      return `<path d="M ${x0} ${y0} Q ${200 + side * length * 0.5} ${y0 - 105} ${x1} ${y1} Q ${200 + side * length * 0.62} ${y0 + 22} ${x0} ${y0 + 14} Z" fill="${tone}" stroke="${line}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M ${x0} ${y0 + 3} Q ${200 + side * length * 0.55} ${y0 - 44} ${x1} ${y1}" fill="none" stroke="#e6f2c8" stroke-width="1.6" opacity=".7"/>
+        <path d="M ${200 + side * length * 0.45} ${y0 - 30} l ${side * 6} 14 M ${200 + side * length * 0.7} ${y0 - 22} l ${side * 6} 14" stroke="${line}" stroke-width="1.2" opacity=".55"/>`;
+    };
+    return `
+    <path d="M 182 ${F} Q 178 ${F - 170} 190 ${top + 10} L 210 ${top + 10} Q 222 ${F - 170} 218 ${F} Z" fill="#b9cf86" stroke="#6f8a45" stroke-width="1.6"/>
+    <path d="M 194 ${F - 20} Q 192 ${F - 160} 197 ${top + 30} M 205 ${F - 30} Q 208 ${F - 150} 203 ${top + 40}" fill="none" stroke="#8fa862" stroke-width="2" opacity=".8"/>
+    ${leaf(-1, 50, 175, dark)}${leaf(1, 40, 185, dark)}${leaf(-1, -5, 160, color)}${leaf(1, -15, 170, color)}
+    <path d="M 196 ${top + 20} Q 190 ${top - 90} 206 ${top - 130} Q 214 ${top - 80} 206 ${top + 20} Z" fill="${color}" stroke="${line}" stroke-width="1.4"/>
+    <path d="M 210 ${top + 40} q 22 10 30 50" fill="none" stroke="#6f8a45" stroke-width="4" stroke-linecap="round"/>
+    ${[0, 1, 2].map((i) => `<path d="M ${224 + i * 3} ${top + 58 + i * 13} q 14 -4 24 4 q -12 6 -24 -4 z" fill="#9ccf5a" stroke="#5f8a2e" stroke-width="1"/>`).join('')}
+    <path d="M 240 ${top + 92} q 10 10 4 30 q -12 -6 -10 -26 z" fill="#8c3a63" stroke="#5a2440" stroke-width="1.2"/>`;
+  },
+  jar: ({ w = 120, color, dark, line }) => {
+    const F = PROP_FRAME.floor, r = w / 2, h = w * 1.05, mouth = F - h;
+    return `
+    <path d="M ${200 - r * 0.55} ${mouth + 10} Q ${200 - r * 1.08} ${mouth + h * 0.35} ${200 - r * 0.78} ${F - 8} Q 200 ${F + 2} ${200 + r * 0.78} ${F - 8} Q ${200 + r * 1.08} ${mouth + h * 0.35} ${200 + r * 0.55} ${mouth + 10} Z" fill="${color}" stroke="${line}" stroke-width="1.6"/>
+    <path d="M ${200 - r * 0.62} ${mouth + h * 0.42} Q 200 ${mouth + h * 0.5} ${200 + r * 0.62} ${mouth + h * 0.42}" fill="none" stroke="${dark}" stroke-width="2" opacity=".6"/>
+    <path d="M ${200 - r * 0.6} ${mouth + h * 0.2} Q ${200 - r * 0.75} ${mouth + h * 0.45} ${200 - r * 0.55} ${mouth + h * 0.7}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".28"/>
+    <ellipse cx="200" cy="${mouth + 8}" rx="${r * 0.62}" ry="7" fill="${dark}" stroke="${line}" stroke-width="1.4"/>
+    <ellipse cx="200" cy="${mouth + 2}" rx="${r * 0.66}" ry="7" fill="#b98a55" stroke="#6b4a2a" stroke-width="1.4"/>
+    <path d="M ${200 - r * 0.5} ${mouth + 1} H ${200 + r * 0.5}" stroke="#8a6237" stroke-width="1.2" opacity=".7"/>
+    <ellipse cx="${200 + r * 0.12}" cy="${mouth - 4}" rx="13" ry="6" fill="#6b4a2a" stroke="#3f2b18" stroke-width="1.2"/>
+    <path d="M ${200 + r * 0.12 + 11} ${mouth - 5} l ${r * 0.45} -6" stroke="#8a6237" stroke-width="3" stroke-linecap="round"/>`;
+  },
+  haystack: ({ w = 260, color, dark, line }) => {
+    const F = PROP_FRAME.floor, x0 = 200 - w / 2, x1 = 200 + w / 2, h = w * 0.9;
+    const tufts = Array.from({ length: 9 }, (_, i) => { const x = x0 + 14 + (w - 28) * i / 8, y = F - 6 - Math.sin(Math.PI * i / 8) * h * 0.82; return `<path d="M ${x.toFixed(1)} ${y.toFixed(1)} l ${(i % 2 ? 6 : -6)} -9 M ${(x + 4).toFixed(1)} ${(y + 2).toFixed(1)} l ${(i % 2 ? -4 : 5)} -8" stroke="${dark}" stroke-width="1.4" stroke-linecap="round"/>`; }).join('');
+    return `
+    <path d="M 198 ${F - h - 26} V ${F - h + 10}" stroke="#6b4a2a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M ${x0} ${F} Q ${x0 - 4} ${F - h * 0.55} ${200 - w * 0.18} ${F - h * 0.88} Q 200 ${F - h - 8} ${200 + w * 0.18} ${F - h * 0.88} Q ${x1 + 4} ${F - h * 0.55} ${x1} ${F} Z" fill="${color}" stroke="${line}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M ${x0 + 4} ${F - 4} Q 200 ${F - h * 0.2} ${x1 - 4} ${F - 4} Z" fill="${dark}" opacity=".45"/>
+    <path d="M ${200 - w * 0.25} ${F - h * 0.5} q 10 -20 30 -26 M ${200 + w * 0.05} ${F - h * 0.62} q 14 -12 28 -12 M ${200 - w * 0.05} ${F - h * 0.3} q 18 -10 40 -6" fill="none" stroke="#fff3c0" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+    ${tufts}`;
+  },
   floorlamp: ({ color, dark, line }) => {
     const F = PROP_FRAME.floor, top = F - 400;
     return `
@@ -438,7 +477,7 @@ function screen(x, y, w, h, image) {
   return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/></clipPath><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#fff"/>
     <image href="${String(image).replace(/"/g, '&quot;')}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
 }
-const DEFAULT_COLOR = { paystand: '#2f9e8f', xray: '#e9eef1', scooter: '#2f9e8f', laptop: '#b8bfc8', monitor: '#2b2f36', bowl: '#d9534f', scale: '#c9d1d9', carrier: '#4fa3c7', tree: '#6aa873', lamp: '#3b4450', floorlamp: '#f1dfbd', tv: '#23262d' };
+const DEFAULT_COLOR = { paystand: '#2f9e8f', xray: '#e9eef1', scooter: '#2f9e8f', laptop: '#b8bfc8', monitor: '#2b2f36', bowl: '#d9534f', scale: '#c9d1d9', carrier: '#4fa3c7', tree: '#6aa873', banana: '#7cb342', jar: '#8a5a3a', haystack: '#e3be5c', lamp: '#3b4450', floorlamp: '#f1dfbd', tv: '#23262d' };
 DEFAULT_COLOR.tub = '#5fb8e8';                 // đợt 42 F: sọc xanh nước trên thành chậu tắm
 const CAGE49A = { w: 170, h: 140, bar: 10, top: 20, rail: 16, line: '#5e4130', steel: '#eef3f6', wall: '#f6efe2', shade: '#dccfbb', mat: '#f3b6a0' };
 function cageShape49a({ w = CAGE49A.w, height = CAGE49A.h, door = 'left' } = {}) {

@@ -2758,6 +2758,18 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 78 — sân nhà quê: ba đạo cụ mới (cây chuối, chum nước, đống rơm) vẽ được, không có thuộc tính hỏng, đứng trên sàn khung (y = 458), màu đổi được.
+      {
+        for (const kind of ['banana', 'jar', 'haystack']) {
+          const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:0;top:0;width:200px;height:235px'; host.parentNode.appendChild(box);
+          const prop = L.createProp(box, kind, { color: '#336699' }), svg = prop.svg, html = svg.outerHTML;
+          if (/NaN|undefined/.test(html)) hong('prop ' + kind, 'broken SVG attributes (NaN / undefined)');
+          if (!html.includes('#336699')) hong('prop ' + kind, 'the "color" option is not used');
+          const b = svg.getBBox();
+          if (!(b.height > 60) || Math.abs(b.y + b.height - 458) > 6) hong('prop ' + kind, `not standing on the floor of its frame (box ${b.y.toFixed(1)} + ${b.height.toFixed(1)})`);
+          box.remove();
+        }
+      }
       // ĐỢT 77 — chụp X-quang: con vật nằm nghiêng duỗi chân suốt lúc giữ (kênh người và con vật), chớp sáng đúng lúc chụp (không trước, không sau),
       // buông thì nó dậy; tay nào nắm chân trước được ghi; tham số sai bị từ chối; quầng chớp chỉ dựng khi dùng.
       {

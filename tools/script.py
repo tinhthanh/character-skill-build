@@ -21,7 +21,7 @@ Một tệp kịch bản:
     cùng lúc: bác sĩ: [gật đầu] | chó: [vẫy đuôi]
 
   Dòng đầu (khoá: giá trị, nối nhau bằng " · "):
-    bối cảnh   phòng khám · lễ tân · nhà thuốc · công viên · đường phố · phòng khách
+    bối cảnh   phòng khám · lễ tân · nhà thuốc · công viên · đường phố · phòng khách · sân nhà (sân nhà quê: gạch tàu, chõng tre — "trên chõng")
     ánh sáng   ngày (mặc định) · chiều (chạng vạng, nắng xiên, bóng dài) · tối (đèn là nguồn sáng)
                · "chiều → tối" (trời tối dần từ giữa cảnh, đèn tự bật)
     máy        tự động (mặc định: máy tự chọn mọi góc) · cố định (một góc toàn cảnh)
@@ -141,17 +141,19 @@ PET_WORDS_52B.update({'poodle nâu': 'poodle_brown', 'phốc sóc': 'pomeranian'
                       'chi hua hua': 'chihuahua', 'golden': 'golden', 'golden retriever': 'golden'})
 BUILD_WORDS_52B = {'dáng tròn': 'round', 'tròn': 'round', 'chibi': 'round', 'dáng thường': 'normal'}
 PRESETS = {'phòng khám': 'exam', 'khám': 'exam', 'lễ tân': 'reception', 'quầy lễ tân': 'reception', 'nhà thuốc': 'pharmacy', 'quầy thuốc': 'pharmacy',
-           'công viên': 'park', 'đường phố': 'street', 'phố': 'street', 'phòng khách': 'living-room', 'nhà': 'living-room'}
+           'công viên': 'park', 'đường phố': 'street', 'phố': 'street', 'phòng khách': 'living-room', 'nhà': 'living-room',
+           'sân nhà': 'yard', 'sân': 'yard', 'sân nhà quê': 'yard', 'nhà quê': 'yard', 'quê': 'yard', 'sân vườn': 'yard'}          # đợt 78: sân nhà quê
 # Hộp của từng bối cảnh (theo tools/scene.py SET_PRESETS) mà một nhân vật có thể đứng / ngồi lên.
 BOXES = {'exam': {'table': (100, -480, 200, 160)}, 'reception': {'counter': (-520, -430, 440, 140), 'bench': (330, -820, 360, 120)},
          'pharmacy': {'counter': (-260, -420, 520, 130)}, 'park': {'bench': (220, -880, 340, 110)},
-         'living-room': {'sofa': (-560, -860, 520, 180), 'coffee-table': (80, -700, 220, 120)}, 'street': {}}       # x, z, rộng, sâu
+         'living-room': {'sofa': (-560, -860, 520, 180), 'coffee-table': (80, -700, 220, 120)}, 'street': {},
+         'yard': {'chong': (120, -820, 320, 130)}}       # x, z, rộng, sâu
 COUNTER_STAFF_IDS = {'pharmacist', 'clerk', 'receptionist', 'barista'}       # đợt 44 A: người đứng sau quầy nhà thuốc
 PHARMACY_STAFF_SPOT, PHARMACY_GUEST_SPOT = (0, -620), (150, -380)          # quầy x −260…260, z −420…−550; chỗ gợi ý của preset (màn hình x −230 — đợt 44 B)
 # Sảnh lễ tân: quầy x −520…−80, z −430…−570. Mọi người đứng TRƯỚC quầy, cùng một độ sâu (trao đồ qua quầy không tới — tay chỉ với người cùng độ sâu);
 # lễ tân ở đầu quầy, khách bắt đầu từ x 120. Không có ai là lễ tân: người đầu đứng ở chỗ lễ tân.
 RECEPTION_Z, RECEPTION_STAFF_X, RECEPTION_GUEST_X = -380, -380, 120
-ON_WORDS = {'bàn': ('table', 'coffee-table', 'counter'), 'bàn nước': ('coffee-table',), 'quầy': ('counter',), 'ghế': ('bench', 'sofa'), 'sofa': ('sofa',), 'ghế đá': ('bench',)}
+ON_WORDS = {'bàn': ('table', 'coffee-table', 'counter'), 'bàn nước': ('coffee-table',), 'quầy': ('counter',), 'ghế': ('bench', 'sofa', 'chong'), 'sofa': ('sofa',), 'ghế đá': ('bench',), 'chõng': ('chong',), 'chõng tre': ('chong',)}
 PERSON_MOODS = {'vui': 'happy', 'buồn': 'sad', 'ngạc nhiên': 'surprised', 'giận': 'angry', 'tức giận': 'angry', 'suy nghĩ': 'thinking', 'cười': 'laughing',
                 'cười lớn': 'laughing', 'lo': 'worried', 'lo lắng': 'worried', 'bối rối': 'confused', 'mệt': 'tired', 'khóc': 'crying', 'ngượng': 'embarrassed',
                 'buồn ngủ': 'sleepy'}
@@ -186,7 +188,7 @@ ACTIONS.update({'cười lớn': 'laugh', 'cười ha hả': 'laugh', 'lau nư�
                 'giơ tay chào': 'salute', 'chào kiểu quân đội': 'salute', 'salute': 'salute'})
 # ĐỢT 42 D — cả thân: "[chạy]" chạy tại chỗ, "bé → chó: chạy tới" chạy tới đứng cạnh nó (TARGETED_RUN), "[nhảy lên]" / "[nhảy cẫng]" nhảy
 # mừng, "[nhảy múa]" / "[quẩy]" nhảy múa. "[nhảy]" của NGƯỜI là nhảy múa (PERSON_ACTIONS); của THÚ vẫn là `jump` (chó nhảy chồm).
-JUMP_ONTO75 = re.compile(r'^nhảy (?:(xuống)(?: (?:sàn|đất))?|(?:lên|tót lên|phóng lên) (bàn|ghế|sofa|quầy|ghế đá|bàn nước))$')          # đợt 75: thú nhảy lên / xuống đồ đạc
+JUMP_ONTO75 = re.compile(r'^nhảy (?:(xuống)(?: (?:sàn|đất))?|(?:lên|tót lên|phóng lên) (bàn|ghế|sofa|quầy|ghế đá|bàn nước|chõng|chõng tre))$')          # đợt 75: thú nhảy lên / xuống đồ đạc
 JUMP_WORDS74 = ('gọi lên đùi', 'vỗ đùi gọi', 'cho nhảy lên đùi')          # đợt 74: người ngồi gọi con vật nhảy lên đùi — ['carry', '@pet', {'jump': True}]
 ACTIONS.update({'chạy': 'run', 'chạy tại chỗ': 'run', 'nhảy lên': 'jump', 'nhảy cẫng': 'jump', 'nhảy cẫng lên': 'jump', 'nhảy mừng': 'jump',
                 'nhảy múa': 'dance', 'quẩy': 'dance', 'nhảy nhót': 'dance', 'múa': 'dance'})
@@ -564,7 +566,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 if not choice and soft_boxes: continue                   # phim nhiều cảnh: cảnh này không có cái bàn ấy — đứng dưới sàn
                 if not choice: raise ScriptError(f'{who["where"]}: bối cảnh này không có "{word}" để {who["label"]} lên — có: {", ".join(boxes) or "không có hộp nào"}')
                 entry['on'] = choice
-                if low == 'ngồi' or (not pet and word in ('ghế', 'sofa', 'ghế đá')): entry['seated'] = True
+                if low == 'ngồi' or (not pet and word in ('ghế', 'sofa', 'ghế đá', 'chõng', 'chõng tre')): entry['seated'] = True
             elif low == 'đeo loa': entry.setdefault('wears', []).append('cone')
             elif low in ('băng chân', 'băng'): entry.setdefault('wears', []).append('bandage')
             elif low in WEAR_WORDS_56 and pet: entry.setdefault('wears', []).append(WEAR_WORDS_56[low])      # đợt 56: nơ, khăn cổ, yếm, áo (và rọ mõm)
