@@ -154,7 +154,8 @@ clips for every voice file.
 
    `say` + `audio` lip-syncs to the file; `say` + `dur` estimates the mouth; with the
    `voice-tts` command installed, `"voice": "maichi"` on a character speaks its lines for you
-   (Vietnamese; made once into `voice/` and reused). `mood` is the
+   (Vietnamese; made once into `voice/` and reused); with `"captions": "tiktok"` the karaoke word follows the real voice — each word's
+   time is measured from the audio by `tools/cues.py` (đợt 81). `mood` is the
    tone of the line (`happy`, `sad`, `surprised`, `angry`, `thinking`, `laughing`, `worried`,
    `confused`, `tired`); on a pet's turn it is the pet's face (`happy`, `excited`, `sad`, `scared`, `angry`,
    `curious`, `guilty`, `pain`, `sleepy`), held through that turn's `do` — give it a close `"view"`. `do` takes any action step; `"enter"` / `"exit"` on a turn bring a

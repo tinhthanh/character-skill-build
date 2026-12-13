@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Karaoke follows the voice** (wave 81) — the TikTok caption lit words by their length; on a real voice the lit word ran ahead through
+pauses and lagged after them.
+
+- **tools/cues.py** times every word of a line from the audio and stores `metadata.words` (`[start, end]` seconds per word; no speech
+  recogniser — a Vietnamese word is one syllable): the voiced stretches between pauses, the words shared out between them (a stretch boundary
+  on a word boundary, after punctuation preferred), then each word boundary pulled to the nearest dip in loudness; a syllable before a
+  comma / at the end of a breath counts longer (the voice draws it out). Measured against faster-whisper word times on six voice-tts lines
+  (six voices): mean error of a word's start 0.08 s against 0.15 s by word length; within 0.1 s for 60 of 84 words against 32.
+- **`speakCues`** passes them on, and **`captions()`** lights the word whose time has come (a `{ start, end, text, words }` line works
+  too; times that do not match the words are ignored); a long line split by `maxChars` starts each part when its first word is said.
+- Scenes with `"voice"` get it for free (cues are made at build time). CI `karaoke81` builds the voiced presenter example with TikTok
+  captions and checks the lit word in the page.
+
 **The camera frames what people draw** (wave 80) — a fix from the wave 79 TikTok demo, where a medium shot cut off the water jar, the grain
 and the buckets.
 

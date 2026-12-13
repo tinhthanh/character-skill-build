@@ -61,6 +61,8 @@ What a definition can say, beyond face, hair and colours:
   and jump on, and three new drawn props — a banana tree, a water jar, a haystack.
 - **Yard chores** — scoop water from the clay jar with a coconut-shell ladle and drink (`scoopWater`), scatter grain for the chicks
   (`scatterGrain`), carry two buckets on a shoulder pole (`carryYoke`); combo `yardChores`.
+- **Karaoke follows the voice** — with a `"voice"`, the TikTok caption lights each word when it is really said, timed from the audio
+  (`tools/cues.py` stores `metadata.words`) instead of by word length (wave 81).
 - **Camera frames what people draw** — the stove, the washing line, the water jar, the chicks, the buckets … stay in the shot, also in a
   medium shot and a vertical TikTok frame (wave 80).
 - **Lap jump** — a sitting person pats their thigh and the pet leaps up into their lap in an arc (`["carry", "@cat", { "jump": true }]`);

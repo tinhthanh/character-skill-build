@@ -18,6 +18,9 @@ Three methods, same output format (Rhubarb's: {"metadata": …, "mouthCues": [{s
   amplitude  No dependency: the mouth just opens with the loudness of the voice. Timing is
              right, shapes are only open / wider / widest.
 
+With --text (or --dialog) the cues also carry `metadata.words`: the time of every word, measured from the
+audio (wave 81 — `captions()` lights the karaoke word by them; see `word_times`).
+
 WAV (PCM) is read directly. Any other format (mp3, m4a, ogg…) is converted with `ffmpeg`,
 which must then be installed. Nothing is uploaded anywhere.
 """
@@ -235,6 +238,73 @@ def rhubarb_cues(path, program, dialog):
     return data['mouthCues'], float(data.get('metadata', {}).get('duration', data['mouthCues'][-1]['end']))
 
 
+# ĐỢT 81 — GIỜ TỪNG CHỮ cho phụ đề karaoke. Tiếng Việt mỗi chữ là một âm tiết: không cần nhận dạng giọng nói, chỉ cần (1) các QUÃNG CÓ
+# TIẾNG (ngắt ở chỗ im ≥ PAUSE), (2) chia chữ vào từng quãng — ranh giới quãng rơi vào ranh giới chữ có tỉ lệ (theo độ dài chữ) gần tỉ lệ
+# thời gian nói nhất, ưu tiên chỗ có dấu câu — rồi (3) trong mỗi quãng, đặt ranh giới chữ ở CHỖ TRŨNG năng lượng gần vị trí chia theo tỉ lệ
+# nhất (giữa hai âm tiết tiếng nhỏ lại). Trả [[bắt đầu, kết thúc], …] (giây) — một cặp cho mỗi chữ của `text` (tách theo khoảng trắng).
+WORD_SNAP = 0.4          # tìm chỗ trũng trong ± chừng ấy độ dài một âm tiết quanh vị trí chia theo tỉ lệ
+PUNCT_BONUS = 0.08       # ranh giới quãng ở sau dấu câu được ưu tiên chừng ấy (tỉ lệ)
+
+
+def word_times(levels, text):
+    words = text.split()
+    n = len(words)
+    if not n or not levels: return []
+    smooth = [sum(levels[max(0, i - 1):i + 2]) / len(levels[max(0, i - 1):i + 2]) for i in range(len(levels))]
+    ordered = sorted(smooth)
+    floor, peak = ordered[len(ordered) // 10], ordered[-1]
+    if peak <= 0: return []
+    threshold = max(0.08 * peak, 1.5 * floor)
+    # (1) quãng có tiếng: liền nhau, bỏ quãng < 0,06 s, gộp qua chỗ im ngắn hơn PAUSE
+    runs, start = [], None
+    for i, level in enumerate(smooth + [0]):
+        if level > threshold and start is None: start = i
+        elif level <= threshold and start is not None: runs.append([start, i]); start = None
+    runs = [r for r in runs if (r[1] - r[0]) * FRAME >= 0.06]
+    if not runs: return []
+    merged = [runs[0]]
+    for a, b in runs[1:]:
+        if (a - merged[-1][1]) * FRAME < PAUSE: merged[-1][1] = b
+        else: merged.append([a, b])
+    while len(merged) > n:          # nhiều quãng hơn chữ: gộp chỗ im ngắn nhất
+        j = min(range(len(merged) - 1), key=lambda k: merged[k + 1][0] - merged[k][1])
+        merged[j:j + 2] = [[merged[j][0], merged[j + 1][1]]]
+    # (2) chia chữ vào quãng
+    # Âm tiết CUỐI MỆNH ĐỀ (trước dấu câu, cuối câu) được giọng đọc kéo dài: nặng thêm.
+    weight = [2 + len(word.strip('.,!?;:…"\'()')) + (4 if word[-1] in '.,!?;:…' or i == n - 1 else 0) for i, word in enumerate(words)]
+    total_w, cum, acc = sum(weight), [], 0
+    for w in weight[:-1]: acc += w; cum.append(acc / total_w)
+    voiced = [b - a for a, b in merged]
+    total_v, vcum, acc = sum(voiced), [], 0
+    for v in voiced[:-1]: acc += v; vcum.append(acc / total_v)
+    cuts, last = [], -1
+    for j, target in enumerate(vcum):
+        left = len(vcum) - 1 - j                     # còn bấy nhiêu ranh giới quãng phải đặt sau cái này
+        choices = range(last + 1, n - 1 - left)
+        if not choices: break
+        best = min(choices, key=lambda i: abs(cum[i] - target) - (PUNCT_BONUS if words[i][-1] in '.,!?;:…' else 0))
+        cuts.append(best); last = best
+    groups, first = [], 0
+    for cut in cuts + [n - 1]: groups.append(list(range(first, cut + 1))); first = cut + 1
+    regions = merged[:len(groups) - 1] + [[merged[len(groups) - 1][0], merged[-1][1]]] if len(groups) < len(merged) else merged
+    # (3) ranh giới chữ trong mỗi quãng: chia theo tỉ lệ, kéo về chỗ trũng gần nhất
+    out = []
+    for (a, b), group in zip(regions, groups):
+        ws = [weight[i] + (3 if i == group[-1] and words[i][-1] not in '.,!?;:…' and i != n - 1 else 0) for i in group]      # cuối quãng = cuối một hơi
+        edges, acc, span = [a], 0, b - a
+        syllable = span / len(group)
+        least = max(2, int(0.5 * syllable))          # một âm tiết không ngắn hơn nửa độ dài trung bình
+        for k, w in enumerate(ws[:-1]):
+            acc += w
+            guess = a + span * acc / sum(ws)
+            room = b - least * (len(ws) - 1 - k)          # chừa chỗ cho các chữ sau
+            lo, hi = max(edges[-1] + least, int(guess - WORD_SNAP * syllable)), min(room, int(guess + WORD_SNAP * syllable) + 1)
+            edges.append(min(range(lo, hi), key=lambda k: (smooth[k], abs(k - guess))) if lo < hi else max(edges[-1] + 1, min(b - 1, round(guess))))
+        edges.append(b)
+        out += [[round(edges[k] * FRAME, 2), round(edges[k + 1] * FRAME, 2)] for k in range(len(group))]
+    return out if len(out) == n else []
+
+
 def main():
     parser = argparse.ArgumentParser(description='Mouth cues for rig.speakCues() from a voice-over file.')
     parser.add_argument('audio')
@@ -254,15 +324,17 @@ def main():
     if method == 'rhubarb' and not program:
         fail('rhubarb is not installed (not on PATH and $RHUBARB is not set) — install it or use --method spectral')
 
+    words = args.text or (open(args.dialog, encoding='utf-8').read() if args.dialog else '')
     with tempfile.TemporaryDirectory() as work:
         source = as_wav(args.audio, work)
         cues, duration = (rhubarb_cues(source, program, args.dialog) if method == 'rhubarb' else spectral_cues(source) if method == 'spectral' else amplitude_cues(source))
+        timed = word_times(loudness(source)[0], ' '.join(words.split())) if words.strip() else []          # đợt 81: giờ từng chữ (karaoke)
 
     name = args.name or os.path.splitext(os.path.basename(args.audio))[0]
     data = {'metadata': {'soundFile': os.path.basename(args.audio), 'duration': round(duration, 2), 'method': method}, 'mouthCues': cues}
-    words = args.text or (open(args.dialog, encoding='utf-8').read() if args.dialog else '')
     if words.strip():
         data['metadata']['text'] = ' '.join(words.split())
+    if timed: data['metadata']['words'] = timed
     base = os.path.splitext(args.audio)[0]
     output = args.output or (base + ('.cues.js' if args.js else '.cues.json'))
     with open(output, 'w', encoding='utf-8') as f:
@@ -274,7 +346,7 @@ def main():
             json.dump(data, f, indent=1, ensure_ascii=False)
             f.write('\n')
     spoken = sum(c['end'] - c['start'] for c in cues if c['value'] != 'X')
-    print(f"{output}  ({method}: {len(cues)} cues, {duration:.2f} s, speaking {spoken:.1f} s)")
+    print(f"{output}  ({method}: {len(cues)} cues, {duration:.2f} s, speaking {spoken:.1f} s" + (f", {len(timed)} words timed" if timed else '') + ")")
 
 
 if __name__ == '__main__':

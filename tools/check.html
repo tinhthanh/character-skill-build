@@ -2758,6 +2758,26 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 81 — CHỮ KARAOKE THEO GIỌNG THẬT: câu có giờ từng chữ (`words`, từ tools/cues.py) thì chữ sáng là chữ cuối cùng đã bắt đầu — không
+      // chia theo độ dài chữ; trước chữ đầu chưa chữ nào sáng; câu dài tách cụm thì mỗi cụm bắt đầu đúng lúc chữ đầu của nó; số chữ không khớp thì bỏ qua.
+      {
+        const box = spot('left:0;top:600px;width:600px;height:60px'), lit = () => { const on = [...box.querySelectorAll('[data-caption-word]')].find((n) => n.style.color); return on ? on.textContent : null; };
+        const timed = [{ start: 1, end: 4, text: 'một hai ba bốn', words: [[0.1, 0.3], [1.4, 1.6], [1.7, 1.9], [2.2, 2.6]] }];
+        const cap = L.captions(timed, box, { karaoke: true, readable: false });
+        for (const [t, want] of [[1.05, null], [1.2, 'một'], [2.3, 'một'], [2.45, 'hai'], [2.75, 'ba'], [3.3, 'bốn']]) { cap.time(t); if (lit() !== want) hong('captions', `karaoke with word times: at ${t} s the lit word is ${lit()}, want ${want}`); }
+        cap.kill();
+        const plain = L.captions([{ start: 1, end: 4, text: 'một hai ba bốn' }], box, { karaoke: true, readable: false });
+        plain.time(2.3); if (lit() === 'một') hong('captions', 'karaoke without word times should still spread the words over the line');
+        plain.kill();
+        const wrong = L.captions([{ start: 1, end: 4, text: 'một hai ba bốn', words: [[0.1, 0.3]] }], box, { karaoke: true, readable: false });
+        wrong.time(2.3); if (lit() === 'một') hong('captions', 'word times that do not match the words should be ignored');
+        wrong.kill();
+        const long = L.captions([{ start: 1, end: 5, text: 'một hai ba, bốn năm sáu', words: [[0, 0.2], [0.2, 0.4], [0.4, 0.6], [2.0, 2.2], [2.2, 2.4], [2.4, 2.8]] }], box, { karaoke: true, readable: false, maxChars: 12 });
+        const parts = long.data.lines;
+        if (parts.length !== 2 || Math.abs(parts[1].start - 3.0) > 1e-6) hong('captions', `a split line should start its second part when its first word is said (3 s) — got ${parts.map((p) => p.start.toFixed(2)).join(', ')}`);
+        long.time(3.25); if (lit() !== 'năm') hong('captions', `the second part lights its own words by their times (got ${lit()}, want năm)`);
+        long.kill(); box.remove();
+      }
       // ĐỢT 80 — đồ vật người tự vẽ (bếp, chậu cây, dây phơi, lu nước, thóc và gà con, thùng gánh) nằm trong lớp `data-in-frame` ở gốc SVG lúc
       // đang làm — máy quay (set.frameOn) đo cả chúng; xong việc lớp ấy ẩn đi (không đo vào khung nữa); gà con chưa tới thì không đo.
       {
