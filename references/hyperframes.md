@@ -546,7 +546,7 @@ character facing right is seen more from the front as the camera moves to the ri
   `"living-room"` (sofa, coffee table, window, plant; warm colours); outdoors `"park"`, `"street"` and (wave 78) `"yard"` — a Vietnamese
   country yard: red brick tiles, a lime-washed house wall with a wooden door and blue-shuttered windows, sky and a hedge at the sides,
   a bamboo bed `"chong"` (100 high — sit on it with `"on": "chong", "seated": true`; a pet can `jumpOnto` it), a water jar, a banana
-  tree and a haystack. Boxes, panels and cutouts you
+  tree and a haystack (the wave 79 chores `scoopWater`, `scatterGrain`, `carryYoke` suit it). Boxes, panels and cutouts you
   list are added after the preset's; `room` keys you give override its. `tools/scene.py` prints
   where people should stand for it.
 - **`set.room`** — `width`, `depth`, `height`, `front`; `floor` and `floor2` (two colours make

@@ -42,7 +42,7 @@ các mục `check` (đợt 28): động tác chạm (vuốt ve, khám, cho ăn, 
     kề nhau; vỗ vai: bàn tay trên vai / cánh tay người kia; thì thầm: miệng sát đầu người nghe, bàn tay khum cạnh miệng; đưa túi thuốc: hai
     người cùng cầm túi, túi sang tay mà không nhảy (mỗi 1/30 s). `pairLook`: người kia quay đầu nhìn lại (tia nhìn, như `lookAt`).
 """
-import argparse, json, os, re, socket, subprocess, sys, time
+import argparse, json, math, os, re, socket, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)
@@ -3095,6 +3095,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'xray77' for key in XRAY77_KEYS for t in c.get(key) or []]      # đợt 77
     tool_times += [c2[0] for c in checks if c.get('kind') == 'clinic71' for c2 in c.get('counts') or []]      # đợt 71
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
+    tool_times += [t for c in checks if c.get('kind') == 'yard79' for key in YARD79_KEYS for t in c.get(key) or []]      # đợt 79
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
@@ -3163,6 +3164,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'home68':         # đợt 68
             results.extend(check_home68(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'yard79':         # đợt 79
+            results.extend(check_yard79(folder, c, shots, scales))
             continue
         if c['kind'] == 'physio73':       # đợt 73
             results.extend(check_physio73(folder, c, shots, scales))
@@ -4840,6 +4844,83 @@ def check_home68(folder, c, shots, scales):
     shown(c['after'], lambda t: any(me(t).get(k) for k in HOME68_LEFT[name]), 'everything is put away afterwards', want=False)
     return out
 
+
+
+# ĐỢT 79 — VIỆC Ở SÂN QUÊ (`yard79`, set3d `careProbe` → `c79` của người): gáo dừa nhúng vào miệng lu, gáo đầy nước rồi ở miệng; mẹt thóc trong tay, hạt
+# thóc bay rồi nằm lại trên sàn, gà con tới; đòn gánh nằm ngang trên vai, hai thùng nước treo hai đầu, trên sàn mà dưới hông. Mọi độ dài theo chiều
+# cao người. Xong việc: không còn đồ trong tay, không còn đồ người này vẽ.
+YARD79_KEYS = ('jar', 'dip', 'full', 'drink', 'sips', 'tray', 'fly', 'landed', 'chicks', 'yoke', 'after')
+YARD79_DIP, YARD79_MOUTH, YARD79_TILT, YARD79_SHOULDER = 0.04, 0.07, 12, 0.12
+YARD79_LEFT = {'scoopWater': ('ladle', 'jar'), 'scatterGrain': ('tray', 'landed', 'chick', 'flying'), 'carryYoke': ('poleBack', 'poleFront', 'bucket0', 'bucket1')}
+
+
+def check_yard79(folder, c, shots, scales):
+    """ĐỢT 79: múc nước lu, rải thóc, gánh nước — cái làm nên chữ "đọc được" của từng việc, rồi dọn sạch."""
+    name, who_n = c['name'], c['who']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c79') or {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': ok, 'note': note})
+
+    def shown(times, test, label, want=True):
+        got = [bool(test(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    def close(times, gap, label, limit):
+        gaps = [(t, gap(t)) for t in times]
+        seen = [g for g in gaps if g[1] is not None]
+        good = [g for g in seen if g[1] <= limit]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'{label} ({len(times)} moments)', bool(seen) and len(good) >= 0.8 * len(times),
+            f'within {limit * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+
+    def at_box(t, tip, box):
+        p, b = me(t).get(tip), me(t).get(box)
+        if not p or not b or not b.get('w') or not tall(t): return None
+        return box_gap({'x0': p['x'], 'x1': p['x'], 'y0': p['y'], 'y1': p['y']}, box_of(b)) / tall(t)
+
+    if name == 'scoopWater':
+        shown(c['jar'], lambda t: me(t).get('jar') and me(t).get('ladle'), 'a water jar on the floor, a coconut-shell ladle in hand')
+        def in_jar(t):
+            p, b = me(t).get('ladle'), me(t).get('jar')
+            if not p or not b or not tall(t): return None
+            top = b['y'] - b['h'] / 2
+            return (max(0, abs(p['x'] - b['x']) - b['w'] * 0.3) + max(0, abs(p['y'] - top) - b['h'] * 0.2)) / tall(t)
+        close(c['dip'], in_jar, 'the ladle dips into the mouth of the jar', YARD79_DIP)
+        shown(c['full'], lambda t: me(t).get('full'), 'the ladle comes up full of water')
+        close(c['drink'], lambda t: at_box(t, 'ladle', 'mouth'), 'the ladle is at the mouth', YARD79_MOUTH)
+        got = [(me(t).get('sips') or 0) for t in c['sips']]
+        row('every ladle is drunk', bool(got) and got[0] >= int(c.get('num') or 1), f'{got[0] if got else 0} of {int(c.get("num") or 1)}')
+    elif name == 'scatterGrain':
+        shown(c['tray'], lambda t: me(t).get('tray'), 'a flat basket of grain in hand')
+        shown(c['fly'], lambda t: me(t).get('flying'), 'a handful of grain flies through the air')
+        got = [(me(t).get('grains') or 0) >= i + 1 for i, t in enumerate(c['landed'])]
+        row(f'the grain stays on the floor ({len(got)})', all(got) and bool(got), f'{sum(got)} of {len(got)} handfuls landed in turn')
+        shown(c['chicks'], lambda t: me(t).get('chick') and (me(t).get('come') or 0) >= 0.99, 'the chicks have come to peck')
+    else:
+        def level(t):
+            a, b = me(t).get('poleBack'), me(t).get('poleFront')
+            if not a or not b or abs(a['x'] - b['x']) < 1: return None
+            return math.degrees(math.atan2(abs(a['y'] - b['y']), abs(a['x'] - b['x'])))
+        tilt = [level(t) for t in c['yoke']]
+        seen = [v for v in tilt if v is not None]
+        row(f'the shoulder pole lies level ({len(tilt)} moments)', bool(seen) and len(seen) == len(tilt) and max(seen) <= YARD79_TILT,
+            f'tilted at most {max(seen):.1f}° (limit {YARD79_TILT:g}°)' if seen else 'not measured')
+        def shoulder(t):
+            a, b, f = me(t).get('poleBack'), me(t).get('poleFront'), me(t).get('face')
+            if not a or not b or not f or not tall(t): return None
+            y, low = (a['y'] + b['y']) / 2, f['y'] + f['h'] / 2
+            return max(0, low - y, y - (low + 0.2 * tall(t))) / tall(t)          # dưới cằm, trên ngực: trên vai
+        close(c['yoke'], shoulder, 'the pole rests on the shoulder', YARD79_SHOULDER)
+        def hanging(t):
+            a, b, x0, x1 = me(t).get('poleBack'), me(t).get('poleFront'), me(t).get('bucket0'), me(t).get('bucket1')
+            return a and b and x0 and x1 and x0['y'] > a['y'] and x1['y'] > b['y']
+        shown(c['yoke'], hanging, 'a bucket hangs below each end of the pole')
+    shown(c['after'], lambda t: any(me(t).get(k) for k in YARD79_LEFT[name]), 'everything is put away afterwards', want=False)
+    return out
 
 
 # ĐỢT 72 — NÉT MẶT HÀI & HO (`face72`, set3d `careProbe` → `c72` của người): dấu hiệu của nét mặt (sao lấp lánh, vạch sợ, mặt xanh, mắt tim) hiện

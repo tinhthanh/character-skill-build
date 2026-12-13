@@ -584,6 +584,16 @@ export const COMBOS = {
     ],
     "vi": ["chụp x-quang", "chụp phim x-quang", "chụp x quang", "chụp phim"]
   },
+  "yardChores": {
+    "params": [],
+    "about": "chores in a country yard: scatter grain for the chicks, carry two buckets of water on a shoulder pole, then a cool drink from the water jar with a coconut-shell ladle (đợt 79)",
+    "steps": [
+      ["scatterGrain", { "throws": 3 }],
+      ["carryYoke", { "hold": 2 }],
+      ["scoopWater", { "sips": 1 }]
+    ],
+    "vi": ["việc nhà quê", "làm việc ngoài sân", "trưa ở quê", "việc ở quê"]
+  },
   "lapCat": {
     "params": ["pet"],
     "about": "a sitting person pats their lap, the pet jumps up into it and is cuddled — a smitten face with little hearts — then hops back down (đợt 74; the person sits first)",

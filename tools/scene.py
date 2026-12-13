@@ -231,6 +231,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                ["cook", { "times": 3 }] (1…6, a mini stove and a pan), ["sweepFloor", { "strokes": 4 }] (2…8, a long broom, a pile of
                dirt), ["fanSelf", { "hold": 2 }] (1…8 s, also seated), ["waterPlants", { "hold": 2 }] (1…6 s, a potted plant),
                ["hangLaundry", { "items": 2 }] (1…4 shirts onto a washing line); combo ["familyMeal", "@pet"].
+               Yard chores (wave 79, people, alone — drawn for you): ["scoopWater", { "sips": 2 }] (1…4, a clay jar and a coconut-shell
+               ladle, a drink), ["scatterGrain", { "throws": 3 }] (2…6, a basket of grain, chicks come to peck), ["carryYoke", { "hold": 2 }]
+               (1…6 s, a shoulder pole with two buckets); combo "yardChores".
                Comic reactions (wave 69): people, alone — ["sigh", { "hold": 1 }] (0.5…3 s, a puff of breath), ["sneeze", { "times": 1 }]
                (1…3, a spray), ["stompFeet", { "stomps": 4 }] (2…8, steam off the head) and ["faint", { "hold": 1.5 }] (0.5…4 s on the
                floor with stars, then up) — the last two from standing; combo "tantrum". Cats and dogs — ["stare", 2] (1…6 s, wide eyes),

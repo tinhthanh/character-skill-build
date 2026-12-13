@@ -392,6 +392,11 @@ ACTIONS.update({word: 'sweepFloor' for word in ('quét nhà', 'quét sàn', 'qu�
 ACTIONS.update({word: 'fanSelf' for word in ('quạt', 'phe phẩy quạt', 'quạt cho mát', 'cầm quạt', 'quạt phành phạch', 'nóng quá quạt')})
 ACTIONS.update({word: 'waterPlants' for word in ('tưới cây', 'tưới hoa', 'tưới cây cảnh', 'tưới chậu cây', 'tưới nước cho cây')})
 ACTIONS.update({word: 'hangLaundry' for word in ('phơi đồ', 'phơi quần áo', 'phơi áo', 'phơi đồ lên dây', 'treo đồ phơi')})
+# ĐỢT 79 — VIỆC Ở SÂN QUÊ (người, một mình): "[múc nước]" (lu nước, gáo dừa — múc rồi uống), "[rải thóc]" (mẹt thóc, gà con chạy tới mổ), "[gánh nước]"
+# (đòn gánh, hai thùng nước). Mỗi việc tự vẽ đồ của nó.
+ACTIONS.update({word: 'scoopWater' for word in ('múc nước', 'múc nước lu', 'uống nước lu', 'múc gáo nước', 'lấy gáo múc nước', 'uống gáo nước')})
+ACTIONS.update({word: 'scatterGrain' for word in ('rải thóc', 'rắc thóc', 'cho gà ăn', 'vãi thóc', 'rải thóc cho gà', 'cho gà con ăn')})
+ACTIONS.update({word: 'carryYoke' for word in ('gánh nước', 'gánh', 'quẩy gánh', 'gánh hai thùng nước', 'đòn gánh', 'gánh gồng')})
 # ĐỢT 69 — PHẢN ỨNG HÀI: người "[thở dài]", "[hắt xì]" (cùng "[hắt hơi]" — thú hắt hơi kiểu thú), "[dậm chân]", "[ngất xỉu]"; thú (chó, mèo) "[lườm]",
 # "[dỗi]" (quay lưng). "giậm chân" của THÚ vẫn là `thump` (thỏ dậm chân) — của NGƯỜI là dậm chân ăn vạ.
 PERSON_ACTIONS.update({word: 'sigh' for word in ('thở dài', 'thở dài thườn thượt', 'thở dài ngao ngán', 'thở hắt ra', 'thở dài chán nản')})
