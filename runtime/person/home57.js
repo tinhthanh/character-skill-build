@@ -52,7 +52,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const p = this.home57, tray = clamp(+s.tray57 || 0, 0, 1), poop = clamp(+s.poop57 || 0, 0, 1);
     let layer = e.home57;
     if (!layer && p && (tray > 0.001 || poop > 0.001) && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-home57="1"><g data-traywrap57="1"></g>
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-home57="1" data-in-frame><g data-traywrap57="1"></g>
         <g data-poop57="1"><ellipse cy="-2.5" rx="8" ry="3.4" fill="#6d4c2f" stroke="#3e2a17" stroke-width="1"/><ellipse cy="-6.5" rx="5.8" ry="2.8" fill="#7a5636" stroke="#3e2a17" stroke-width="1"/>
           <ellipse cy="-10" rx="3.4" ry="2.2" fill="#86603d" stroke="#3e2a17" stroke-width="1"/><path d="M -2 -12 Q 0 -15 2 -12.5" stroke="#3e2a17" stroke-width="1" fill="none"/></g></g>`);
       layer = e.home57 = e.readout.parentNode.lastElementChild;

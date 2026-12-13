@@ -104,7 +104,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const p = this.desk58, base = clamp(+s.phone58 || 0, 0, 1), kiosk = clamp(+s.kiosk58 || 0, 0, 1);
     let layer = e.desk58;
     if (!layer && p && (base > 0.001 || kiosk > 0.001) && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-desk58="1"><g data-phonewrap58="1">${DESK_PHONE58}</g><g data-kioskwrap58="1"></g></g>`);
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-desk58="1" data-in-frame><g data-phonewrap58="1">${DESK_PHONE58}</g><g data-kioskwrap58="1"></g></g>`);
       layer = e.desk58 = e.readout.parentNode.lastElementChild;
     }
     if (!layer) return;

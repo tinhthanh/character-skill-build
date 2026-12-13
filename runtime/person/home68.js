@@ -78,7 +78,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const want = p && (on('stove68') > 0.001 || on('dust68') > 0.001 || on('plant68') > 0.001 || on('line68') > 0.001);
     let layer = e.home68;
     if (!layer && want && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-home68="1"><g data-stove68="1"></g><g data-dust68="1"></g><g data-plant68="1"></g><g data-line68="1"></g><g data-water68="1"></g></g>`);
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-home68="1" data-in-frame><g data-stove68="1"></g><g data-dust68="1"></g><g data-plant68="1"></g><g data-line68="1"></g><g data-water68="1"></g></g>`);
       layer = e.home68 = e.readout.parentNode.lastElementChild;
     }
     if (!layer) return;

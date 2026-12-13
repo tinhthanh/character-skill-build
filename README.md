@@ -61,6 +61,8 @@ What a definition can say, beyond face, hair and colours:
   and jump on, and three new drawn props — a banana tree, a water jar, a haystack.
 - **Yard chores** — scoop water from the clay jar with a coconut-shell ladle and drink (`scoopWater`), scatter grain for the chicks
   (`scatterGrain`), carry two buckets on a shoulder pole (`carryYoke`); combo `yardChores`.
+- **Camera frames what people draw** — the stove, the washing line, the water jar, the chicks, the buckets … stay in the shot, also in a
+  medium shot and a vertical TikTok frame (wave 80).
 - **Lap jump** — a sitting person pats their thigh and the pet leaps up into their lap in an arc (`["carry", "@cat", { "jump": true }]`);
   `putDown` makes it hop back down; combo `lapCat`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald

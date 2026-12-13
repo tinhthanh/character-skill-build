@@ -4771,6 +4771,26 @@ def check_ward61(folder, c, shots, scales):
 
 
 
+THINGS_SEEN80 = 0.8      # đồ vật người tự vẽ (đợt 80): thấy ít nhất chừng ấy bề ngang trong khung, đáy không ra khỏi mép dưới
+
+
+def things_framed80(folder, who_n, name, times, things, me):
+    """ĐỢT 80 — ĐỒ VẬT TRONG KHUNG: ở các lúc chính của việc, mọi đồ vật người này tự vẽ (bếp, chậu cây, lu nước, thùng gánh, gà con …)
+    nằm trong khung — demo đợt 79: góc trung khung dọc cắt mất lu và thùng nước."""
+    W, H = frame_size(folder)
+    cut, seen_any = [], False
+    for t in times:
+        for key in things:
+            b = me(t).get(key)
+            if not b or not b.get('w'): continue
+            seen_any = True
+            x0, x1, y1 = b['x'] - b['w'] / 2, b['x'] + b['w'] / 2, b['y'] + b['h'] / 2
+            share = (min(x1, W) - max(x0, 0)) / (x1 - x0)
+            if share < THINGS_SEEN80 or y1 > H * 1.02: cut.append(f'{key} at {t:g} s ({share * 100:.0f} % across' + (', below the bottom edge' if y1 > H * 1.02 else '') + ')')
+    return [{'scene': folder, 'what': f'{who_n} {name} — the things drawn are inside the frame', 'ok': seen_any and not cut,
+             'note': '; '.join(cut[:4]) or ('all inside' if seen_any else 'not measured')}]
+
+
 # ĐỢT 68 — ĐỜI SỐNG TRONG NHÀ (`home68`, set3d `careProbe` → `c68` của người): đầu đũa ở miệng, chén cơm trong tay; xẻng trong chảo trên bếp, thức ăn
 # nảy; đầu chổi trên sàn, đống rác dịch đi; quạt bên mặt, có gió; tia nước rơi xuống chậu cây, lá tươi lại; áo trong tay rồi trên dây phơi. Mọi
 # độ dài theo chiều cao người. Xong việc: không còn đồ trong tay, không còn đồ người này vẽ.
@@ -4842,6 +4862,8 @@ def check_home68(folder, c, shots, scales):
         got = [(me(t).get('hung') or 0) >= i + 1 for i, t in enumerate(c['hung'])]
         row(f'the shirts stay on the line ({len(got)})', all(got) and bool(got), f'{sum(got)} of {len(got)} hung in turn')
     shown(c['after'], lambda t: any(me(t).get(k) for k in HOME68_LEFT[name]), 'everything is put away afterwards', want=False)
+    things = {'cook': ('pan',), 'sweepFloor': ('pile',), 'waterPlants': ('pot',), 'hangLaundry': ('line',)}.get(name)
+    if things: out.extend(things_framed80(folder, who_n, name, c['times'], things, me))      # đợt 80
     return out
 
 
@@ -4920,6 +4942,8 @@ def check_yard79(folder, c, shots, scales):
             return a and b and x0 and x1 and x0['y'] > a['y'] and x1['y'] > b['y']
         shown(c['yoke'], hanging, 'a bucket hangs below each end of the pole')
     shown(c['after'], lambda t: any(me(t).get(k) for k in YARD79_LEFT[name]), 'everything is put away afterwards', want=False)
+    things = {'scoopWater': ('jar',), 'scatterGrain': ('landed', 'chick'), 'carryYoke': ('bucket0', 'bucket1')}[name]
+    out.extend(things_framed80(folder, who_n, name, c['times'], things, me))      # đợt 80
     return out
 
 

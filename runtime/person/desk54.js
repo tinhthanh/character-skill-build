@@ -73,7 +73,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const p = this.print54, feed = clamp(+s.feed54 || 0, 0, 1), own = clamp(+s.printer54 || 0, 0, 1);
     let layer = e.print54;
     if (!layer && p && (feed > 0.001 || own > 0.001) && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-print54="1"><g data-ownwrap54="1">${OWN_PRINTER54}</g>
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-print54="1" data-in-frame><g data-ownwrap54="1">${OWN_PRINTER54}</g>
         <g data-strip54="1"><path data-paper54="1" fill="#fffdf6" stroke="#5b6470" stroke-width=".8" stroke-linejoin="round"/><path data-ink54="1" stroke="#8a98a6" stroke-width="1.1" stroke-linecap="round" fill="none"/></g></g>`);
       layer = e.print54 = e.readout.parentNode.lastElementChild;
     }

@@ -8,6 +8,8 @@ from .schema import CARD_KEYS
 from .util import PERSON, fail, html_text, js
 from .views import plane_of
 
+DRAWN_KINDS80 = ('home57', 'home68', 'yard79')          # đợt 80: các việc người tự vẽ đồ vật quanh mình (đo khung suốt lượt)
+
 
 def pose_characters(st):
     """Setup code of the hosts: depth in the set, start poses, items, wearables, props drawn in front."""
@@ -297,7 +299,12 @@ def cards_and_camera(st):
                 first = next(v for v in views if v.get('auto') is view['auto'] and not v.get('returned')) if view.get('returned') else view
                 auto = view['auto']
                 # `alone` (đợt 35, lượt ba): góc cận riêng chủ thể — không né người khác (`avoid: []`), đo suốt lượt (con chó chạy vòng).
-                opts = (f", {{ avoid: [], span: [T0 + talk.turns[{first['turn']}].start, T0 + talk.turns[{first['turn']}].end]" + (f", fill: {auto['fill']:g}" if auto.get('fill') else '') + ' }') if auto.get('alone') else (f", {{ fill: {auto['fill']:g} }}" if auto.get('fill') else '')
+                span = f"span: [T0 + talk.turns[{first['turn']}].start, T0 + talk.turns[{first['turn']}].end]"
+                # ĐỢT 80: lượt có việc TỰ VẼ ĐỒ VẬT (bếp, chậu cây, lu nước, thùng gánh …): đồ vật chỉ hiện khi làm — đo suốt lượt (như `alone`, vẫn né
+                # người khác), không thì góc đo ở đầu lượt không thấy chúng và cắt mất (demo đợt 79).
+                drawn = any(op.get('kind') in DRAWN_KINDS80 and op.get('turn') == first['turn'] for op in gear_ops)
+                opts = (f", {{ avoid: [], {span}" + (f", fill: {auto['fill']:g}" if auto.get('fill') else '') + ' }') if auto.get('alone') else \
+                       (f", {{ {span}" + (f", fill: {auto['fill']:g}" if auto.get('fill') else '') + ' }') if drawn else (f", {{ fill: {auto['fill']:g} }}" if auto.get('fill') else '')
                 aim = f"{{ ...frameAt(T0 + talk.turns[{first['turn']}].start, [{', '.join(auto['on'])}], {js(auto['size'])}{opts})" + (f", {values}" if values else '') + ' }'
             else: aim = f'{{ {values} }}'
             if n51 and not view.get('pov51'): aim = f"{{ ...back51[{n51}], ...{aim} }}"          # đợt 51: cắt về sau góc nhìn điện thoại — lấy lại ống kính
@@ -359,7 +366,7 @@ def cards_and_camera(st):
                 # ai thấy đèn sáng lên (đợt 24: đầu đèn đường ngoài khung lúc trời tối xong).
                 if hold and not beat.get('drift') and not beat.get('fixed'): time = f"Math.max({time}, {hold})"
                 if beat.get('drift'): hold = f"T0 + talk.turns[{beat['first']}].start + {beat['drift'] * 0.75:g}"
-                items.append(f"{{ time: {time}, fixed: true }}" if beat.get('fixed') else f"{{ time: {time}, end: {end}, subjects: [{', '.join(beat['subjects'])}], size: {js(beat['size'])}" + (', speech: true' if beat.get('speech') else '') + (', move: true' if beat.get('move') else '') + (', floor44b: true' if beat.get('floor44b') else '') + (', lamp: true' if beat.get('lamp') else '') + (', mid: true' if beat.get('mid') else '') + (f", drift: {beat['drift']:g}" if beat.get('drift') else '')
+                items.append(f"{{ time: {time}, fixed: true }}" if beat.get('fixed') else f"{{ time: {time}, end: {end}, subjects: [{', '.join(beat['subjects'])}], size: {js(beat['size'])}" + (', speech: true' if beat.get('speech') else '') + (', move: true' if beat.get('move') else '') + (', floor44b: true' if beat.get('floor44b') else '') + (', drawn80: true' if beat.get('drawn80') else '') + (', lamp: true' if beat.get('lamp') else '') + (', mid: true' if beat.get('mid') else '') + (f", drift: {beat['drift']:g}" if beat.get('drift') else '')
                          + (f", hands: handTimes({beat['first']}, {beat['last']}, [{', '.join(beat['subjects'])}])" if beat['size'] != 'full' and gestured else '')
                          + (f", peaks42d: bodyTimes42d({beat['first']}, {beat['last']}, [{', '.join(beat['subjects'])}])" if beat.get('body42d') else '') + ' }')
             # ĐỘNG TÁC TAY trong nhịp (đợt 33): các lúc (40 / 55 / 70 % bước) người trong chủ thể vẫy / chỉ / giơ ngón — `direct` lấy cả

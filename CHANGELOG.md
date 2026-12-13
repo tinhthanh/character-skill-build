@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**The camera frames what people draw** (wave 80) — a fix from the wave 79 TikTok demo, where a medium shot cut off the water jar, the grain
+and the buckets.
+
+- The layers a person draws around itself while it works (wave 54 printer, wave 57 litter tray, wave 58 desk phone / ticket kiosk, wave 68
+  stove / plant / washing line, wave 79 jar / grain and chicks / buckets) carry `data-in-frame`; **`set.frameOn`** widens a person's `medium`
+  shot to take them in, across and down to the floor (the full shot already measured the whole drawing of pets' props, wave 66).
+- **tools/scene.py:** a turn's own `"view"` with such a step is measured through the whole turn (the things only appear while it works); the
+  automatic camera gives that turn a full shot of the person, cut in after 1 s and measured again (`drawn80`, like the wave 44 B floor pick-up),
+  unless the shot already on screen is nearly the same.
+- The chicks of `scatterGrain` are not measured until they come (they ran in from far off and would have widened the shot).
+- **acting_check:** "the things drawn are inside the frame" for cook, sweepFloor, waterPlants, hangLaundry and the three yard chores.
+
 **Yard chores** (wave 79) — work in the country yard, people alone.
 
 - **`scoopWater({ sips })`**, **`scatterGrain({ throws })`**, **`carryYoke({ hold })`** (person rig, runtime/person/yard79.js): a clay water jar and a
