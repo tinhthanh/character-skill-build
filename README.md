@@ -36,6 +36,9 @@ What a definition can say, beyond face, hair and colours:
 - **Comic reactions** — a deep sigh with a puff of breath (`sigh`), a sneeze with a spray (`sneeze`), stamping in a tantrum with steam
   off the head (`stompFeet`), a dramatic faint with stars circling (`faint`); combo `tantrum`. Cats and dogs give the judging stare
   (`stare`) and sulk with their back turned (`turnAway`); combo `sulk`.
+- **Comic faces** — four more expressions, each with its cartoon mark: `smug` (a sparkle by the eye), `scared` (blue lines on the forehead,
+  trembling), `disgusted` (the lower face goes green), `smitten` (heart eyes, hearts floating up); a person's cough (`cough`); combos
+  `fallInLove` and `bitterMedicine`.
 - **Dog tricks** — play dead on its back (`playDead`), balance a biscuit on the nose and catch it (`balanceTreat`), the zoomies
   (`dashAround`), steal a drumstick off a plate and look guilty (`stealFood`), walk on the hind legs (`walkOnHindLegs`); combo `dogTricks`.
 - **Reception** — scan the QR code the customer shows to check in (`scanCustomerQR`, `showQR`), answer the desk phone

@@ -11,6 +11,7 @@ from . import surgery59          # đợt 59
 from . import ward61          # đợt 61
 from . import home68          # đợt 68
 from . import react69          # đợt 69
+from . import face72          # đợt 72
 from . import tricks70          # đợt 70
 from . import clinic55          # đợt 55
 from .feed50c import plan_moments as feed50c_plan          # đợt 50 C
@@ -119,6 +120,18 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
                          for step in timings['reaches'][n] if step['name'] == op['name']), None)
             if not step: continue
             plan = home68.solo_plan(op, float(step['start']), float(step['duration']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] == 'face72':
+            # ĐỢT 72 — nét mặt mới / ho của người: tools/acting_check.py `face72`. Nét mặt: bước mang nét mặt của CHÍNH lượt ấy.
+            names72 = ('cough',) if op['name'] == 'cough' else face72.SPEAK_STEPS
+            turns72 = (op['turn'], op['turn'] - 1, op['turn'] + 1) if op['name'] == 'cough' else (op['turn'],)
+            step = next((step for n in turns72 if 0 <= n < len(timings.get('reaches') or []) for step in timings['reaches'][n] if step['name'] in names72), None)
+            if not step: continue
+            plan = face72.plan(op, float(step['start']), float(step['duration']))
+            # Lượt sau của CÙNG người lại mang dấu hiệu (cùng nét mặt) trước lúc đo "đã mất" của lượt trước: bỏ phép đo ấy.
+            before = next((m['check'] for m in reversed(moments) if (m.get('check') or {}).get('kind') == 'face72' and m['check']['who'] == op['who']), None)
+            if before and before.get('after') and before['after'][0] > float(step['start']): before['after'] = []
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
             continue
         if op['kind'] == 'react69':

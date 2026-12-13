@@ -486,6 +486,7 @@ export default (RigSVG) => mix(RigSVG, class {
        .to(s, { mieng: 0, chum: 0, matY: face.matY, tho: 0, dauY: face.dauY, vai: face.vai, duration: 0.45, ease: 'sine.inOut' }, into + 1.55);
       if (hold > 2.4) t.to(s, { dauY: face.dauY + 12, dau: face.dau + 5, duration: 0.45, ease: 'sine.in', yoyo: true, repeat: 1 }, into + 2.05);      // gật gù
     }
+    this._express72(t, name, face, into, hold, free);         // đợt 72: tự đắc, sợ, ghê tởm, mê mẩn — runtime/person/face72.js
     if (name === 'laughing') {
       // Rung người vì cười: vai và đầu nảy theo nhịp, thân ngả nhẹ ra sau. Bản trước chỉ nảy 4 đơn vị — đo trên phim
       // 720p là một điểm ảnh, nhìn như ảnh tĩnh.
@@ -493,7 +494,7 @@ export default (RigSVG) => mix(RigSVG, class {
       t.to(s, { dauY: face.dauY + 9, vai: face.vai + 7, tho: 1, duration: 0.13, ease: 'sine.inOut', yoyo: true, repeat: beats }, into);
       if (standing) t.to(s, { y: -4, duration: 0.13, ease: 'sine.inOut', yoyo: true, repeat: beats }, into);
     }
-    else if (!['surprised', 'crying', 'sleepy'].includes(name) && hold > 0.8) { this.blinkTo = face.matY || 0; this._chop(t, into + hold * 0.5); this.blinkTo = 0; }      // ngạc nhiên thì không chớp mắt
+    else if (!['surprised', 'crying', 'sleepy', 'scared', 'smitten'].includes(name) && hold > 0.8) { this.blinkTo = face.matY || 0; this._chop(t, into + hold * 0.5); this.blinkTo = 0; }      // ngạc nhiên thì không chớp mắt
     this._khep(t, 0.4, into + hold);
     return t;
   }

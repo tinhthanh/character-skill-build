@@ -384,6 +384,12 @@ PERSON_ACTIONS.update({word: 'sigh' for word in ('thở dài', 'thở dài thư�
 PERSON_ACTIONS.update({word: 'stompFeet' for word in ('dậm chân', 'giậm chân', 'dậm chân bình bịch', 'giậm chân giận dỗi', 'giãy nảy')})
 PERSON_ACTIONS.update({word: 'faint' for word in ('ngất', 'ngất xỉu', 'xỉu', 'té xỉu', 'ngất lịm', 'xỉu ngang')})
 ACTIONS.update({word: 'sneeze' for word in ('hắt xì', 'hắt xì hơi', 'nhảy mũi', 'hắt hơi một cái')})
+# ĐỢT 72 — NÉT MẶT HÀI & HO: tâm trạng của người "bé (tự đắc): …", "[sợ]", "[ghê tởm]", "[mê mẩn]" (mắt tim); "[ho]" của người là ho che miệng
+# (của thú vẫn là ho kiểu thú). "sợ" của THÚ vẫn là `scared` của thú.
+PERSON_MOODS.update({'tự đắc': 'smug', 'đắc ý': 'smug', 'vênh mặt': 'smug', 'vênh váo': 'smug', 'sợ': 'scared', 'sợ hãi': 'scared', 'hoảng sợ': 'scared',
+                     'ghê': 'disgusted', 'ghê tởm': 'disgusted', 'kinh tởm': 'disgusted', 'gớm': 'disgusted', 'mê mẩn': 'smitten', 'mê tít': 'smitten',
+                     'say mê': 'smitten', 'phải lòng': 'smitten'})
+ACTIONS.update({word: 'cough' for word in ('ho khan', 'ho sù sụ', 'ho khù khụ', 'ho mấy tiếng')})
 ACTIONS.update({word: 'stare' for word in ('lườm', 'nhìn chằm chằm', 'nhìn trân trân', 'lườm nguýt', 'nhìn đăm đăm')})
 ACTIONS.update({word: 'turnAway' for word in ('dỗi', 'quay lưng', 'dỗi quay lưng', 'giận dỗi', 'hờn dỗi', 'ngoảnh mặt đi')})
 # ĐỢT 70 — TRÒ CỦA CHÓ: "[giả chết]", "[giữ bánh trên mũi]", "[chạy điên]", "[ăn vụng]"; CHÓ "[đi hai chân]" là đi hai chân sau làm xiếc (mèo: đi như người).

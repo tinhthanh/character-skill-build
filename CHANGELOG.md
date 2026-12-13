@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**Comic faces** (wave 72, people) — the expressions short comedy videos lean on, each with a cartoon mark drawn on the head only while it
+shows (built the first time it is needed, so nobody else's SVG changes).
+
+- **New expressions** for `express` and a turn's `"mood"`: `smug` (a sparkle by the eye, arms folded), `scared` (blue lines on the forehead,
+  fists under the chin, trembling), `disgusted` (the lower face goes green, a palm up, leaning away), `smitten` (heart eyes, little hearts
+  floating up, hands clasped). Spoken with that mood, the mark stays on through the line. They are not "strong" moods for the camera (a
+  close-up of the speaker could cut the listener at the frame edge), so a spoken line keeps the usual two-shot.
+- **New action** `cough({ times })` for people — a fist up by the chest, the head jerking forward, a puff from the mouth at each cough. A
+  pet's `cough` is unchanged.
+- **Combos** `fallInLove` ("say nắng") and `bitterMedicine` ("thuốc đắng").
+- **Script words:** moods "tự đắc", "đắc ý", "vênh mặt", "sợ", "hoảng sợ", "ghê tởm", "kinh tởm", "mê mẩn", "say mê", "phải lòng"; "[ho]" (a
+  person's cough; a pet keeps its own), "ho khan", "ho sù sụ".
+- **acting_check `face72`** (`c72` of set3d careProbe): the person's face is on screen and the mark shows while the face is held, then it is
+  gone; a puff and a forward jerk at each cough, nothing left after.
+- **Checks:** `tools/ci/w72.py` (a living room with all four moods and a cough; the combos; a text script with a dog that still coughs its way;
+  wrong steps refused), a block in `tools/check.html` and catalog rows.
+
 **Follow-up visit** (wave 71, people with a pet) — the clinic jobs that were still missing. The wound, the stitches and the tartar are drawn on
 the pet only while the person works on it; the gauze pad and the scaler only while they are in hand.
 

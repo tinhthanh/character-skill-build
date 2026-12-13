@@ -242,6 +242,18 @@ export const COMBOS = {
     "steps": [["stare", 1.6], ["turnAway", 2]],
     "vi": ["dỗi hờn", "giận lẫy", "mèo dỗi", "chó dỗi", "lườm rồi dỗi"]
   },
+  "fallInLove": {
+    "params": [],
+    "about": "love at first sight: heart eyes and a blushing smile, hands clasped and swaying, then a finger heart (đợt 72)",
+    "steps": [["express", "smitten", 1.8], "fingerHeart"],
+    "vi": ["say nắng", "tiếng sét ái tình", "trúng tiếng sét ái tình", "tim đập thình thịch"]
+  },
+  "bitterMedicine": {
+    "params": [],
+    "about": "a spoonful of bitter medicine: a cough, a disgusted grimace with the face going green, then a shudder of a shake (đợt 72)",
+    "steps": [["cough", { "times": 2 }], ["express", "disgusted", 1.4], "shake"],
+    "vi": ["thuốc đắng", "uống thuốc đắng", "nhăn mặt vì thuốc đắng"]
+  },
   "dogTricks": {
     "params": [],
     "about": "a dog showing off its tricks: a biscuit balanced on the nose and caught, walking on the hind legs, then playing dead (đợt 70; dogs)",
