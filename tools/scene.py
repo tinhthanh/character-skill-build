@@ -195,6 +195,8 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                Physiotherapy (wave 73): ["flexLeg", "@pet", { "reps": 3 }] — the front paw held, the leg stretched and bent (2–6);
                ["massagePet", "@pet", { "hold": 2 }] — small circles on the scruff, the pet relaxes; ["laserTherapy", "@pet", { "hold": 2 }]
                — a laser pen over its side, a glowing red spot. Combo ["rehabSession", "@pet"].
+               Lap jump (wave 74): ["carry", "@pet", { "jump": true }] — a SITTING person pats the thigh, the pet leaps up
+               into the lap in an arc; "putDown" then makes it hop back down. Combo ["lapCat", "@pet"].
                Procedures (wave 55): ["drawBlood", "@pet", { "hold": 1.6 }] — the paw lifted, a needle at the front leg, blood up the
                syringe; ["oralSyringe", "@pet", { "hold": 1.2 }] — a needle-free syringe at the corner of the mouth, it licks its lips
                after; ["spotOn", "@pet", { "hold": 1.2 }] — three drops between the shoulder blades, a wet mark stays; ["putMuzzle", "@pet"]

@@ -574,6 +574,16 @@ export const COMBOS = {
       "nod"
     ],
     "vi": ["vật lý trị liệu", "tập vật lý trị liệu", "tập phục hồi", "phục hồi chức năng"]
+  },
+  "lapCat": {
+    "params": ["pet"],
+    "about": "a sitting person pats their lap, the pet jumps up into it and is cuddled — a smitten face with little hearts — then hops back down (đợt 74; the person sits first)",
+    "steps": [
+      ["carry", "$pet", { "jump": true }],
+      ["express", "smitten", 1.6],
+      "putDown"
+    ],
+    "vi": ["mèo lên đùi", "ôm mèo trên đùi", "nằm trên đùi", "lên đùi nằm"]
   }
 };
 // END COMBOS

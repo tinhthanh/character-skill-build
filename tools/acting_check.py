@@ -3042,6 +3042,26 @@ def check_leash(folder, c, shots):
     return out
 
 
+JUMP_ARC74 = 0.03          # đợt 74: cú nhảy lên đùi vồng lên trên đường thẳng từ chỗ đứng tới trước ngực ít nhất bấy nhiêu chiều cao người ngồi
+
+
+def check_jump74(folder, c, track, centre):
+    """Đợt 74 — NHẢY LÊN ĐÙI (`["carry", "@meo", { "jump": true }]`): giữa thân con vật đi theo một đường VÒNG CUNG — ở giữa đường nó cao hơn đường
+    thẳng nối chỗ nó đứng dưới sàn với chỗ nằm trước ngực (không trượt thẳng vào lòng như được nhấc lên), và người ngồi không cúi xuống bế."""
+    seq = [(t, p) for t, f in track for p in [centre(f)] if p]
+    if len(seq) < 3: return [{'scene': folder, 'what': f'{c["who"]} carry {c["target"]} — jumps onto the lap in an arc', 'ok': None, 'note': 'not in the frame'}]
+    (_, a), (_, b) = seq[0], seq[-1]
+    best = (seq[0][0], 0.0)
+    for t, (x, y) in seq:
+        if abs(b[0] - a[0]) < 1e-6: continue
+        u = (x - a[0]) / (b[0] - a[0])
+        if not 0.15 <= u <= 0.85: continue
+        above = (a[1] + (b[1] - a[1]) * u) - y          # y đo xuống dưới (màn hình): dương = cao hơn đường thẳng
+        if above > best[1]: best = (t, above)
+    return [{'scene': folder, 'what': f'{c["who"]} carry {c["target"]} — jumps onto the lap in an arc', 'ok': best[1] >= JUMP_ARC74,
+             'note': f'the pet\'s body rises {best[1] * 100:.1f} % of {c["who"]}\'s height above the straight line from the floor to the chest at {best[0]:g} s (least {JUMP_ARC74 * 100:g} %)'}]
+
+
 def check_scene(folder):
     try: return check_one_scene(folder)
     finally: close_page()          # đợt 45: Chrome chung của cảnh (scene_page)
@@ -3213,6 +3233,7 @@ def check_one_scene(folder):
                 hop = biggest_jump(track, centre)
                 if hop: results.append({'scene': folder, 'what': f'{c["who"]} {c["kind"]} {c["target"]} — the pet moves smoothly, no jump', 'ok': hop[1] <= PET_JUMP,
                                         'note': f'the pet\'s body moves at most {hop[1] * 100:.1f} % of {c["who"]}\'s height between two frames, measured against {c["who"]} (at {hop[0]:g} s; limit {PET_JUMP * 100:g} %)'})
+                if c.get('jump74'): results.extend(check_jump74(folder, c, track, centre))
         if c['kind'] == 'putDown':
             results.extend(check_put_down(folder, c, frames))
             continue

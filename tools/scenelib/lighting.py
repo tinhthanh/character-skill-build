@@ -208,11 +208,13 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             ask = ([f'Does {op["who"]}\'s hand touch, or almost touch, the {"animal" if pet else "other person"} ({op["target"]})?']
                    if REACH_ACTIONS[op['kind']] != 'hands' else [f'Do the hands of {op["who"]} and {op["target"]} meet (touch or almost touch)?'])
             if op['kind'] == 'carry': ask = [f'Is {op["who"]} holding the animal ({op["target"]}) in their arms, against the chest — not floating beside them?']
+            if op['kind'] == 'carry' and op.get('jump'): ask = [f'Did the animal ({op["target"]}) leap up onto the lap of {op["who"]}, who is sitting and now holds it against the chest?']
             if op['kind'] == RESTRAIN: ask = [f'Is {op["who"]} holding the animal ({op["target"]}) still with both hands on it' + (f', while {op["partner"]} works on it from the other side?' if op.get('partner') else '?')]
             moments.append({'t': times[1], 'what': f'{op["who"]} {op["kind"]} {op["target"]}', 'ask': ask + ['Are the standing characters\' feet on the floor (not floating above it or sunk into it)?'],
                             'check': dict({'kind': op['kind'], 'who': op['who'], 'target': op['target'], 'to': REACH_ACTIONS[op['kind']], 'times': times},
                                           # BẾ (đợt 35, lượt bốn): mỗi 1/30 s suốt bước — con vật không nhảy chỗ giữa hai khung
                                           **({'samples': [round(t0 + n / 30, 3) for n in range(int((t1 - t0) * 30) + 1)]} if op['kind'] == 'carry' else {}),
+                                          **({'jump74': True} if op['kind'] == 'carry' and op.get('jump') else {}),      # đợt 74: con vật nhảy lên đùi — đo đường vòng cung
                                           # SOI (đợt 37): đầu quay / cúi về đầu con vật lúc soi tai, mắt, răng — không nhìn ra máy quay.
                                           **({'gaze': [{'times': times, 'aim': 'pet', 'on': op['target'], 'what': f'{op["target"]}\'s head'}]} if op['kind'] == 'examine' and pet else {}),
                                           **({'gaze': tool_plan['gaze']} if tool_plan else {}),

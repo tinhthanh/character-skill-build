@@ -2758,6 +2758,24 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 74 — nhảy lên đùi: đứng thì từ chối; ngồi thì con vật bay theo vòng cung (giữa đường cao hơn đường thẳng) vào vòng tay, nằm trong
+      // ngăn ôm; putDown — nó nhảy xuống, về lại host, kênh omJump trở về 0.
+      {
+        const granny = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'granny' }).rig;
+        const pet = L.createPet(spot('left:1010px;top:150px;width:90px;height:74px'), { species: 'cat' }).rig;
+        let why = ''; try { granny.carry(pet, { jump: true }); } catch (error) { why = error.message; }
+        if (!why.includes('the person must be sitting')) hong('carry', `a jump onto a standing person's lap should be refused (got: ${why || 'no error'})`);
+        const lap = L.sequence(granny, ['sitDown', ['carry', pet, { jump: true }]]), track = [];
+        for (let t = 0; t <= lap.duration() + 1e-6; t += 0.02) { lap.time(t); if (granny.s.om >= 0.5) track.push([granny.s.omRise, +pet.svg.getAttribute('y')]); }
+        const near = (r) => track.reduce((a, b) => (Math.abs(b[0] - r) < Math.abs(a[0] - r) ? b : a), track[0] || [0, 0])[1];
+        if (!track.length || granny.s.omJump !== 1) hong('carry', 'carry({ jump: true }) never puts the pet in the arms with omJump');
+        else if (!(near(0.5) < (near(0) + near(1)) / 2 - 3)) hong('carry', `the jump is not an arc — mid-way y ${near(0.5)}, start ${near(0)}, end ${near(1)}`);
+        if (!granny.carried || !granny.carried.jump74 || pet.svg.parentNode === pet.host) hong('carry', 'after the jump the pet is not held in the arms');
+        lap.kill();
+        const down = L.sequence(granny, ['putDown']); down.time(down.duration());
+        if (granny.s.om || granny.s.omJump || pet.svg.parentNode !== pet.host) hong('putDown', `after the jump down the pet is not back on the floor (om ${granny.s.om}, omJump ${granny.s.omJump})`);
+        down.kill(); granny.svg.remove(); pet.svg.remove();
+      }
       // ĐỢT 73 — vật lý trị liệu: chân trước duỗi / co theo nhịp rồi hạ; xoa bóp — con vật lim dim, dấu dễ chịu hiện rồi mất; laser — bút trong tay,
       // đốm đỏ trên sườn, tắt và cất bút; tham số sai bị từ chối; hình chỉ dựng khi dùng.
       {
