@@ -47,10 +47,11 @@ def pose_characters(st):
         setup.append(f"    const {who['name']} = {make}.rig;")
         if stage_set is not None:
             boxes = [box.get('name') for box in stage_set.get('boxes', [])]
-            lift = f", y: box{boxes.index(who['on']) + 1}.top" if who.get('on') else ''
+            on0 = who['_on0'] if '_on0' in who else who.get('on')          # đợt 75: chỗ đứng LÚC ĐẦU — `jumpOnto` / `jumpDown` đổi "on" cho các lượt sau
+            lift = f", y: box{boxes.index(on0) + 1}.top" if on0 else ''
             # NGỒI trên một hộp (ghế đá, sofa): chân CHẠM SÀN, hông ở mặt hộp — đặt chân lên mặt hộp thì người ngồi trông như
             # ngồi xổm trên ghế (cảnh thử đợt 8). Đứng trong bề sâu của hộp: mặt trước hộp che cẳng chân, đúng dáng ngồi trên nó.
-            depth_z = float(who.get('z', -300))
+            depth_z = float(who.get('_z0', who.get('z', -300)))          # đợt 75: chiều sâu LÚC ĐẦU (nhảy lên hộp dời `z`)
             if who.get('on') and who.get('seated') and not who['_pet']:
                 box = stage_set['boxes'][boxes.index(who['on'])]
                 lift = ''

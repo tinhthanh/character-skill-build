@@ -584,6 +584,16 @@ export const COMBOS = {
       "putDown"
     ],
     "vi": ["mèo lên đùi", "ôm mèo trên đùi", "nằm trên đùi", "lên đùi nằm"]
+  },
+  "tableCat": {
+    "params": ["furniture"],
+    "about": "a cat jumps onto a piece of furniture (a box of the set — \"coffee-table\"), pushes a glass off its edge looking straight at you, then jumps back down (đợt 75; cats)",
+    "steps": [
+      ["jumpOnto", "$furniture"],
+      ["knockOff", 2],
+      "jumpDown"
+    ],
+    "vi": ["mèo leo bàn", "mèo nhảy lên bàn phá", "mèo trèo bàn"]
   }
 };
 // END COMBOS

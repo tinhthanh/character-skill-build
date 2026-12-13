@@ -53,6 +53,7 @@ import react69 from './pet/react69.js';
 import tricks70 from './pet/tricks70.js';
 import clinic71 from './pet/clinic71.js';
 import physio73 from './pet/physio73.js';
+import perch75 from './pet/perch75.js';
 import surgery59 from './pet/surgery59.js';
 import recovery60 from './pet/recovery60.js';
 import ward61 from './pet/ward61.js';
@@ -1217,4 +1218,4 @@ export class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75]) install(RigThu);

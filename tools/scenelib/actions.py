@@ -295,6 +295,10 @@ PET_ACTS += _TRICKS_70
 PET_ACT_ASK.update(_TRICKS_ASK_70)
 PET_CLOSE += _TRICKS_CLOSE_70
 PET_CLOSE_FILLS.update({k: v for k, v in _TRICKS_FILLS_70.items() if k in _TRICKS_CLOSE_70})
+# ĐỢT 75: nhảy lên đồ đạc / nhảy xuống (góc toàn — cả con vật và cái hộp; acting_check `check_perch75`) — tools/scenelib/perch75.py.
+from .perch75 import PETS as _PERCH_75, PET_ASK as _PERCH_ASK_75
+PET_ACTS += _PERCH_75
+PET_ACT_ASK.update(_PERCH_ASK_75)
 LICK_BEAT = 1.0          # đợt 40 C: giây mỗi cái liếm — runtime/rig-thu.js `LICK_BEAT` (bàn tay / má chìa ra đủ lâu)
 
 

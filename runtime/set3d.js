@@ -426,6 +426,27 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
     },
 
     /**
+     * NÂNG / HẠ ĐỘ CAO (y, đơn vị phòng) của một nhân vật đã đặt — một tween thêm vào timeline: con vật nhảy lên mặt hộp (sofa, bàn) hay nhảy xuống sàn
+     * (`jumpOnto` / `jumpDown`, đợt 75): `tl.add(set.lift(cat, box1.top, 0.5), 9.2)`. Bóng của nó theo mặt nó đứng.
+     */
+    // `from`: độ cao lúc bắt đầu (mặc định: độ cao lúc tween chạy lần đầu). `set.elevate(rig, y)`: đặt NGAY (lúc dựng — các bước sau nhắm theo chỗ mới).
+    lift(rig, y, duration = 0.5, ease = 'sine.inOut', { from = null } = {}) {
+      const actor = actors.find((item) => item.rig === rig);
+      if (!actor) throw new Error('[character] set.lift(rig, y): rig must be placed with set.place()');
+      for (const v of [y, ...(from === null ? [] : [from])]) if (typeof v !== 'number' || !isFinite(v) || v < 0) throw new Error(`[character] set.lift(rig, y): y must be a height ≥ 0 — got ${v}`);
+      const to = { y, duration: Math.max(0, duration), ease, immediateRender: false };
+      return from === null ? gsap.to(actor.spot, to) : gsap.fromTo(actor.spot, { y: from }, to);
+    },
+
+    elevate(rig, y) {
+      const actor = actors.find((item) => item.rig === rig);
+      if (!actor) throw new Error('[character] set.elevate(rig, y): rig must be placed with set.place()');
+      if (typeof y !== 'number' || !isFinite(y) || y < 0) throw new Error(`[character] set.elevate(rig, y): y must be a height ≥ 0 — got ${y}`);
+      actor.spot.y = y;
+      return set;
+    },
+
+    /**
      * ĐẶT LẠI LÚC DỜI CHIỀU SÂU (đợt 33, lượt hai) — gọi sau `direct`, với các lúc cắt cảnh: mỗi lần dời có `between` thành tức thì
      * ở lần CẮT muộn nhất trong quãng ấy; không có lần cắt nào thì trải theo một bước ĐI của chính con vật trong quãng ấy
      * (`walks(rig)` → [[t0, t1]…]). Không có cả hai thì để nguyên (trượt 0,45 s trên hình — `how: 'slide'`).
@@ -2085,7 +2106,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // sau đầu gối người ngồi cạnh nó. `acting_check` đo tay tới những điểm trong hai khung ấy mà không bị người khác che.
         const parts = !person && e.dau ? Object.fromEntries([['head', e.dau], ['back', e.than]].filter(([, el]) => el).map(([key, el]) => [key, rect(drawnRect(el))])
           .filter(([, r]) => r.x1 > r.x0 && r.y1 > r.y0)) : null;
-        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
+        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, lift: +actor.spot.y.toFixed(2), feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
           tall: (actor.height || 0) * at.scale, hands, face, body, x: at.x, seat, keySide: actor.keySide || 0, light: actor.lightInfo || null,
           // `lean` (đợt 31): thân người nghiêng bao nhiêu độ so với dáng nghỉ — người ngồi cúi qua đầu gối tới con vật.
           lean: person && rig.NGHI && typeof rig.s.than === 'number' ? +Math.abs(rig.s.than - (rig.NGHI.than || 0)).toFixed(1) : 0,
