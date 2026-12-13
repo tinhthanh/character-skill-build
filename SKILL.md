@@ -292,6 +292,11 @@ clips for every voice file.
    half closes its eyes, little purple curls by its head), `["laserTherapy", "@cho", { "hold": 2 }]` (a laser pen held just over the pet's side, a
    glowing red spot on the fur, the pen circling slowly for 1–6 s; nothing is touched). Dogs, cats, rabbits. Combo `["rehabSession", "@cho"]`
    (massage, flex the leg, laser, nod). Scripts: "→ chó: gập duỗi chân", "→ mèo: xoa bóp", "→ chó: chiếu laser", "→ chó: vật lý trị liệu".
+   Lap jump (đợt 74): `["carry", "@meo", { "jump": true }]` — the person must be SITTING (on the sofa, a chair, or `sitOnFloor`; standing is
+   refused): they pat their thigh twice, open the arms, and the pet leaps up in an arc into the lap and is cuddled; a later `"putDown"` makes it
+   hop back down. Small pets only, like any carry. Combo `["lapCat", "@meo"]` (jump up, a smitten face, hop down). Scripts: "bà → mèo: gọi lên
+   đùi" / "vỗ đùi gọi" — script.py then puts the pet on the floor in the sitter's plane so it only walks a step before jumping; "bà: [thả
+   xuống]" (or "[đặt xuống]", "[cho xuống]") is `putDown`.
    Daily life at home (đợt 68, people, alone — each draws its own things and clears them after): `["eatWithChopsticks", { "bites": 3 }]` (a rice
    bowl under the chin, chopsticks carry rice to the mouth, chewing; 1–6), `["cook", { "times": 3 }]` (a mini gas stove on a small table, the other
    hand on the pan, the spatula stirs, the food jumps, a taste; 1–6), `["sweepFloor", { "strokes": 4 }]` (bent over a long broom in both hands, a pile

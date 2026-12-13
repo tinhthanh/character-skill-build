@@ -8,8 +8,13 @@ export default (RigSVG) => mix(RigSVG, class {
    * BẾ một con vật lên: cúi xuống, hai tay đỡ lấy nó, nhấc lên ôm trước bụng — và GIỮ (thế bế): các động tác sau (nói,
    * gật, quay mặt, đi) diễn khi đang bế, con vật cuộn trong tay và vẫn tự diễn động tác của nó (gừ gừ, vẫy đuôi).
    * `putDown()` đặt nó xuống lại đúng chỗ cũ. Con vật phải ở trong tầm tay (như `stroke`).
+   *
+   * ĐỢT 74 — `carry(pet, { jump: true })`: người đang NGỒI (ghế, sofa, ngồi bệt) không cúi bế — vỗ đùi gọi hai cái, mở hai tay, và con vật
+   * tự NHẢY lên đùi theo một đường vòng cung (kênh `omJump`, `_placeCarried`), rồi nằm trong vòng tay như bế thường. `putDown()` sau một
+   * lần nhảy lên thì con vật NHẢY XUỐNG về chỗ cũ (người không cúi).
    */
-  carry(pet) {
+  carry(pet, { jump = false } = {}) {
+    if (jump) return this._jumpOnLap74(pet);
     if (!pet || !pet.svg || typeof pet.apDung !== 'function' || !pet.el || !pet.el.dau || pet instanceof RigSVG) throw new Error('[character] carry(pet): pet must be a pet rig (createPet(...).rig)');
     if (this.carried && this.carried.pet !== pet && this.s.om >= 0.5) throw new Error('[character] carry: already carrying another pet — putDown() first');
     this._refuseBig52(pet, 'carry');      // đợt 52 A: chó to không bế ôm như mèo — quỳ xuống vuốt ve
@@ -51,6 +56,7 @@ export default (RigSVG) => mix(RigSVG, class {
   putDown() {
     const t = this.tl(), s = this.s, c = this.carried;
     if (!c || s.om < 0.5) throw new Error('[character] putDown: the character is not carrying a pet — carry(pet) first');
+    if (c.jump74) return this._hopDown74(t, c);
     if (Math.abs(s.x - c.at) > 20) throw new Error('[character] putDown: the character walked away from where it picked the pet up — walk back first (the pet goes back to its own spot)');
     const { reach } = c, other = reach.k === 'L' ? 'R' : 'L';
     // Tay đặt sẵn ở dáng cúi xuống (bị dáng ôm che đi lúc `omRise` = 1), rồi hạ con vật: tay đi từ dáng ôm về dáng ấy.
@@ -64,6 +70,53 @@ export default (RigSVG) => mix(RigSVG, class {
     t.to(s, { huong: c.facing, duration: 0.5, ease: 'sine.inOut' }, 0);                    // quay lại hướng lúc bế lên
     t.set(s, { om: 0 }, 0.6);                                                              // con vật về chỗ của nó
     this._khep(t, 0.45, 0.65, { om: 0, omRise: 0, omHome: 0, huong: c.facing });
+    return t;
+  }
+
+  // ĐỢT 74 — NHẢY LÊN ĐÙI (`carry(pet, { jump: true })`).
+  _jumpOnLap74(pet) {
+    if (!pet || !pet.svg || typeof pet.apDung !== 'function' || !pet.el || !pet.el.dau || pet instanceof RigSVG) throw new Error('[character] carry(pet): pet must be a pet rig (createPet(...).rig)');
+    if (this.carried && this.carried.pet !== pet && this.s.om >= 0.5) throw new Error('[character] carry: already carrying another pet — putDown() first');
+    const s = this.s;
+    if (!(s.seat >= 0.5 || (s.floor42e || 0) >= 0.5)) throw new Error('[character] carry({ jump: true }): a pet jumps onto a LAP — the person must be sitting ("sitDown", "sitOnFloor") first');
+    this._refuseBig52(pet, 'carry');
+    const t = this.tl(), N = this.NGHI;
+    RigSVG._homePet(pet);
+    if (pet.cagers49a) pet.apDung();
+    const inv = this.svg.getScreenCTM().inverse(), r = pet.svg.getBoundingClientRect();
+    const a = new DOMPoint(r.left, r.top).matrixTransform(inv), b = new DOMPoint(r.right, r.bottom).matrixTransform(inv);
+    const near = (a.x + b.x) / 2 < KHUNG.w / 2 ? 'L' : 'R', other = near === 'L' ? 'R' : 'L';
+    // Không cúi: tầm với là chính chỗ ngồi (không `_leanTo`); `reach` chỉ để `putDown` biết tay nào — đặt dáng tay ôm sẵn.
+    const reach = { k: near, upper: N['bat' + near], fore: N['cang' + near], bend: 0, crouch: 0 };
+    const vb = pet.svg.viewBox && pet.svg.viewBox.baseVal, walked = vb && vb.width ? (pet.s.x || 0) / vb.width : 0;
+    const head = pet.el.dau ? pet.el.dau.getBoundingClientRect() : r, middle = r.width ? clamp((head.left + head.width / 2 - r.left) / r.width - walked, 0.1, 0.9) : 0.5;
+    this._holdEntry(t, { pet, host: pet.host || pet.svg.parentNode, attrs: pet.homeAttrs || ['x', 'y', 'width', 'height'].map((name) => [name, pet.svg.getAttribute(name)]),
+                     from: { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }, reach, at: s.x, middle, facing: s.huong, jump74: true });
+    // Vỗ đùi gọi: tay THẤY ĐƯỢC vỗ xuống đùi hai cái, nhìn nó, cười. Người ngồi nghiêng về phía con vật (`huong`) thì tay phía nó khuất
+    // sau thân — vỗ bằng tay kia (phía máy).
+    const pat = Math.abs(s.huong || 0) > 0.3 ? (near === 'L' ? 'R' : 'L') : near;
+    t.to(s, { ['bat' + pat]: 26, ['cang' + pat]: -100, ['tay' + pat]: 'mo', nhinX: near === 'R' ? 2 : -2, nhinY: 1.6, cuoi: 0.8, mayL: 0.5, mayR: 0.5, duration: 0.25, ease: 'power2.out' }, 0);
+    for (let i = 0; i < 2; i++) t.to(s, { ['cang' + pat]: -40, duration: 0.1, ease: 'power2.in' }, 0.25 + i * 0.3).to(s, { ['cang' + pat]: -100, duration: 0.15, ease: 'power2.out' }, 0.35 + i * 0.3);
+    // Mở hai tay đón (0,85) — con vật bật lên (om ở 0,9), bay theo vòng cung vào lòng (omRise 0 → 1 cùng omJump), hai tay khép ôm.
+    t.to(s, { ['bat' + near]: 24, ['cang' + near]: -30, ['bat' + other]: 24, ['cang' + other]: -30, ['tay' + other]: 'xoe', ['tay' + near]: 'xoe', duration: 0.3, ease: 'power2.out' }, 0.85);
+    t.set(s, { om: 1, omJump: 1, omRise: 0 }, 0.9);
+    const turnKeep = s.seat >= 0.5 && Math.abs(s.huong) > 0.02 ? Math.sign(s.huong) * 0.22 : 0;
+    t.to(s, { omRise: 1, duration: 0.55, ease: 'power1.inOut' }, 0.92);
+    t.to(s, { huong: turnKeep, than: N.than, dau: N.dau, dauY: 3, nhinX: 0, nhinY: 1.8, cuoi: 1, duration: 0.5, ease: 'sine.inOut' }, 0.95);
+    this._khep(t, 0.4, 1.5, { om: 1, omRise: 1, omJump: 1, huong: turnKeep });
+    return t;
+  }
+
+  // ĐỢT 74 — NHẢY XUỐNG (`putDown` sau một lần nhảy lên đùi): hai tay mở ra, con vật bật theo vòng cung về chỗ cũ.
+  _hopDown74(t, c) {
+    const s = this.s, N = this.NGHI, other = c.reach.k === 'L' ? 'R' : 'L';
+    t.to(s, { ['bat' + c.reach.k]: 24, ['cang' + c.reach.k]: -30, ['bat' + other]: 24, ['cang' + other]: -30, ['tay' + c.reach.k]: 'xoe', ['tay' + other]: 'xoe', duration: 0.3, ease: 'power2.out' }, 0);
+    t.to(s, { omHome: 1, duration: 0.02 }, 0.25);
+    t.to(s, { omRise: 0, duration: 0.5, ease: 'power1.inOut' }, 0.28);
+    t.to(s, { huong: c.facing, nhinY: 2, duration: 0.5, ease: 'sine.inOut' }, 0.3);
+    t.set(s, { om: 0, omJump: 0 }, 0.8);
+    t.to(s, { ['bat' + c.reach.k]: N['bat' + c.reach.k], ['cang' + c.reach.k]: N['cang' + c.reach.k], ['bat' + other]: N['bat' + other], ['cang' + other]: N['cang' + other], duration: 0.35, ease: 'power2.inOut' }, 0.8);
+    this._khep(t, 0.4, 0.85, { om: 0, omRise: 0, omHome: 0, omJump: 0, huong: c.facing });
     return t;
   }
 

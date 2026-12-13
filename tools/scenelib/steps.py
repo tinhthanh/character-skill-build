@@ -191,6 +191,11 @@ def step_code(st, step, where, actor=None):
             pet = names.get(ref[1:]) if isinstance(ref, str) and ref.startswith('@') else None
             if pet and pet['_pet'] and str(pet.get('species', '')) in BIG_PETS52:
                 fail(f'{where}: "{step[0]}" — a {str(pet["species"]).replace("_", " ")} ("{ref[1:]}") is too big to hold in the arms; kneel down next to it and stroke it instead ("kneel", then ["stroke", "{ref}"]), or walk it on a leash ("walkOnLeash")')
+    # ĐỢT 74 — NHẢY LÊN ĐÙI: ["carry", "@meo", { "jump": true }] — chỉ một tuỳ chọn, đúng / sai; người làm là người (đang ngồi: runtime kiểm).
+    if isinstance(step, list) and step and step[0] == 'carry' and len(step) > 2:
+        if len(step) > 3 or not isinstance(step[2], dict) or set(step[2]) - {'jump'} or not isinstance(step[2].get('jump', False), bool):
+            fail(f'{where}: "carry" takes ["carry", "@pet"] or ["carry", "@pet", {{ "jump": true }}] (the pet jumps onto a sitting person\'s lap) — got {js(step)}')
+        if step[2].get('jump') and actor in names and names[actor]['_pet']: fail(f'{where}: "carry" is done by a person — a pet cannot carry')
     # GIỮ CON VẬT (đợt 38 B): con vật phải có trong cảnh; bối cảnh 3D — đích giữa thân, kèm đầu nó (`head`) để biết người đứng phía
     # đầu hay phía đuôi.
     if isinstance(step, list) and step and step[0] == RESTRAIN and actor in names:

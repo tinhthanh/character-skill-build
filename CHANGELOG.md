@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**Lap jump** (wave 74, a sitting person with a small pet) — the pet comes up by itself instead of being picked up.
+
+- **`carry(pet, { jump: true })`** — the person must be sitting (a seat, the sofa, `sitOnFloor`); they pat their thigh twice with the hand the
+  camera sees, open both arms, and the pet leaps into the lap along an arc (new rest channel `omJump`), then is cuddled like any carry.
+  `putDown` after a jump makes it hop back down to where it stood. Standing is refused; big dogs are refused as for every carry.
+- **Combo `lapCat`** ("mèo lên đùi"): jump up, a smitten face, hop down.
+- **Script words:** "gọi lên đùi", "vỗ đùi gọi", "cho nhảy lên đùi" — script.py puts that pet on the floor in the sitter's plane; and the
+  first words for `putDown`: "bà: [thả xuống]" / "[đặt xuống]" / "[cho xuống]".
+- **tools/scene.py** checks the carry options (`{ "jump": true }` only).
+- **acting_check:** a jump carry is measured for its arc — mid-way the pet's body rises ≥ 3 % of the sitter's height above the straight line
+  from the floor to the chest.
+
 **Physiotherapy** (wave 73, people with a pet) — the last clinic job from the action audit. The laser pen is drawn in hand only while it is
 used; the laser spot and the "relaxed" curls are drawn on the pet only while they show.
 

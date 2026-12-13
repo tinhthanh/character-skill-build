@@ -3,6 +3,8 @@
 
 import { KHUNG, DOI_Y, HONG, LOOK_DOWN, HANDOVER_AT, UPRIGHT_HANDS, clamp, pha, mix } from './shared.js';
 
+const JUMP_ARC74 = 0.3;          // đợt 74: độ vồng của cú nhảy lên / xuống đùi (phần chiều cao khung con vật)
+
 export default (RigSVG) => mix(RigSVG, class {
   // ═══════════════════════════════════════════════ ĐỢT 36 — NHÌN THEO MỘT ĐIỂM (`lookAt`)
   // Đầu QUAY (`headTurn`, cộng vào hướng thân), CÚI / NGẨNG (`headPitch`) và NGHIÊNG (`headTilt`) về một điểm; mắt đi theo. Ở cảnh
@@ -195,6 +197,8 @@ export default (RigSVG) => mix(RigSVG, class {
       if (q) { fromX = q.x - fit.pose.grip.x * startU; fromY = q.y - fit.pose.grip.y * startU; }
     }
     let x = pha(fromX, fit.head.x - fit.anchorX * fit.u, rise), y = pha(fromY, fit.head.y - fit.pose.head.y * fit.u, rise);
+    // ĐỢT 74 — NHẢY LÊN / XUỐNG ĐÙI (`omJump`): đường vòng cung — cao nhất giữa đường, thêm JUMP_ARC74 × chiều cao khung con vật ở nhà.
+    if ((s.omJump || 0) >= 0.5 && rise > 0 && rise < 1) y -= JUMP_ARC74 * homeH * Math.sin(Math.PI * rise);
     // Trao: từ trước ngực trượt ra điểm giữa hai người theo `omGive` — NGỰC con vật (chỗ hai tay đỡ) tới điểm ấy.
     const give = clamp(s.omGive || 0, 0, 1);
     if (give && c.receiver) {
@@ -204,7 +208,7 @@ export default (RigSVG) => mix(RigSVG, class {
     for (const [name, value] of [['x', x], ['y', y], ['width', w], ['height', h]]) pet.svg.setAttribute(name, value.toFixed(2));
     pet.svg.style.overflow = 'visible';
     // Dáng cuộn trong tay đến DẦN theo độ nhấc (đợt 35, lượt bốn): vào tay mà đổi dáng ngay thì con vật như dịch tức thời vào tay.
-    const blend = c.giver && !down ? 1 : rise;
+    const blend = c.giver && !down ? 1 : (s.omJump || 0) >= 0.5 ? clamp((rise - 0.6) / 0.4, 0, 1) : rise;      // đợt 74: nhảy thì cuộn mình lúc đã vào lòng
     if (pet.heldBlend !== blend) { pet.heldBlend = blend; pet.apDung(); }
     else if (!inside) pet.apDung();
   }

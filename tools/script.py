@@ -186,6 +186,7 @@ ACTIONS.update({'cười lớn': 'laugh', 'cười ha hả': 'laugh', 'lau nư�
                 'giơ tay chào': 'salute', 'chào kiểu quân đội': 'salute', 'salute': 'salute'})
 # ĐỢT 42 D — cả thân: "[chạy]" chạy tại chỗ, "bé → chó: chạy tới" chạy tới đứng cạnh nó (TARGETED_RUN), "[nhảy lên]" / "[nhảy cẫng]" nhảy
 # mừng, "[nhảy múa]" / "[quẩy]" nhảy múa. "[nhảy]" của NGƯỜI là nhảy múa (PERSON_ACTIONS); của THÚ vẫn là `jump` (chó nhảy chồm).
+JUMP_WORDS74 = ('gọi lên đùi', 'vỗ đùi gọi', 'cho nhảy lên đùi')          # đợt 74: người ngồi gọi con vật nhảy lên đùi — ['carry', '@pet', {'jump': True}]
 ACTIONS.update({'chạy': 'run', 'chạy tại chỗ': 'run', 'nhảy lên': 'jump', 'nhảy cẫng': 'jump', 'nhảy cẫng lên': 'jump', 'nhảy mừng': 'jump',
                 'nhảy múa': 'dance', 'quẩy': 'dance', 'nhảy nhót': 'dance', 'múa': 'dance'})
 PERSON_ACTIONS = {'nhảy': 'dance'}
@@ -196,7 +197,7 @@ ACTIONS.update({'đi đều': 'march', 'diễu hành': 'march', 'đi thong thả
 TARGETED_RUN = {'chạy tới': ('run', None), 'chạy lại': ('run', None), 'chạy đến': ('run', None), 'chạy lại gần': ('run', None), 'chạy về phía': ('run', None)}
 BRACKET_FIRST = {'cười lớn'}              # trong "[…]": từ này vừa là tâm trạng vừa là động tác — ưu tiên ĐỘNG TÁC
 TARGETED = {'cho thuốc': ('giveTreat', {'kind': 'pill'}), 'uống thuốc': ('giveTreat', {'kind': 'pill'}), 'cho bánh': ('giveTreat', None), 'cho ăn': ('giveTreat', None),
-            'vuốt ve': ('stroke', None), 'xoa đầu': ('stroke', None), 'khám': ('examine', None), 'soi đèn': ('examine', None), 'rọi đèn': ('shine', None), 'rọi đèn pin': ('shine', None), 'soi đèn pin': ('shine', None), 'bế': ('carry', None),
+            'vuốt ve': ('stroke', None), 'xoa đầu': ('stroke', None), 'khám': ('examine', None), 'soi đèn': ('examine', None), 'rọi đèn': ('shine', None), 'rọi đèn pin': ('shine', None), 'soi đèn pin': ('shine', None), 'bế': ('carry', None), **{word: ('carry', {'jump': True}) for word in JUMP_WORDS74},
             'chải lông': ('brush', None), 'tiêm': ('inject', None), 'nghe tim': ('listen', None), 'bắt tay': ('handshake', None), 'chỉ vào': ('point', None),
             'chỉ': ('point', None), 'đưa': ('handOver', None), 'trao': ('handOverPet', None), 'dắt': ('leash', None), 'nhìn': ('face', None),
             # đợt 35: băng chân, đeo loa chống liếm — còn lại trên con vật
@@ -241,6 +242,7 @@ TARGETED.update({'đặt bát': ('serveBowl', None), 'đặt bát ăn': ('serveB
                  'cho vào lồng': ('putInCarrier', None), 'bỏ vào lồng': ('putInCarrier', None), 'đặt vào lồng': ('putInCarrier', None),
                  'cho vào lồng rồi xách': ('putInCarrier', {'carry': True}), 'bỏ vào lồng rồi xách': ('putInCarrier', {'carry': True}), 'cho vào lồng xách đi': ('putInCarrier', {'carry': True}),
                  'thả ra khỏi lồng': ('takeOutOfCarrier', None), 'cho ra khỏi lồng': ('takeOutOfCarrier', None), 'thả ra': ('takeOutOfCarrier', None), 'mở lồng': ('takeOutOfCarrier', None)})
+ACTIONS.update({'thả xuống': 'putDown', 'đặt xuống': 'putDown', 'cho xuống': 'putDown'})      # đợt 74: "bà: [thả xuống]" — đặt con vật đang bế (hay đang nằm trên đùi) xuống
 ACTIONS.update({'xách lồng': 'pickUpCarrier', 'xách lồng lên': 'pickUpCarrier', 'nhấc lồng': 'pickUpCarrier', 'đặt lồng xuống': 'putDownCarrier', 'đặt lồng': 'putDownCarrier', 'để lồng xuống': 'putDownCarrier'})
 CARRIER_NAME = 'long'                                    # tên cái lồng vận chuyển tự thêm vào bối cảnh khi có lượt dùng lồng
 ACTIONS.update({'tháo dây': 'unleash', 'tháo dây dắt': 'unleash', 'tháo xích': 'unleash'})          # đợt 49 C — sau "dắt đi dạo" (dây vẫn móc)
@@ -613,6 +615,15 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
     else:
         step = 300
         for n, c in enumerate(floor): c['x'] = round((n - (len(floor) - 1) / 2) * step)
+    # ĐỢT 74 — NHẢY LÊN ĐÙI ("bà → mèo: gọi lên đùi"): con vật đứng dưới sàn NGAY TRONG MẶT PHẲNG người ngồi gọi nó, cách 500 về phía giữa phòng
+    # — nó đi một quãng ngắn tới chân người rồi nhảy lên. Đứng ở z −560 (gần máy hơn 400) thì góc hai nhân vật rộng như góc toàn.
+    for _, line in lines:
+        left74, _, rest74 = line.partition(':')
+        if '→' not in left74 or rest74.strip().lower() not in JUMP_WORDS74: continue
+        caller, pet = (labels.get(part.strip().lower()) for part in left74.split('→', 1))
+        seat = next((c for c in characters if c['name'] == caller and c.get('seated')), None)
+        mate = next((c for c in floor if c['name'] == pet and 'species' in c), None)
+        if seat and mate: mate['z'], mate['x'] = seat['z'], seat['x'] + (500 if seat['x'] <= 0 else -500)
     for c in characters: c['x'], c['z'] = round(c['x']), round(c['z'])
 
     def who_of(label, where):
