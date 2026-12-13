@@ -2758,6 +2758,29 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 77 — chụp X-quang: con vật nằm nghiêng duỗi chân suốt lúc giữ (kênh người và con vật), chớp sáng đúng lúc chụp (không trước, không sau),
+      // buông thì nó dậy; tay nào nắm chân trước được ghi; tham số sai bị từ chối; quầng chớp chỉ dựng khi dùng.
+      {
+        const vet = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+        const pet = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        pet.s.huong = -1; pet.apDung();
+        if (pet.svg.querySelector('[data-xray77]')) hong('xrayPosition', 'the X-ray flash is built before it is needed (the SVG of every pet would change)');
+        const V = () => vet.xray77Probe(), P = () => pet.xray77Probe();
+        const shot = L.sequence(vet, [['xrayPosition', pet, { hold: 2 }]]);
+        shot.time(1.6); pet.apDung();
+        if (!(V().pose > 0.99 && P().pose > 0.99) || P().glow) hong('xrayPosition', `the pet is not lying stretched while held, or it flashes too early (pose ${V().pose} / ${P().pose})`);
+        if (V().front !== 'L' && V().front !== 'R') hong('xrayPosition', `no hand is recorded on the front paw (${V().front})`);
+        shot.time(2.15); pet.apDung();
+        if (!P().glow || !(P().flash > 0.5)) hong('xrayPosition', `no flash on the pet when the picture is taken (flash ${P().flash})`);
+        shot.time(shot.duration()); pet.apDung();
+        if (V().pose > 0.01 || P().glow) hong('xrayPosition', 'the pet stays lying, or the flash stays, afterwards');
+        shot.kill();
+        for (const [fn, needle] of [[() => vet.xrayPosition(pet, { hold: 0.5 }), 'hold must be'], [() => vet.xrayPosition(pet, { hold: 9 }), 'hold must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong('xrayPosition', `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        vet.svg.remove(); pet.svg.remove();
+      }
       // ĐỢT 76 — ngồi đè lên laptop (thế giữ: xong vẫn ngồi — chó không về dáng đứng nghỉ, nên có trong danh sách được lệch ở trên): rig — bước ngang đúng `step`, ngồi (ngoi 1) suốt lúc giữ, chân trước giẫm phím (nhấc lên), xong vẫn ngồi;
       // tham số sai bị từ chối; set.actingProbe() báo chỗ trong phòng (`room`) và độ ngồi (`sits`) của con vật.
       {

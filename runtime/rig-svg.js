@@ -55,6 +55,7 @@ import home68 from './person/home68.js';
 import react69 from './person/react69.js';
 import face72 from './person/face72.js';
 import physio73 from './person/physio73.js';
+import xray77 from './person/xray77.js';
 import desk58 from './person/desk58.js';
 import surgery59 from './person/surgery59.js';
 import recovery60 from './person/recovery60.js';
@@ -2217,5 +2218,5 @@ export class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77]) install(RigSVG);
 export { veKhuonMat, beRongTaiY, veChanMay };

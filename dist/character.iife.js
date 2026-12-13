@@ -1301,6 +1301,7 @@ const NGHI = Object.freeze({
   // nhịp chảy; dây phơi, số áo đã phơi.
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
+  petXray77: 0, petXflash77: 0,      // đợt 77: con vật nằm nghiêng duỗi chân cho chụp X-quang (0…1); chớp lúc chụp
   petLaser73: 0, laserT73: 0, petRelax73: 0,      // đợt 73: đốm laser trên vai con vật (0…1) và nhịp sáng; dấu dễ chịu khi xoa bóp
   tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
   petWound71: 0, petDirt71: 0, petStitch71: 0, petStitchN71: 0, petTartar71: 0, swab71: 0,      // đợt 71: vết thương / vết bẩn, mũi chỉ còn / tổng, cao răng (con vật đọc); gạc ngả màu      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
@@ -14284,6 +14285,74 @@ const __default = (RigSVG) => mix(RigSVG, class {
 return { default: __default };
 })();
 
+/* ───── runtime/person/xray77.js ───── */
+__m['runtime/person/xray77.js'] = (function () {
+// runtime/person/xray77.js — đợt 77: position a pet for an X-ray (`xrayPosition`) — lay it on its side on the table, hold its front and hind legs
+// stretched out, keep it still while the picture is taken (a short flash on the pet), then let it up.
+// Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
+//
+// ĐỢT 77 — CHỤP X-QUANG. Như đợt 50 A / 73: quay nghiêng về con vật (`_care38`) ở phía đầu nó; con vật đọc kênh tay người (runtime/pet/xray77.js):
+// `petXray77` — nằm nghiêng, chân duỗi; `petXflash77` — chớp lúc chụp. Hai tay NẮM hai bàn chân phía người xem: bàn chân trước (`paw`) và bàn chân sau
+// (`hind77` — RigThu#carePoint), mỗi tay một chân (chọn cách chia để cả hai tay với tới); kéo nhẹ cho duỗi thẳng suốt lúc giữ. Mắt nheo lúc chớp.
+
+const { mix } = __m['runtime/person/shared.js'];
+
+const XRAY77 = { READY: 1.1, FLASH: 0.5, LET_GO: 0.35 };          // giây: nằm xuống + nắm chân xong; chớp ở giữa lúc giữ; buông
+
+const __default = (RigSVG) => mix(RigSVG, class {
+  /** Số đo (đợt 77 — tools/check.html, tools/acting_check.py qua `set.careProbe()` → `c77`): hai lòng bàn tay, tay nào nắm chân nào, các mức. */
+  xray77Probe() {
+    const e = this.el, s = this.s, r3 = (v) => +(+v || 0).toFixed(3);
+    const at = (el, y) => { if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, y).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
+    return { palmL: at(e.coTayL, 10), palmR: at(e.coTayR, 10), front: this._front77 || null, pose: r3(s.petXray77), flash: r3(s.petXflash77) };
+  }
+
+  /**
+   * ĐẶT TƯ THẾ CHỤP X-QUANG: quay nghiêng về con vật `target` (trên bàn khám), cúi; con vật NẰM NGHIÊNG xuống, hai tay nắm bàn chân trước và bàn chân
+   * sau phía người xem, kéo DUỖI ra (trước ra trước, sau ra sau) và giữ yên `hold` giây (1.5…6); giữa lúc giữ máy chụp — một cái CHỚP sáng trên con
+   * vật, người nheo mắt. Buông, con vật dậy; vuốt lưng, cười.
+   */
+  xrayPosition(target = null, { hold = 2.4 } = {}) {
+    if (!(Number.isFinite(hold) && hold >= 1.5 && hold <= 6)) throw new Error(`[character] xrayPosition: hold must be 1.5…6 seconds of holding still, got ${JSON.stringify(hold)}`);
+    const t = this.tl(), s = this.s, c = this._care38(t, target, 'xrayPosition', 0.3), { k, o, dir } = c;
+    const F = c.spot('paw', 'petXray77', 1), H = c.pet ? c.spot('hind77', 'petXray77', 1) : { x: F.x - dir * 60, y: F.y }, S = c.spot('back'), E = c.spot('eye');
+    // Mỗi tay một chân: cách chia nào cả hai tay với tới (ít hụt nhất) thì dùng; bằng nhau thì tay gần (phía đầu) nắm chân trước.
+    const grip = (side, P, pull = 0) => c.arm(side, P.x + pull * (P === F ? -dir : dir), P.y + 6, 15);
+    const miss = (a, b) => (+a.short || 0) + (+b.short || 0);
+    const way1 = [grip(k, F), grip(o, H)], way2 = [grip(o, F), grip(k, H)];
+    const front = miss(...way2) + 0.5 < miss(...way1) ? o : k, back = front === k ? o : k;
+    this._front77 = front;
+    const f0 = grip(front, F), h0 = grip(back, H), f1 = grip(front, F, 2.5), h1 = grip(back, H, 2.5);
+    const rf = c.arm(front, F.x, F.y - 16, 15), rh = c.arm(back, H.x, H.y - 16, 15);
+    // 0. Hai tay tới trên hai bàn chân; con vật nằm nghiêng ra, chân duỗi.
+    t.to(s, { ['bat' + front]: rf.bat, ['cang' + front]: rf.cang, ['bat' + back]: rh.bat, ['cang' + back]: rh.cang, dauY: 8, cuoi: 0.45, chum: 0.15, mayL: 0.3, mayR: 0.3, duration: 0.45, ease: 'power2.out' }, 0.05);
+    t.set(s, { ['tay' + k]: 'nam', ['tay' + o]: 'nam' }, 0.1);
+    t.to(s, { petXray77: 1, duration: 0.8, ease: 'sine.inOut' }, 0.1);
+    if (c.pet) { (this.caring || (this.caring = new Set())).add(c.pet); t.to(s, { onTopL: 1, onTopR: 1, careFront: 1, duration: 0.02 }, 0.12); }
+    c.look({ x: (F.x + H.x) / 2, y: (F.y + H.y) / 2 }, 0.1, { d: 0.45 });
+    // 1. Nắm hai bàn chân, kéo nhẹ cho duỗi thẳng, giữ yên.
+    t.to(s, { ['bat' + front]: f0.bat, ['cang' + front]: f0.cang, ['bat' + back]: h0.bat, ['cang' + back]: h0.cang, duration: 0.35, ease: 'sine.out' }, 0.6);
+    const X0 = XRAY77.READY, E1 = X0 + hold;
+    t.to(s, { ['bat' + front]: f1.bat, ['cang' + front]: f1.cang, ['bat' + back]: h1.bat, ['cang' + back]: h1.cang, duration: 0.4, ease: 'sine.inOut' }, X0);
+    // 2. CHỤP: chớp sáng trên con vật giữa lúc giữ; người nheo mắt, miệng mím.
+    const shot = X0 + hold * XRAY77.FLASH;
+    t.to(s, { petXflash77: 1, duration: 0.06, ease: 'none' }, shot).to(s, { petXflash77: 0, duration: 0.4, ease: 'power2.in' }, shot + 0.12);
+    t.to(s, { matY: 0.55, chum: 0.3, duration: 0.08 }, shot).to(s, { matY: this.NGHI.matY, chum: 0.15, duration: 0.3 }, shot + 0.3);
+    // 3. Buông: tay nhấc khỏi chân, con vật dậy; vuốt lưng, cười.
+    t.to(s, { ['bat' + front]: rf.bat, ['cang' + front]: rf.cang, ['bat' + back]: rh.bat, ['cang' + back]: rh.cang, duration: 0.3, ease: 'power2.out' }, E1);
+    t.to(s, { petXray77: 0, duration: 0.7, ease: 'sine.inOut' }, E1 + 0.15);
+    if (c.pet) t.to(s, { onTopL: 0, onTopR: 0, careFront: 0, duration: 0.02 }, E1 + 0.3);
+    const end = this._finish55(t, c, E1 + XRAY77.LET_GO, E, { stroke: [c.arm(o, S.x + dir * 8, S.y - 1, 15), c.arm(o, S.x - dir * 8, S.y + 1, 15)] });
+    this._khep(t, 0.5, end, { ...c.keep, petXray77: 0, petXflash77: 0 });
+    return t;
+  }
+}, {
+  lists: { DONG_TAC: ['xrayPosition'] },      // đợt 77 — chụp X-quang
+});
+
+return { XRAY77, default: __default };
+})();
+
 /* ───── runtime/person/desk58.js ───── */
 __m['runtime/person/desk58.js'] = (function () {
 // runtime/person/desk58.js — đợt 58: reception and software (after wave 54) — check a customer in by scanning the QR code on their phone
@@ -15660,6 +15729,7 @@ const home68 = __m['runtime/person/home68.js'].default;
 const react69 = __m['runtime/person/react69.js'].default;
 const face72 = __m['runtime/person/face72.js'].default;
 const physio73 = __m['runtime/person/physio73.js'].default;
+const xray77 = __m['runtime/person/xray77.js'].default;
 const desk58 = __m['runtime/person/desk58.js'].default;
 const surgery59 = __m['runtime/person/surgery59.js'].default;
 const recovery60 = __m['runtime/person/recovery60.js'].default;
@@ -17822,7 +17892,7 @@ class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77]) install(RigSVG);
 
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
@@ -21443,6 +21513,82 @@ const __default = (RigThu) => {
 return { LAPTOP76, default: __default };
 })();
 
+/* ───── runtime/pet/xray77.js ───── */
+__m['runtime/pet/xray77.js'] = (function () {
+// runtime/pet/xray77.js — đợt 77: the pet's side of an X-ray (runtime/person/xray77.js) — it lies on its side with its legs stretched out (front legs
+// forward, hind legs back) while it is positioned, and glows with a short blue-white flash when the picture is taken.
+// Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
+//
+// Như đợt 50 A / 73: con vật đọc kênh của NGƯỜI đang làm (tập `heldBy38`) mỗi lần vẽ. `petXray77` (0…1): dáng nằm nghiêng (SIDE50A) và chân DUỖI thêm
+// (STRETCH77); `petXflash77` (0…1): quầng sáng xanh trắng phủ thân + tia chớp trên lưng — lúc chụp. Hình chớp dựng lần đầu cần.
+
+const { clamp, mix, pha } = __m['runtime/pet/shared.js'];
+
+// Duỗi thêm so với dáng nằm nghiêng (đơn vị khung): chân trước ra trước, chân sau ra sau — dáng chụp X-quang nghiêng chuẩn.
+const STRETCH77 = { tnX: 18, txX: 16, snX: -18, sxX: -16 };
+
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    static STRETCH77 = STRETCH77;
+
+    _xray77Levels() {
+      let pose = 0, flash = 0;
+      for (const rig of this.heldBy38 || []) {
+        const q = rig && rig.s;
+        if (!q) continue;
+        pose = Math.max(pose, clamp(+q.petXray77 || 0, 0, 1)); flash = Math.max(flash, clamp(+q.petXflash77 || 0, 0, 1));
+      }
+      return pose || flash ? { pose, flash } : null;
+    }
+
+    // Phần cộng vào dáng (`_careView`): nằm nghiêng + chân duỗi theo `pose`; mắt nheo khi chớp.
+    _xray77View() {
+      const L = this._xray77Levels();
+      if (!L) return null;
+      const { pose, flash } = L, P = RigThu.SIDE50A, out = {};
+      if (pose) {
+        for (const key of Object.keys(P)) out[key] = (v) => pha(v, P[key] + (STRETCH77[key] || 0), pose);
+        for (const key of Object.keys(STRETCH77)) if (!(key in P)) out[key] = (v) => pha(v, STRETCH77[key], pose);
+        out.ngoi = (v) => v * (1 - pose);
+        out.sauX = (v) => v * (1 - pose); out.truocX = (v) => v * (1 - pose);
+      }
+      if (flash) out.matY = (v) => Math.max(v, 0.85 * flash);
+      return out;
+    }
+
+    _veXray77() {
+      const L = this._xray77Levels();
+      if (!L && !this._x77) return;
+      const e = this.el, f = (v) => v.toFixed(2), flash = L ? L.flash : 0;
+      const C = this._x77 || (this._x77 = {});
+      if (flash > 0.01 && !C.glow && e.van) {
+        e.van.insertAdjacentHTML('afterend', `<g data-xray77="1" style="display:none"><ellipse data-xglow77="1" fill="#bfe9ff" opacity=".7"/>
+          <path data-xbolt77="1" d="M 0 -30 L 6 -12 L 18 -14 L 4 4 L 8 -8 L -6 -6 Z" fill="#ffffff" stroke="#7fd3ff" stroke-width="1.5" stroke-linejoin="round"/></g>`);
+        C.glow = e.van.nextElementSibling;
+      }
+      if (!C.glow) return;
+      C.glow.style.display = flash > 0.01 ? '' : 'none';
+      if (flash <= 0.01) return;
+      const ell = e.thanE, rx = +ell.getAttribute('rx') || 40, ry = +ell.getAttribute('ry') || 24;
+      C.glow.setAttribute('transform', ell.getAttribute('transform') || '');
+      const g = C.glow.firstElementChild;
+      g.setAttribute('rx', f(rx * 1.25)); g.setAttribute('ry', f(ry * 1.35));
+      C.glow.lastElementChild.setAttribute('transform', `translate(0 ${f(-ry * 1.1)})`);
+      C.glow.setAttribute('opacity', f(flash));
+    }
+
+    /** Số đo (đợt 77 — tools/check.html, tools/acting_check.py qua `set.careProbe()` → `c77`): quầng chớp, các mức, bàn chân trước / sau, thân. */
+    xray77Probe() {
+      const C = this._x77 || {}, L = this._xray77Levels() || { pose: 0, flash: 0 }, r3 = (x) => +(+x || 0).toFixed(3), e = this.el;
+      return { glow: C.glow && C.glow.style.display !== 'none' ? C.glow.firstElementChild : null, pose: r3(L.pose), flash: r3(L.flash), side: r3(this.s.side50a),
+               front: e.tnBan || null, hind: e.snBan || null, body: e.thanE };
+    }
+  });
+};
+
+return { default: __default };
+})();
+
 /* ───── runtime/pet/surgery59.js ───── */
 __m['runtime/pet/surgery59.js'] = (function () {
 // runtime/pet/surgery59.js — đợt 59: the pet's side of the pre-surgery steps (runtime/person/surgery59.js) — the shaved patch on the near front leg,
@@ -22098,6 +22244,7 @@ const clinic71 = __m['runtime/pet/clinic71.js'].default;
 const physio73 = __m['runtime/pet/physio73.js'].default;
 const perch75 = __m['runtime/pet/perch75.js'].default;
 const laptop76 = __m['runtime/pet/laptop76.js'].default;
+const xray77 = __m['runtime/pet/xray77.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -22496,7 +22643,7 @@ class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
-    this._veClinic71(); this._vePhysio73();                // đợt 71: vết thương, mũi chỉ, cao răng
+    this._veClinic71(); this._vePhysio73(); this._veXray77();                // đợt 71: vết thương, mũi chỉ, cao răng
     this._veWard61();                  // đợt 61: cây treo dịch, túi, dây truyền tới chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
@@ -22996,7 +23143,8 @@ class RigThu {
     const x55 = this._clinic55View();  // đợt 55: liếm mép sau khi uống thuốc bằng xi lanh / tháo rọ mõm
     const x59 = this._surgery59View(); // đợt 59: lim dim dưới mặt nạ oxy
     const x61 = this._ward61View();    // đợt 61: lim dim khi bú bình
-    if (!paw && !chin && !blink && !shake && !f && !g && !x50a && !x55 && !x59 && !x61) return s;
+    const x77 = this._xray77View();    // đợt 77: nằm nghiêng duỗi chân cho chụp X-quang, nheo mắt lúc chớp
+    if (!paw && !chin && !blink && !shake && !f && !g && !x50a && !x55 && !x59 && !x61 && !x77) return s;
     const add = { dau: -RigThu.CHIN_UP * chin + RigThu.SHAKE_TURN * shake, dauY: -3 * chin, dauX: 4 * shake, taiL: 1.3 * shake, taiR: -1.3 * shake };
     return new Proxy(s, { get: (o, key) => {
       if (key === 'tnNhac') return pha(o.tnNhac, 1, paw);
@@ -23007,7 +23155,8 @@ class RigThu {
       const w3 = x50a && key in x50a ? x50a[key](w2) : w2;      // đợt 50 A
       const w4 = x55 && key in x55 ? x55[key](w3) : w3;        // đợt 55
       const w5 = x59 && key in x59 ? x59[key](w4) : w4;        // đợt 59
-      return x61 && key in x61 ? x61[key](w5) : w5;            // đợt 61
+      const w6 = x61 && key in x61 ? x61[key](w5) : w5;        // đợt 61
+      return x77 && key in x77 ? x77[key](w6) : w6;            // đợt 77
     } });
   }
 
@@ -23036,6 +23185,7 @@ class RigThu {
     this.apDung();
     const e = this.el, nv = this.nv, r = nv.dau.r, pick = (a, b) => ((a.x - b.x) * side >= 0 ? a : b);
     if (which === 'paw') return this._framePoint(e.tnBan, 0, 0);
+    if (which === 'hind77') return this._framePoint(e.snBan, 0, 0);      // đợt 77: bàn chân sau phía người xem (giữ duỗi khi chụp X-quang)
     if (which === 'eye') return pick(this._framePoint(e.matL, 0, 0), this._framePoint(e.matR, 0, 0));
     if (which === 'ear') { const [tx, ty] = nv.taiTam; return pick(this._framePoint(e.dau, -tx * 0.95, ty - 3), this._framePoint(e.dau, tx * 0.95, ty - 3)); }
     if (which === 'chin') return this._framePoint(e.dau, 0, r * 0.84);
@@ -23262,7 +23412,7 @@ class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77]) install(RigThu);
 
 return { RigThu };
 })();
@@ -26988,6 +27138,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c73 = Object.fromEntries(Object.entries(rig.physio73Probe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 77: chụp X-quang (`rig.xray77Probe()` của người và con vật — như đợt 73).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.xray77Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c77 = Object.fromEntries(Object.entries(rig.xray77Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 72: biểu cảm hài & ho (`rig.face72Probe()` của người — như đợt 69).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
@@ -27854,6 +28011,15 @@ const COMBOS = {
       "nod"
     ],
     "vi": ["vật lý trị liệu", "tập vật lý trị liệu", "tập phục hồi", "phục hồi chức năng"]
+  },
+  "xrayVisit": {
+    "params": ["pet"],
+    "about": "an X-ray: lay the pet on its side on the table, hold its legs stretched while the picture is taken (a flash), let it up, stroke it, nod (đợt 77; the film itself: a separate \"showXray\")",
+    "steps": [
+      ["xrayPosition", "$pet", { "hold": 3 }],
+      "nod"
+    ],
+    "vi": ["chụp x-quang", "chụp phim x-quang", "chụp x quang", "chụp phim"]
   },
   "lapCat": {
     "params": ["pet"],

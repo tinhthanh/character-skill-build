@@ -379,6 +379,7 @@ TARGETED.update({word: ('dentalScale', None) for word in ('cạo vôi răng', 'c
 # ĐỢT 73 — VẬT LÝ TRỊ LIỆU: "bác sĩ → chó: gập duỗi chân" (đỡ bàn chân trước, duỗi ra co về), "→ mèo: xoa bóp" (xoa vòng ở gáy, con vật lim dim),
 # "→ chó: chiếu laser" (bút laser trên sườn, đốm đỏ phát sáng).
 TARGETED.update({word: ('flexLeg', None) for word in ('gập duỗi chân', 'co duỗi chân', 'tập chân', 'tập vận động chân')})
+TARGETED.update({word: ('xrayPosition', None) for word in ('đặt tư thế chụp', 'giữ chụp x-quang', 'đặt nằm chụp', 'giữ nằm chụp phim')})      # đợt 77: "bác sĩ → chó: đặt tư thế chụp"
 TARGETED.update({word: ('massagePet', None) for word in ('xoa bóp', 'mát xa', 'massage', 'bóp vai', 'xoa vai')})
 TARGETED.update({word: ('laserTherapy', None) for word in ('chiếu laser', 'chiếu đèn laser', 'trị liệu laser', 'laser')})
 # ĐỢT 68 — ĐỜI SỐNG TRONG NHÀ (người, một mình): "mẹ: [ăn cơm]" (chén cơm, đôi đũa), "[nấu ăn]" (bếp ga mini, chảo, xẻng), "[quét nhà]" (chổi cán dài,
