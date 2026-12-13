@@ -446,6 +446,11 @@ and cuts back to the view before it on the next turn — the easy way to show a 
 is built, by `set.frameOn(subjects, size, { avoid })`: it measures the drawn figures where they stand at the
 start of the turn and moves the camera so nobody else is cut in half by the frame edge. Sizes: a person
 `close` = head, `medium` = from the waist, `full` = whole; a pet is always shown whole (`close` biggest).
+Things a person draws around itself while it works — the stove, potted plant and washing line (wave 68), the litter tray (wave 57), the
+water jar, grain and chicks and the buckets on a shoulder pole (wave 79), the printer and desk phone — sit in a `data-in-frame` layer at the
+root of its SVG: a `medium` shot of that person widens to take them in, down to the floor (wave 80). A turn with such a step that has its own
+`"view"` is measured through the whole turn (the things only appear while it works); the automatic camera gives that turn a full shot of
+the person, cut in after 1 s and measured again (like picking something up off the floor).
 
 **Light.** `"set": { "light": "day" | "evening" | "night", "lamps": [ … ] }`. Every plane of the room is
 shaded by the main light, corners and the foot of the walls are darker, boxes sit on a soft shadow. A lamp

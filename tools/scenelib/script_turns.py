@@ -9,12 +9,15 @@ from .cage import walk_to_prop          # đợt 49 A
 from . import shop50b          # đợt 50 B
 from . import desk58          # đợt 58
 from . import feed50c          # đợt 50 C
+from . import home57, home68, yard79          # đợt 80: các việc tự vẽ đồ vật
 from .approach import pets_walk_up, kneel_to_low_pet, walk_to_pay_stand, walk_to_pick_up, join_selfie, walk_into_reach, turn_tail_for_temp
 from .emit import emit_together, emit_turn
 from .entry_cues import collect_shows, collect_popup, collect_lamps, collect_power_and_sky, collect_toasts
 from .floor import floor_turn, restore_seated
 from .moments import record_moments
 from .views import beat_of
+
+DRAWN_STEPS80 = set(home57.SOLO) | set(home68.SOLO) | set(yard79.SOLO)
 from . import leash49c          # đợt 49 C — dắt chó đi dạo
 from . import exam50a          # đợt 50 A — phòng khám: kính hiển vi, xe đẩy siêu âm
 from . import phone51          # đợt 51 — góc nhìn cầm điện thoại
@@ -140,6 +143,13 @@ def _director_beat(beats, director, emitted, entry, first_turn, names, st):
                      and any(step == 'pickUp' or (isinstance(step, list) and step and step[0] == 'pickUp' and not (len(step) > 1 and isinstance(step[1], str) and step[1].startswith('@'))) for step in (turn.get('do') or []))]
         if people and beat.get('subjects') and not beat.get('fixed'):
             beat['size'] = 'full'; beat['floor44b'] = True
+            beat.pop('mid', None)
+        # ĐỢT 80: VIỆC TỰ VẼ ĐỒ VẬT (khay cát, bếp, chậu cây, dây phơi, lu nước, thóc và gà con, thùng gánh): góc TOÀN người ấy, đổi góc sau 1 s,
+        # đo lại (góc cũ của câu nói trước không có đồ vật — chúng chỉ hiện khi làm) và CẮT thẳng như nhịp nhặt đồ (demo đợt 79: thóc ra ngoài mép).
+        drawn = [turn for turn in group if isinstance(turn, dict) and turn.get('who') in names and not names[turn['who']]['_pet']
+                 and any((step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in DRAWN_STEPS80 for step in (turn.get('do') or []))]
+        if drawn and beat.get('subjects') and not beat.get('fixed'):
+            beat['size'] = 'full'; beat['floor44b'] = True; beat['drawn80'] = True
             beat.pop('mid', None)
         # SAU ĐỢT 53 — BẾ CON VẬT LÊN (`carry`, `weigh`, cho vào lồng / túi): đổi góc sau 1 s như nhịp có người đi. Giữ góc trung của câu nói
         # trước đủ 2,5 s thì lúc cúi xuống bế, con vật dưới sàn ở ngoài khung (acting_check: "the pet stays in the frame" 0 %). Không phải

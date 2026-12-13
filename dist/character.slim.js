@@ -7977,7 +7977,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const p = this.print54, feed = clamp(+s.feed54 || 0, 0, 1), own = clamp(+s.printer54 || 0, 0, 1);
     let layer = e.print54;
     if (!layer && p && (feed > 0.001 || own > 0.001) && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-print54="1"><g data-ownwrap54="1">${OWN_PRINTER54}</g>
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-print54="1" data-in-frame><g data-ownwrap54="1">${OWN_PRINTER54}</g>
         <g data-strip54="1"><path data-paper54="1" fill="#fffdf6" stroke="#5b6470" stroke-width=".8" stroke-linejoin="round"/><path data-ink54="1" stroke="#8a98a6" stroke-width="1.1" stroke-linecap="round" fill="none"/></g></g>`);
       layer = e.print54 = e.readout.parentNode.lastElementChild;
     }
@@ -9335,7 +9335,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const p = this.home57, tray = clamp(+s.tray57 || 0, 0, 1), poop = clamp(+s.poop57 || 0, 0, 1);
     let layer = e.home57;
     if (!layer && p && (tray > 0.001 || poop > 0.001) && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-home57="1"><g data-traywrap57="1"></g>
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-home57="1" data-in-frame><g data-traywrap57="1"></g>
         <g data-poop57="1"><ellipse cy="-2.5" rx="8" ry="3.4" fill="#6d4c2f" stroke="#3e2a17" stroke-width="1"/><ellipse cy="-6.5" rx="5.8" ry="2.8" fill="#7a5636" stroke="#3e2a17" stroke-width="1"/>
           <ellipse cy="-10" rx="3.4" ry="2.2" fill="#86603d" stroke="#3e2a17" stroke-width="1"/><path d="M -2 -12 Q 0 -15 2 -12.5" stroke="#3e2a17" stroke-width="1" fill="none"/></g></g>`);
       layer = e.home57 = e.readout.parentNode.lastElementChild;
@@ -9580,7 +9580,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const want = p && (on('stove68') > 0.001 || on('dust68') > 0.001 || on('plant68') > 0.001 || on('line68') > 0.001);
     let layer = e.home68;
     if (!layer && want && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-home68="1"><g data-stove68="1"></g><g data-dust68="1"></g><g data-plant68="1"></g><g data-line68="1"></g><g data-water68="1"></g></g>`);
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-home68="1" data-in-frame><g data-stove68="1"></g><g data-dust68="1"></g><g data-plant68="1"></g><g data-line68="1"></g><g data-water68="1"></g></g>`);
       layer = e.home68 = e.readout.parentNode.lastElementChild;
     }
     if (!layer) return;
@@ -9956,7 +9956,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const want = p && (on('jar79') > 0.001 || on('yard79') > 0.001 || on('yoke79') > 0.001);
     let layer = e.yard79;
     if (!layer && want && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-yard79="1"><g data-jar79="1"></g><g data-grain79="1"></g><g data-chicks79="1"></g><g data-buckets79="1"></g></g>`);
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-yard79="1" data-in-frame><g data-jar79="1"></g><g data-grain79="1"></g><g data-chicks79="1"></g><g data-buckets79="1"></g></g>`);
       layer = e.yard79 = e.readout.parentNode.lastElementChild;
     }
     if (!layer) return;
@@ -10002,12 +10002,13 @@ const __default = (RigSVG) => mix(RigSVG, class {
             <g data-chead79="1"><circle cx="6" cy="-13" r="5" fill="#ffd54f" stroke="#c49000" stroke-width="1"/><circle cx="7.6" cy="-14" r="1" fill="#3e2723"/><path d="M 10.6 -13.6 L 14 -12.4 L 10.6 -11.2 Z" fill="#fb8c00"/></g></g>`).join('');
       const come = clamp(+s.chick79 || 0, 0, 1), peck = +s.peck79 || 0;
       [...chicks.children].forEach((chick, j) => {
-        const home = G.chicks[j], x = home + G.dir * (1 - come) * (220 + 60 * j) * G.c, hop = come < 0.99 ? Math.abs(Math.sin((come * 9 + j) * Math.PI)) * 6 * G.c : 0;
+        const home = G.chicks[j], x = home + G.dir * (1 - come) * (120 + 40 * j) * G.c, hop = come < 0.99 ? Math.abs(Math.sin((come * 9 + j) * Math.PI)) * 6 * G.c : 0;
         chick.setAttribute('transform', `translate(${f(x)} ${f(G.floor - hop)}) scale(${f(-G.dir * G.c * 2.8)} ${f(G.c * 2.8)})`);
         const bob = come > 0.99 ? Math.max(0, Math.sin((peck + j * 0.5) * Math.PI * 2)) : 0;
         chick.lastElementChild.setAttribute('transform', `translate(6 -13) rotate(${f(bob * 55)}) translate(${f(-6 + bob * 2)} ${f(13 + bob * 3)})`);
       });
       grain.setAttribute('opacity', f(yv)); chicks.setAttribute('opacity', f(yv * clamp(come * 4, 0, 1)));
+      if (come < 0.02) chicks.style.display = 'none';          // chưa tới: không đo vào khung (đợt 80 — máy quay lấy đồ vật `data-in-frame`)
     }
     const Y = p.yoke, kv = on('yoke79'), pole = kv > 0.01 && Y ? this._tool79(100) : null;
     buckets.style.display = pole ? '' : 'none';
@@ -10693,7 +10694,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const p = this.desk58, base = clamp(+s.phone58 || 0, 0, 1), kiosk = clamp(+s.kiosk58 || 0, 0, 1);
     let layer = e.desk58;
     if (!layer && p && (base > 0.001 || kiosk > 0.001) && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-desk58="1"><g data-phonewrap58="1">${DESK_PHONE58}</g><g data-kioskwrap58="1"></g></g>`);
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-desk58="1" data-in-frame><g data-phonewrap58="1">${DESK_PHONE58}</g><g data-kioskwrap58="1"></g></g>`);
       layer = e.desk58 = e.readout.parentNode.lastElementChild;
     }
     if (!layer) return;
@@ -18972,8 +18973,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const mark = actor.rig.markEl, shown = mark && mark.style.display;
         if (mark) mark.style.display = 'none';
         const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect();
-        const r = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : [])].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width)
-          .reduce((a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; }, drawnRect(part));
+        const join = (a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; };
+        const extras = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : [])].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width);
+        const r = extras.reduce(join, drawnRect(part));
+        const things = extras.length ? extras.reduce(join) : null;
         if (mark) mark.style.display = shown || '';
         if (hidden) host.style.display = 'none';
         if (!r.width || !at.scale) return null;
@@ -18986,7 +18989,8 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const core = coreEls.length && typeof actor.rig.seatY === 'function' ? { x0: toX(Math.min(...coreEls.map((r) => r.left))), x1: toX(Math.max(...coreEls.map((r) => r.right))) } : null;
         const cb = typeof actor.rig._cuddleBottom52 === 'function' ? actor.rig._cuddleBottom52() : -Infinity, ctm52 = Number.isFinite(cb) && actor.rig.svg.getScreenCTM();
         const petBase = ctm52 ? toY(new DOMPoint(0, cb).matrixTransform(ctm52).y) : null;
-        return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, upper, core, rig: actor.rig, petBase,
+        const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom) } : null;
+        return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, upper, core, rig: actor.rig, petBase, props,
                  lying: !!(actor.rig.s && actor.rig.s.lie42e > 0.5) };          // đợt 42 E: người NẰM — khung lấy cả thân nằm (xem `regionOf`)
       };
       const FILL = { person: { close: 0.55, medium: 0.86, full: 0.84 }, pet: { close: 0.45, medium: 0.32, full: 0.22 } };
@@ -19002,10 +19006,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           return { x0: side < 0 ? Math.min(across.x0, m.head.x0 - 1.0 * hw) : across.x0, x1: side > 0 ? Math.max(across.x1, m.head.x1 + 1.0 * hw) : across.x1, y0: m.base + 0.62 * h, y1: m.head.top - 0.22 * (m.head.top - m.head.base) };
         }
         const y0 = size === 'close' ? m.base + 0.62 * h : size === 'medium' ? m.base + 0.45 * h : m.base;
-        return { x0: across.x0, x1: across.x1, y0: size === 'medium' && m.petBase != null ? Math.min(y0, Math.max(m.base + 0.37 * h, m.petBase - 0.03 * h)) : y0, y1: m.top + (size === 'close' ? 0.08 * h : 0) };      // đợt 52 A: `petBase`
+        const y = size === 'medium' && m.petBase != null ? Math.min(y0, Math.max(m.base + 0.37 * h, m.petBase - 0.03 * h)) : y0;      // đợt 52 A: `petBase`
+        if (size === 'medium' && m.props) return { x0: Math.min(across.x0, m.props.x0), x1: Math.max(across.x1, m.props.x1), y0: Math.min(y, m.props.base), y1: m.top };      // đợt 80: đồ vật người tự vẽ
+        return { x0: across.x0, x1: across.x1, y0: y, y1: m.top + (size === 'close' ? 0.08 * h : 0) };
       };
       const spread = (a, b) => (a && b ? { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1) } : a || b);
-      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
+      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base) } : a.props || b.props, lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
       const otherActors = (avoid || actors.filter((actor) => !wanted.includes(actor) && actor.rig).map((actor) => actor.rig)).map((rig) => actors.find((actor) => actor.rig === rig)).filter(Boolean);
       const mergeHead = (a, b) => (a && b ? merge(a, b) : a || b);
       const mergeOther = (a, b) => (a && b ? { ...merge(a, b), head: mergeHead(a.head, b.head) } : a || b);
@@ -19463,7 +19469,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (beat.fixed) { shot = { fixed: true, at: beat.time }; continue; }
         if (shot && shot.insert && shot.until && beat.time < shot.until - 0.05 && beat.subjects.every((rig) => shot.subjects.includes(rig))) continue;
         const gesture = beat.size !== 'full' && Array.isArray(beat.hands) && beat.hands.length ? beat.hands : null;
-        if (shot && !shot.fixed && shot.size === beat.size && same(shot.subjects, beat.subjects) && (!gesture || !shot.values || handsInside(shot.values, beat.subjects, gesture))
+        if (shot && !shot.fixed && !beat.drawn80 && shot.size === beat.size && same(shot.subjects, beat.subjects) && (!gesture || !shot.values || handsInside(shot.values, beat.subjects, gesture))
             && !(shot.values && peopleCut44b(shot.values, [beat.time, (beat.time + beat.end) / 2, Math.max(beat.time, beat.end - 0.05)]) > peopleCut44b(shot.values, [shot.at]))) continue;
         let at = beat.time;
         const hold = beat.speech || beat.move || beat.floor44b || (shot && shot.insert) ? Math.min(minShot, 1.0) : minShot;
@@ -19474,6 +19480,8 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const times = beat.mid ? [(at + beat.end) / 2] : [at, (at + beat.end) / 2, Math.max(at, beat.end - 0.05)];
         if (Array.isArray(beat.peaks42d)) times.push(...beat.peaks42d.filter((time) => time >= at - 1e-3 && time <= beat.end + 1e-3));
         try { values = set.frameOn(beat.subjects, beat.size, { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek: (time) => { tl.seek(time, false); set.update(); }, hands: gesture }); } catch (error) { continue; }      // chủ thể đang không thấy (được bế…)
+        if (beat.drawn80 && shot && !shot.fixed && shot.values && shot.size === beat.size && same(shot.subjects, beat.subjects)
+            && Math.abs(values.distance - shot.values.distance) < 0.04 * shot.values.distance && Math.abs(values.x - shot.values.x) < 0.04 * shot.values.distance) continue;
         if (beat.size !== 'full') values = bigPet44b(beat.subjects, beat.size, { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek: (time) => { tl.seek(time, false); set.update(); } }, values, times);      // đợt 44 B
         if (beat.size === 'full' && tallView && beat.subjects.some((rig) => typeof rig.seatY === 'function')) {
           const cut = edgeCut(values);

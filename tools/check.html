@@ -2758,6 +2758,24 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 80 — đồ vật người tự vẽ (bếp, chậu cây, dây phơi, lu nước, thóc và gà con, thùng gánh) nằm trong lớp `data-in-frame` ở gốc SVG lúc
+      // đang làm — máy quay (set.frameOn) đo cả chúng; xong việc lớp ấy ẩn đi (không đo vào khung nữa); gà con chưa tới thì không đo.
+      {
+        const ba = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'granny' }).rig;
+        const layer = () => ba.svg.querySelector(':scope > [data-in-frame]');
+        for (const [name, steps, at] of [['cook', [['cook', { times: 1 }]], 1.0], ['hangLaundry', [['hangLaundry', { items: 1 }]], 1.4], ['scoopWater', [['scoopWater', { sips: 1 }]], 1.0],
+                                         ['carryYoke', [['carryYoke', { hold: 1 }]], 1.2], ['scatterGrain', [['scatterGrain', { throws: 2 }]], 1.6]]) {
+          const tl = L.sequence(ba, steps);
+          if (name === 'scatterGrain') { tl.time(0.6); const chicks = ba.svg.querySelector('[data-chicks79]'); if (chicks && chicks.style.display !== 'none') hong(name, 'the chicks are measured into the frame before they come'); }
+          tl.time(at); const shown = [...ba.svg.querySelectorAll(':scope > [data-in-frame]')].filter((el) => el.style.display !== 'none' && el.getBoundingClientRect().width > 0);
+          if (!shown.length) hong(name, 'the things drawn around the person are not in a `data-in-frame` layer while it works (the camera would not frame them)');
+          tl.progress(1);
+          if ([...ba.svg.querySelectorAll(':scope > [data-in-frame]')].some((el) => el.style.display !== 'none')) hong(name, 'the `data-in-frame` layer stays shown afterwards (the camera would keep framing nothing)');
+          tl.kill();
+        }
+        if (!layer()) hong('cook', 'no `data-in-frame` layer was built');
+        ba.svg.remove();
+      }
       // ĐỢT 79 — việc ở sân quê: gáo dừa nhúng vào miệng lu rồi đầy nước ở miệng; mẹt thóc trong tay, thóc bay rồi nằm lại trên sàn, gà con tới; đòn gánh
       // nằm ngang, hai thùng treo dưới hai đầu; xong thì không còn đồ; tham số sai bị từ chối; hình chỉ dựng khi dùng.
       {

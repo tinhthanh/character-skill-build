@@ -49,7 +49,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const want = p && (on('jar79') > 0.001 || on('yard79') > 0.001 || on('yoke79') > 0.001);
     let layer = e.yard79;
     if (!layer && want && e.readout && e.readout.parentNode) {
-      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-yard79="1"><g data-jar79="1"></g><g data-grain79="1"></g><g data-chicks79="1"></g><g data-buckets79="1"></g></g>`);
+      e.readout.parentNode.insertAdjacentHTML('beforeend', `<g data-yard79="1" data-in-frame><g data-jar79="1"></g><g data-grain79="1"></g><g data-chicks79="1"></g><g data-buckets79="1"></g></g>`);
       layer = e.yard79 = e.readout.parentNode.lastElementChild;
     }
     if (!layer) return;
@@ -98,12 +98,13 @@ export default (RigSVG) => mix(RigSVG, class {
             <g data-chead79="1"><circle cx="6" cy="-13" r="5" fill="#ffd54f" stroke="#c49000" stroke-width="1"/><circle cx="7.6" cy="-14" r="1" fill="#3e2723"/><path d="M 10.6 -13.6 L 14 -12.4 L 10.6 -11.2 Z" fill="#fb8c00"/></g></g>`).join('');
       const come = clamp(+s.chick79 || 0, 0, 1), peck = +s.peck79 || 0;
       [...chicks.children].forEach((chick, j) => {
-        const home = G.chicks[j], x = home + G.dir * (1 - come) * (220 + 60 * j) * G.c, hop = come < 0.99 ? Math.abs(Math.sin((come * 9 + j) * Math.PI)) * 6 * G.c : 0;
+        const home = G.chicks[j], x = home + G.dir * (1 - come) * (120 + 40 * j) * G.c, hop = come < 0.99 ? Math.abs(Math.sin((come * 9 + j) * Math.PI)) * 6 * G.c : 0;
         chick.setAttribute('transform', `translate(${f(x)} ${f(G.floor - hop)}) scale(${f(-G.dir * G.c * 2.8)} ${f(G.c * 2.8)})`);
         const bob = come > 0.99 ? Math.max(0, Math.sin((peck + j * 0.5) * Math.PI * 2)) : 0;
         chick.lastElementChild.setAttribute('transform', `translate(6 -13) rotate(${f(bob * 55)}) translate(${f(-6 + bob * 2)} ${f(13 + bob * 3)})`);
       });
       grain.setAttribute('opacity', f(yv)); chicks.setAttribute('opacity', f(yv * clamp(come * 4, 0, 1)));
+      if (come < 0.02) chicks.style.display = 'none';          // chưa tới: không đo vào khung (đợt 80 — máy quay lấy đồ vật `data-in-frame`)
     }
     // HAI THÙNG NƯỚC treo ở hai đầu đòn gánh (đang cầm — vị trí thật của đầu đòn mỗi khung), dây thẳng xuống, đung đưa (`sway79` độ).
     const Y = p.yoke, kv = on('yoke79'), pole = kv > 0.01 && Y ? this._tool79(100) : null;
