@@ -156,6 +156,7 @@ const NGHI = Object.freeze({
   // nhịp chảy; dây phơi, số áo đã phơi.
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
+  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
   petWound71: 0, petDirt71: 0, petStitch71: 0, petStitchN71: 0, petTartar71: 0, swab71: 0,      // đợt 71: vết thương / vết bẩn, mũi chỉ còn / tổng, cao răng (con vật đọc); gạc ngả màu      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
 });
 

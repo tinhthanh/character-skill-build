@@ -3073,6 +3073,7 @@ def check_one_scene(folder):
     tool_times += [c2[0] for c in checks if c.get('kind') == 'clinic71' for c2 in c.get('counts') or []]      # đợt 71
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
+    tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('t70') for key in TRICKS70_KEYS for t in c['t70'].get(key) or []]      # đợt 70
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
@@ -3128,6 +3129,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'desk58':         # đợt 58
             results.extend(check_desk58(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'face72':         # đợt 72
+            results.extend(check_face72(folder, c, shots, scales))
             continue
         if c['kind'] == 'react69':        # đợt 69
             results.extend(check_react69(folder, c, shots, scales))
@@ -4642,6 +4646,42 @@ def check_home68(folder, c, shots, scales):
     shown(c['after'], lambda t: any(me(t).get(k) for k in HOME68_LEFT[name]), 'everything is put away afterwards', want=False)
     return out
 
+
+
+# ĐỢT 72 — NÉT MẶT HÀI & HO (`face72`, set3d `careProbe` → `c72` của người): dấu hiệu của nét mặt (sao lấp lánh, vạch sợ, mặt xanh, mắt tim) hiện
+# suốt lúc giữ nét mặt (cả khi đang nói) rồi mất; ho — đầu gập tới và cụm hơi ở miệng mỗi tiếng ho, rồi không còn.
+FACE72_KEYS = ('mark', 'puff', 'bow', 'after')
+FACE72_LEVEL = {'sparkle': 'smug', 'gloom': 'fear', 'green': 'disgust', 'hearts': 'love'}
+
+
+def check_face72(folder, c, shots, scales):
+    """ĐỢT 72 (người): tự đắc, sợ, ghê tởm, mê mẩn — dấu hiệu của nét mặt hiện suốt lúc giữ rồi mất; ho — cụm hơi ở miệng, đầu gập tới mỗi tiếng."""
+    name, who_n = c['name'], c['who']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c72') or {}
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': ok, 'note': note})
+
+    def shown(times, test, label, want=True):
+        got = [bool(test(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'cough':
+        shown(c['puff'], lambda t: me(t).get('puff_el') or me(t).get('cough'), 'a puff comes out of the mouth at each cough')
+        shown(c['bow'], lambda t: (me(t).get('headY') or 0) >= 5 and (me(t).get('shut') or 0) >= 0.6, 'the head jerks forward, eyes shut, at each cough')
+        if c['after']: shown(c['after'], lambda t: me(t).get('cough'), 'no puff left afterwards', want=False)
+    else:
+        mark, level = c['sign'], FACE72_LEVEL[c['sign']]
+        W, H = frame_size(folder)
+        def head_in(t):
+            a = next((a for a in shots.get(float(t), []) if a.get('name') == who_n), None)
+            h = a and a.get('headBox')
+            return bool(h) and h['x0'] >= -0.1 * (h['x1'] - h['x0']) and h['x1'] <= W + 0.1 * (h['x1'] - h['x0']) and h['y0'] >= -0.2 * (h['y1'] - h['y0']) and h['y1'] <= H
+        shown(c['mark'], head_in, 'the face is on screen while the face is held')
+        shown(c['mark'], lambda t: me(t).get(mark) and (me(t).get(level) or 0) >= 0.9, f'the {mark} shows' + (' through the line' if c.get('spoken') else ' while the face is held'))
+        if c['after']: shown(c['after'], lambda t: me(t).get(mark), f'the {mark} is gone afterwards', want=False)
+    return out
 
 
 # ĐỢT 69 — PHẢN ỨNG HÀI (`react69`, set3d `careProbe` → `c69` của người và con vật). Người: làn hơi thở dài ở miệng, vai sụp; đầu ngửa rồi tia

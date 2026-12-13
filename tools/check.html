@@ -2758,6 +2758,31 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 72 — nét mặt hài & ho: bốn nét mới có trong EXPRESSIONS; mỗi nét hiện dấu hiệu của nó lúc giữ (sao, vạch sợ, mặt xanh, mắt tim) rồi mất;
+      // nói với `mood` giữ dấu hiệu suốt câu; ho — đầu gập, cụm hơi ở miệng, rồi không còn; tham số sai bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const kid = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'boy' }).rig;
+        if (kid.svg.querySelector('[data-face72]')) hong('express', 'the wave 72 marks are built before they are used (the SVG of every character would change)');
+        for (const name of ['smug', 'scared', 'disgusted', 'smitten']) if (!kid.constructor.EXPRESSIONS[name]) hong('express', `no expression "${name}"`);
+        const P = () => kid.face72Probe();
+        for (const [name, part, level] of [['smug', 'sparkle', 'smug'], ['scared', 'gloom', 'fear'], ['disgusted', 'green', 'disgust'], ['smitten', 'hearts', 'love']]) {
+          const face = kid.express(name, 1.2); face.time(0.8);
+          if (!P()[part] || !(P()[level] > 0.9)) hong('express', `${name} shows no ${part} while held (level ${P()[level]})`);
+          face.time(face.duration()); if (P()[part]) hong('express', `the ${part} of ${name} stays afterwards`); face.kill();
+        }
+        const talk = kid.speak('Thuốc đắng lắm!', 1.6, { mood: 'disgusted' }); talk.time(0.9);
+        if (!P().green) hong('speak', 'speaking with mood "disgusted" does not keep the green face through the line');
+        talk.time(talk.duration()); if (P().green) hong('speak', 'the green face stays after the line'); talk.kill();
+        const cough = kid.cough({ times: 2 }); cough.time(0.45 + 0.15);
+        if (!P().cough || !(P().headY >= 5)) hong('cough', `no puff at the mouth or no jerk forward (headY ${P().headY})`);
+        cough.time(cough.duration()); if (P().cough || P().puff > 0) hong('cough', 'the puff stays afterwards'); cough.kill();
+        for (const [name, fn, needle] of [['cough', () => kid.cough({ times: 9 }), 'times must be'], ['cough', () => kid.cough({ times: 1.5 }), 'times must be'],
+                                          ['express', () => kid.express('grumpy'), 'smitten']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        kid.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

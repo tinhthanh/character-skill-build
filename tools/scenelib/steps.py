@@ -24,6 +24,7 @@ from . import clinic71          # đợt 71
 from . import ward61          # đợt 61
 from . import home68          # đợt 68
 from . import react69          # đợt 69
+from . import face72          # đợt 72
 from . import tricks70          # đợt 70
 from . import feed50c          # đợt 50 C
 from .actions import CARRY_STEPS52, BIG_PETS52          # đợt 52 A
@@ -341,6 +342,7 @@ def step_code(st, step, where, actor=None):
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home68.SOLO and actor in names: return home68.solo_code(st, step, where, actor)          # đợt 68: đời sống trong nhà
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in react69.SOLO and actor in names and not (names[actor]['_pet'] and (step if isinstance(step, str) else step[0]) in react69.PET_SHARED): return react69.solo_code(st, step, where, actor)          # đợt 69: phản ứng hài (người)
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in react69.PETS and actor in names: return react69.pet_code(st, step, where, actor)          # đợt 69: lườm, dỗi (thú)
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in face72.SOLO and actor in names and not names[actor]['_pet']: return face72.solo_code(st, step, where, actor)          # đợt 72: ho (người)
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in tricks70.PETS and actor in names: return tricks70.pet_code(st, step, where, actor)          # đợt 70: trò của chó
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in desk58.ACTIONS: return desk58.step_code(st, step, where, actor)          # đợt 58: quét mã QR, điện thoại bàn, lấy số, dán nhãn
     if isinstance(step, str): return js(step)
@@ -412,6 +414,7 @@ def turn_code(st, turn, where):
         else:
             if mood not in MOODS: fail(f'{where}: "mood" must be one of {", ".join(MOODS)} — got {js(mood)}')
             if 'say' not in turn: steps.append(f"['express', {js(mood)}, 0.9]")
+            face72.note_mood(st, turn, who)          # đợt 72: tự đắc, sợ, ghê tởm, mê mẩn — đo dấu hiệu
     # Tuỳ chọn của bước NÓI: nét mặt giữ suốt câu, và — ở bố cục người dẫn khung ngang — tay diễn là tay phía BẢNG
     # NỘI DUNG (bảng nằm bên kia khung hình so với người dẫn). Không thì người dẫn mở tay ra ngoài, quay lưng với nội dung.
     options = []

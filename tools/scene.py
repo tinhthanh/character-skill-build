@@ -87,7 +87,8 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                no "id" / "species" / "x": it has no body on screen and the camera never frames it; its turns carry only "say" (+ "audio",
                "dur", "voice"), alone or inside "together" with a "view" on whoever acts. Captions and lip timing work as for anyone.
   script       `"mood"` on a turn: happy, sad, surprised, angry, thinking, laughing, worried, confused, tired,
-               crying, embarrassed, sleepy. A PET's "mood": happy, excited, sad, scared, angry, curious, guilty,
+               crying, embarrassed, sleepy, smug, scared, disgusted, smitten (wave 72: each shows its mark — a sparkle, blue
+               forehead lines, a green face, heart eyes — held through a spoken line). A PET's "mood": happy, excited, sad, scared, angry, curious, guilty,
                pain, sleepy — alone it is one beat of that face; with "do" the pet keeps the face through those
                actions (`{ "who": "dog", "mood": "pain", "do": [["limp", 4, 120]] }`) with its mark over the head
                (scared "!", curious "?", sleepy "zzz", happy heart…; `"marks": false` at the top: none).

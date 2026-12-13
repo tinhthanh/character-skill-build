@@ -45,7 +45,9 @@ export default (RigSVG) => mix(RigSVG, class {
     const corner = (value) => face.cuoi * 0.9 + (value - 0.45) * 0.22;
     // Mắt chỉ khép MỘT PHẦN so với nét mặt đứng yên: nói mà mắt lim dim (vui, cười) thì thành ra nhếch mép, buồn ngủ.
     const eyes = (face.matY || 0) * 0.35;
-    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes }, corner, eyes };
+    // Đợt 72: dấu hiệu của nét mặt (mắt tim, vạch sợ, mặt xanh, sao lấp lánh) giữ suốt câu.
+    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72'].filter((k) => face[k]).map((k) => [k, face[k]]));
+    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks }, corner, eyes };
   }
 
   _khauHinh(t, soAm, nhip, corner = (value) => value) {

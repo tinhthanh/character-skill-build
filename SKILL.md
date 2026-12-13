@@ -302,6 +302,14 @@ clips for every voice file.
    back turned, chin up, eyes shut, one glance back; 1–6 s). Combos `"tantrum"` (stomp, sigh, faint) and `"sulk"` (stare, then turn away). Scripts:
    "[thở dài]", "[hắt xì]", "[dậm chân]", "[ngất xỉu]", "mèo: [lườm]", "mèo: [dỗi]", "[ăn vạ]", "mèo: [dỗi hờn]" (combos without a target need the
    brackets). A rabbit's "giậm chân" stays its own `thump`.
+   Comic faces (đợt 72). Four more moods for a person (a turn's `"mood"`, or `["express", "smug", 1.4]`): `smug` (eyes half shut, one brow up, chin
+   up, arms folded, a sparkle by the eye), `scared` (wide eyes, mouth open, fists under the chin, trembling, blue lines on the forehead and a sweat
+   drop), `disgusted` (a grimace, leaning away with a hand up, the lower face tinted green, a wavy mouth), `smitten` (a big blushing smile, hands
+   clasped under the chin, swaying, heart eyes and little hearts floating up). With `"say"` the mark stays on through the line. A person's
+   `["cough", { "times": 3 }]` (a fist up by the chest — chibi arms don't reach the mouth —, the head jerks forward, eyes shut, a puff from the mouth;
+   1–5); a pet's `cough` is unchanged. Combos `"fallInLove"` (smitten, then a finger heart) and `"bitterMedicine"` (cough, disgusted, a shake).
+   Scripts: "bé (tự đắc): …", "mẹ (mê mẩn): …", "(sợ)", "[ghê tởm]", "[ho]", "[say nắng]", "[thuốc đắng]". A mood-only turn right after someone
+   else's short turn can start before the camera cuts to the person (a shot lasts at least 2.5 s) — give it a line, or put it after a longer turn.
    Dog tricks (đợt 70, dogs only): `["playDead", 2]` ("bang!" — on its back, legs stiff in the air, tongue out, eyes shut, one peek; 1–5 s, then up
    wagging), `["balanceTreat", 2]` (sits with a biscuit on its nose, cross-eyed and still; 1–5 s, then flips it up and catches it), `["dashAround", 2]`
    (the zoomies — races away and back, 1–4 runs, ends on the same spot facing the same way; shown in a full shot), `["stealFood", 2]` (a drumstick on a
