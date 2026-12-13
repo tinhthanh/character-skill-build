@@ -2758,6 +2758,38 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 75 — nhảy lên / xuống đồ đạc: rig — nhún, bay theo vòng cung (bốn chân rời đất giữa cú bay), đáp đúng chỗ (x đi run + leap), y về 0;
+      // hàm `perch` gọi lúc dựng (mỗi lần dựng — `set.elevate` đặt cùng một giá trị); tham số sai bị từ chối. Bối cảnh 3D — `set.elevate` đặt ngay, `set.lift` (có `from`) nâng theo timeline.
+      {
+        const cat = L.createPet(spot('left:900px;top:150px;width:120px;height:99px'), { species: 'cat' }).rig;
+        let called = 0;
+        const jump = L.sequence(cat, [['jumpOnto', { run: 0, leap: 30, perch: () => { called++; } }]]), total = jump.duration();
+        jump.time(total - 1.2 + 0.25);
+        if (!(cat.s.y < -10)) hong('jumpOnto', `not in the air mid-leap (y ${cat.s.y})`);
+        jump.time(total);
+        if (Math.abs(cat.s.y) > 0.01 || Math.abs(cat.s.x - 30) > 0.5) hong('jumpOnto', `does not land where it leapt to (x ${cat.s.x}, y ${cat.s.y}; want 30, 0)`);
+        if (called < 1) hong('jumpOnto', 'the perch hook never ran while building (the 3D set would not know the pet is up on the box)');
+        jump.kill();
+        for (const [name, fn, needle] of [['jumpOnto', () => cat.jumpOnto({ leap: 'far' }), 'leap must be'], ['jumpDown', () => cat.jumpDown({ run: 900 }), 'run must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        cat.svg.remove();
+        const room = document.createElement('div'); room.style.cssText = 'position:absolute;left:0;top:0;width:1000px;height:600px'; host.parentNode.appendChild(room);
+        const set = L.createSet(room, { origin: [500, 340], camera: { yaw: 0, pitch: 4, distance: 1200, lens: 1700, x: 0, y: 200, z: -300 } });
+        const kitty = L.createPet(document.createElement('div'), { species: 'cat' }).rig, sofa = set.box({ x: -200, z: -400, width: 400, depth: 150, height: 110 });
+        set.place(kitty, { x: 0, z: -380, height: 110 });
+        set.elevate(kitty, sofa.top);
+        const tl = gsap.timeline({ paused: true });
+        tl.add(set.lift(kitty, 0, 0.5, 'sine.in', { from: sofa.top }), 1);
+        tl.seek(0.5); const before = set.actingProbe().find((a) => a.lift !== undefined && Math.abs(a.lift - sofa.top) < 0.01);
+        tl.seek(1.25); const mid = set.actingProbe()[0];
+        tl.seek(2); const after = set.actingProbe()[0];
+        if (!before || !(mid.lift > 0 && mid.lift < sofa.top) || Math.abs(after.lift) > 0.01) hong('3D set', `set.lift does not carry a pet from the top of a box to the floor (${before && before.lift}, ${mid.lift}, ${after.lift})`);
+        let why = ''; try { set.lift(kitty, -5); } catch (error) { why = error.message; }
+        if (!why.includes('height ≥ 0')) hong('3D set', `set.lift should refuse a negative height (got: ${why || 'no error'})`);
+        tl.kill(); room.remove();
+      }
       // ĐỢT 74 — nhảy lên đùi: đứng thì từ chối; ngồi thì con vật bay theo vòng cung (giữa đường cao hơn đường thẳng) vào vòng tay, nằm trong
       // ngăn ôm; putDown — nó nhảy xuống, về lại host, kênh omJump trở về 0.
       {

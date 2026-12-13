@@ -15329,6 +15329,49 @@ const __default = (RigThu) => mix(RigThu, class {
 });
 return { default: __default };
 })();
+__m['runtime/pet/perch75.js'] = (function () {
+const { clamp, mix } = __m['runtime/pet/shared.js'];
+const CROUCH = 0.3, LEAP = 0.5, LAND = 0.3, CLOSE = 0.4;
+const PERCH75 = { CROUCH, LEAP, LAND, CLOSE, TAIL: LEAP + LAND + CLOSE };
+const ARC = { up: 22, down: 14 };          // độ vồng riêng của rig (đơn vị khung) — phần nâng lên mặt hộp là của bối cảnh
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    jumpOnto({ run = 0, leap = 0, perch = null } = {}) { return this._perch75('up', run, leap, perch); }
+    jumpDown({ run = 0, leap = 0, perch = null } = {}) { return this._perch75('down', run, leap, perch); }
+    _perch75(way, run, leap, perch) {
+      const name = way === 'up' ? 'jumpOnto' : 'jumpDown';
+      for (const [key, v] of [['run', run], ['leap', leap]]) if (typeof v !== 'number' || !isFinite(v) || Math.abs(v) > 600) throw new Error(`[character] ${name}: ${key} must be a number of frame units (−600…600) — got ${v}`);
+      if (this.s.nam > 0.5 || this.s.flop > 0.5) throw new Error(`[character] ${name}: the pet is lying down — "standUp" first`);
+      const t = this.tl(), s = this.s, x0 = s.x;
+      let at = this._dung(t, 0);
+      const held = s.huong < 0 ? -1 : 1, dir = run + leap < 0 ? -1 : run + leap > 0 ? 1 : held;
+      at = this._quayVe(t, at, dir);
+      t.to(s, { taiL: 0.7, taiR: 0.7, cuoi: 0.6, duration: 0.2 }, 0);
+      at = this._buocToi(t, at, run, x0);
+      const x1 = x0 + (Math.abs(run) < 3 ? 0 : run), x2 = x1 + leap;
+      t.to(s, { x: x1, truocY: way === 'up' ? 8 : 5, sauY: way === 'up' ? 12 : 7, dauY: way === 'up' ? -3 : 2, duoi: 18, tnX: 0, txX: 0, snX: 0, sxX: 0, tnY: 0, txY: 0, snY: 0, sxY: 0,
+                duration: CROUCH, ease: 'power2.in' }, at);
+      at += CROUCH;
+      const arc = ARC[way], fly = { _u: 0, get u() { return this._u; }, set u(v) { this._u = v; s.x = x1 + (x2 - x1) * v; s.y = -arc * Math.sin(Math.PI * v); } };
+      t.to(fly, { u: 1, duration: LEAP, ease: 'none' }, at);
+      t.to(s, { truocY: -4, sauY: -2, tnX: 12, txX: 12, snX: -12, sxX: -12, tnY: 6, txY: 6, snY: 4, sxY: 4, taiL: -0.5, taiR: -0.5, duoi: 26, dauY: 0,
+                duration: LEAP * 0.45, ease: 'power2.out' }, at);
+      t.to(s, { tnX: 4, txX: 4, snX: -2, sxX: -2, tnY: 0, txY: 0, snY: 0, sxY: 0, duration: LEAP * 0.45, ease: 'power1.in' }, at + LEAP * 0.55);
+      at += LEAP;
+      t.to(s, { y: 0, truocY: 8, sauY: 7, tnX: 0, txX: 0, snX: 0, sxX: 0, taiL: 0.8, taiR: 0.8, duoi: -6, duration: LAND * 0.4, ease: 'power2.out' }, at);
+      t.to(s, { truocY: 0, sauY: 0, duration: LAND * 0.6, ease: 'power2.out' }, at + LAND * 0.4);
+      at += LAND;
+      this._khep(t, CLOSE, at, { x: x2, huong: dir });
+      if (typeof perch === 'function') perch();
+      return t;
+    }
+    perch75Probe() { return { air: +clamp(-(this.s.y || 0), 0, 99).toFixed(2), x: +(+this.s.x || 0).toFixed(2) }; }
+  });
+  for (const kind of ['cat', 'dog', 'rabbit']) if (RigThu.DONG_TAC[kind]) RigThu.DONG_TAC[kind].push('jumpOnto', 'jumpDown');
+  Object.assign(RigThu.TEN_DONG_TAC, { jumpOnto: 'Nhảy lên ghế / bàn', jumpDown: 'Nhảy xuống sàn' });
+};
+return { PERCH75, default: __default };
+})();
 __m['runtime/pet/surgery59.js'] = (function () {
 const { clamp, pha, mix } = __m['runtime/pet/shared.js'];
 const SHAVE_FROM59 = 0.26, SHAVE_LEN59 = 0.4;      // mảng cạo: từ 26 % đoạn khuỷu → bàn chân, dài tới 40 % khi cạo xong
@@ -15802,6 +15845,7 @@ const react69 = __m['runtime/pet/react69.js'].default;
 const tricks70 = __m['runtime/pet/tricks70.js'].default;
 const clinic71 = __m['runtime/pet/clinic71.js'].default;
 const physio73 = __m['runtime/pet/physio73.js'].default;
+const perch75 = __m['runtime/pet/perch75.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -16697,7 +16741,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -17969,6 +18013,20 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       set.depthLog.push({ rig, name: actor.host.dataset.name || actor.host.id || '', z, tween, between, how: 'tween' });
       return tween;
     },
+    lift(rig, y, duration = 0.5, ease = 'sine.inOut', { from = null } = {}) {
+      const actor = actors.find((item) => item.rig === rig);
+      if (!actor) throw new Error('[character] set.lift(rig, y): rig must be placed with set.place()');
+      for (const v of [y, ...(from === null ? [] : [from])]) if (typeof v !== 'number' || !isFinite(v) || v < 0) throw new Error(`[character] set.lift(rig, y): y must be a height ≥ 0 — got ${v}`);
+      const to = { y, duration: Math.max(0, duration), ease, immediateRender: false };
+      return from === null ? gsap.to(actor.spot, to) : gsap.fromTo(actor.spot, { y: from }, to);
+    },
+    elevate(rig, y) {
+      const actor = actors.find((item) => item.rig === rig);
+      if (!actor) throw new Error('[character] set.elevate(rig, y): rig must be placed with set.place()');
+      if (typeof y !== 'number' || !isFinite(y) || y < 0) throw new Error(`[character] set.elevate(rig, y): y must be a height ≥ 0 — got ${y}`);
+      actor.spot.y = y;
+      return set;
+    },
     settleDepths(cuts = [], walks = null) {
       set.cutLog = cuts.slice();
       for (const move of set.depthLog) {
@@ -19135,7 +19193,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }) : [];
         const parts = !person && e.dau ? Object.fromEntries([['head', e.dau], ['back', e.than]].filter(([, el]) => el).map(([key, el]) => [key, rect(drawnRect(el))])
           .filter(([, r]) => r.x1 > r.x0 && r.y1 > r.y0)) : null;
-        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
+        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, lift: +actor.spot.y.toFixed(2), feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
           tall: (actor.height || 0) * at.scale, hands, face, body, x: at.x, seat, keySide: actor.keySide || 0, light: actor.lightInfo || null,
           lean: person && rig.NGHI && typeof rig.s.than === 'number' ? +Math.abs(rig.s.than - (rig.NGHI.than || 0)).toFixed(1) : 0,
           paws: !person && !carried ? ['tnBan', 'txBan', 'snBan', 'sxBan'].map((key) => e[key]).filter(Boolean).map((el) => rect(drawnRect(el))).filter((r) => r.y1 > r.y0) : [],
@@ -20126,6 +20184,16 @@ const COMBOS = {
       "putDown"
     ],
     "vi": ["mèo lên đùi", "ôm mèo trên đùi", "nằm trên đùi", "lên đùi nằm"]
+  },
+  "tableCat": {
+    "params": ["furniture"],
+    "about": "a cat jumps onto a piece of furniture (a box of the set — \"coffee-table\"), pushes a glass off its edge looking straight at you, then jumps back down (đợt 75; cats)",
+    "steps": [
+      ["jumpOnto", "$furniture"],
+      ["knockOff", 2],
+      "jumpDown"
+    ],
+    "vi": ["mèo leo bàn", "mèo nhảy lên bàn phá", "mèo trèo bàn"]
   }
 };
 const isPlaceholder = (value) => typeof value === 'string' && /^\$[A-Za-z_]\w*$/.test(value);

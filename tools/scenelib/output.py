@@ -57,6 +57,7 @@ def write_page(st):
     t0_code, timeline_hook, view_code, voices, width = st.take('t0_code', 'timeline_hook', 'view_code', 'voices', 'width')
     # Đợt 49 A: con vật vào / ra chuồng đổi chiều sâu lúc đang trên tay (tools/scenelib/cage.py).
     cage_code = ('\n    // Pets put into / taken out of a cage move between its two layers while they are in the arms.\n' + '\n'.join(st.__dict__.get('cage_lines', [])) + '\n') if st.__dict__.get('cage_lines') else ''
+    cage_code += ('\n    // Pets jumping onto / down from furniture rise to its top / sink to the floor while in the air (đợt 75).\n' + '\n'.join(st.__dict__.get('perch_lines', [])) + '\n') if st.__dict__.get('perch_lines') else ''
     cast_list = ', '.join(names)                             # { vet, dog, … } — tên nhân vật của mỗi lượt (âm thanh theo động tác)
     cue_scripts = ''.join(f'\n  <script src="{voice["key"]}.cues.js"></script>' for voice in voices)
     html = f'''<!doctype html>

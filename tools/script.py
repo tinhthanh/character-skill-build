@@ -151,7 +151,7 @@ PHARMACY_STAFF_SPOT, PHARMACY_GUEST_SPOT = (0, -620), (150, -380)          # qu�
 # Sảnh lễ tân: quầy x −520…−80, z −430…−570. Mọi người đứng TRƯỚC quầy, cùng một độ sâu (trao đồ qua quầy không tới — tay chỉ với người cùng độ sâu);
 # lễ tân ở đầu quầy, khách bắt đầu từ x 120. Không có ai là lễ tân: người đầu đứng ở chỗ lễ tân.
 RECEPTION_Z, RECEPTION_STAFF_X, RECEPTION_GUEST_X = -380, -380, 120
-ON_WORDS = {'bàn': ('table', 'coffee-table', 'counter'), 'quầy': ('counter',), 'ghế': ('bench', 'sofa'), 'sofa': ('sofa',), 'ghế đá': ('bench',)}
+ON_WORDS = {'bàn': ('table', 'coffee-table', 'counter'), 'bàn nước': ('coffee-table',), 'quầy': ('counter',), 'ghế': ('bench', 'sofa'), 'sofa': ('sofa',), 'ghế đá': ('bench',)}
 PERSON_MOODS = {'vui': 'happy', 'buồn': 'sad', 'ngạc nhiên': 'surprised', 'giận': 'angry', 'tức giận': 'angry', 'suy nghĩ': 'thinking', 'cười': 'laughing',
                 'cười lớn': 'laughing', 'lo': 'worried', 'lo lắng': 'worried', 'bối rối': 'confused', 'mệt': 'tired', 'khóc': 'crying', 'ngượng': 'embarrassed',
                 'buồn ngủ': 'sleepy'}
@@ -186,6 +186,7 @@ ACTIONS.update({'cười lớn': 'laugh', 'cười ha hả': 'laugh', 'lau nư�
                 'giơ tay chào': 'salute', 'chào kiểu quân đội': 'salute', 'salute': 'salute'})
 # ĐỢT 42 D — cả thân: "[chạy]" chạy tại chỗ, "bé → chó: chạy tới" chạy tới đứng cạnh nó (TARGETED_RUN), "[nhảy lên]" / "[nhảy cẫng]" nhảy
 # mừng, "[nhảy múa]" / "[quẩy]" nhảy múa. "[nhảy]" của NGƯỜI là nhảy múa (PERSON_ACTIONS); của THÚ vẫn là `jump` (chó nhảy chồm).
+JUMP_ONTO75 = re.compile(r'^nhảy (?:(xuống)(?: (?:sàn|đất))?|(?:lên|tót lên|phóng lên) (bàn|ghế|sofa|quầy|ghế đá|bàn nước))$')          # đợt 75: thú nhảy lên / xuống đồ đạc
 JUMP_WORDS74 = ('gọi lên đùi', 'vỗ đùi gọi', 'cho nhảy lên đùi')          # đợt 74: người ngồi gọi con vật nhảy lên đùi — ['carry', '@pet', {'jump': True}]
 ACTIONS.update({'chạy': 'run', 'chạy tại chỗ': 'run', 'nhảy lên': 'jump', 'nhảy cẫng': 'jump', 'nhảy cẫng lên': 'jump', 'nhảy mừng': 'jump',
                 'nhảy múa': 'dance', 'quẩy': 'dance', 'nhảy nhót': 'dance', 'múa': 'dance'})
@@ -738,6 +739,12 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 elif not pet and word in PERSON_ACTIONS: turn.setdefault('do', []).append(PERSON_ACTIONS[word])          # đợt 42 D: người "nhảy" là nhảy múa
                 elif pet and is_cat(who) and word in CAT_ACTIONS: turn.setdefault('do', []).append(CAT_ACTIONS[word])          # đợt 67: mèo "đứng hai chân" là đứng như người
                 elif pet and is_dog(who) and word in DOG_ACTIONS: turn.setdefault('do', []).append(DOG_ACTIONS[word])          # đợt 70: chó "đi hai chân" là đi hai chân sau
+                elif pet and (jump75 := JUMP_ONTO75.match(word)):          # đợt 75: "mèo: [nhảy lên bàn]" / "[nhảy lên sofa]" / "[nhảy xuống]"
+                    if jump75.group(1) == 'xuống': turn.setdefault('do', []).append('jumpDown'); continue
+                    place = jump75.group(2)
+                    choice = next((box for box in ON_WORDS.get(place, (place,)) if box in boxes), None)
+                    if not choice: raise ScriptError(f'{where}: bối cảnh này không có "{place}" để {m.group(1).strip()} nhảy lên — có: {", ".join(boxes) or "không có hộp nào"}')
+                    turn.setdefault('do', []).append(['jumpOnto', choice])
                 elif word in ACTIONS or re.match(r'^[a-zA-Z]+$', word): turn.setdefault('do', []).append(ACTIONS.get(word, word))
                 else: raise ScriptError(f'{where}: không biết hành động "{word}" — ví dụ: {", ".join(list(ACTIONS)[:14])}…')
         else:

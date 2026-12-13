@@ -359,6 +359,8 @@
     { "label": "refuseFood", "steps": [["refuseFood", 1.6]] },
     { "label": "dog: waitAtDoor", "steps": [["waitAtDoor", 2.4]], "species": "dog" },
     { "label": "cat: useLitter", "steps": [["useLitter", 1.6]], "species": "cat" },
+    { "label": "jumpOnto (run up then leap)", "steps": [["jumpOnto", { "run": 40, "leap": 30 }]] },
+    { "label": "jumpDown", "steps": [["jumpDown", { "leap": -30 }]] },
     { "label": "cat: knockOff", "steps": [["knockOff", 2]], "species": "cat" },
     { "label": "cat: knockOff (off the edge)", "steps": [["knockOff", 1, { "fall": true }]], "species": "cat" },
     { "label": "cat: catchMouse", "steps": [["catchMouse", 1.2]], "species": "cat" },

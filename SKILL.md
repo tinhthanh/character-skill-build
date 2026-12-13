@@ -253,6 +253,13 @@ clips for every voice file.
    mouse in its mouth, drops it, sits proud; `["bringGift", 200]` trots 200 units forward first), `["startledJump", 1]` (a cucumber behind it: leaps
    straight up, lands arched, hissing), `["scratchPost", 4]` (rears up at a post, claws down it 2–8 times, shreds fall); combo `catChaos`.
    Scripts: "mèo: [gạt ly]", "[bắt chuột]", "[mang quà]", "[giật mình nhảy dựng]", "[cào trụ]", "[mèo nghịch]".
+   Jumping onto furniture (đợt 75, all pets, 3D sets): `["jumpOnto", "sofa"]` (a named box of `set.boxes` — the pet, on the floor in front of it,
+   runs up if it is beside the box, crouches and leaps onto the top in an arc; it then counts as `"on"` the box: a `knockOff` there pushes the glass
+   off the edge), `"jumpDown"` / `["jumpDown", "left"]` (back to the floor just in front). Too high is refused (cats up to 1.6 × their height,
+   dogs 1.0, rabbits 0.8). The turn gets a full shot of the pet and the people. Combo `["tableCat", "sofa"]` (jump up, push a glass off, jump
+   down; cats). Scripts: "mèo: [nhảy lên sofa]", "[nhảy lên bàn]", "[nhảy lên ghế]", "[nhảy xuống]". Known limits: a person SITTING on the
+   same sofa cannot stroke a pet that jumped up beside them (the chibi arm does not reach its back); on the living-room coffee table a close-up
+   of the cat ("knockOff", "loaf") cuts the TV next to it — use the sofa, or give that turn a "view".
    A cat on two legs like a person (đợt 67, cats only): `["standUpright"]` rises and STAYS up (a held stance, like `sitDown`) for the steps
    after it; `["walkUpright", 200]` (two-legged walk, −600…600 units, negative backs up), `["pawPoint", 1.2]`, `["crossArms", 1.6]`,
    `["facepalm", 1.4]`, `["pawTalk", 2]` (mouth moving, paw gestures — no voice yet); `["dropToFours"]` (or `standUp`, `sitDown`) ends it. The

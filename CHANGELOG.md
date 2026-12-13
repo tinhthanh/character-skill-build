@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Jumping onto furniture** (wave 75, all pets in a 3D set) — the first time a character changes height in the room mid-scene.
+
+- **`jumpOnto({ run, leap })` / `jumpDown(…)`** (pet rig): runs up, crouches, leaps along a small arc of its own, lands with a squash.
+- **`set.lift(rig, y, duration, ease, { from })`, `set.elevate(rig, y)`** — a placed rig's height in the room as a tween / at once (while
+  building). `set.actingProbe()` reports each actor's `lift`.
+- **tools/scene.py:** `["jumpOnto", "sofa"]` (a named box; runs up if it is beside it; too high for the species is refused) and `"jumpDown"` /
+  `["jumpDown", "left" | "right"]`; the pet is lifted and moved in depth while in the air, then counts as `"on"` the box for the steps that follow;
+  the turn gets a full shot of the pet and the people.
+- **Combo `tableCat`** ("mèo leo bàn"): jump up, push a glass off the edge, jump down (cats).
+- **Script words:** "mèo: [nhảy lên sofa]", "[nhảy lên bàn]", "[nhảy lên ghế]", "[nhảy xuống]".
+- **acting_check `check_perch75`:** where it stood before the leap, all four paws off the surface mid-leap, standing on the box top / the floor
+  after; a depth move while the pet is in the air is no longer counted as sliding.
+
 **Lap jump** (wave 74, a sitting person with a small pet) — the pet comes up by itself instead of being picked up.
 
 - **`carry(pet, { jump: true })`** — the person must be sitting (a seat, the sofa, `sitOnFloor`); they pat their thigh twice with the hand the

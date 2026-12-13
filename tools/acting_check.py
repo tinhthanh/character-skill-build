@@ -62,11 +62,11 @@ DEPTH_JS = """(tl) => { const set = window.__set; if (!set.depthLog) return null
   for (const move of set.depthLog) {
     const start = move.tween.startTime(), end = start + move.tween.duration(), rig = move.rig, host = rig.host || rig.svg.parentNode;
     const look = (t) => { tl.seek(t, false); set.update(); const r = rig.svg.getBoundingClientRect(), b = rig.el && rig.el.than ? rig.el.than.getBoundingClientRect() : r;
-      return { z: set.depthLog.length && move.tween.targets()[0].z, x: rig.s.x || 0, seen: host.contains(rig.svg) && host.style.display !== 'none' && b.right > 0 && b.left < W && b.bottom > 0 && b.top < H }; };
+      return { z: set.depthLog.length && move.tween.targets()[0].z, y: move.tween.targets()[0].y || 0, x: rig.s.x || 0, seen: host.contains(rig.svg) && host.style.display !== 'none' && b.right > 0 && b.left < W && b.bottom > 0 && b.top < H }; };
     let slid = 0, seenAny = false, prev = look(Math.max(0, start - step)), prevT = Math.max(0, start - step);
     for (let t = start; t <= end + step + 1e-6; t += step) {
       const now = look(t), cut = cuts.some((c) => c > prevT + 1e-4 && c <= t + 1e-4);
-      if (Math.abs(now.z - prev.z) > 0.5 && !cut && Math.abs(now.x - prev.x) < 0.05 && now.seen && prev.seen) slid++;
+      if (Math.abs(now.z - prev.z) > 0.5 && !cut && Math.abs(now.x - prev.x) < 0.05 && Math.abs(now.y - prev.y) < 0.05 && now.seen && prev.seen) slid++;          // đợt 75: đang bay lên / xuống hộp (y đổi) — không phải trượt
       if (now.seen) seenAny = true;
       prev = now; prevT = t;
     }
@@ -798,7 +798,8 @@ THROUGH = 0.03         # nấp: chạy ngang qua chân người mà đường s�
 CLOSE_ACTS += ('groomFace', 'loaf', 'slowBlink', 'batToy', 'archBack', 'sitInBox', 'binky', 'flop', 'periscope', 'noseTwitch')      # đợt 40 B
 AIRBORNE_ACTS = ('binky', 'sitInBox')       # đợt 40 B: động tác có cú nhảy — bàn chân rời sàn là đúng
 CLOSE_ACTS += ('knockOff', 'catchMouse', 'bringGift', 'scratchPost')      # đợt 66 (`startledJump`: góc rộng hơn — cú nhảy cao)
-AIRBORNE_ACTS += ('startledJump', 'catchMouse')       # đợt 66: bật thẳng lên khi thấy quả dưa leo; cú vồ chuột
+AIRBORNE_ACTS += ('startledJump', 'catchMouse')
+AIRBORNE_ACTS += ('jumpOnto', 'jumpDown')       # đợt 75: nhảy lên / xuống đồ đạc — đo riêng (`check_perch75`)       # đợt 66: bật thẳng lên khi thấy quả dưa leo; cú vồ chuột
 PET_POSE_HOLD = 1.0          # dáng giữ ≥ 1 s
 LOAF_FLAT = 0.6        # nằm ổ bánh mì / nằm vật: đỉnh lưng cách sàn ≤ 60 % lúc đầu (đo theo chiều cao thân người xem thấy — máy quay có thể đổi cỡ giữa chừng)
 BLINK_SHUT = 0.3       # chớp mắt chậm: mắt nhắm khi cao ≤ 30 % lúc mở, nhắm liền ≥ 0,6 s
@@ -3099,6 +3100,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('t70') for key in TRICKS70_KEYS for t in c['t70'].get(key) or []]      # đợt 70
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('m66') for key in MISCHIEF66_KEYS for t in c['m66'].get(key) or []]      # đợt 66
+    tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('p75') for key in ('air', 'landed', 'before') for t in c['p75'].get(key) or []]      # đợt 75
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('u67') for key in UPRIGHT67_KEYS for t in (c['u67'].get(key) or []) if isinstance(t, (int, float))]      # đợt 67
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
@@ -3282,6 +3284,7 @@ def check_one_scene(folder):
             if c['name'] in DOG_ACTS: results.extend(check_dog_act(folder, c, frames, [{a['name']: a for a in shots.get(float(t), [])} for t in c.get('samples', [])]))
             if c.get('h57'): results.extend(check_home57_pet(folder, c, shots, scales))      # đợt 57
             if c.get('m66'): results.extend(check_mischief66(folder, c, shots, scales))      # đợt 66
+            if c.get('p75'): results.extend(check_perch75(folder, c, shots))      # đợt 75
             if c.get('u67'): results.extend(check_upright67(folder, c, shots, scales))      # đợt 67
             if c.get('r69'): results.extend(check_react69_pet(folder, c, shots, scales))      # đợt 69
             if c.get('t70'): results.extend(check_tricks70(folder, c, shots, scales))      # đợt 70
@@ -3790,6 +3793,38 @@ MISCHIEF66_TOUCH = 0.06     # bàn chân cách cái ly / con chuột / trụ cà
 MISCHIEF66_TIP = 60         # ly lật ≥ chừng ấy độ
 MISCHIEF66_LEAP = 0.35      # giật mình: bật lên ≥ chừng ấy × chiều cao con vật
 MISCHIEF66_PAW_UP = 0.25    # cào trụ: bàn chân trước cao hơn mặt sàn ≥ chừng ấy × chiều cao con vật
+
+
+PERCH75_AIR = 0.03          # đợt 75: giữa cú bay, chân thấp nhất cao hơn mặt nó đang qua ít nhất bấy nhiêu chiều cao nó
+PERCH75_LIFT = 1.0          # đáp xong: độ cao trong phòng lệch mặt hộp / sàn ít nhất bấy nhiêu đơn vị phòng
+
+
+def check_perch75(folder, c, shots):
+    """Đợt 75 — NHẢY LÊN / XUỐNG đồ đạc (`jumpOnto`, `jumpDown`): trước cú bật nó đứng ở chỗ cũ; giữa cú bay cả bốn chân rời mặt (nó bay, không
+    trượt lên); đáp xong nó ĐỨNG TRÊN mặt hộp (độ cao trong phòng = mặt hộp) / trên sàn (= 0), chân chạm mặt ấy — và vẫn ở đó lúc sau."""
+    T, who_n, name = c['p75'], c['who'], c['name']
+    pet = lambda t: {a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}
+    start, goal = (0.0, T.get('to') or 0.0) if name == 'jumpOnto' else (T.get('top') or 0.0, 0.0)
+    where = f'the top of {T.get("box")}' if name == 'jumpOnto' else 'the floor'
+    out = []
+    row = lambda text, ok, note: out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': bool(ok), 'note': note})
+    for t in T.get('before') or []:
+        lift = pet(t).get('lift')
+        row('stands where it was before the leap', lift is not None and abs(lift - start) <= PERCH75_LIFT, f'height in the room {lift if lift is not None else "?"} at {t:g} s (want {start:g})')
+    for t in T.get('air') or []:
+        a = pet(t)
+        paws, tall = a.get('paws') or [], a.get('tall') or 0
+        up = (a['ground'] - max(p['y1'] for p in paws)) / tall if paws and tall and a.get('ground') is not None else None
+        between = a.get('lift') is not None and min(start, goal) - PERCH75_LIFT <= a['lift'] <= max(start, goal) + PERCH75_LIFT
+        row('in the air mid-leap — all four paws off the surface', up is not None and up >= PERCH75_AIR and between,
+            f'lowest paw {up * 100:.1f} % of its height above its line, height in the room {a.get("lift")} at {t:g} s (least {PERCH75_AIR * 100:g} %)' if up is not None else 'not measured')
+    for t in T.get('landed') or []:
+        a = pet(t)
+        paws, tall, lift = a.get('paws') or [], a.get('tall') or 0, a.get('lift')
+        off = (max(p['y1'] for p in paws) - a['ground']) / tall if paws and tall and a.get('ground') is not None else None
+        row(f'lands standing on {where}', lift is not None and abs(lift - goal) <= PERCH75_LIFT and off is not None and abs(off) <= PAW_FLOOR,
+            f'height in the room {lift if lift is not None else "?"} (want {goal:g}), lowest paw {off * 100:+.1f} % of its height off it at {t:g} s (limit ±{PAW_FLOOR * 100:g} %)' if off is not None else f'not measured at {t:g} s')
+    return out
 
 
 def check_mischief66(folder, c, shots, scales):

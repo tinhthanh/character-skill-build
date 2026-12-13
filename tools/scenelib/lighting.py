@@ -13,6 +13,7 @@ from . import home68          # đợt 68
 from . import react69          # đợt 69
 from . import face72          # đợt 72
 from . import tricks70          # đợt 70
+from . import perch75          # đợt 75
 from . import clinic55          # đợt 55
 from .feed50c import plan_moments as feed50c_plan          # đợt 50 C
 from .actions import (HANDS_ON_CARE, CARE_ACTIONS, CHART_ACTIONS, DESK_ACTIONS, DESK_ASK, PAIR_ASK, PAIR_TIMES, CAT_RABBIT_ACTS, PET_ACT_ASK, REACH_ACTIONS,
@@ -26,6 +27,11 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
     turns, total = timings.get('turns', []), float(timings['duration'])
     at = lambda turn, delay: round(min(total - 0.1, float(turns[turn][0]) + delay), 2) if turn < len(turns) else None
     pet_of = lambda name: name and names.get(name, {}).get('_pet')
+    seen75 = {}
+    def perch_facts(op):          # đợt 75: lần nhảy thứ n của con vật này (tools/scenelib/perch75.py ghi theo thứ tự)
+        key = (op['who'], op['name']); n = seen75.get(key, 0); seen75[key] = n + 1
+        facts = [f for f in names.get(op['who'], {}).get('_perch75', []) if f['name'] == op['name']]
+        return facts[n] if n < len(facts) else {}
     dark_start = any(not op['on'] and op['turn'] == 0 for op in power_ops)       # mở cảnh bằng mất điện: tối, không hỏi về bóng
     moments = [{'t': round(min(1.0, total / 2), 2), 'what': 'opening', 'ask': ([] if dark_start else [
         'Does every character cast a visible shadow on the floor (a darker patch under or beside the feet)?']) + [
@@ -471,7 +477,7 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             samples = [round(span[0] + span[2] * n, 2) for n in range(int((span[1] - span[0]) / span[2]) + 1)] if span and span[1] > span[0] else []
             moments.append({'t': times[1], 'what': f'{op["who"]} {op["name"]}' + (f' {op["target"]}' if op['target'] else ''), 'ask': [PET_ACT_ASK[op['name']]],
                             'check': dict({'kind': 'petAct', 'name': op['name'], 'who': op['who'], 'target': op['target'], 'carried': op.get('carried', False), 'times': times},
-                                          **({'samples': samples} if samples else {}), **({'h57': home57.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in home57.PETS else {}), **({'m66': mischief66.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in mischief66.PETS else {}), **({'u67': upright67.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in upright67.PETS else {}), **({'r69': react69.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in react69.PETS else {}), **({'t70': tricks70.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in tricks70.PETS else {}))})
+                                          **({'samples': samples} if samples else {}), **({'h57': home57.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in home57.PETS else {}), **({'m66': mischief66.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in mischief66.PETS else {}), **({'u67': upright67.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in upright67.PETS else {}), **({'r69': react69.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in react69.PETS else {}), **({'t70': tricks70.pet_plan(op['name'], op.get('num'), t0, t1)} if op['name'] in tricks70.PETS else {}), **({'p75': perch75.pet_plan(op['name'], perch_facts(op), t0, t1)} if op['name'] in perch75.PETS else {}))})
             continue
         if op['kind'] == 'putDown':
             # ĐẶT XUỐNG (đợt 30): con vật nằm trên sàn sát chân người đặt, và đứng yên — từ lúc tay thả (60 % bước) tới 0,8 s sau
