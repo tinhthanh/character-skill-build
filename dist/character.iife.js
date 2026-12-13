@@ -21386,6 +21386,63 @@ const __default = (RigThu) => {
 return { PERCH75, default: __default };
 })();
 
+/* ───── runtime/pet/laptop76.js ───── */
+__m['runtime/pet/laptop76.js'] = (function () {
+// runtime/pet/laptop76.js — đợt 76: a cat (any pet) walks over to the LAPTOP on the furniture it stands on and sits down right on it, covering it.
+// Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
+//
+// Rig 2D không biết cái laptop ở đâu: nó chỉ bước ngang `step` đơn vị khung (có dấu), ngồi phịch xuống, giẫm phím hai cái bằng chân trước, nhìn
+// người xem chớp mắt chậm, đuôi phe phẩy — rồi NGỒI LUÔN ở đó (thế ngồi giữ như `sitDown`). Chiều sâu (từ mép mặt hộp tới sát cái máy, phía máy
+// quay) do bối cảnh 3D dời CÙNG lúc nó bước (`set.depth`; tools/scenelib/laptop76.py), tính từ CUỐI bước (`LAPTOP76.tail(hold)`).
+
+const { clamp, mix } = __m['runtime/pet/shared.js'];
+
+// Nhịp (giây): ngồi xuống, một lần giẫm phím, khép. Ngồi yên ít nhất HOLD_MIN giây.
+const SIT = 0.45, PAT = 0.36, CLOSE = 0.35, HOLD_MIN = 1.5, HOLD_MAX = 8;
+const LAPTOP76 = { SIT, PAT, CLOSE, HOLD_MIN, HOLD_MAX, tail: (hold) => SIT + clamp(hold, HOLD_MIN, HOLD_MAX) + CLOSE };
+
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    /**
+     * NGỒI ĐÈ LÊN laptop: `sitOnLaptop({ step: 30, hold: 2.5 })` — bước ngang `step` đơn vị khung (có dấu: + sang phải màn hình) tới cái
+     * máy, ngồi xuống, giẫm phím hai cái, nhìn người xem chớp mắt chậm, đuôi phe phẩy suốt `hold` giây — xong vẫn NGỒI đó.
+     */
+    sitOnLaptop({ step = 0, hold = 2.5 } = {}) {
+      for (const [key, v, low, top] of [['step', step, -600, 600], ['hold', hold, HOLD_MIN, HOLD_MAX]]) if (typeof v !== 'number' || !isFinite(v) || v < low || v > top) throw new Error(`[character] sitOnLaptop: ${key} must be a number (${key === 'step' ? 'frame units, −600…600' : `seconds, ${HOLD_MIN}…${HOLD_MAX}`}) — got ${v}`);
+      if (this.s.nam > 0.5 || this.s.flop > 0.5) throw new Error('[character] sitOnLaptop: the pet is lying down — "standUp" first');
+      const t = this.tl(), s = this.s, x0 = s.x, h = clamp(hold, HOLD_MIN, HOLD_MAX);
+      let at = this._dung(t, 0);
+      const dir = step < 0 ? -1 : step > 0 ? 1 : (s.huong < 0 ? -1 : 1);
+      if (Math.abs(step) >= 3) at = this._quayVe(t, at, dir);
+      at = this._buocToi(t, at, step, x0);
+      const x1 = x0 + (Math.abs(step) < 3 ? 0 : step);
+      // Ngồi phịch xuống bàn phím: đuôi quấn, tai vểnh, mặt hơi vênh.
+      t.to(s, { x: x1, ngoi: 1, duoi: -20, cuoi: 0.5, taiL: 0.6, taiR: 0.6, dau: 4, duration: SIT, ease: 'back.out(1.4)' }, at);
+      at += SIT;
+      const sat = at;
+      // Giẫm phím: chân trước gần nhấc lên rồi dậm xuống, hai lần.
+      for (let i = 0; i < 2; i++) {
+        const a = sat + 0.1 + i * PAT;
+        t.to(s, { tnY: -7, tnX: 3, duration: PAT * 0.45, ease: 'power2.out' }, a).to(s, { tnY: 0, tnX: 0, duration: PAT * 0.45, ease: 'power2.in' }, a + PAT * 0.5);
+      }
+      // Nhìn người xem, chớp mắt chậm (vẻ "chỗ này của tao"); đuôi phe phẩy chậm suốt lúc ngồi.
+      const N = this.NGHI, blink = sat + 0.2 + 2 * PAT;
+      if (blink + 1.2 < sat + h) t.to(s, { matY: 0.75, duration: 0.45, ease: 'sine.inOut' }, blink).to(s, { matY: N.matY, duration: 0.45, ease: 'sine.inOut' }, blink + 0.75);
+      for (let a = sat, i = 0; a < sat + h - 0.3; a += 0.6, i++) t.to(s, { duoi: i % 2 ? -20 : -8, duration: 0.6, ease: 'sine.inOut' }, a);
+      this._khep(t, CLOSE, sat + h, { ngoi: 1, x: x1, huong: dir });
+      return t;
+    }
+
+    /** Số đo cho tools/acting_check.py (đợt 76): đang ngồi bao nhiêu (0…1), chân trước gần nhấc cao bao nhiêu (đơn vị khung). */
+    laptop76Probe() { return { sit: +(+this.s.ngoi || 0).toFixed(2), paw: +clamp(-(+this.s.tnY || 0), 0, 99).toFixed(2) }; }
+  });
+  for (const kind of ['cat', 'dog', 'rabbit']) if (RigThu.DONG_TAC[kind]) RigThu.DONG_TAC[kind].push('sitOnLaptop');
+  Object.assign(RigThu.TEN_DONG_TAC, { sitOnLaptop: 'Ngồi lên bàn phím laptop' });
+};
+
+return { LAPTOP76, default: __default };
+})();
+
 /* ───── runtime/pet/surgery59.js ───── */
 __m['runtime/pet/surgery59.js'] = (function () {
 // runtime/pet/surgery59.js — đợt 59: the pet's side of the pre-surgery steps (runtime/person/surgery59.js) — the shaved patch on the near front leg,
@@ -22040,6 +22097,7 @@ const tricks70 = __m['runtime/pet/tricks70.js'].default;
 const clinic71 = __m['runtime/pet/clinic71.js'].default;
 const physio73 = __m['runtime/pet/physio73.js'].default;
 const perch75 = __m['runtime/pet/perch75.js'].default;
+const laptop76 = __m['runtime/pet/laptop76.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -23204,7 +23262,7 @@ class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76]) install(RigThu);
 
 return { RigThu };
 })();
@@ -26683,7 +26741,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // sau đầu gối người ngồi cạnh nó. `acting_check` đo tay tới những điểm trong hai khung ấy mà không bị người khác che.
         const parts = !person && e.dau ? Object.fromEntries([['head', e.dau], ['back', e.than]].filter(([, el]) => el).map(([key, el]) => [key, rect(drawnRect(el))])
           .filter(([, r]) => r.x1 > r.x0 && r.y1 > r.y0)) : null;
-        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, lift: +actor.spot.y.toFixed(2), feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
+        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, lift: +actor.spot.y.toFixed(2), room: { x: +(+actor.where).toFixed(1), z: +(+actor.spot.z).toFixed(1) }, sits: !person && rig.s ? +(+rig.s.ngoi || 0).toFixed(2) : null, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
           tall: (actor.height || 0) * at.scale, hands, face, body, x: at.x, seat, keySide: actor.keySide || 0, light: actor.lightInfo || null,
           // `lean` (đợt 31): thân người nghiêng bao nhiêu độ so với dáng nghỉ — người ngồi cúi qua đầu gối tới con vật.
           lean: person && rig.NGHI && typeof rig.s.than === 'number' ? +Math.abs(rig.s.than - (rig.NGHI.than || 0)).toFixed(1) : 0,
@@ -27816,6 +27874,15 @@ const COMBOS = {
       "jumpDown"
     ],
     "vi": ["mèo leo bàn", "mèo nhảy lên bàn phá", "mèo trèo bàn"]
+  },
+  "laptopCat": {
+    "params": ["furniture"],
+    "about": "a cat jumps onto the desk / counter (a box of the set with a \"laptop\" cutout on it), walks over to the laptop and sits right on it, pawing the keys and slow-blinking at you (đợt 76; cats)",
+    "steps": [
+      ["jumpOnto", "$furniture"],
+      ["sitOnLaptop", 3]
+    ],
+    "vi": ["mèo chiếm laptop", "mèo ngồi lên máy tính", "mèo phá làm việc"]
   }
 };
 // END COMBOS

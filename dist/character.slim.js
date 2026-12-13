@@ -15372,6 +15372,41 @@ const __default = (RigThu) => {
 };
 return { PERCH75, default: __default };
 })();
+__m['runtime/pet/laptop76.js'] = (function () {
+const { clamp, mix } = __m['runtime/pet/shared.js'];
+const SIT = 0.45, PAT = 0.36, CLOSE = 0.35, HOLD_MIN = 1.5, HOLD_MAX = 8;
+const LAPTOP76 = { SIT, PAT, CLOSE, HOLD_MIN, HOLD_MAX, tail: (hold) => SIT + clamp(hold, HOLD_MIN, HOLD_MAX) + CLOSE };
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    sitOnLaptop({ step = 0, hold = 2.5 } = {}) {
+      for (const [key, v, low, top] of [['step', step, -600, 600], ['hold', hold, HOLD_MIN, HOLD_MAX]]) if (typeof v !== 'number' || !isFinite(v) || v < low || v > top) throw new Error(`[character] sitOnLaptop: ${key} must be a number (${key === 'step' ? 'frame units, −600…600' : `seconds, ${HOLD_MIN}…${HOLD_MAX}`}) — got ${v}`);
+      if (this.s.nam > 0.5 || this.s.flop > 0.5) throw new Error('[character] sitOnLaptop: the pet is lying down — "standUp" first');
+      const t = this.tl(), s = this.s, x0 = s.x, h = clamp(hold, HOLD_MIN, HOLD_MAX);
+      let at = this._dung(t, 0);
+      const dir = step < 0 ? -1 : step > 0 ? 1 : (s.huong < 0 ? -1 : 1);
+      if (Math.abs(step) >= 3) at = this._quayVe(t, at, dir);
+      at = this._buocToi(t, at, step, x0);
+      const x1 = x0 + (Math.abs(step) < 3 ? 0 : step);
+      t.to(s, { x: x1, ngoi: 1, duoi: -20, cuoi: 0.5, taiL: 0.6, taiR: 0.6, dau: 4, duration: SIT, ease: 'back.out(1.4)' }, at);
+      at += SIT;
+      const sat = at;
+      for (let i = 0; i < 2; i++) {
+        const a = sat + 0.1 + i * PAT;
+        t.to(s, { tnY: -7, tnX: 3, duration: PAT * 0.45, ease: 'power2.out' }, a).to(s, { tnY: 0, tnX: 0, duration: PAT * 0.45, ease: 'power2.in' }, a + PAT * 0.5);
+      }
+      const N = this.NGHI, blink = sat + 0.2 + 2 * PAT;
+      if (blink + 1.2 < sat + h) t.to(s, { matY: 0.75, duration: 0.45, ease: 'sine.inOut' }, blink).to(s, { matY: N.matY, duration: 0.45, ease: 'sine.inOut' }, blink + 0.75);
+      for (let a = sat, i = 0; a < sat + h - 0.3; a += 0.6, i++) t.to(s, { duoi: i % 2 ? -20 : -8, duration: 0.6, ease: 'sine.inOut' }, a);
+      this._khep(t, CLOSE, sat + h, { ngoi: 1, x: x1, huong: dir });
+      return t;
+    }
+    laptop76Probe() { return { sit: +(+this.s.ngoi || 0).toFixed(2), paw: +clamp(-(+this.s.tnY || 0), 0, 99).toFixed(2) }; }
+  });
+  for (const kind of ['cat', 'dog', 'rabbit']) if (RigThu.DONG_TAC[kind]) RigThu.DONG_TAC[kind].push('sitOnLaptop');
+  Object.assign(RigThu.TEN_DONG_TAC, { sitOnLaptop: 'Ngồi lên bàn phím laptop' });
+};
+return { LAPTOP76, default: __default };
+})();
 __m['runtime/pet/surgery59.js'] = (function () {
 const { clamp, pha, mix } = __m['runtime/pet/shared.js'];
 const SHAVE_FROM59 = 0.26, SHAVE_LEN59 = 0.4;      // mảng cạo: từ 26 % đoạn khuỷu → bàn chân, dài tới 40 % khi cạo xong
@@ -15846,6 +15881,7 @@ const tricks70 = __m['runtime/pet/tricks70.js'].default;
 const clinic71 = __m['runtime/pet/clinic71.js'].default;
 const physio73 = __m['runtime/pet/physio73.js'].default;
 const perch75 = __m['runtime/pet/perch75.js'].default;
+const laptop76 = __m['runtime/pet/laptop76.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -16741,7 +16777,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -19193,7 +19229,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }) : [];
         const parts = !person && e.dau ? Object.fromEntries([['head', e.dau], ['back', e.than]].filter(([, el]) => el).map(([key, el]) => [key, rect(drawnRect(el))])
           .filter(([, r]) => r.x1 > r.x0 && r.y1 > r.y0)) : null;
-        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, lift: +actor.spot.y.toFixed(2), feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
+        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, lift: +actor.spot.y.toFixed(2), room: { x: +(+actor.where).toFixed(1), z: +(+actor.spot.z).toFixed(1) }, sits: !person && rig.s ? +(+rig.s.ngoi || 0).toFixed(2) : null, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
           tall: (actor.height || 0) * at.scale, hands, face, body, x: at.x, seat, keySide: actor.keySide || 0, light: actor.lightInfo || null,
           lean: person && rig.NGHI && typeof rig.s.than === 'number' ? +Math.abs(rig.s.than - (rig.NGHI.than || 0)).toFixed(1) : 0,
           paws: !person && !carried ? ['tnBan', 'txBan', 'snBan', 'sxBan'].map((key) => e[key]).filter(Boolean).map((el) => rect(drawnRect(el))).filter((r) => r.y1 > r.y0) : [],
@@ -20194,6 +20230,15 @@ const COMBOS = {
       "jumpDown"
     ],
     "vi": ["mèo leo bàn", "mèo nhảy lên bàn phá", "mèo trèo bàn"]
+  },
+  "laptopCat": {
+    "params": ["furniture"],
+    "about": "a cat jumps onto the desk / counter (a box of the set with a \"laptop\" cutout on it), walks over to the laptop and sits right on it, pawing the keys and slow-blinking at you (đợt 76; cats)",
+    "steps": [
+      ["jumpOnto", "$furniture"],
+      ["sitOnLaptop", 3]
+    ],
+    "vi": ["mèo chiếm laptop", "mèo ngồi lên máy tính", "mèo phá làm việc"]
   }
 };
 const isPlaceholder = (value) => typeof value === 'string' && /^\$[A-Za-z_]\w*$/.test(value);

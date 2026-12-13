@@ -594,6 +594,15 @@ export const COMBOS = {
       "jumpDown"
     ],
     "vi": ["mèo leo bàn", "mèo nhảy lên bàn phá", "mèo trèo bàn"]
+  },
+  "laptopCat": {
+    "params": ["furniture"],
+    "about": "a cat jumps onto the desk / counter (a box of the set with a \"laptop\" cutout on it), walks over to the laptop and sits right on it, pawing the keys and slow-blinking at you (đợt 76; cats)",
+    "steps": [
+      ["jumpOnto", "$furniture"],
+      ["sitOnLaptop", 3]
+    ],
+    "vi": ["mèo chiếm laptop", "mèo ngồi lên máy tính", "mèo phá làm việc"]
   }
 };
 // END COMBOS
