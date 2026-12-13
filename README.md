@@ -59,6 +59,8 @@ What a definition can say, beyond face, hair and colours:
 - **X-ray** — lay the pet on its side and hold its legs stretched while the picture is taken, with a flash (`xrayPosition`); combo `xrayVisit`.
 - **Country yard** — a Vietnamese yard set (`"preset": "yard"`, "bối cảnh: sân nhà"): brick tiles, a house wall, a bamboo bed to sit
   and jump on, and three new drawn props — a banana tree, a water jar, a haystack.
+- **Yard chores** — scoop water from the clay jar with a coconut-shell ladle and drink (`scoopWater`), scatter grain for the chicks
+  (`scatterGrain`), carry two buckets on a shoulder pole (`carryYoke`); combo `yardChores`.
 - **Lap jump** — a sitting person pats their thigh and the pet leaps up into their lap in an arc (`["carry", "@cat", { "jump": true }]`);
   `putDown` makes it hop back down; combo `lapCat`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**Yard chores** (wave 79) — work in the country yard, people alone.
+
+- **`scoopWater({ sips })`**, **`scatterGrain({ throws })`**, **`carryYoke({ hold })`** (person rig, runtime/person/yard79.js): a clay water jar and a
+  coconut-shell ladle (squat, scoop, stand, drink; 1–4), a flat basket of grain flung out in handfuls that stay on the floor while two chicks run in
+  and peck (2–6), a shoulder pole lying level with a bucket of water hanging at each end, bouncing in step (1–6 s). Gadgets 98–100; the jar, grain,
+  chicks and buckets are drawn by the person while it works (the buckets follow the real ends of the pole). `set.careProbe()` reports `c79`.
+- **Combo `yardChores`** ("việc nhà quê"): grain, pole, a drink. **Script words:** "[múc nước]", "[rải thóc]" / "[cho gà ăn]", "[gánh nước]".
+- **acting_check `check_yard79`:** the ladle in the jar's mouth then full at the mouth, every handful landed, the chicks there, the pole level on the
+  shoulder with a bucket below each end, everything gone afterwards.
+
 **Country yard** (wave 78) — the first Vietnamese countryside set.
 
 - **`"set": { "preset": "yard" }`**: red brick tiles, a lime-washed house wall with a wooden door and blue-shuttered windows, sky and a green

@@ -326,6 +326,11 @@ clips for every voice file.
    (a washing line on two poles, a basket; each shirt picked up, shaken and hung — they stay on the line till the end; 1–4). Combo
    `["familyMeal", "@meo"]` (eat, a treat for the pet, one more bite). Scripts: "[ăn cơm]", "[nấu ăn]", "[quét nhà]", "[quạt]", "[tưới cây]",
    "[phơi đồ]", "→ mèo: bữa cơm gia đình".
+   **Yard chores** (đợt 79, people, alone — the things are drawn for you): `["scoopWater", { "sips": 2 }]` (a clay water jar in front, a
+   coconut-shell ladle: squat, scoop, stand, drink; 1–4), `["scatterGrain", { "throws": 3 }]` (a flat basket of grain at the belly, handfuls flung
+   out land on the floor, two chicks run in and peck; 2–6), `["carryYoke", { "hold": 2 }]` (a shoulder pole across the shoulder, a bucket of water
+   hanging at each end, bouncing in step; 1–6 s). Combo `"yardChores"` (grain, pole, a drink). Scripts: "[múc nước]", "[rải thóc]", "[gánh nước]",
+   "[việc nhà quê]".
    Comic reactions (đợt 69). People, alone: `["sigh", { "hold": 1 }]` (a breath in, a long sigh out — shoulders sag, a puff of breath from the mouth;
    0.5–3 s), `["sneeze", { "times": 1 }]` ("ah… CHOO!", a spray of droplets; 1–3), `["stompFeet", { "stomps": 4 }]` (red-faced, fists down, stamping,
    steam off the head; 2–8) and `["faint", { "hold": 1.5 }]` (a hand to the chest, down onto the floor, stars circling; 0.5–4 s, then back up) — the

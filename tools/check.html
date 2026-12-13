@@ -2758,6 +2758,39 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 79 — việc ở sân quê: gáo dừa nhúng vào miệng lu rồi đầy nước ở miệng; mẹt thóc trong tay, thóc bay rồi nằm lại trên sàn, gà con tới; đòn gánh
+      // nằm ngang, hai thùng treo dưới hai đầu; xong thì không còn đồ; tham số sai bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const ba = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'granny' }).rig;
+        if (ba.svg.querySelector('[data-gadget="98"], [data-gadget="99"], [data-gadget="100"], [data-yard79] > *')) hong('scoopWater', 'the wave 79 things are built before they are used (the SVG of every character would change)');
+        const tall = ba.svg.getBoundingClientRect().height, P = () => ba.yard79Probe(), R = (el) => el && el.getBoundingClientRect();
+        const gap = (p, el) => { const b = R(el); return p && b ? Math.hypot(Math.max(0, b.left - p.x, p.x - b.right), Math.max(0, b.top - p.y, p.y - b.bottom)) : Infinity; };
+        const empty = (name) => { const q = P(); if (['ladle', 'tray', 'poleBack', 'jar', 'landed', 'chick', 'bucket0', 'bucket1'].some((key) => q[key])) hong(name, 'something stays in hand or on the floor afterwards'); };
+        const scoop = L.sequence(ba, [['scoopWater', { sips: 1 }]]);
+        scoop.time(0.4 + 0.65); const jar = R(P().jar);
+        const miss = jar && P().ladle ? Math.max(0, Math.abs(P().ladle.x - (jar.left + jar.right) / 2) - jar.width * 0.3) + Math.max(0, Math.abs(P().ladle.y - jar.top) - jar.height * 0.2) : Infinity;
+        if (!(miss < 0.04 * tall)) hong('scoopWater', `the ladle does not dip into the mouth of the jar (${(miss / tall * 100).toFixed(1)} % of height off; ladle ${JSON.stringify(P().ladle)}, jar ${jar && [jar.left, jar.top, jar.right, jar.bottom].map(Math.round)})`);
+        scoop.time(0.4 + 1.5); if (!P().full || !(gap(P().ladle, P().mouth) < 0.07 * tall)) hong('scoopWater', `the ladle is not full at the mouth (${(gap(P().ladle, P().mouth) / tall * 100).toFixed(1)} % of height)`);
+        scoop.progress(1); empty('scoopWater'); scoop.kill();
+        const grain = L.sequence(ba, [['scatterGrain', { throws: 2 }]]);
+        grain.time(0.5 + 0.65); if (!P().tray || !P().flying) hong('scatterGrain', 'no basket in hand, or no grain flying');
+        grain.time(0.5 + 2 * 0.9 + 0.1); if (P().grains !== 2 || !P().landed || !P().chick || !(P().come > 0.99)) hong('scatterGrain', `want 2 handfuls on the floor and the chicks there (got ${P().grains}, chicks ${P().come})`);
+        grain.progress(1); empty('scatterGrain'); grain.kill();
+        const yoke = L.sequence(ba, [['carryYoke', { hold: 2 }]]);
+        yoke.time(1.2); const a = P().poleBack, b = P().poleFront, b0 = R(P().bucket0), b1 = R(P().bucket1);
+        if (!a || !b || !b0 || !b1) hong('carryYoke', 'no pole on the shoulder or no buckets');
+        else {
+          if (!(Math.abs(a.y - b.y) < Math.tan(12 * Math.PI / 180) * Math.abs(a.x - b.x))) hong('carryYoke', 'the shoulder pole is not level');
+          if (!(b0.top > a.y && b1.top > b.y)) hong('carryYoke', 'the buckets do not hang below the ends of the pole');
+        }
+        yoke.progress(1); empty('carryYoke'); yoke.kill();
+        for (const [name, fn, needle] of [['scoopWater', () => ba.scoopWater({ sips: 9 }), 'sips must be'], ['scatterGrain', () => ba.scatterGrain({ throws: 1 }), 'throws must be'],
+                                          ['carryYoke', () => ba.carryYoke({ hold: 0 }), 'hold must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        ba.svg.remove();
+      }
       // ĐỢT 78 — sân nhà quê: ba đạo cụ mới (cây chuối, chum nước, đống rơm) vẽ được, không có thuộc tính hỏng, đứng trên sàn khung (y = 458), màu đổi được.
       {
         for (const kind of ['banana', 'jar', 'haystack']) {
