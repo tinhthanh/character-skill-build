@@ -2325,6 +2325,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c69 = Object.fromEntries(Object.entries(rig.react69Probe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 71: tái khám (`rig.clinic71Probe()` của người và con vật — như đợt 69).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.clinic71Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c71 = Object.fromEntries(Object.entries(rig.clinic71Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 70: trò của chó (`rig.tricks70Probe()` — như đợt 69).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';

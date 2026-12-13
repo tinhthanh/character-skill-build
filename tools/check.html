@@ -2728,6 +2728,36 @@ try {
         }
         dog.svg.remove(); cat.svg.remove();
       }
+      // ĐỢT 71 — tái khám: gạc trong tay, vết thương đỏ có vết bẩn rồi sạch, xong thì cất gạc và vết thương khuất; kéo trong tay, mũi chỉ mất dần
+      // đúng số rồi đường mổ khuất; cây cạo trong tay, cao răng hiện lúc vén môi rồi sạch; tham số sai và thỏ (cạo răng) bị từ chối; hình chỉ dựng khi dùng.
+      {
+        const vet = L.createCharacter(spot('left:900px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
+        if (vet.svg.querySelector('[data-gadget="94"], [data-gadget="96"]')) hong('cleanWound', 'the wave 71 tools are built before they are used (the SVG of every character would change)');
+        const pet = L.createPet(spot('left:995px;top:118px;width:100px;height:82px'), { species: 'dog' }).rig;
+        pet.s.huong = -1; pet.apDung();
+        if (pet.svg.querySelector('[data-clinic71], [data-tartar71]')) hong('cleanWound', 'the wound, the stitches or the tartar are built before they are needed');
+        const P = () => pet.clinic71Probe(), V = () => vet.clinic71Probe();
+        const wash = L.sequence(vet, [['cleanWound', pet, { hold: 1.5 }]]); wash.time(0.7);
+        if (V().tool !== 94 || !P().wound || !(P().dirt > 0.9)) hong('cleanWound', `no gauze in hand or no dirty wound at the first dab (tool ${V().tool}, dirt ${P().dirt})`);
+        wash.time(0.6 + 1.5 + 0.05); if (!P().wound || P().dirt > 0.02) hong('cleanWound', `the dirt is not gone after the last dab (${P().dirt})`);
+        wash.time(wash.duration()); if (V().tool || P().wound) hong('cleanWound', 'the gauze or the wound stays afterwards'); wash.kill();
+        const snip = L.sequence(vet, [['removeStitches', pet, { stitches: 3 }]]), left = [];
+        for (const t of [0.8, 0.6 + 0.7 + 0.2, 0.6 + 1.4 + 0.2, 0.6 + 2.1 + 0.02]) { snip.time(t); left.push(P().stitches); }
+        if (left.join() !== '3,2,1,0') hong('removeStitches', `the stitches do not go one by one (${left.join()})`);
+        snip.time(0.8); if (V().tool !== 44) hong('removeStitches', `no scissors in hand (tool ${V().tool})`);
+        snip.time(snip.duration()); if (V().tool || P().cut) hong('removeStitches', 'the scissors or the cut stay afterwards'); snip.kill();
+        const scale = L.sequence(vet, [['dentalScale', pet, { strokes: 3 }]]); scale.time(1.1);
+        if (V().tool !== 96 || !P().tartar || !(P().tartarLevel > 0.9)) hong('dentalScale', `no scaler in hand or no tartar shown when the lip is lifted (tool ${V().tool}, tartar ${P().tartarLevel})`);
+        scale.time(1.0 + 3 * 0.42 + 0.05); if (P().tartarLevel > 0.02) hong('dentalScale', `the tartar is not gone after the last stroke (${P().tartarLevel})`);
+        scale.time(scale.duration()); if (V().tool || P().tartar) hong('dentalScale', 'the scaler or the tartar stays afterwards'); scale.kill();
+        const rabbit = L.createPet(spot('left:1100px;top:118px;width:100px;height:82px'), { species: 'rabbit' }).rig;
+        for (const [name, fn, needle] of [['cleanWound', () => vet.cleanWound(pet, { hold: 9 }), 'hold must be'], ['removeStitches', () => vet.removeStitches(pet, { stitches: 2.5 }), 'stitches must be'],
+                                          ['dentalScale', () => vet.dentalScale(pet, { strokes: 9 }), 'strokes must be'], ['dentalScale', () => vet.dentalScale(rabbit), 'rabbit']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
+      }
       // Phụ kiện thú: loa và băng hiện ngay khi đeo, băng nằm trên ống chân trước, tháo thì mất; tên lạ bị từ chối.
       const patient = L.createPet(spot('left:0;top:0;width:300px;height:248px'), { species: 'dog', wear: ['cone'] }).rig;
       if (patient.el.cone.style.display === 'none') hong('wear', 'createPet({ wear: ["cone"] }) shows no cone');

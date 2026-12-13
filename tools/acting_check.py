@@ -3069,6 +3069,8 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'surgery59' for key in SURGERY59_KEYS for t in c.get(key) or []]      # đợt 59
     tool_times += [t for c in checks if c.get('kind') == 'recovery60' for key in RECOVERY60_KEYS for t in c.get(key) or []]      # đợt 60
     tool_times += [t for c in checks if c.get('kind') == 'ward61' for key in WARD61_KEYS for t in c.get(key) or []]      # đợt 61
+    tool_times += [t for c in checks if c.get('kind') == 'clinic71' for key in CLINIC71_KEYS for t in c.get(key) or []]      # đợt 71
+    tool_times += [c2[0] for c in checks if c.get('kind') == 'clinic71' for c2 in c.get('counts') or []]      # đợt 71
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
@@ -3132,6 +3134,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'home68':         # đợt 68
             results.extend(check_home68(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'clinic71':       # đợt 71
+            results.extend(check_clinic71(folder, c, shots, scales))
             continue
         if c['kind'] == 'ward61':         # đợt 61
             results.extend(check_ward61(folder, c, shots, scales))
@@ -4450,6 +4455,59 @@ def check_recovery60(folder, c, shots, scales):
         shown(c['stays'], spread, 'the blanket stays on it')
     return out
 
+
+# ĐỢT 71 — TÁI KHÁM (`clinic71`, set3d `careProbe` → `c71` của người và con vật): miếng gạc chấm lên vết thương, vết bẩn hết; đầu kéo ở đường chỉ, mũi
+# chỉ mất dần đúng số; đầu cây cạo ở miệng, cao răng lộ ra rồi sạch. Mọi độ dài theo chiều cao người trên màn hình.
+TIP_ON_71 = 0.06
+CLINIC71_KEYS = ('swab', 'dirty', 'clean', 'after', 'snips', 'scaler', 'tartar', 'look')
+
+
+def check_clinic71(folder, c, shots, scales):
+    """ĐỢT 71: gạc ở vết thương lúc chấm, vết bẩn có lúc đầu và hết lúc xong; đầu kéo ở đường chỉ mỗi lần cắt, số mũi chỉ còn đúng; đầu cây cạo ở lợi,
+    cao răng hiện lúc đầu và sạch lúc xong; dụng cụ cất, vết thương / đường chỉ khuất sau đó."""
+    name, who_n, pet_n = c['name'], c['who'], c.get('target')
+    care = lambda t: scales.get(('care', float(t))) or {}
+    person = lambda t: (care(t).get(who_n) or {}).get('c71') or {}
+    pet = lambda t: ((care(t).get(pet_n) or {}).get('c71') or {}) if pet_n else {}
+    frame = lambda t: {a['name']: a for a in shots.get(float(t), [])}
+    tall = lambda t: (frame(t).get(who_n) or {}).get('tall') or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} {pet_n} — {text}', 'ok': ok, 'note': note})
+
+    def near(times, part, label, share=0.8):
+        def gap(t):
+            tip, el = person(t).get('tip'), pet(t).get(part)
+            if not tip or not el or not tall(t): return None
+            return box_gap({'x0': tip['x'], 'x1': tip['x'], 'y0': tip['y'], 'y1': tip['y']}, box_of(el)) / tall(t)
+        gaps = [(t, gap(t)) for t in times]
+        seen = [g for g in gaps if g[1] is not None]
+        good = [g for g in seen if g[1] <= TIP_ON_71]
+        worst = max(seen, key=lambda g: g[1], default=None)
+        row(f'the {label} ({len(times)} moments)', bool(seen) and len(good) >= share * len(times),
+            f'within {TIP_ON_71 * 100:g} % of height at {len(good)} of {len(times)} moments' + (f'; worst {worst[1] * 100:.1f} % at {worst[0]:g} s' if worst else '; not measured'))
+
+    def shown(times, getter, label, want=True):
+        got = [bool(getter(t)) for t in times]
+        row(label, all(g == want for g in got) and bool(times), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'cleanWound':
+        near(c['swab'], 'wound', 'gauze pad is at the wound')
+        shown(c['dirty'], lambda t: pet(t).get('wound') and (pet(t).get('dirt') or 0) >= 0.5, 'the wound is red and dirty at first')
+        shown(c['clean'], lambda t: pet(t).get('wound') and (pet(t).get('dirt') or 0) <= 0.05, 'the dirt is gone after the last dab')
+        shown(c['after'], lambda t: person(t).get('tool') == 94 or pet(t).get('wound'), 'the pad is put away and the wound left clean', want=False)
+    elif name == 'removeStitches':
+        near(c['snips'], 'cut', 'scissors are at the stitched cut when they snip', share=1)
+        got = [(t, pet(t).get('stitches')) for t, _ in c['counts']]
+        want = [n for _, n in c['counts']]
+        row(f'the stitches go one by one ({c["stitches"]} → 0)', [g for _, g in got] == want, 'shown ' + ', '.join(f'{g} at {t:g} s' for t, g in got) + f'; want {want}')
+        shown(c['after'], lambda t: person(t).get('tool') == 44 or pet(t).get('cut'), 'the scissors are put away and the cut is gone', want=False)
+    else:
+        near(c['scaler'], 'mouth', 'scaler is at its teeth')
+        shown(c['tartar'], lambda t: pet(t).get('tartar') and pet(t).get('mouth'), 'yellow tartar shows on the teeth when the lip is lifted')
+        shown(c['clean'], lambda t: (pet(t).get('tartarLevel') or 0) <= 0.05, 'the teeth are clean after the last stroke')
+        shown(c['after'], lambda t: person(t).get('tool') == 96 or pet(t).get('mouth'), 'the scaler is put away and the lip let go', want=False)
+    return out
 
 
 # ĐỢT 61 — NẰM VIỆN (`ward61`, set3d `careProbe` → `c61` của người và con vật): túi dịch trong tay rồi trên móc cây treo, dây dán ở chân, còn lại;

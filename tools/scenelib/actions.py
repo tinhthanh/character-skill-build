@@ -129,6 +129,14 @@ REACH_ACTIONS.update(WARD_REACH_61)
 HANDS_ON_OPTIONS.update({name: WARD_OPTIONS_61[name] for name in CARE_61})
 HANDS_ON_HOLD.update({name: WARD_HOLD_61.get(name, (0, 0, 0)) for name in CARE_61})
 HANDS_ON_GAP.update(WARD_GAP_61)
+# ĐỢT 71 — TÁI KHÁM: rửa vết thương, cắt chỉ, cạo cao răng — như đợt 60 (đứng ở phía đầu con vật, con vật đọc kênh tay người) — tools/scenelib/clinic71.py.
+from .clinic71 import CARE_71, HOLD as CLINIC_HOLD_71, OPTIONS as CLINIC_OPTIONS_71, GAP as CLINIC_GAP_71, REACH as CLINIC_REACH_71
+HANDS_ON_CARE = HANDS_ON_CARE + CARE_71
+CARE_REACH = CARE_REACH + CARE_71
+REACH_ACTIONS.update(CLINIC_REACH_71)
+HANDS_ON_OPTIONS.update({name: CLINIC_OPTIONS_71[name] for name in CARE_71})
+HANDS_ON_HOLD.update({name: CLINIC_HOLD_71.get(name, (0, 0, 0)) for name in CARE_71})
+HANDS_ON_GAP.update(CLINIC_GAP_71)
 
 
 def bath_shake_at(hold):

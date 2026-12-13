@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Follow-up visit** (wave 71, people with a pet) — the clinic jobs that were still missing. The wound, the stitches and the tartar are drawn on
+the pet only while the person works on it; the gauze pad and the scaler only while they are in hand.
+
+- **New actions** (hands-on care, like `checkGums` — the person stands at the head end of the pet):
+  - `cleanWound(pet, { hold })` — a red wound with dirt on the pet's side; a gauze pad dabs it clean, the pad browning.
+  - `removeStitches(pet, { stitches })` — a healed cut with blue stitches; the grooming scissors snip them out one by one.
+  - `dentalScale(pet, { strokes })` — the lip lifted (as in `checkGums`), yellow tartar on the teeth, a scaler scrapes it off. Dogs and cats.
+- **Combo `followUpVisit`** ("tái khám vết mổ"): clean the wound, snip the stitches, nod.
+- **Script words:** "rửa vết thương", "thay băng", "cắt chỉ", "tháo chỉ", "cạo vôi răng", "lấy cao răng".
+- **acting_check `clinic71`** (`c71` of set3d careProbe): the pad at the wound and the dirt gone; the scissors at the cut at each snip and the
+  stitch count going down one by one; the scaler at the teeth, the tartar shown and then gone; tools put away afterwards.
+- **Checks:** `tools/ci/w71.py` (an exam room with a dog and with a cat; the combo; a text script; wrong steps and a rabbit's teeth refused), a block
+  in `tools/check.html` and catalog rows.
+
 **Dog tricks** (wave 70, dogs only) — the tricks of dog videos. The props (a biscuit, a plate with a drumstick) are drawn by the dog only while
 they are used.
 

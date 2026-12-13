@@ -281,6 +281,12 @@ clips for every voice file.
    with half-closed eyes, the milk goes down), `["testMilk", { "hold": 1 }]` (alone, both hands: the bottle shaken, a drop of milk on the inside of the
    other wrist, a nod). Combo `["wardRound", "@cho"]` (test the milk, feed, hang the drip, nod). Scripts: "→ chó: truyền dịch", "→ chó: cho bú bình",
    "[thử sữa]", "→ chó: chăm sóc nội trú". The IV bag has no words; no drug or dose anywhere.
+   Follow-up visit (đợt 71): `["cleanWound", "@cho", { "hold": 1.5 }]` (a red wound with dirt on the pet's side, near the shoulder; a white gauze pad
+   dabs it for `hold` s, 0.8–4 — the dirt goes, the pad browns; the wound fades when done), `["removeStitches", "@cho", { "stitches": 3 }]` (a healed
+   cut with 2–5 blue stitches on the side; small scissors snip them out one by one), `["dentalScale", "@cho", { "strokes": 3 }]` (the chin held up, the
+   lip lifts — yellow tartar on the teeth; a scaler scrapes 2–6 times until they are white; dogs and cats, not rabbits). The far hand stays down
+   while working so the pet's face is not covered. Combo `["followUpVisit", "@cho"]` (clean the wound, snip the stitches, nod). Scripts:
+   "→ chó: rửa vết thương", "→ chó: cắt chỉ", "→ chó: cạo vôi răng", "→ chó: tái khám vết mổ".
    Daily life at home (đợt 68, people, alone — each draws its own things and clears them after): `["eatWithChopsticks", { "bites": 3 }]` (a rice
    bowl under the chin, chopsticks carry rice to the mouth, chewing; 1–6), `["cook", { "times": 3 }]` (a mini gas stove on a small table, the other
    hand on the pan, the spatula stirs, the food jumps, a taste; 1–6), `["sweepFloor", { "strokes": 4 }]` (bent over a long broom in both hands, a pile
