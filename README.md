@@ -51,6 +51,8 @@ What a definition can say, beyond face, hair and colours:
   (`bottleFeed`), test the milk on the inside of the wrist (`testMilk`); combo `wardRound`.
 - **Follow-up visit** — dab a wound on the pet's side clean with a gauze pad (`cleanWound`), snip out the stitches of a healed cut
   (`removeStitches`), scrape the tartar off its teeth (`dentalScale`); combo `followUpVisit`.
+- **Physiotherapy** — bend and stretch the pet's front leg (`flexLeg`), massage its shoulders (`massagePet`), a red therapy laser on its
+  side (`laserTherapy`); combo `rehabSession`.
 - **Posture** — `stoop` for a bent back, `torsoWidth` for a stocky build, `backHair` for bald
   heads, one-armed rest poses.
 

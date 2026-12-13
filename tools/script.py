@@ -370,6 +370,11 @@ ACTIONS.update({word: 'testMilk' for word in ('thử sữa', 'thử sữa trên 
 TARGETED.update({word: ('cleanWound', None) for word in ('rửa vết thương', 'lau vết thương', 'chấm vết thương', 'rửa vết thương cho', 'làm sạch vết thương', 'thay băng')})
 TARGETED.update({word: ('removeStitches', None) for word in ('cắt chỉ', 'cắt chỉ vết mổ', 'tháo chỉ', 'gỡ chỉ', 'cắt chỉ khâu')})
 TARGETED.update({word: ('dentalScale', None) for word in ('cạo vôi răng', 'cạo cao răng', 'lấy cao răng', 'lấy vôi răng', 'cạo răng')})
+# ĐỢT 73 — VẬT LÝ TRỊ LIỆU: "bác sĩ → chó: gập duỗi chân" (đỡ bàn chân trước, duỗi ra co về), "→ mèo: xoa bóp" (xoa vòng ở gáy, con vật lim dim),
+# "→ chó: chiếu laser" (bút laser trên sườn, đốm đỏ phát sáng).
+TARGETED.update({word: ('flexLeg', None) for word in ('gập duỗi chân', 'co duỗi chân', 'tập chân', 'tập vận động chân')})
+TARGETED.update({word: ('massagePet', None) for word in ('xoa bóp', 'mát xa', 'massage', 'bóp vai', 'xoa vai')})
+TARGETED.update({word: ('laserTherapy', None) for word in ('chiếu laser', 'chiếu đèn laser', 'trị liệu laser', 'laser')})
 # ĐỢT 68 — ĐỜI SỐNG TRONG NHÀ (người, một mình): "mẹ: [ăn cơm]" (chén cơm, đôi đũa), "[nấu ăn]" (bếp ga mini, chảo, xẻng), "[quét nhà]" (chổi cán dài,
 # đống rác), "[quạt]" (quạt nan bên má), "[tưới cây]" (bình tưới, chậu cây), "[phơi đồ]" (dây phơi, rổ áo). Mỗi việc tự vẽ đồ của nó.
 ACTIONS.update({word: 'eatWithChopsticks' for word in ('ăn cơm', 'gắp cơm', 'ăn cơm bằng đũa', 'cầm đũa ăn cơm', 'và cơm', 'ăn bát cơm', 'ăn chén cơm')})

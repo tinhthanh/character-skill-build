@@ -137,6 +137,14 @@ REACH_ACTIONS.update(CLINIC_REACH_71)
 HANDS_ON_OPTIONS.update({name: CLINIC_OPTIONS_71[name] for name in CARE_71})
 HANDS_ON_HOLD.update({name: CLINIC_HOLD_71.get(name, (0, 0, 0)) for name in CARE_71})
 HANDS_ON_GAP.update(CLINIC_GAP_71)
+# ĐỢT 73 — VẬT LÝ TRỊ LIỆU: gập duỗi chân, xoa bóp, chiếu laser — như đợt 71 (đứng ở phía đầu con vật, con vật đọc kênh tay người) — tools/scenelib/physio73.py.
+from .physio73 import CARE_73, HOLD as PHYSIO_HOLD_73, OPTIONS as PHYSIO_OPTIONS_73, GAP as PHYSIO_GAP_73, REACH as PHYSIO_REACH_73
+HANDS_ON_CARE = HANDS_ON_CARE + CARE_73
+CARE_REACH = CARE_REACH + CARE_73
+REACH_ACTIONS.update(PHYSIO_REACH_73)
+HANDS_ON_OPTIONS.update({name: PHYSIO_OPTIONS_73[name] for name in CARE_73})
+HANDS_ON_HOLD.update({name: PHYSIO_HOLD_73.get(name, (0, 0, 0)) for name in CARE_73})
+HANDS_ON_GAP.update(PHYSIO_GAP_73)
 
 
 def bath_shake_at(hold):

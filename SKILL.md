@@ -287,6 +287,11 @@ clips for every voice file.
    lip lifts — yellow tartar on the teeth; a scaler scrapes 2–6 times until they are white; dogs and cats, not rabbits). The far hand stays down
    while working so the pet's face is not covered. Combo `["followUpVisit", "@cho"]` (clean the wound, snip the stitches, nod). Scripts:
    "→ chó: rửa vết thương", "→ chó: cắt chỉ", "→ chó: cạo vôi răng", "→ chó: tái khám vết mổ".
+   Physiotherapy (đợt 73): `["flexLeg", "@cho", { "reps": 3 }]` (the far hand under the front paw lifts it, the near hand at the elbow; the leg is
+   stretched out, then bent back, 2–6 times), `["massagePet", "@cho", { "hold": 2 }]` (the near hand rubs small circles on the scruff for 1–6 s; the pet
+   half closes its eyes, little purple curls by its head), `["laserTherapy", "@cho", { "hold": 2 }]` (a laser pen held just over the pet's side, a
+   glowing red spot on the fur, the pen circling slowly for 1–6 s; nothing is touched). Dogs, cats, rabbits. Combo `["rehabSession", "@cho"]`
+   (massage, flex the leg, laser, nod). Scripts: "→ chó: gập duỗi chân", "→ mèo: xoa bóp", "→ chó: chiếu laser", "→ chó: vật lý trị liệu".
    Daily life at home (đợt 68, people, alone — each draws its own things and clears them after): `["eatWithChopsticks", { "bites": 3 }]` (a rice
    bowl under the chin, chopsticks carry rice to the mouth, chewing; 1–6), `["cook", { "times": 3 }]` (a mini gas stove on a small table, the other
    hand on the pan, the spatula stirs, the food jumps, a taste; 1–6), `["sweepFloor", { "strokes": 4 }]` (bent over a long broom in both hands, a pile

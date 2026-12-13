@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**Physiotherapy** (wave 73, people with a pet) — the last clinic job from the action audit. The laser pen is drawn in hand only while it is
+used; the laser spot and the "relaxed" curls are drawn on the pet only while they show.
+
+- **New actions** (hands-on care — the person stands at the head end of the pet; the far hand stays down while working so the pet's face
+  is not covered):
+  - `flexLeg(pet, { reps })` — the front paw held and lifted, the leg stretched out and bent back, 2–6 times.
+  - `massagePet(pet, { hold })` — small circles on the scruff; the pet half closes its eyes, curls by its head.
+  - `laserTherapy(pet, { hold })` — a laser pen just over the pet's side, a glowing red spot on the fur.
+- **Combo `rehabSession`** ("vật lý trị liệu"): massage, flex the leg, laser, nod.
+- **Script words:** "gập duỗi chân", "tập chân", "xoa bóp", "mát xa", "chiếu laser".
+- **acting_check `physio73`** (`c73` of set3d careProbe): a hand at the front paw, the leg out and bent on the beat, put down after; the hand
+  at the scruff, eyes half closed and the curls showing, gone after; the pen tip just over the red spot, the laser off and the pen away after.
+- **Checks:** `tools/ci/w73.py` (an exam room with a dog, a cat and a rabbit; the combo; a text script; wrong steps refused), a block in
+  `tools/check.html` and catalog rows.
+
 **Comic faces** (wave 72, people) — the expressions short comedy videos lean on, each with a cartoon mark drawn on the head only while it
 shows (built the first time it is needed, so nobody else's SVG changes).
 
