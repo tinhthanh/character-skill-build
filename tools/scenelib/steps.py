@@ -26,6 +26,7 @@ from . import xray77          # đợt 77
 from . import ward61          # đợt 61
 from . import home68          # đợt 68
 from . import yard79          # đợt 79
+from . import talk82          # đợt 82
 from . import react69          # đợt 69
 from . import face72          # đợt 72
 from . import tricks70          # đợt 70
@@ -420,7 +421,7 @@ def turn_code(st, turn, where):
             # Thú cưng: nét mặt của con vật (tai, mắt, đuôi). Lượt có động tác thì GIỮ nét mặt suốt các động tác ấy
             # (`mood`, thôi giữ ở cuối lượt); lượt chỉ có mood thì là một nhịp biểu cảm.
             if mood not in PET_MOODS: fail(f'{where}: "mood" of a pet must be one of {", ".join(PET_MOODS)} — got {js(mood)}')
-            if not turn.get('do'): steps.append(f"['express', {js(mood)}, 1.4" + ("]" if marks_on else ", { mark: false }]"))
+            if not turn.get('do') and 'say' not in turn: steps.append(f"['express', {js(mood)}, 1.4" + ("]" if marks_on else ", { mark: false }]"))
             else:
                 # Nét mặt GIỮ qua các động tác; dấu cảm xúc của nét mặt ấy cũng giữ suốt lượt (trừ khi lượt tự cho "mark")
                 # — cùng một bước với `mood`, không thêm thời gian.
@@ -433,7 +434,7 @@ def turn_code(st, turn, where):
     # Tuỳ chọn của bước NÓI: nét mặt giữ suốt câu, và — ở bố cục người dẫn khung ngang — tay diễn là tay phía BẢNG
     # NỘI DUNG (bảng nằm bên kia khung hình so với người dẫn). Không thì người dẫn mở tay ra ngoài, quay lưng với nội dung.
     options = []
-    if mood and 'say' in turn: options.append(f'mood: {js(mood)}')
+    if mood and 'say' in turn and not who['_pet']: options.append(f'mood: {js(mood)}')
     if scene.get('layout') == 'presenter' and width >= height and not who['_pet']: options.append(f"hand: {js('L' if float(who['x']) > width / 2 else 'R')}")
     elif not who['_pet'] and who['name'] in hiders and hiders[who['name']] in names:
         pet = names[hiders[who['name']]]
@@ -449,7 +450,6 @@ def turn_code(st, turn, where):
             fail(f'{where}: "phone": true needs "{who["name"]}" to hold a phone — "holds": "phone"')
         steps.append("['phoneUp']")
     if 'say' in turn:
-        if who['_pet']: fail(f'{where}: "{who["name"]}" is a pet and cannot "say" — use "do": ["bark"]')
         words = str(turn['say']).strip()
         # Giọng đọc: lượt (hoặc nhân vật) khai `voice` mà chưa có tệp tiếng thì tạo tệp bằng voice-tts — một lần.
         voice = turn.get('voice', who.get('voice'))
@@ -466,6 +466,7 @@ def turn_code(st, turn, where):
         else:
             seconds = float(turn.get('dur') or round(0.6 + 0.36 * len(words.split()), 1))
             steps.append(f"['explain', {js(words)}, {seconds}{spoken_mood}]")
+        if who['_pet']: talk82.note(st, who, 'speakCues' if turn.get('audio') else 'explain', mood)          # đợt 82: con vật nói có lời
     if phone:
         # Phụ đề ở lại tối thiểu 0,5 s + 0,3 s mỗi từ (+0,3 s giữ chữ) — câu ngắn mà nhiều chữ thì chữ còn trên màn hình
         # sau khi tiếng đã dứt. Giữ máy trên má cho tới lúc ấy: đặt máy xuống mà phụ đề vẫn chạy là lệch hình với lời.
@@ -481,7 +482,8 @@ def turn_code(st, turn, where):
         steps.append(f"{float(view.get('dur', 1.5)):g}")
     for step in turn.get('do', []):
         steps.append(step_code(st, step, where, who['name']))
-    if who['_pet'] and mood and turn.get('do'): steps.append("['mood', null]")
+        if who['_pet'] and isinstance(step, list) and step[:1] == ['explain'] and 'say' not in turn: talk82.note(st, who, 'explain', mood)          # đợt 82: lời trong combo (`catAsksForFood`)
+    if who['_pet'] and mood and (turn.get('do') or 'say' in turn): steps.append("['mood', null]")       # đợt 82: con vật nói có lời giữ nét mặt suốt câu
     if 'mark' in turn:
         # DẤU CẢM XÚC trên đầu suốt lượt: bật lên trước lời / động tác, tắt ở cuối lượt. Lượt chỉ có dấu: giữ 1,4 s.
         if turn['mark'] not in MARKS: fail(f'{where}: "mark" must be one of {", ".join(MARKS)} — got {js(turn["mark"])}')

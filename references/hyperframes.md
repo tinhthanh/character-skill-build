@@ -256,6 +256,10 @@ const talk = VGCharacter.conversation([
 talk.addTo(tl, 0);
 ```
 
+A PET talks with the same steps (wave 82): `[cat, ['speakCues', window.VOICE_CUES.line3]]` or
+`[cat, ['explain', 'Con đói rồi!', 2]]` — its mouth opens and closes with the words, and the line
+goes to `captions()` like a person's (karaoke word times included).
+
 **Automatic camera.** Pass `camera` and the conversation directs itself — it cuts to whoever
 is speaking and returns to the wide shot after the last line:
 

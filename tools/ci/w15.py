@@ -21,7 +21,7 @@ def script15(work, problems):
         for got, want in checks:
             if got != want: problems.append(f'script.py: expected {want!r} in the scene file — got {got!r}')
         if not os.path.isfile(os.path.join(work, 'kich-ban', 'index.html')): problems.append('script.py: the composition was not built')
-    for text, needle in [('bác sĩ (vet)\nbác sĩ: [bay lượn]\n', 'dòng 2'), ('bác sĩ (vet) · chó (dog)\nchó: Gâu!\n', 'thú'),
+    for text, needle in [('bác sĩ (vet)\nbác sĩ: [bay lượn]\n', 'dòng 2'),
                          ('bối cảnh: sao hoả\nbác sĩ (vet)\nbác sĩ: Chào\n', 'sao hoả'), ('bác sĩ (vet)\nmèo: [vui]\n', '"mèo"'),
                          ('bối cảnh: công viên\nchó (dog, trên bàn)\nchó: [vui]\n', 'bàn')]:
         bad = os.path.join(work, 'bad-script.txt')

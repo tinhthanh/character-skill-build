@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**Talking pets** (wave 82) — a cat, a dog or a rabbit says its own lines. Until now a pet's "say" was refused ("use bark") and `pawTalk`
+only mimed talking; a talking cat is the TikTok staple.
+
+- **`explain(text, dur)`** and **`speakCues(cue)`** on the pet rig (runtime/pet/talk82.js) — the same step names as a person's, so captions,
+  the karaoke word times (wave 81) and the automatic camera treat the line as a line. The mouth (`mieng`, the one `meow` opens) opens per
+  syllable — guessed from the words (the last word of a phrase held longer), or following the mouth cues of the voice file (a long loud
+  stretch is broken into syllable beats); the head nods at each phrase, ears up, the tail sways; a cat standing on two legs (wave 67) talks
+  with its front paws. Channel `talk82`; `set.careProbe()` reports `c82`. `explain` is in the action list of all three species.
+- **tools/scene.py:** `"say"` on a pet's turn and `"voice"` on a pet are allowed; a pet's `mood` is held through its line; in a vertical
+  frame the automatic camera goes close on a talking pet (its medium shot is a small figure on the floor). **tools/script.py:** a pet's
+  line ("Muop (buồn): Con đói rồi!") and "giọng …" on a pet.
+- **Combo `catAsksForFood`** ("[mèo đòi ăn]", "[mèo biết nói]"): stand up, "Meo! Con đói rồi, cho con ăn đi mà!", point, back on four legs.
+- **acting_check `check_talk82`:** talking through the whole line, the mouth opens wide and opens and closes at least three times, the face
+  in the frame, the mouth shut afterwards (or the held face, e.g. a happy dog's open smile).
+- **examples/scene-talking-cat** — a voiced TikTok scene (owner kimoanh, cat hamy; voice files committed). CI `talk82` builds it, a silent
+  dog and rabbit in a landscape frame, and the script words.
+
 **Karaoke follows the voice** (wave 81) — the TikTok caption lit words by their length; on a real voice the lit word ran ahead through
 pauses and lagged after them.
 

@@ -8608,6 +8608,7 @@ const NGHI = Object.freeze({
   matY: 0, nhinX: 0, nhinY: 0, dongTu: 1, mieng: 0, luoi: 0, cuoi: 0.4,
   lanh: 0, nhan: 0, nanh: 0,
   duoi: 0, duoiCong: 0,
+  talk82: 0,               // 0…1 đang NÓI có lời (đợt 82: `explain` / `speakCues` của con vật)
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
   glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1, home70: 0, face70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
   ballMouth: 0,            // 1 = ngậm quả bóng (`fetch`)
@@ -15786,6 +15787,77 @@ const __default = (RigThu) => {
 };
 return { default: __default };
 })();
+__m['runtime/pet/talk82.js'] = (function () {
+const { clamp, mix, nhieu } = __m['runtime/pet/shared.js'];
+const OPEN82 = { X: 0, A: 0.1, B: 0.4, C: 0.62, D: 0.85, E: 0.55, F: 0.32, G: 0.26, H: 0.48 };
+const BREATH82 = 0.16;      // khoảng im dài hơn chừng này là chỗ ngắt hơi: một cụm lời mới (đầu gật)
+const SYL82 = 0.28;         // giây mỗi âm khi đoán nhịp từ lời (không có tệp tiếng)
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    static OPEN82 = OPEN82;
+    explain(text = null, dur = 2.4) {
+      const D = Math.max(0.6, +dur || 2.4);
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      const n = words.length || Math.max(2, Math.round(D / SYL82));
+      const weight = (w) => (/[,.!?…;:]$/.test(w) ? 1.6 : 1);
+      const ws = words.length ? words.map(weight) : Array(n).fill(1);
+      const total = ws.reduce((a, b) => a + b, 0), unit = (D - 0.1) / total;
+      const cues = [];
+      let at = 0.05;
+      ws.forEach((w, i) => {
+        const len = w * unit, open = w > 1 ? 0.8 : 0.42 + 0.36 * (((i * 7) % 5) / 4);
+        cues.push({ start: at, end: at + len * 0.72, open });
+        if (w > 1 && i < n - 1) cues.push({ start: at + len * 0.72, end: at + len, open: 0, pause: true });
+        at += len;
+      });
+      return this._talk82(cues, D);
+    }
+    speakCues(cue, dur = null, opts = {}) {
+      const ds = Array.isArray(cue) ? cue : (cue && cue.mouthCues) || [];
+      const D = dur || (cue && cue.metadata && cue.metadata.duration) || (ds.length ? ds[ds.length - 1].end : 2);
+      if (!ds.length) return this.explain((opts && opts.text) || (cue && cue.metadata && cue.metadata.text) || null, D);
+      const cues = ds.map((c) => ({ start: +c.start, end: +c.end, open: OPEN82[c.value] ?? 0.3, pause: c.value === 'X' && c.end - c.start >= BREATH82 }));
+      return this._talk82(cues, D);
+    }
+    _talk82(cues, D) {
+      const t = this.tl(), s = this.s;
+      const up = clamp(+s.up67 || 0, 0, 1) > 0.5;
+      t.set(s, { talk82: 1 }, 0);
+      t.to(s, { dau: -5, dauY: -2, taiL: 0.3, taiR: 0.3, matY: 0, duration: 0.2, ease: 'power2.out' }, 0);
+      for (const c of cues) {
+        const len = Math.max(0.03, c.end - c.start);
+        const k = c.open > 0 ? Math.max(1, Math.round(len / 0.17)) : 1, part = len / k;
+        for (let j = 0; j < k; j++) {
+          const a = c.start + j * part, v = c.open * (j ? nhieu(0.75, 1.05) : nhieu(0.9, 1.05));
+          t.to(s, { mieng: v, duration: Math.min(0.07, part * 0.5), ease: 'power1.out' }, a);
+          if (c.open > 0 && part > 0.12) t.to(s, { mieng: v * 0.4, duration: part * 0.4, ease: 'sine.in' }, a + part * 0.55);
+        }
+      }
+      const phrases = [0];
+      cues.forEach((c) => { if (c.pause && c.end < D - 0.4) phrases.push(c.end); });
+      const paws = [[70, 0.25], [45, 0.15], [85, 0.3], [55, 0.2]];
+      phrases.forEach((a, i) => {
+        const g = i % 2 ? 1 : -1;
+        t.to(s, { dau: -5 + g * 4, dauX: g * 2, dauY: -3, duration: 0.18, ease: 'power2.out' }, a + 0.02)
+         .to(s, { dau: -4, dauX: 0, dauY: -2, duration: 0.35, ease: 'sine.inOut' }, a + 0.22);
+        if (up) { const [goc, co] = paws[i % 4]; t.to(s, { tnGoc: goc, tnCo67: co, txGoc: goc * 0.35, duration: 0.3, ease: 'sine.inOut' }, a + 0.05); }
+        else t.to(s, { duoi: g * 22, duoiCong: 0.3, duration: 0.4, ease: 'sine.inOut' }, a + 0.05);
+      });
+      t.to(s, { mieng: 0, talk82: 0, duration: 0.15 }, D);
+      if (up) t.to(s, { tnGoc: 0, tnCo67: 0, txGoc: 0, duration: 0.3, ease: 'power2.inOut' }, D);
+      this._khep(t, 0.4, D + 0.05);
+      return t;
+    }
+    talk82Probe() {
+      const s = this.s, r3 = (x) => +(+x || 0).toFixed(3);
+      return { talk: r3(s.talk82), mouth: r3(s.mieng), up: r3(s.up67), head: this.el.dau || null };
+    }
+  });
+  for (const kind of ['cat', 'dog', 'rabbit']) if (RigThu.DONG_TAC[kind]) RigThu.DONG_TAC[kind].push('explain');
+  Object.assign(RigThu.TEN_DONG_TAC, { explain: 'Nói (có lời)' });
+};
+return { default: __default };
+})();
 __m['runtime/pet/surgery59.js'] = (function () {
 const { clamp, pha, mix } = __m['runtime/pet/shared.js'];
 const SHAVE_FROM59 = 0.26, SHAVE_LEN59 = 0.4;      // mảng cạo: từ 26 % đoạn khuỷu → bàn chân, dài tới 40 % khi cạo xong
@@ -16262,6 +16334,7 @@ const physio73 = __m['runtime/pet/physio73.js'].default;
 const perch75 = __m['runtime/pet/perch75.js'].default;
 const laptop76 = __m['runtime/pet/laptop76.js'].default;
 const xray77 = __m['runtime/pet/xray77.js'].default;
+const talk82 = __m['runtime/pet/talk82.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -17160,7 +17233,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77, talk82]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -19822,6 +19895,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.talk82Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c82 = Object.fromEntries(Object.entries(rig.talk82Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.xray77Probe !== 'function' || !out[name]) continue;
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c77 = Object.fromEntries(Object.entries(rig.xray77Probe()).map(([key, v]) => [key, one(v)]));
@@ -20631,6 +20710,12 @@ const COMBOS = {
       ["scoopWater", { "sips": 1 }]
     ],
     "vi": ["việc nhà quê", "làm việc ngoài sân", "trưa ở quê", "việc ở quê"]
+  },
+  "catAsksForFood": {
+    "params": [],
+    "about": "a talking cat asks for its dinner: stands up on two legs, says \"Meo! Con đói rồi, cho con ăn đi mà!\" with its front paws, points at you, then drops back to four legs (đợt 82; its own words: a \"say\" on the cat's turn)",
+    "steps": ["standUpright", ["explain", "Meo! Con đói rồi, cho con ăn đi mà!", 2.6], ["pawPoint", 1.2], "dropToFours"],
+    "vi": ["mèo đòi ăn", "mèo xin ăn", "mèo nói đói", "mèo biết nói"]
   },
   "lapCat": {
     "params": ["pet"],

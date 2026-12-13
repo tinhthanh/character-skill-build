@@ -11,6 +11,7 @@ from . import surgery59          # đợt 59
 from . import ward61          # đợt 61
 from . import home68          # đợt 68
 from . import yard79          # đợt 79
+from . import talk82          # đợt 82
 from . import react69          # đợt 69
 from . import face72          # đợt 72
 from . import tricks70          # đợt 70
@@ -133,6 +134,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             if not step: continue
             plan = yard79.solo_plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] == 'talk82':
+            # ĐỢT 82 — con vật nói có lời: tools/acting_check.py `talk82`.
+            step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
+                         for step in timings['reaches'][n] if step['name'] == op['name']), None)
+            if not step: continue
+            plan = talk82.plan(op, float(step['start']), float(step['duration']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} talks', 'ask': plan['ask'], 'check': plan['check']})
             continue
         if op['kind'] == 'home68':
             # ĐỢT 68 — đời sống trong nhà: tools/acting_check.py `home68`.

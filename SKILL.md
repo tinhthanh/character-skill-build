@@ -155,7 +155,10 @@ clips for every voice file.
    `say` + `audio` lip-syncs to the file; `say` + `dur` estimates the mouth; with the
    `voice-tts` command installed, `"voice": "maichi"` on a character speaks its lines for you
    (Vietnamese; made once into `voice/` and reused); with `"captions": "tiktok"` the karaoke word follows the real voice — each word's
-   time is measured from the audio by `tools/cues.py` (đợt 81). `mood` is the
+   time is measured from the audio by `tools/cues.py` (đợt 81). A PET can talk too (đợt 82): `"say"` on its turn (and `"voice"` on it, e.g.
+   `"hamy"` for a child-like cat) — the mouth opens and closes with the words, the head nods, a cat standing on two legs talks with its paws; in
+   a vertical frame the camera goes close on it; combo `"catAsksForFood"` ("[mèo đòi ăn]"); script line "Muop (buồn): Con đói rồi!" (see
+   examples/scene-talking-cat). `mood` is the
    tone of the line (`happy`, `sad`, `surprised`, `angry`, `thinking`, `laughing`, `worried`,
    `confused`, `tired`); on a pet's turn it is the pet's face (`happy`, `excited`, `sad`, `scared`, `angry`,
    `curious`, `guilty`, `pain`, `sleepy`), held through that turn's `do` — give it a close `"view"`. `do` takes any action step; `"enter"` / `"exit"` on a turn bring a
@@ -272,7 +275,7 @@ clips for every voice file.
    sits in front of the lid rather than on the keyboard behind it.
    A cat on two legs like a person (đợt 67, cats only): `["standUpright"]` rises and STAYS up (a held stance, like `sitDown`) for the steps
    after it; `["walkUpright", 200]` (two-legged walk, −600…600 units, negative backs up), `["pawPoint", 1.2]`, `["crossArms", 1.6]`,
-   `["facepalm", 1.4]`, `["pawTalk", 2]` (mouth moving, paw gestures — no voice yet); `["dropToFours"]` (or `standUp`, `sitDown`) ends it. The
+   `["facepalm", 1.4]`, `["pawTalk", 2]` (mouth moving, paw gestures, no words — for real words give the cat a "say", đợt 82); `["dropToFours"]` (or `standUp`, `sitDown`) ends it. The
    gestures rise by themselves and drop back when the cat was on all fours; an ordinary walk drops to all fours and rises again. Scripts:
    "mèo: [đứng hai chân]" (a rabbit's is still `periscope`), "[đi hai chân]", "[chỉ tay]", "[khoanh tay]", "[ôm mặt]", "[khua tay]",
    "[về bốn chân]", combo "[mèo dạy đời]" (`catLecture`).

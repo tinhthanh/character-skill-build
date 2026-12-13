@@ -3096,6 +3096,7 @@ def check_one_scene(folder):
     tool_times += [c2[0] for c in checks if c.get('kind') == 'clinic71' for c2 in c.get('counts') or []]      # đợt 71
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
     tool_times += [t for c in checks if c.get('kind') == 'yard79' for key in YARD79_KEYS for t in c.get(key) or []]      # đợt 79
+    tool_times += [t for c in checks if c.get('kind') == 'talk82' for key in TALK82_KEYS for t in c.get(key) or []]      # đợt 82
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
@@ -3164,6 +3165,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'home68':         # đợt 68
             results.extend(check_home68(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'talk82':         # đợt 82
+            results.extend(check_talk82(folder, c, shots, scales))
             continue
         if c['kind'] == 'yard79':         # đợt 79
             results.extend(check_yard79(folder, c, shots, scales))
@@ -4944,6 +4948,46 @@ def check_yard79(folder, c, shots, scales):
     shown(c['after'], lambda t: any(me(t).get(k) for k in YARD79_LEFT[name]), 'everything is put away afterwards', want=False)
     things = {'scoopWater': ('jar',), 'scatterGrain': ('landed', 'chick'), 'carryYoke': ('bucket0', 'bucket1')}[name]
     out.extend(things_framed80(folder, who_n, name, c['times'], things, me))      # đợt 80
+    return out
+
+
+# ĐỢT 82 — CON VẬT NÓI CÓ LỜI (`talk82`, set3d `careProbe` → `c82` của con vật): suốt câu con vật ở thế nói, mõm mở ra khép lại nhiều lần (không há
+# một lần rồi đứng), cái mặt trong khung; hết câu mõm khép, thôi thế nói.
+TALK82_KEYS = ('talk', 'after')
+TALK82_OPEN, TALK82_BEAT, TALK82_BEATS, TALK82_SEEN = 0.3, 0.12, 3, 0.8
+
+
+def check_talk82(folder, c, shots, scales):
+    """ĐỢT 82: con vật nói — mõm mấp máy theo lời suốt câu, mặt trong khung, rồi khép mõm."""
+    who_n = c['who']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c82') or {}
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} talks — {text}', 'ok': ok, 'note': note})
+
+    times = c['talk']
+    on = [t for t in times if (me(t).get('talk') or 0) >= 0.99]
+    row(f'talking through the whole line ({len(times)} moments)', bool(times) and len(on) == len(times), f'{len(on)} of {len(times)} moments')
+    mouth = [me(t).get('mouth') or 0 for t in times]
+    # Nhịp mấp máy: mõm mở ra (đỉnh) rồi khép bớt (đáy) — đếm các lần mở cách lần khép trước ít nhất TALK82_BEAT.
+    beats, low, rising = 0, mouth[0] if mouth else 0, True
+    for v in mouth[1:]:
+        if rising and v >= low + TALK82_BEAT: beats, rising, high = beats + 1, False, v
+        elif not rising and v <= high - TALK82_BEAT: rising, low = True, v
+        if rising: low = min(low, v)
+        else: high = max(high, v)
+    row('the mouth opens wide', bool(mouth) and max(mouth) >= TALK82_OPEN, f'opens at most {max(mouth, default=0):.2f} (least {TALK82_OPEN:g})')
+    row('the mouth opens and closes with the words', beats >= TALK82_BEATS, f'{beats} openings over the line (least {TALK82_BEATS})')
+    W, H = frame_size(folder)
+    seen = [t for t in times if (h := me(t).get('head')) and 0 <= h['x'] <= W and 0 <= h['y'] <= H]
+    row('the face is in the frame', len(seen) >= TALK82_SEEN * len(times), f'{len(seen)} of {len(times)} moments (least {TALK82_SEEN * 100:g} %)')
+    after = [me(t) for t in c['after']]
+    # Nét mặt giữ suốt lượt (`mood`: chó vui há miệng cười) thì mõm sau câu là của nét mặt ấy — chỉ đo là đã thôi nói.
+    held = bool(c.get('mood'))
+    row('the mouth closes after the line' if not held else f'stops talking after the line (the {c["mood"]} face stays)',
+        all(((m.get('mouth') or 0) <= 0.02 or held) and (m.get('talk') or 0) <= 0.01 for m in after) and bool(after),
+        ', '.join(f'talking {m.get("talk") or 0:.2f}, mouth {m.get("mouth") or 0:.2f}' for m in after))
     return out
 
 

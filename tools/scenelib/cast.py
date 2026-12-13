@@ -60,7 +60,6 @@ def place_cast(st):
         if who.get('enter') is True: who['enter'] = nearer
         if not who.get('enter'): who.pop('enter', None)
         if late.get(name) is True: late[name] = nearer
-        if pet and who.get('voice'): fail(f'character "{name}": a pet cannot have a "voice"')
         if 'build' in who:          # đợt 52 B
             if not pet: fail(f'character "{name}": "build" is for a pet (its body build) — "{name}" is a person')
             if who['build'] not in PET_BUILDS: fail(f'character "{name}": "build" must be one of {", ".join(PET_BUILDS)} — got {js(who["build"])}')
