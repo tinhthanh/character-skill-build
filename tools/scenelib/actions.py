@@ -299,6 +299,10 @@ PET_CLOSE_FILLS.update({k: v for k, v in _TRICKS_FILLS_70.items() if k in _TRICK
 from .perch75 import PETS as _PERCH_75, PET_ASK as _PERCH_ASK_75
 PET_ACTS += _PERCH_75
 PET_ACT_ASK.update(_PERCH_ASK_75)
+# ĐỢT 76: mèo ngồi lên bàn phím laptop trên đồ đạc nó đang đứng (acting_check `check_laptop76`) — tools/scenelib/laptop76.py.
+from .laptop76 import PETS as _LAPTOP_76, PET_ASK as _LAPTOP_ASK_76
+PET_ACTS += _LAPTOP_76
+PET_ACT_ASK.update(_LAPTOP_ASK_76)
 LICK_BEAT = 1.0          # đợt 40 C: giây mỗi cái liếm — runtime/rig-thu.js `LICK_BEAT` (bàn tay / má chìa ra đủ lâu)
 
 

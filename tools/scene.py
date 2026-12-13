@@ -218,6 +218,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                Furniture (wave 75, all pets): ["jumpOnto", "sofa"] — a pet on the floor in front of a named box runs up if needed and
                leaps onto its top (it then counts as "on" it); "jumpDown" / ["jumpDown", "left"] — back to the floor in front.
                Combo ["tableCat", "sofa"] (jump up, push a glass off the edge, jump down; cats).
+               Laptop (wave 76, all pets): "sitOnLaptop" / ["sitOnLaptop", 3] — a pet on a box with a "laptop" cutout on its top walks
+               over and sits right on it (covering it, on the side the viewer sees) for 3 s (1.5…8), then stays sitting.
+               Combo ["laptopCat", "counter"] (jump up, sit on the laptop; cats).
                A cat on two legs (wave 67, cats): ["standUpright"] — rises and STAYS up for the next steps; ["walkUpright", 200]
                (−600…600), ["pawPoint", 1.2], ["crossArms", 1.6], ["facepalm", 1.4], ["pawTalk", 2] (no voice); ["dropToFours"]
                ends it (so do standUp / sitDown); combo "catLecture".

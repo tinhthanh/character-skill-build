@@ -95,7 +95,7 @@ try {
     try { rig.doiMau({ ao: '#8a5ad6', toc: '#6b4b2f' }); L.applyConfig(rig, { proportions: { headSize: 1.2 }, faceShape: { halfWidth: 44 } }); if (xau(rig.svg)) hong(k, 'broken SVG attributes after setColors / applyConfig'); }
     catch (e) { hong(k, 'setColors / applyConfig threw: ' + e.message); }
   }
-  for (const k of Object.keys(RigThu.LOAI)) if (chay('pet:' + k)) { const pet = new RigThu(document.getElementById('san2'), k); quet(pet, k, pet.DONG_TAC.filter((name) => !RigThu.WITH_WEAR.includes(name)), ['exit', 'flop', 'standUpright', 'walkUpright', 'walkOnHindLegs']); }       // đợt 67: `standUpright` là thế giữ tới `dropToFours`, `walkUpright` dời chỗ; đợt 40 B: `flop` (thỏ) là thế giữ tới `standUp`; đợt 40 C: `pawAtCone` cần đang đeo loa — có bài kiểm riêng
+  for (const k of Object.keys(RigThu.LOAI)) if (chay('pet:' + k)) { const pet = new RigThu(document.getElementById('san2'), k); quet(pet, k, pet.DONG_TAC.filter((name) => !RigThu.WITH_WEAR.includes(name)), ['exit', 'flop', 'standUpright', 'walkUpright', 'walkOnHindLegs', 'sitOnLaptop']); }       // đợt 67: `standUpright` là thế giữ tới `dropToFours`, `walkUpright` dời chỗ; đợt 40 B: `flop` (thỏ) là thế giữ tới `standUp`; đợt 40 C: `pawAtCone` cần đang đeo loa — có bài kiểm riêng
 
   // Tính tất định: gieo cùng hạt phải ra cùng timeline.
   if (chay('tinh-tat-dinh-gieo')) { const rig = new RigSVG(document.getElementById('san'), 'vet');
@@ -2757,6 +2757,32 @@ try {
           if (!why.includes(needle)) hong(name, `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
+      }
+      // ĐỢT 76 — ngồi đè lên laptop (thế giữ: xong vẫn ngồi — chó không về dáng đứng nghỉ, nên có trong danh sách được lệch ở trên): rig — bước ngang đúng `step`, ngồi (ngoi 1) suốt lúc giữ, chân trước giẫm phím (nhấc lên), xong vẫn ngồi;
+      // tham số sai bị từ chối; set.actingProbe() báo chỗ trong phòng (`room`) và độ ngồi (`sits`) của con vật.
+      {
+        const cat = L.createPet(spot('left:900px;top:150px;width:120px;height:99px'), { species: 'cat' }).rig;
+        const sit = L.sequence(cat, [['sitOnLaptop', { step: 40, hold: 2 }]]), total = sit.duration();
+        let pawUp = 0, sitting = 1;
+        for (let t = total - 0.35 - 2; t <= total - 0.4; t += 0.04) { sit.time(t); const p = cat.laptop76Probe(); pawUp = Math.max(pawUp, p.paw); if (t > total - 0.35 - 2 + 0.1) sitting = Math.min(sitting, p.sit); }
+        sit.time(total);
+        if (Math.abs(cat.s.x - 40) > 0.5) hong('sitOnLaptop', `does not walk over to the laptop (x ${cat.s.x}; want 40)`);
+        if (sitting < 0.8 || cat.laptop76Probe().sit < 0.99) hong('sitOnLaptop', `does not stay sitting on it (least ${sitting} while holding, ${cat.laptop76Probe().sit} after)`);
+        if (pawUp < 4) hong('sitOnLaptop', `the front paw never pats the keys (lifted at most ${pawUp})`);
+        sit.kill();
+        for (const [fn, needle] of [[() => cat.sitOnLaptop({ hold: 0.5 }), 'hold must be'], [() => cat.sitOnLaptop({ step: 'left' }), 'step must be']]) {
+          let why = ''; try { fn(); } catch (error) { why = error.message; }
+          if (!why.includes(needle)) hong('sitOnLaptop', `wrong arguments should be refused with a clear message (got: ${why || 'no error'})`);
+        }
+        cat.svg.remove();
+        const room = document.createElement('div'); room.style.cssText = 'position:absolute;left:0;top:0;width:1000px;height:600px'; host.parentNode.appendChild(room);
+        const set = L.createSet(room, { origin: [500, 340], camera: { yaw: 0, pitch: 4, distance: 1200, lens: 1700, x: 0, y: 200, z: -300 } });
+        const kitty = L.createPet(document.createElement('div'), { species: 'cat' }).rig;
+        set.place(kitty, { x: 120, z: -420, height: 110 });
+        L.sequence(kitty, ['sitDown']).progress(1);
+        const probe = set.actingProbe()[0];
+        if (!probe || !probe.room || Math.abs(probe.room.x - 120) > 0.5 || Math.abs(probe.room.z + 420) > 0.5 || !(probe.sits > 0.9)) hong('3D set', `set.actingProbe() does not report a sitting pet's place in the room (${JSON.stringify(probe && { room: probe.room, sits: probe.sits })})`);
+        room.remove();
       }
       // ĐỢT 75 — nhảy lên / xuống đồ đạc: rig — nhún, bay theo vòng cung (bốn chân rời đất giữa cú bay), đáp đúng chỗ (x đi run + leap), y về 0;
       // hàm `perch` gọi lúc dựng (mỗi lần dựng — `set.elevate` đặt cùng một giá trị); tham số sai bị từ chối. Bối cảnh 3D — `set.elevate` đặt ngay, `set.lift` (có `from`) nâng theo timeline.

@@ -260,6 +260,13 @@ clips for every voice file.
    down; cats). Scripts: "mèo: [nhảy lên sofa]", "[nhảy lên bàn]", "[nhảy lên ghế]", "[nhảy xuống]". Known limits: a person SITTING on the
    same sofa cannot stroke a pet that jumped up beside them (the chibi arm does not reach its back); on the living-room coffee table a close-up
    of the cat ("knockOff", "loaf") cuts the TV next to it — use the sofa, or give that turn a "view".
+   Sitting on the laptop (đợt 76, all pets, 3D sets): `"sitOnLaptop"` / `["sitOnLaptop", 3]` — a pet standing on a box with a `laptop` cutout
+   on its top (reception counter; or add one: `{ "kind": "laptop", "x": -90, "z": -900, "y": 110, "facing": "viewer" }` on the living-room
+   sofa) walks over, sits right on it on the side the viewer sees (covering the lid / the screen), pats the keys, slow-blinks, and stays sitting.
+   Combo `["laptopCat", "counter"]` (jump up, sit on it; cats). Scripts: "mèo: [nhảy lên quầy]", "[ngồi lên laptop]", "[ngồi lên bàn phím]",
+   "[chiếm laptop]" — in a text script at the reception counter the first person then stands BEHIND the counter at the laptop (x -300, z -620)
+   and the cat on the floor in front of it. The laptop cutout is drawn larger than people (a cat behind its lid shows only its ears), so the cat
+   sits in front of the lid rather than on the keyboard behind it.
    A cat on two legs like a person (đợt 67, cats only): `["standUpright"]` rises and STAYS up (a held stance, like `sitDown`) for the steps
    after it; `["walkUpright", 200]` (two-legged walk, −600…600 units, negative backs up), `["pawPoint", 1.2]`, `["crossArms", 1.6]`,
    `["facepalm", 1.4]`, `["pawTalk", 2]` (mouth moving, paw gestures — no voice yet); `["dropToFours"]` (or `standUp`, `sitDown`) ends it. The

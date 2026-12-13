@@ -3101,6 +3101,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('h57') for key in HOME57_PET_KEYS for t in c['h57'].get(key) or []]      # đợt 57
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('m66') for key in MISCHIEF66_KEYS for t in c['m66'].get(key) or []]      # đợt 66
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('p75') for key in ('air', 'landed', 'before') for t in c['p75'].get(key) or []]      # đợt 75
+    tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('l76') for t in c['l76'].get('sat') or []]      # đợt 76
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('u67') for key in UPRIGHT67_KEYS for t in (c['u67'].get(key) or []) if isinstance(t, (int, float))]      # đợt 67
     shots, cuts, log = probe(folder, [t for c in checks for t in when(c)] + tool_times + [m['t'] for m in moments if isinstance(m.get('t'), (int, float))])
     scales = SCALES
@@ -3285,6 +3286,7 @@ def check_one_scene(folder):
             if c.get('h57'): results.extend(check_home57_pet(folder, c, shots, scales))      # đợt 57
             if c.get('m66'): results.extend(check_mischief66(folder, c, shots, scales))      # đợt 66
             if c.get('p75'): results.extend(check_perch75(folder, c, shots))      # đợt 75
+            if c.get('l76'): results.extend(check_laptop76(folder, c, shots))      # đợt 76
             if c.get('u67'): results.extend(check_upright67(folder, c, shots, scales))      # đợt 67
             if c.get('r69'): results.extend(check_react69_pet(folder, c, shots, scales))      # đợt 69
             if c.get('t70'): results.extend(check_tricks70(folder, c, shots, scales))      # đợt 70
@@ -3824,6 +3826,32 @@ def check_perch75(folder, c, shots):
         off = (max(p['y1'] for p in paws) - a['ground']) / tall if paws and tall and a.get('ground') is not None else None
         row(f'lands standing on {where}', lift is not None and abs(lift - goal) <= PERCH75_LIFT and off is not None and abs(off) <= PAW_FLOOR,
             f'height in the room {lift if lift is not None else "?"} (want {goal:g}), lowest paw {off * 100:+.1f} % of its height off it at {t:g} s (limit ±{PAW_FLOOR * 100:g} %)' if off is not None else f'not measured at {t:g} s')
+    return out
+
+
+LAPTOP76_SIT = 0.8           # đợt 76: đang ngồi (kênh `ngoi` của rig) ít nhất bấy nhiêu
+LAPTOP76_KEYS = 12           # … chiều sâu lệch chỗ ngồi (sát cái máy, phía máy quay) không quá bấy nhiêu đơn vị phòng
+
+
+def check_laptop76(folder, c, shots):
+    """Đợt 76 — NGỒI LÊN BÀN PHÍM laptop (`sitOnLaptop`): suốt lúc ngồi, con vật NGỒI (không đứng) trên mặt hộp có cái laptop (độ cao trong phòng =
+    mặt hộp, chân chạm mặt ấy), giữa bề ngang cái máy, sát cái máy về phía máy quay (che nó)."""
+    T, who_n = c['l76'], c['who']
+    pet = lambda t: {a['name']: a for a in shots.get(float(t), [])}.get(who_n) or {}
+    out = []
+    row = lambda text, ok, note: out.append({'scene': folder, 'what': f'{who_n} sitOnLaptop — {text}', 'ok': bool(ok), 'note': note})
+    half = (T.get('width') or 0) / 2
+    for t in T.get('sat') or []:
+        a = pet(t)
+        room, sits, lift = a.get('room') or {}, a.get('sits'), a.get('lift')
+        if not room or sits is None or lift is None: row(f'sits on the laptop on {T.get("box")}', False, f'not measured at {t:g} s'); continue
+        dx, dz = room['x'] - (T.get('x') or 0), room['z'] - (T.get('keys') or 0)
+        paws, tall = a.get('paws') or [], a.get('tall') or 0
+        off = (max(p['y1'] for p in paws) - a['ground']) / tall if paws and tall and a.get('ground') is not None else None
+        ok = sits >= LAPTOP76_SIT and abs(dx) <= half and abs(dz) <= LAPTOP76_KEYS and abs(lift - (T.get('top') or 0)) <= PERCH75_LIFT and off is not None and abs(off) <= PAW_FLOOR
+        row(f'sits right on the laptop on {T.get("box")}', ok,
+            f'sitting {sits:g} (least {LAPTOP76_SIT:g}), {dx:+.0f} across the laptop (within ±{half:.0f}), {dz:+.0f} from its seat against the laptop in depth (within ±{LAPTOP76_KEYS:g}), '
+            f'height {lift:g} (want {T.get("top")}), lowest paw {off * 100 if off is not None else float("nan"):+.1f} % of its height off the top at {t:g} s')
     return out
 
 

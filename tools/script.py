@@ -244,6 +244,9 @@ TARGETED.update({'đặt bát': ('serveBowl', None), 'đặt bát ăn': ('serveB
                  'cho vào lồng rồi xách': ('putInCarrier', {'carry': True}), 'bỏ vào lồng rồi xách': ('putInCarrier', {'carry': True}), 'cho vào lồng xách đi': ('putInCarrier', {'carry': True}),
                  'thả ra khỏi lồng': ('takeOutOfCarrier', None), 'cho ra khỏi lồng': ('takeOutOfCarrier', None), 'thả ra': ('takeOutOfCarrier', None), 'mở lồng': ('takeOutOfCarrier', None)})
 ACTIONS.update({'thả xuống': 'putDown', 'đặt xuống': 'putDown', 'cho xuống': 'putDown'})      # đợt 74: "bà: [thả xuống]" — đặt con vật đang bế (hay đang nằm trên đùi) xuống
+LAPTOP_WORDS76 = ('ngồi lên laptop', 'ngồi lên bàn phím', 'nằm lên bàn phím', 'ngồi lên máy tính', 'chiếm laptop', 'mèo chiếm laptop', 'mèo ngồi lên máy tính', 'mèo phá làm việc')
+LAPTOP_DESK76, LAPTOP_PET76 = (-300, -620), (-330, -330)          # lễ tân sau quầy (chỗ gợi ý của bối cảnh) · con mèo trước quầy, dưới cái laptop (x −430)
+ACTIONS.update({word: 'sitOnLaptop' for word in LAPTOP_WORDS76[:5]})      # đợt 76: "mèo: [ngồi lên laptop]" (đứng trên mặt hộp có laptop)
 ACTIONS.update({'xách lồng': 'pickUpCarrier', 'xách lồng lên': 'pickUpCarrier', 'nhấc lồng': 'pickUpCarrier', 'đặt lồng xuống': 'putDownCarrier', 'đặt lồng': 'putDownCarrier', 'để lồng xuống': 'putDownCarrier'})
 CARRIER_NAME = 'long'                                    # tên cái lồng vận chuyển tự thêm vào bối cảnh khi có lượt dùng lồng
 ACTIONS.update({'tháo dây': 'unleash', 'tháo dây dắt': 'unleash', 'tháo xích': 'unleash'})          # đợt 49 C — sau "dắt đi dạo" (dây vẫn móc)
@@ -625,6 +628,15 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         seat = next((c for c in characters if c['name'] == caller and c.get('seated')), None)
         mate = next((c for c in floor if c['name'] == pet and 'species' in c), None)
         if seat and mate: mate['z'], mate['x'] = seat['z'], seat['x'] + (500 if seat['x'] <= 0 else -500)
+    # ĐỢT 76 — MÈO CHIẾM LAPTOP ở quầy lễ tân ("mèo: [ngồi lên laptop]", combo "mèo chiếm laptop"): người đầu tiên đứng SAU quầy, chỗ lễ tân gõ máy
+    # (x −300, z −620) — đứng trước quầy (z −380) thì con mèo đi tới cái laptop ở đầu quầy khuất sau lưng họ; con mèo đứng dưới sàn TRƯỚC quầy, ngay
+    # dưới cái laptop — nó nhảy lên chỗ ấy rồi chỉ nhích một chút.
+    laptop76 = {labels.get(left.strip().lower()) for left, _, rest in (line.partition(':') for _, line in lines)
+                if '→' not in left and any(f'[{word}]' in rest.lower() for word in LAPTOP_WORDS76)}
+    if preset == 'reception' and laptop76:
+        people = [c for c in floor if 'species' not in c]
+        if people: people[0]['x'], people[0]['z'] = LAPTOP_DESK76
+        for n, c in enumerate(c for c in floor if c['name'] in laptop76 and 'species' in c): c['x'], c['z'] = LAPTOP_PET76[0] + 120 * n, LAPTOP_PET76[1]
     for c in characters: c['x'], c['z'] = round(c['x']), round(c['z'])
 
     def who_of(label, where):

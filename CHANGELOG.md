@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Cat on the laptop** (wave 76, all pets in a 3D set) — the cat that takes over the laptop you are working on.
+
+- **`sitOnLaptop({ step, hold })`** (pet rig): steps over, sits down, pats the keys twice, slow-blinks at the viewer, swishes its tail — and stays
+  sitting.
+- **tools/scene.py:** `"sitOnLaptop"` / `["sitOnLaptop", 3]` — a pet standing on a box (after `jumpOnto`) with a `laptop` cutout on its top walks
+  over (moved in depth while it walks) and sits right on it on the side the viewer sees, covering it. Refused on the floor, on a box with no
+  laptop, for a person, for a sit shorter than 1.5 s.
+- **Combo `laptopCat`** ("mèo chiếm laptop"): jump onto the box, sit on the laptop (cats).
+- **Script words:** "mèo: [ngồi lên laptop]", "[ngồi lên bàn phím]", "[chiếm laptop]"; at the reception counter the first person then stands behind
+  the counter at the laptop.
+- **`set.actingProbe()`** reports each actor's place in the room (`room`) and how far a pet sits (`sits`).
+- **acting_check `check_laptop76`:** sitting, on the box top, across the laptop, against it, all the while it sits.
+
 **Jumping onto furniture** (wave 75, all pets in a 3D set) — the first time a character changes height in the room mid-scene.
 
 - **`jumpOnto({ run, leap })` / `jumpDown(…)`** (pet rig): runs up, crouches, leaps along a small arc of its own, lands with a squash.

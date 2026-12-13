@@ -30,6 +30,7 @@ What a definition can say, beyond face, hair and colours:
   (`bringGift`), leap up at a cucumber (`startledJump`), sharpen claws on a scratching post (`scratchPost`); combo `catChaos`.
 - **Jumping onto furniture** — any pet leaps onto a box of the 3D set (sofa, table) in an arc and back down (`jumpOnto`, `jumpDown`);
   combo `tableCat` (jump up, push a glass off the edge, jump down).
+- **Cat on the laptop** — a pet on the counter / sofa walks over to the laptop and sits right on it (`sitOnLaptop`); combo `laptopCat`.
 - **A cat on two legs like a person** — stand up and stay up (`standUpright`, `dropToFours`), walk on two legs (`walkUpright`), point
   (`pawPoint`), fold the arms (`crossArms`), facepalm (`facepalm`), talk with the paws (`pawTalk`); combo `catLecture`.
 - **Daily life at home** — eat rice from a bowl with chopsticks (`eatWithChopsticks`), stir-fry on a mini gas stove (`cook`), sweep
