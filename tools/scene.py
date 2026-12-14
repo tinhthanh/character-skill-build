@@ -225,8 +225,11 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                over and sits right on it (covering it, on the side the viewer sees) for 3 s (1.5…8), then stays sitting.
                Combo ["laptopCat", "counter"] (jump up, sit on the laptop; cats).
                A cat on two legs (wave 67, cats): ["standUpright"] — rises and STAYS up for the next steps; ["walkUpright", 200]
-               (−600…600), ["pawPoint", 1.2], ["crossArms", 1.6], ["facepalm", 1.4], ["pawTalk", 2] (no voice); ["dropToFours"]
+               (−600…600), ["pawPoint", 1.2], ["crossArms", 1.6], ["facepalm", 1.4], ["pawTalk", 2] (no words); ["dropToFours"]
                ends it (so do standUp / sitDown); combo "catLecture".
+               TALKING PETS (wave 82): "say" on a pet's turn (+ "voice" on the pet or the turn, "audio", "dur") — the mouth opens and
+               closes with the words, the head nods, a cat on two legs talks with its paws; captions / karaoke as for a person; a
+               vertical frame goes close on it. Combo "catAsksForFood" (stand up, "Meo! Con đói rồi…", point, back down; cats).
                Daily life at home (wave 68, people, alone — the things are drawn for you): ["eatWithChopsticks", { "bites": 3 }] (1…6),
                ["cook", { "times": 3 }] (1…6, a mini stove and a pan), ["sweepFloor", { "strokes": 4 }] (2…8, a long broom, a pile of
                dirt), ["fanSelf", { "hold": 2 }] (1…8 s, also seated), ["waterPlants", { "hold": 2 }] (1…6 s, a potted plant),
@@ -331,7 +334,7 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
   popup        3D sets: `"popup": { "on": "screen", "title": "New appointment", "text": "Milo, 15:00", "hold": 2.5 }` on a
                turn pops a notification card up ON the screen of a set.cutouts "monitor" (or a "laptop" with "facing":
                "viewer") given that "name" — it follows the camera with the screen.
-  voice        `"voice": "maichi"` on a character (or on one turn) speaks its lines with the `voice-tts` command
+  voice        `"voice": "maichi"` on a character — a pet too (wave 82) — (or on one turn) speaks its lines with the `voice-tts` command
                (Vietnamese; `voice-tts voices` lists them). Each line is synthesised ONCE into voice/ next to the
                scene file and reused — delete a file to have it spoken again. `"voice": false` on a turn keeps
                that line silent. Without voice-tts installed, use "audio" or "dur".

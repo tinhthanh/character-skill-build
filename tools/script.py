@@ -35,6 +35,8 @@ Một tệp kịch bản:
     "mỹ lông ngắn", "mèo bò", "mèo báo", "tai cụp", "tai xoăn"; tuỳ chọn "dáng tròn" (chibi: đầu to, thân tròn, chân ngắn) cho mọi thú.
   Dòng kịch bản:
     tên: lời thoại                     tên (tâm trạng): lời thoại
+                                       thú cũng nói được (đợt 82): "mèo (buồn): Con đói rồi!" — mõm mấp máy theo lời,
+                                       "giọng hamy" ở dòng nhân vật cho tiếng thật; mèo đang đứng hai chân thì vung tay nói
     tên: [hành động, hành động]        thú: [sợ] — một cảm xúc; [sợ, run] — giữ nét mặt sợ trong lúc run
     tên: [bật đèn] / [tắt đèn]         bật / tắt cây đèn của bối cảnh (phòng khách, công viên…)
     tên: [mất điện] / [có điện]        mọi đèn và màn hình tắt phụt / bật lại
@@ -768,8 +770,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 elif word in ACTIONS or re.match(r'^[a-zA-Z]+$', word): turn.setdefault('do', []).append(ACTIONS.get(word, word))
                 else: raise ScriptError(f'{where}: không biết hành động "{word}" — ví dụ: {", ".join(list(ACTIONS)[:14])}…')
         else:
-            if pet: raise ScriptError(f'{where}: {m.group(1).strip()} là thú, không nói được — dùng [sủa], [kêu] hay một cảm xúc [vui]')
-            turn['say'] = rest
+            turn['say'] = rest          # đợt 82: thú cũng nói được — mõm mấp máy theo lời ("mèo: Con đói rồi!", "giọng …" ở dòng nhân vật)
         return turn
 
     def attach_toast(entry, note):

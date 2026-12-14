@@ -594,6 +594,12 @@ export const COMBOS = {
     ],
     "vi": ["việc nhà quê", "làm việc ngoài sân", "trưa ở quê", "việc ở quê"]
   },
+  "catAsksForFood": {
+    "params": [],
+    "about": "a talking cat asks for its dinner: stands up on two legs, says \"Meo! Con đói rồi, cho con ăn đi mà!\" with its front paws, points at you, then drops back to four legs (đợt 82; its own words: a \"say\" on the cat's turn)",
+    "steps": ["standUpright", ["explain", "Meo! Con đói rồi, cho con ăn đi mà!", 2.6], ["pawPoint", 1.2], "dropToFours"],
+    "vi": ["mèo đòi ăn", "mèo xin ăn", "mèo nói đói", "mèo biết nói"]
+  },
   "lapCat": {
     "params": ["pet"],
     "about": "a sitting person pats their lap, the pet jumps up into it and is cuddled — a smitten face with little hearts — then hops back down (đợt 74; the person sits first)",

@@ -1,0 +1,49 @@
+{
+  "id": "talking-cat",
+  "camera": "auto",
+  "width": 1080,
+  "height": 1920,
+  "captions": "tiktok",
+  "set": {
+    "preset": "living-room"
+  },
+  "characters": [
+    {
+      "name": "me",
+      "id": "owner_woman",
+      "x": -350,
+      "z": -500,
+      "voice": "kimoanh"
+    },
+    {
+      "name": "Muop",
+      "species": "cat",
+      "x": -50,
+      "z": -500,
+      "voice": "hamy"
+    }
+  ],
+  "script": [
+    {
+      "who": "me",
+      "say": "Mướp ơi, ăn cơm chưa con?"
+    },
+    {
+      "who": "Muop",
+      "say": "Chưa! Con đói lắm rồi đó.",
+      "mood": "sad",
+      "do": [
+        "standUpright"
+      ]
+    },
+    {
+      "who": "Muop",
+      "say": "Cho con con cá đi mà, nha mẹ?"
+    },
+    {
+      "who": "me",
+      "say": "Trời ơi, mèo biết nói!",
+      "mood": "surprised"
+    }
+  ]
+}

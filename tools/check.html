@@ -2758,6 +2758,44 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 82 — CON VẬT NÓI CÓ LỜI: `explain` / `speakCues` của mèo, chó, thỏ — mõm mở ra khép lại nhiều lần suốt câu (không há một lần rồi đứng),
+      // `talk82` bật suốt câu, hết câu mõm khép; lời vào `timeline.data` (phụ đề), giờ từng chữ của bộ cue cũng vậy (karaoke); mèo đứng hai chân thì
+      // chân trước vung theo nhịp; bộ cue rỗng thì đoán nhịp; `explain` có trong danh sách động tác của cả ba loài.
+      {
+        const openings = (tl, D) => { let n = 0, low = 1, high = 0, up = true, most = 0;
+          for (let t = 0.05; t < D; t += 0.04) { tl.time(t); const v = tl.rig.s.mieng; most = Math.max(most, v);
+            if (up && v >= low + 0.12) { n++; up = false; high = v; } else if (!up && v <= high - 0.12) { up = true; low = v; }
+            if (up) low = Math.min(low, v); else high = Math.max(high, v); }
+          return { n, most }; };
+        for (const species of ['cat', 'dog', 'rabbit']) {
+          const pet = L.createPet(spot('left:900px;top:300px;width:200px;height:160px'), { species }).rig;
+          if (!pet.DONG_TAC.includes('explain')) hong('explain', `"explain" is not in the ${species}'s list of actions`);
+          const tl = L.sequence(pet, [['explain', 'Con đói lắm rồi đó nha.', 2]]); tl.rig = pet;
+          const step = tl.data.steps[0];
+          if (step.text !== 'Con đói lắm rồi đó nha.') hong('explain', `${species}: the line is not in timeline.data (the captions would not show it) — got ${step.text}`);
+          tl.time(1); if (pet.s.talk82 !== 1) hong('explain', `${species}: not talking in the middle of the line (talk82 ${pet.s.talk82})`);
+          const { n, most } = openings(tl, 1.9);
+          if (n < 3 || most < 0.3) hong('explain', `${species}: the mouth should open and close with the words — ${n} openings, at most ${most.toFixed(2)}`);
+          tl.progress(1); if (pet.s.mieng > 0.02 || pet.s.talk82 > 0.01) hong('explain', `${species}: the mouth stays open after the line (${pet.s.mieng.toFixed(2)})`);
+          tl.kill(); pet.svg.remove();
+        }
+        const cat = L.createPet(spot('left:900px;top:300px;width:200px;height:160px'), { species: 'cat' }).rig;
+        const cue = { metadata: { duration: 1.2, text: 'meo meo meo', words: [[0.05, 0.3], [0.45, 0.7], [0.85, 1.1]] },
+                      mouthCues: [{ start: 0, end: 0.05, value: 'X' }, { start: 0.05, end: 0.3, value: 'D' }, { start: 0.3, end: 0.45, value: 'X' }, { start: 0.45, end: 0.7, value: 'C' },
+                                  { start: 0.7, end: 0.85, value: 'X' }, { start: 0.85, end: 1.1, value: 'D' }, { start: 1.1, end: 1.2, value: 'X' }] };
+        const voiced = L.sequence(cat, [['speakCues', cue]]); voiced.rig = cat;
+        if (JSON.stringify(voiced.data.steps[0].words) !== JSON.stringify(cue.metadata.words)) hong('speakCues', 'a pet\'s voiced line does not hand its word times to the captions (karaoke)');
+        voiced.time(0.15); const open = cat.s.mieng; voiced.time(0.38); const shut = cat.s.mieng;
+        if (!(open > 0.5 && shut < open - 0.3)) hong('speakCues', `the pet's mouth does not follow the cues (open ${open.toFixed(2)} on D, ${shut.toFixed(2)} in the pause)`);
+        voiced.kill();
+        const empty = L.sequence(cat, [['speakCues', { metadata: { duration: 1.5, text: 'meo meo' }, mouthCues: [] }]]); empty.rig = cat;
+        if (openings(empty, 1.4).n < 2) hong('speakCues', 'with no mouth cues the pet should still move its mouth (the beat guessed from the words)');
+        empty.kill();
+        const up = L.sequence(cat, ['standUpright', ['explain', 'Cho con con cá đi mà!', 2]]);
+        const at = up.data.steps[1].start; up.time(at + 0.5); const paw = cat.s.tnGoc;
+        if (!(cat.s.up67 > 0.9 && Math.abs(paw) > 20)) hong('explain', `a cat standing on two legs should talk with its front paws (up ${cat.s.up67}, paw ${paw})`);
+        up.kill(); cat.svg.remove();
+      }
       // ĐỢT 81 — CHỮ KARAOKE THEO GIỌNG THẬT: câu có giờ từng chữ (`words`, từ tools/cues.py) thì chữ sáng là chữ cuối cùng đã bắt đầu — không
       // chia theo độ dài chữ; trước chữ đầu chưa chữ nào sáng; câu dài tách cụm thì mỗi cụm bắt đầu đúng lúc chữ đầu của nó; số chữ không khớp thì bỏ qua.
       {

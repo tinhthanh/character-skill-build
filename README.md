@@ -61,6 +61,9 @@ What a definition can say, beyond face, hair and colours:
   and jump on, and three new drawn props — a banana tree, a water jar, a haystack.
 - **Yard chores** — scoop water from the clay jar with a coconut-shell ladle and drink (`scoopWater`), scatter grain for the chicks
   (`scatterGrain`), carry two buckets on a shoulder pole (`carryYoke`); combo `yardChores`.
+- **Talking pets** — a cat, a dog or a rabbit says its own line (`"say"` on the pet's turn, `"voice"` on the pet): the mouth opens and
+  closes with the words, the head nods at each phrase, a cat on two legs talks with its paws; captions and the karaoke word follow it, and
+  a vertical frame gives it a close shot (wave 82); combo `catAsksForFood`. Example: `examples/scene-talking-cat`.
 - **Karaoke follows the voice** — with a `"voice"`, the TikTok caption lights each word when it is really said, timed from the audio
   (`tools/cues.py` stores `metadata.words`) instead of by word length (wave 81).
 - **Camera frames what people draw** — the stove, the washing line, the water jar, the chicks, the buckets … stay in the shot, also in a
