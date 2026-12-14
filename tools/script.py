@@ -628,6 +628,11 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             x += 400 if 'id' in c else 240        # như nhánh có hộp: góc trung của người nói không lẹm nửa người bên cạnh
     else:
         step = 300
+        # ĐỢT 83: KHUNG DỌC có TV (phòng khách: TV xích về x 330 sau lưng): con vật đứng PHÍA XA TV, người phía gần. Con vật hay được quay cận
+        # (lời của nó — đợt 82, động tác, phản ứng); đứng ngay trước TV thì góc cận nào cũng lẹm dở cái TV rộng sau lưng — dời máy chỉ đẩy con
+        # vật ra mép. Góc trung của người thì lùi được, lấy trọn TV.
+        if portrait and preset == 'living-room' and any('species' in c for c in floor) and any('id' in c for c in floor):
+            floor.sort(key=lambda c: 'id' in c)          # sort ổn định: thú trước (bên trái), người sau
         for n, c in enumerate(floor): c['x'] = round((n - (len(floor) - 1) / 2) * step)
     # ĐỢT 74 — NHẢY LÊN ĐÙI ("bà → mèo: gọi lên đùi"): con vật đứng dưới sàn NGAY TRONG MẶT PHẲNG người ngồi gọi nó, cách 500 về phía giữa phòng
     # — nó đi một quãng ngắn tới chân người rồi nhảy lên. Đứng ở z −560 (gần máy hơn 400) thì góc hai nhân vật rộng như góc toàn.
