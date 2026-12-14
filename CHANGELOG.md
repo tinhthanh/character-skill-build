@@ -16,6 +16,10 @@
 - **acting_check `check_dance84`:** music notes around it, a sway side to side reversing on the beat, a bounce on the beat, the paws (a cat's
   front paw up by its face; a dog's or rabbit's front paw lifted), still and back as it was after. CI `dance84` (a vertical scene, a
   landscape scene with a rabbit, an upright calico at 100 bpm and a dog at 150 bpm, the script words).
+- **A piece of a person's head at the frame edge** (found in the wave 84 demo): the close shot of a corgi dancing beside the boy showed a
+  sliver of his hair and ear at the left edge — acting_check only counted a person 20…80 % in the frame. In a vertical frame a pet close
+  shot now also avoids a head 3…97 % in the frame (set3d `headSliver84`, in the real-projection nudge and `bigPet44b`), and acting_check's
+  "people inside the frame" flags it (`HEAD_SLIVER`) — which also found and fixed the same sliver in the dog's jump close-up of CI motion42d-v.
 
 **A pet's close shot keeps the TV whole** (wave 83) — a fix found while making the wave 82 demo: in a vertical living room, the close view of
 a cat standing on two legs (`standUpright`, combo `catLecture`, a talking cat) cut the wide TV behind it at the frame edge (acting_check

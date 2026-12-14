@@ -2035,6 +2035,7 @@ def check_reading(folder, c, shots):
     return out
 
 
+HEAD_SLIVER = (0.03, 0.97)  # đợt 84: khung dọc — đầu người thấy chừng này bề ngang mà thân < 20 %: một mẩu đầu ló ở mép
 PERSON_CUT = (0.2, 0.8)    # người bị mép trái / phải khung CẮT DỞ: thấy 20…80 % bề ngang khung thân (đợt 35, lượt hai — Gemini: bác sĩ lẹm mép)
 
 
@@ -2043,7 +2044,7 @@ def check_people_framed(folder, moments, shots):
     20…80 % bề ngang khung thân (ít hơn là ra ngoài khung, nhiều hơn là chỉ lẹm mép tay áo / khuỷu tay). Cảnh thử lượt một:
     bác sĩ 76 % ở góc mở đầu — Gemini thấy lẹm."""
     W, H = frame_size(folder)
-    out = []
+    out, tall = [], H > W * 1.2
     for m in moments:
         if not isinstance(m.get('t'), (int, float)): continue
         cut = []
@@ -2056,6 +2057,10 @@ def check_people_framed(folder, moments, shots):
             if a['name'] in DOG_TARGETS and (str(m.get('what', '')).endswith(' ' + a['name']) or str(m.get('what', '')).endswith(' reacts')): continue      # đợt 40 A: người là ĐÍCH của dựa chân / kéo co / tha đồ chơi — góc cận con vật cắt họ ở mép (chân, bàn tay cầm dây vẫn trong khung)
             seen = (min(b['x1'], W) - max(b['x0'], 0)) / (b['x1'] - b['x0'])
             if PERSON_CUT[0] <= seen <= PERSON_CUT[1]: cut.append(f'{a["name"]} {seen * 100:.0f} % ({"left" if b["x0"] < 0 else "right"} edge)')
+            elif tall and seen < PERSON_CUT[0] and (hb := a.get('headBox')) and hb['x1'] > hb['x0']:
+                # Đợt 84: khung dọc — MẨU ĐẦU người ló ở mép (thân thấy < 20 %, đầu thấy 3…97 %): góc cận chó nhảy còn nửa cái tai, mái tóc của bé.
+                hs = (min(hb['x1'], W) - max(hb['x0'], 0)) / (hb['x1'] - hb['x0'])
+                if HEAD_SLIVER[0] < hs < HEAD_SLIVER[1]: cut.append(f'a piece of {a["name"]}\'s head peeks in at the {"left" if hb["x0"] < 0 else "right"} edge ({hs * 100:.0f} % of the head)')
         out.append({'scene': folder, 'what': f'people inside the frame at {m["t"]:g} s ({m.get("what", "")})', 'ok': not cut, 'note': '; '.join(cut) or 'nobody cut by the left / right edge'})
     return out
 

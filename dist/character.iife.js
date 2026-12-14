@@ -27078,7 +27078,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             if (time !== null) seek(time);
             set.update();
             props = Math.max(props, set.propFraming().filter((p) => !p.front).reduce((sum, p) => sum + (p.minor ? 1 : 10), 0));      // đồ quan trọng (TV, đồ đang dùng) nặng gấp mười
-            const cut = edgeCuts44b(names);
+            const cut = edgeCuts44b(names, pet83 || (tall && size === 'close'));
             pets += cut.pets + set.framing().filter((q) => q.pet && names.includes(q.name)).length; people += cut.people;
           }
           trial = null; Object.assign(camera, kept);
@@ -27220,6 +27220,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               const p = new DOMPoint(shot.x, shot.y).matrixTransform(ctm), q = new DOMPoint(shot.x + shot.width, shot.y + shot.height).matrixTransform(ctm);
               const x0 = (Math.min(p.x, q.x) - box.left) * sx, x1 = (Math.max(p.x, q.x) - box.left) * sx, seen = x1 > x0 ? (Math.min(x1, W) - Math.max(x0, 0)) / (x1 - x0) : 0;
               if (seen >= 0.2 && seen <= 0.8) count++;
+              else if (H > W * 1.2 && seen < 0.2 && headSliver84(head, box, sx, W)) count++;      // đợt 84: khung dọc — một mẩu đầu ló ở mép
             }
             const top = (head.top - box.top) * sy, headH = head.height * sy;
             const t0 = Math.max(0, (torso.top - box.top) * sy), t1 = Math.min(H, (torso.bottom - box.top) * sy);
@@ -27913,7 +27914,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
   // xa tít suốt lúc bế, `framing()` báo người ấy bị mép khung cắt (cảnh thử đợt 29). Ẩn các lớp ấy lúc đo.
   // ĐỢT 44 B — AI BỊ MÉP KHUNG CẮT ở khung vừa vẽ, đo như acting_check: người — khung chụp cả người (`shotBox('full')`) thấy 20…80 % bề
   // ngang (đầu đã ra hẳn trên mép trên thì thôi); con vật trong `pets` (tên) — thấy < 70 % khung chụp của nó.
-  function edgeCuts44b(pets = []) {
+  // ĐỢT 84: `sliver` (góc cận con vật khung dọc) — cả MẨU ĐẦU người ló ở mép trái / phải (thân thấy < 20 %, đầu thấy 3…97 % bề ngang) cũng
+  // là cắt dở: góc cận chó nhảy cạnh bé còn nửa cái tai và mái tóc của bé ở mép trái (demo đợt 84).
+  function edgeCuts44b(pets = [], sliver = false) {
     const W = view.clientWidth, H = view.clientHeight, box = view.getBoundingClientRect(), sx = W / (box.width || 1), sy = H / (box.height || 1);
     let people = 0, cutPets = 0;
     for (const actor of actors) {
@@ -27930,9 +27933,17 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (head && head.height && head.bottom <= box.top) continue;
         const seen = (Math.min(x1, W) - Math.max(x0, 0)) / (x1 - x0);
         if (seen >= 0.2 && seen <= 0.8) people++;
+        else if (sliver && seen < 0.2 && headSliver84(head, box, sx, W)) people++;
       } else if (Math.max(0, Math.min(x1, W) - Math.max(x0, 0)) * Math.max(0, Math.min(y1, H) - Math.max(y0, 0)) / ((x1 - x0) * (y1 - y0)) < 0.7) cutPets++;
     }
     return { people, pets: cutPets };
+  }
+
+  // ĐỢT 84: MẨU ĐẦU người ló ở mép trái / phải — đầu (hình vẽ `head`, getBoundingClientRect) thấy 3…97 % bề ngang (acting_check HEAD_SLIVER).
+  function headSliver84(head, box, sx, W) {
+    if (!head || !(head.width > 0)) return false;
+    const h0 = (head.left - box.left) * sx, h1 = (head.right - box.left) * sx, shown = (Math.min(h1, W) - Math.max(h0, 0)) / (h1 - h0);
+    return shown > 0.03 && shown < 0.97;
   }
 
   function drawnRect(element) {

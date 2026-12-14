@@ -2,7 +2,7 @@
 times as a person's dance, so a person and a pet in one "together" turn bounce together. A cat stands up and dances on two legs (paws up one side
 then the other, hips swaying, a final pose) and drops back down after; a dog or a rabbit dances on all fours (front hop / rabbit hop, a paw
 lifted, tail wagging, a play bow); music notes float around the head (RigThu `dance`, runtime/pet/dance84.js). In a vertical frame the camera
-takes the whole dancing pet. Three parts: a vertical scene with a solo cat, a solo corgi and a boy dancing with the cat; a landscape scene with
+takes the whole dancing pet, with no piece of a nearby person's head peeking in at the edge (acting_check now flags that in a vertical frame). Three parts: a vertical scene with a solo cat, a solo corgi and a boy dancing with the cat; a landscape scene with
 a rabbit, an upright calico at 100 bpm and a dog at 150 bpm; the script words "[nhảy múa]" and the combo `danceWithPet` ("nhảy cùng mèo").
 All pass acting_check's new "dances" rows."""
 from .common import *
@@ -11,10 +11,12 @@ from .common import *
 VERTICAL84 = {'id': 'vertical84', 'camera': 'auto', 'width': 1080, 'height': 1920, 'captions': 'tiktok', 'set': {'preset': 'living-room'},
               'characters': [{'name': 'Muop', 'species': 'cat', 'x': -250, 'z': -500}, {'name': 'be', 'id': 'boy', 'x': 50, 'z': -500},
                              {'name': 'Lu', 'species': 'corgi', 'x': 300, 'z': -500}],
-              'script': [{'who': 'be', 'say': 'Mở nhạc lên nào!'},
+              'script': [{'who': 'be', 'say': 'Mở nhạc lên nào, cả nhà ơi!'},
                          {'who': 'Muop', 'do': [['dance', 'happy', 2]]},
-                         {'who': 'Lu', 'do': [['dance', 'happy', 2]]},
-                         {'together': [{'who': 'be', 'do': [['dance', 'happy', 2]]}, {'who': 'Muop', 'do': [['dance', 'happy', 2]]}]}]}
+                         {'who': 'Lu', 'do': [['dance', 'happy', 2, {'bpm': 140}]]},      # demo đợt 84: góc cận chó nhảy để ló mẩu đầu bé ở mép trái
+                         {'who': 'be', 'say': 'Giờ nhảy chung nha Mướp!'},
+                         {'together': [{'who': 'be', 'do': [['dance', 'happy', 2]]}, {'who': 'Muop', 'do': [['dance', 'happy', 2]]}]},
+                         {'who': 'be', 'do': ['cheer']}]}
 
 LANDSCAPE84 = {'id': 'landscape84', 'camera': 'auto', 'set': {'preset': 'living-room'},
                'characters': [{'name': 'tho', 'species': 'rabbit', 'x': -300, 'z': -500}, {'name': 'meo', 'species': 'calico', 'x': 0, 'z': -500},
