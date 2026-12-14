@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**Singing** (wave 85) — a person or a pet sings a line (the TikTok singing cat, a kid's karaoke). Until now every line was spoken.
+
+- **`sing(text, dur, { mood })`** on the person rig (runtime/person/sing85.js) and **`sing(text, dur)`** on the pet rig (runtime/pet/sing85.js):
+  one note per word, the mouth held open on each (speech shuts it between syllables), the last word of a phrase a long trembling note with
+  the eyes shut and the chin up (a dog howls), the head swaying with the tune, music notes floating up around the head; a person puts a hand
+  on the heart and opens it out on the long notes, a cat on two legs too. A speech step: the captions show the line with ♪. Channels
+  `sing85`, `notes85`; `set.careProbe()` reports `c85`.
+- **Microphone** — a new held item `mic` (`items: { R: 'mic' }`, scene `"holds": "mic"`): `sing` holds it up at the mouth.
+- **tools/scene.py:** `"sing": true` on a turn sings its "say" line (person or pet; "dur" 0.8…20 s); two singers in a "together" turn sing
+  at once. **tools/script.py:** "bé (hát): …", "bé (hát, micro): …" (gives the microphone), "Muop (vui, hát): …".
+- **Combo `singAlong`** ("hát cùng mèo", "song ca với chó" …): the person sings, the pet sings along, then a cheer.
+- **acting_check `check_sing85`:** singing through the line, the mouth open ≥ 70 % of it, a long note held ≥ 0.4 s, the head swaying, music
+  notes, the face in frame, the microphone at the mouth, stopped after. `timings.json` `reaches` steps now carry `who` (two singers in one
+  turn). CI `sing85` (vertical with a microphone and a cat, landscape with a dog, a rabbit, an upright cat and a duet, the script words).
+- **Camera:** the person's music notes are drawn at the SVG root, outside the body and head groups, so the camera does not frame them as
+  part of the person.
+
 **Dancing pets** (wave 84) — a cat, a dog or a rabbit dances to the beat (the TikTok dancing cat). Until now `dance` was a person's only.
 
 - **`dance(style, bars, { bpm })`** on the pet rig (runtime/pet/dance84.js) — the same call and the same beat times as a person's dance (beat n

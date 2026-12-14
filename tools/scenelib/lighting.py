@@ -12,6 +12,7 @@ from . import ward61          # đợt 61
 from . import home68          # đợt 68
 from . import yard79          # đợt 79
 from . import talk82          # đợt 82
+from . import sing85          # đợt 85
 from . import dance84          # đợt 84
 from . import react69          # đợt 69
 from . import face72          # đợt 72
@@ -143,6 +144,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             if not step: continue
             plan = dance84.plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} dances', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] == 'sing85':
+            # ĐỢT 85 — hát: tools/acting_check.py `sing85`.
+            step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] - 2, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
+                         for step in timings['reaches'][n] if step['name'] == 'sing' and step.get('who') in (None, op['who'])), None)      # song ca: bước của chính người ấy
+            if not step: continue
+            plan = sing85.plan(op, float(step['start']), float(step['duration']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} sings', 'ask': plan['ask'], 'check': plan['check']})
             continue
         if op['kind'] == 'talk82':
             # ĐỢT 82 — con vật nói có lời: tools/acting_check.py `talk82`.

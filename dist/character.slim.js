@@ -944,6 +944,7 @@ const NGHI = Object.freeze({
   pulse60L: 0, pulse60R: 0, gum60L: 0, gum60R: 0, petGum60: 0, petBlanket60: 0,
   milk61L: 0, milk61R: 0, drip61L: 0, drip61R: 0, petDrip61: 0, petSuck61: 0,
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
+  sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
   jar79: 0, full79: 0, ripple79: 0, sip79: 0, yard79: 0, fly79: 0, grain79: 0, chick79: 0, peck79: 0, yoke79: 0, sway79: 0,
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
   petXray77: 0, petXflash77: 0,      // đợt 77: con vật nằm nghiêng duỗi chân cho chụp X-quang (0…1); chớp lúc chụp
@@ -8609,6 +8610,7 @@ const NGHI = Object.freeze({
   lanh: 0, nhan: 0, nanh: 0,
   duoi: 0, duoiCong: 0,
   talk82: 0,
+  sing85: 0,      // đợt 85: đang hát (nốt nhạc: notes84)
   dance84: 0, notes84: 0, notesT84: 0,   // đợt 84: đang nhảy múa; nốt nhạc quanh đầu (độ hiện, pha bay lên)               // 0…1 đang NÓI có lời (đợt 82: `explain` / `speakCues` của con vật)
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
   glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1, home70: 0, face70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
@@ -10156,6 +10158,110 @@ const __default = (RigSVG) => mix(RigSVG, class {
 });
 return { default: __default };
 })();
+__m['runtime/person/sing85.js'] = (function () {
+const { clamp, mix, nhieu } = __m['runtime/person/shared.js'];
+const NOTES85 = [{ dx: -78, color: '#ff5fa2', k: 1.15 }, { dx: 70, color: '#3fa9f5', k: 1 }, { dx: -40, color: '#ffbf1f', k: 0.9 }];
+const NOTE_PATH85 = 'M 3.6 -18 L 5.4 -18 Q 13 -14 11.5 -5 Q 10 -10 5.4 -11.5 L 5.4 0 A 5.4 4 -20 1 1 3.6 -1.2 Z';
+const MIC_POSE85 = [10, -155];      // tay cầm micro: dáng đưa bàn tay tới gần miệng nhất (như `drink`)
+const HEART85 = [18, -128];                // tay đặt lên ngực (trái tim) — đầu câu hát
+const OPEN85 = [[62, 18], [70, 10]];       // tay mở ra phía khán giả, lòng bàn tay ngửa — nốt ngân
+function mic85(c, { color = '#22262e', grille = '#c9ced6' } = {}) {
+  const line = c.lineStroke || c.topShadow || '#3a3f4a';
+  return `
+        <g data-mic85="1" transform="translate(0 10) rotate(90)">
+          <path d="M -3.2 14 L -4.4 -27 L 4.4 -27 L 3.2 14 Z" fill="${color}" stroke="${line}" stroke-width=".9" stroke-linejoin="round"/>
+          <rect x="-5.6" y="-31" width="11.2" height="4.5" rx="1.5" fill="#8a929c" stroke="${line}" stroke-width=".8"/>
+          <circle cx="0" cy="-39" r="9" fill="${grille}" stroke="${line}" stroke-width="1"/>
+          <path d="M -6.5 -42 h 13 M -8 -38 h 16 M -6.5 -34 h 13 M -3.4 -47 v 15 M 3.4 -47 v 15" stroke="#8a929c" stroke-width=".8" stroke-linecap="round"/>
+          <circle data-mic85-head="1" cx="0" cy="-42" r="0.6" fill="none"/>
+        </g>
+        <g data-grip="1">${[-6.6, -2.2, 2.2, 6.6].map((x, i) => `<rect x="${x - 2.2}" y="-1" width="4.4" height="${11 - (i % 3)}" rx="2.2" fill="${c.skin}" stroke="${line}" stroke-width=".9"/>`).join('')}</g>`;
+}
+const __default = (RigSVG) => mix(RigSVG, class {
+  _micHand85() {
+    for (const k of ['R', 'L']) if (this.holds[k] && this.s['item' + k] > 0.5 && this.el['item' + k] && this.el['item' + k].querySelector('[data-mic85]')) return k;
+    return null;
+  }
+  sing(text = null, dur = 3, { mood = null } = {}) {
+    const D = +dur;
+    if (!(D >= 0.8 && D <= 20)) throw new Error(`[character] sing(text, dur): dur is a number of seconds from 0.8 to 20 — got ${JSON.stringify(dur)}`);
+    const t = this.tl(), s = this.s, N = this.NGHI, tone = this._tone(mood, 0.75, 0.75);
+    const mic = this._micHand85(), arm = mic ? (mic === 'L' ? 'R' : 'L') : this._chestHand();
+    const chin = mic ? 4 : 0;      // cầm micro: cằm cúi xuống đón micro (tay chibi ngắn — như `drink`)
+    if (Math.abs(s.huong) > 0.02) t.to(s, { huong: 0, duration: 0.3, ease: 'sine.inOut' }, 0);       // hát về phía người xem
+    t.to(s, { ...tone.start, sing85: 1, nhinX: 0, nhinY: -0.6, duration: 0.25, ease: 'power2.out' }, 0);
+    t.to(s, { notes85: 1, duration: 0.4, ease: 'power1.out' }, 0.2);
+    t.fromTo(s, { notesT85: 0 }, { notesT85: D / 1.8, duration: D, ease: 'none', immediateRender: false }, 0);
+    if (mic) {
+      t.set(s, { ['tay' + mic]: 'nam' }, 0);
+      t.to(s, { ['carry' + mic]: 0, ['bat' + mic]: MIC_POSE85[0], ['cang' + mic]: MIC_POSE85[1], ['itemTilt' + mic]: 24, vai: N.vai - 4, dauY: 4, duration: 0.4, ease: 'power2.out' }, 0);      // nghiêng micro vào miệng (nhấc lên trong lòng bàn tay)
+    }
+    const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+    const n = words.length || Math.max(3, Math.round(D / 0.45));
+    const weight = (w, i) => (i === n - 1 || /[,.!?…;:]$/.test(w || '') ? 2.4 : 1);
+    const ws = Array.from({ length: n }, (_, i) => weight(words[i], i)), total = ws.reduce((a, b) => a + b, 0), unit = (D - 0.25) / total;
+    let at = 0.15, phrase = 0;
+    const longs = [];
+    ws.forEach((w, i) => {
+      const len = w * unit, open = w > 1 ? 0.82 : nhieu(0.5, 0.72), round = i % 3 === 1 ? 0.55 : 0.15;
+      t.to(s, { mieng: open, chum: round, duration: Math.min(0.12, len * 0.35), ease: 'power1.out' }, at);
+      if (w > 1) {
+        const shakes = Math.max(2, Math.floor((len - 0.25) / 0.16));
+        for (let j = 0; j < shakes; j++) t.to(s, { mieng: open - (j % 2 ? 0 : 0.14), duration: 0.08, ease: 'sine.inOut' }, at + 0.15 + j * 0.16);
+        t.to(s, { matY: 0.85, dauY: chin - 3, duration: 0.25, ease: 'sine.out' }, at + 0.05).to(s, { matY: tone.eyes, dauY: chin, duration: 0.2, ease: 'sine.in' }, at + len - 0.2);
+        const [a, b] = OPEN85[phrase % 2];
+        t.set(s, { ['tay' + arm]: 'mo' }, at);
+        t.to(s, { ['bat' + arm]: a, ['cang' + arm]: b, duration: 0.4, ease: 'power2.out' }, at);
+        longs.push(at);
+        phrase++;
+      } else if (i === 0 || ws[i - 1] > 1) {
+        t.set(s, { ['tay' + arm]: 'mo' }, at);
+        t.to(s, { ['bat' + arm]: HEART85[0], ['cang' + arm]: HEART85[1], duration: 0.35, ease: 'power2.inOut' }, at);
+      }
+      t.to(s, { mieng: w > 1 ? 0.12 : 0.28, duration: Math.min(0.1, len * 0.25), ease: 'power1.in' }, at + len * 0.85);
+      at += len;
+    });
+    const sways = Math.max(1, Math.floor((D - 0.2) / 0.9));
+    for (let i = 0; i < sways; i++) {
+      const g = i % 2 ? 1 : -1;
+      t.to(s, { dau: N.dau + g * 7, than: g * 2.5, duration: 0.85, ease: 'sine.inOut' }, 0.1 + i * 0.9);
+    }
+    t.to(s, { mieng: 0, chum: 0, notes85: 0, sing85: 0, dau: N.dau, than: 0, matY: 0, dauY: 0, duration: 0.12, ease: 'power1.in' }, D);      // dứt câu gọn — lượt sau có thể bắt đầu ngay
+    if (mic) t.to(s, { ['itemTilt' + mic]: 0, duration: 0.4, ease: 'power2.inOut' }, D);
+    this.blinkTo = 0;
+    this._khep(t, 0.45, D + 0.15);
+    return t;
+  }
+  _drawSing85() {
+    const s = this.s, e = this.el, a = clamp(+s.notes85 || 0, 0, 1), host = e.moHoi && e.moHoi.parentNode;
+    if (!(a > 0.001) && !this._n85) return;
+    if (!this._n85) {
+      if (!this.svg) return;
+      this.svg.insertAdjacentHTML('beforeend', `<g data-sing85="1">${NOTES85.map((n) => `<path d="${NOTE_PATH85}" fill="${n.color}" stroke="#3a2a33" stroke-width="1.3" stroke-linejoin="round"/>`).join('')}</g>`);
+      this._n85 = this.svg.lastElementChild;
+    }
+    const g = this._n85;
+    if (!(a > 0.001) || !host || !host.getScreenCTM || !this.svg.getScreenCTM) { g.style.display = 'none'; return; }
+    const M = this.svg.getScreenCTM().inverse().multiply(host.getScreenCTM()), P = (x, y) => new DOMPoint(x, y).matrixTransform(M);
+    const c = P(0, 0), top = P(0, -60), size = Math.hypot(top.x - c.x, top.y - c.y) / 60;
+    g.style.display = '';
+    [...g.children].forEach((p, i) => {
+      const n = NOTES85[i], ph = (((+s.notesT85 || 0) + i / 3) % 1 + 1) % 1;
+      p.setAttribute('transform', `translate(${(c.x + (n.dx + Math.sin(ph * 6.3 + i) * 6) * size).toFixed(1)} ${(c.y + (-95 - ph * 70) * size).toFixed(1)}) scale(${(n.k * 1.6 * size).toFixed(2)})`);
+      p.setAttribute('opacity', (a * Math.min(1, ph * 5, (1 - ph) * 3)).toFixed(2));
+    });
+  }
+  sing85Probe() {
+    const s = this.s, e = this.el, r3 = (x) => +(+x || 0).toFixed(3), g = this._n85, k = this._micHand85();
+    const shown = g && g.style.display !== 'none' ? [...g.children].filter((p) => +p.getAttribute('opacity') > 0.15) : [];
+    return { sing: r3(s.sing85), mouth: r3(s.mieng), rest: r3(this.NGHI.mieng), notes: shown.length, note: shown[0] || null, sway: r3(s.dau - this.NGHI.dau), eyes: r3(s.matY),
+             mic: k ? e['item' + k].querySelector('[data-mic85-head]') : null, lips: e.mieng || null, head: e.dau || null };
+  }
+}, {
+  lists: { DONG_TAC: ['sing'] },      // đợt 85 — hát
+});
+return { MIC_POSE85, mic85, default: __default };
+})();
 __m['runtime/person/react69.js'] = (function () {
 const { HONG, clamp, mix } = __m['runtime/person/shared.js'];
 const STARS69 = 3;               // số ngôi sao quay quanh đầu
@@ -11672,6 +11778,7 @@ const spa56 = __m['runtime/person/spa56.js'].default;
 const home57 = __m['runtime/person/home57.js'].default;
 const home68 = __m['runtime/person/home68.js'].default;
 const yard79 = __m['runtime/person/yard79.js'].default;
+const sing85 = __m['runtime/person/sing85.js'].default;
 const react69 = __m['runtime/person/react69.js'].default;
 const face72 = __m['runtime/person/face72.js'].default;
 const physio73 = __m['runtime/person/physio73.js'].default;
@@ -12678,7 +12785,7 @@ class RigSVG {
     this._drawDesk58();                       // đợt 58: ống nghe, vé số, nhãn; mã QR trên điện thoại, nhãn trên túi thuốc; điện thoại bàn, cây lấy số
     this._drawSurgery59();                    // đợt 59: tông đơ, kẹp bông i-ốt, lọ thuốc, xi lanh rút thuốc, mặt nạ oxy — hình dựng lần đầu dùng
     this._drawRecovery60();                   // đợt 60: cái chăn gấp trong tay — hình dựng lần đầu dùng
-    this._drawHome68(); this._drawYard79(); this._drawReact69(); this._drawClinic71(); this._drawFace72(); this._drawPhysio73();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
+    this._drawHome68(); this._drawYard79(); this._drawReact69(); this._drawSing85(); this._drawClinic71(); this._drawFace72(); this._drawPhysio73();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
     this._drawWard61();                       // đợt 61: túi dịch, bình sữa, giọt sữa trên cổ tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
@@ -13101,7 +13208,7 @@ class RigSVG {
   }
 }
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77, yard79]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77, yard79, sing85]) install(RigSVG);
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
 __m['runtime/pet/poses.js'] = (function () {
@@ -15954,6 +16061,59 @@ const __default = (RigThu) => {
 };
 return { default: __default };
 })();
+__m['runtime/pet/sing85.js'] = (function () {
+const { clamp, mix, nhieu } = __m['runtime/pet/shared.js'];
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    sing(text = null, dur = 3) {
+      const D = +dur;
+      if (!(D >= 0.8 && D <= 20)) throw new Error(`[character] sing(text, dur): dur is a number of seconds from 0.8 to 20 — got ${JSON.stringify(dur)}`);
+      const t = this.tl(), s = this.s, up = clamp(+s.up67 || 0, 0, 1) > 0.5, dog = this.nv.loai === 'dog';
+      t.to(s, { sing85: 1, dau: -6, dauY: -2, taiL: 0.3, taiR: 0.3, matY: 0, cuoi: 1, duration: 0.25, ease: 'power2.out' }, 0);
+      t.to(s, { notes84: 1, duration: 0.4, ease: 'power1.out' }, 0.2);
+      t.fromTo(s, { notesT84: 0 }, { notesT84: D / 1.8, duration: D, ease: 'none', immediateRender: false }, 0);
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      const n = words.length || Math.max(3, Math.round(D / 0.45));
+      const ws = Array.from({ length: n }, (_, i) => (i === n - 1 || /[,.!?…;:]$/.test(words[i] || '') ? 2.4 : 1));
+      const total = ws.reduce((a, b) => a + b, 0), unit = (D - 0.25) / total;
+      let at = 0.15, phrase = 0;
+      ws.forEach((w, i) => {
+        const len = w * unit, open = w > 1 ? 0.95 : nhieu(0.55, 0.78);
+        t.to(s, { mieng: open, duration: Math.min(0.12, len * 0.35), ease: 'power1.out' }, at);
+        if (w > 1) {
+          const shakes = Math.max(2, Math.floor((len - 0.25) / 0.16));
+          for (let j = 0; j < shakes; j++) t.to(s, { mieng: open - (j % 2 ? 0 : 0.16), duration: 0.08, ease: 'sine.inOut' }, at + 0.15 + j * 0.16);
+          t.to(s, { dau: dog ? -18 : -12, dauY: -4, matY: 0.85, taiL: dog ? -0.2 : 0.3, taiR: dog ? -0.2 : 0.3, duration: 0.25, ease: 'sine.out' }, at + 0.05)
+           .to(s, { dau: -6, dauY: -2, matY: 0, taiL: 0.3, taiR: 0.3, duration: 0.2, ease: 'sine.in' }, at + len - 0.2);
+          if (up) t.to(s, { txGoc: phrase % 2 ? -120 : -100, txCo67: -0.15, duration: 0.35, ease: 'power2.out' }, at);
+          phrase++;
+        } else if (up && (i === 0 || ws[i - 1] > 1)) {
+          t.to(s, { tnGoc: 70, tnCo67: 0.6, txGoc: -30, txCo67: 0.25, duration: 0.35, ease: 'power2.inOut' }, at);
+        }
+        t.to(s, { mieng: w > 1 ? 0.15 : 0.3, duration: Math.min(0.1, len * 0.25), ease: 'power1.in' }, at + len * 0.85);
+        at += len;
+      });
+      const sways = Math.max(1, Math.floor((D - 0.2) / 0.9));
+      for (let i = 0; i < sways; i++) {
+        const g = i % 2 ? 1 : -1;
+        t.to(s, { dauX: g * 3, duoi: g * 28, duoiCong: 0.3, duration: 0.85, ease: 'sine.inOut' }, 0.1 + i * 0.9);
+      }
+      t.to(s, { mieng: 0, notes84: 0, sing85: 0, dauX: 0, matY: 0, duration: 0.12, ease: 'power1.in' }, D);      // dứt câu gọn — lượt sau có thể bắt đầu ngay
+      if (up) t.to(s, { tnGoc: 0, tnCo67: 0, txGoc: 0, txCo67: 0, duration: 0.35, ease: 'power2.inOut' }, D);
+      this._khep(t, 0.4, D + 0.15);
+      return t;
+    }
+    sing85Probe() {
+      const s = this.s, r3 = (x) => +(+x || 0).toFixed(3), g = this._n84;
+      const shown = g && g.style.display !== 'none' ? [...g.children].filter((p) => +p.getAttribute('opacity') > 0.15) : [];
+      return { sing: r3(s.sing85), mouth: r3(s.mieng), notes: shown.length, note: shown[0] || null, sway: r3(s.dauX), eyes: r3(s.matY), up: r3(s.up67), head: this.el.dau || null };
+    }
+  });
+  for (const kind of ['cat', 'dog', 'rabbit']) if (RigThu.DONG_TAC[kind]) RigThu.DONG_TAC[kind].push('sing');
+  Object.assign(RigThu.TEN_DONG_TAC, { sing: 'Hát' });
+};
+return { default: __default };
+})();
 __m['runtime/pet/surgery59.js'] = (function () {
 const { clamp, pha, mix } = __m['runtime/pet/shared.js'];
 const SHAVE_FROM59 = 0.26, SHAVE_LEN59 = 0.4;      // mảng cạo: từ 26 % đoạn khuỷu → bàn chân, dài tới 40 % khi cạo xong
@@ -16432,6 +16592,7 @@ const laptop76 = __m['runtime/pet/laptop76.js'].default;
 const xray77 = __m['runtime/pet/xray77.js'].default;
 const talk82 = __m['runtime/pet/talk82.js'].default;
 const dance84 = __m['runtime/pet/dance84.js'].default;
+const sing85 = __m['runtime/pet/sing85.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -17330,7 +17491,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77, talk82, dance84]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77, talk82, dance84, sing85]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -19996,6 +20157,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.sing85Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c85 = Object.fromEntries(Object.entries(rig.sing85Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.dance84Probe !== 'function' || !out[name]) continue;
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c84 = Object.fromEntries(Object.entries(rig.dance84Probe()).map(([key, v]) => [key, one(v)]));
@@ -20823,6 +20990,15 @@ const COMBOS = {
       ["scoopWater", { "sips": 1 }]
     ],
     "vi": ["việc nhà quê", "làm việc ngoài sân", "trưa ở quê", "việc ở quê"]
+  },
+  "singAlong": {
+    "params": ["pet"],
+    "about": "a person sings and the pet sings along on the same line (a cat on two legs, a dog howling — music notes around both), then a happy cheer (đợt 85)",
+    "steps": [
+      { "step": ["sing", "La la la, mình cùng hát nào!", 3.2], "with": { "$pet": [["sing", null, 3.2]] } },
+      "cheer"
+    ],
+    "vi": ["hát cùng thú", "hát cùng mèo", "hát cùng chó", "song ca với mèo", "song ca với chó", "hát với mèo", "hát với chó"]
   },
   "danceWithPet": {
     "params": ["pet"],
@@ -21675,6 +21851,7 @@ const { foodBag50b, treatBox50b, can50b } = __m['runtime/shop-items.js'];
 const { carrier50c } = __m['runtime/parts.js'];
 const { DESK54_ITEMS } = __m['runtime/desk54-items.js'];
 const { testKit55 } = __m['runtime/person/clinic55.js'];
+const { mic85 } = __m['runtime/person/sing85.js'];
 const { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS, definitionToInternal, definitionToPublic, configToInternal, stateToInternal, DRAWING_SLOTS, DEFINITION_KEYS } = __m['runtime/schema.js'];
 const { createSet, OVERVIEW, CAMERA_LIMITS } = __m['runtime/set3d.js'];
 const { COMBOS, isCombo, expandCombo, combo } = __m['runtime/combos.js'];
@@ -21837,7 +22014,8 @@ Object.assign(ITEMS, { toy: toy42e, bowl: bowl42e }); Object.assign(kit.parts, {
 Object.assign(ITEMS, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b }); Object.assign(kit.parts, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b });       // đợt 50 B: `items: { R: 'foodBag' }` — món hàng lấy trên kệ, quét mã
 Object.assign(ITEMS, { carrier: carrier50c }); Object.assign(kit.parts, { carrier: carrier50c });       // đợt 50 C: `items: { L: 'carrier' }` — lồng vận chuyển xách ở quai
 Object.assign(ITEMS, DESK54_ITEMS); Object.assign(kit.parts, DESK54_ITEMS);       // đợt 54: `items: { L: 'tablet' }` / { kind: 'tablet', screen: 'calendar' }, 'receipt', 'vaccineCard'
-Object.assign(ITEMS, { testKit: testKit55 }); Object.assign(kit.parts, { testKit: testKit55 });       // đợt 55: `items: { R: 'testKit' }` — khay test nhanh (`rapidTest`)
+Object.assign(ITEMS, { testKit: testKit55 }); Object.assign(kit.parts, { testKit: testKit55 });
+Object.assign(ITEMS, { mic: mic85 }); Object.assign(kit.parts, { mic: mic85 });       // đợt 85: `items: { R: 'mic' }` — micro cầm tay (`sing` đưa lên miệng)       // đợt 55: `items: { R: 'testKit' }` — khay test nhanh (`rapidTest`)
 function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [] } = {}) {
   if (!RigSVG.NHAN_VAT[id]) throw new Error(`[character] no character "${id}" (available: ${Object.keys(RigSVG.NHAN_VAT).join(', ')})`);
   if (config === undefined) config = bakedConfigs[id] || null;
@@ -21898,7 +22076,7 @@ function list() {
     combos: Object.fromEntries(Object.entries(COMBOS).map(([name, value]) => [name, { params: value.params, about: value.about }])),
   };
 }
-const SPEECH_STEPS = ['speak', 'explain', 'speakCues', 'call'];
+const SPEECH_STEPS = ['speak', 'explain', 'speakCues', 'call', 'sing'];      // đợt 85: `sing` — lời bài hát lên phụ đề (có ♪)
 const SPEECH_SETTLE = 0.55;
 const PAIR_39A = ['giveChange', 'takeChange', 'stampCard', 'takeCard'];      // đợt 39 A: đưa tiền thối / đóng dấu rồi đưa thẻ — cả nhóm `together` bắt đầu cùng lúc, đích là mỏ neo
 const PAIR_SYNC = ['highFive', 'hug', 'patShoulder', 'whisper', 'hearWhisper', 'handOverBag', 'takeBag'];      // đợt 38 C: động tác hai người — cả nhóm `together` bắt đầu cùng lúc
@@ -21970,7 +22148,8 @@ function sequence(rig, stepList, { gap = 0.1, sampleRate = 60, breathe = true } 
     if (name === 'face' && args[0] && typeof args[0] === 'object') entry.target = args[0].live || args[0];
     if (SPEECH_STEPS.includes(name)) {
       const text = name === 'speakCues' ? (args[2] && args[2].text) || (args[0] && args[0].metadata && args[0].metadata.text) : args[0];
-      if (typeof text === 'string' && text.trim()) entry.text = text.trim();
+      if (typeof text === 'string' && text.trim()) entry.text = name === 'sing' ? `♪ ${text.trim()} ♪` : text.trim();
+      if (name === 'sing') entry.sung = true;
       const timed = name === 'speakCues' && args[0] && args[0].metadata && args[0].metadata.words;
       if (entry.text && Array.isArray(timed) && timed.length === entry.text.split(/\s+/).length && timed.every((w) => Array.isArray(w) && w.length === 2 && w.every(Number.isFinite))) entry.words = timed.map((w) => [w[0], w[1]]);
       entry.speech = Math.max(0, entry.duration - SPEECH_SETTLE);          // tiếng nói ngắn hơn bước đúng quãng "về chỗ"

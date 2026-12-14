@@ -2758,6 +2758,35 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 85 — HÁT: `sing(text, dur)` của người và của mèo, chó, thỏ — miệng mở liền hơi gần suốt câu (không khép giữa các âm như nói), có nốt
+      // ngân (mở to, rung), đầu đung đưa, nốt nhạc hiện; lời vào `timeline.data` có ♪ (phụ đề); người cầm micro (`items: { R: 'mic' }`) đưa nó
+      // lên sát miệng; hết câu miệng khép, nốt nhạc tắt; `dur` ngoài 0,8…20 thì báo lỗi; `sing` có trong danh sách động tác của người và ba loài.
+      {
+        const sung = (tl, rig, D) => { let open = 0, n = 0, wide = 0; for (let t = 0.3; t < D - 0.1; t += 0.05) { tl.time(t); n++; if (rig.s.mieng >= 0.25) open++; wide = Math.max(wide, rig.s.mieng); } return { share: open / n, wide }; };
+        const singer = L.createCharacter(spot('left:900px;top:200px;width:300px;height:400px'), { id: 'girl', items: { R: 'mic' } }).rig; singer.render();
+        if (!RigSVG.DONG_TAC.includes('sing')) hong('sing', '"sing" is not in a person\'s list of actions');
+        const tl = L.sequence(singer, [['sing', 'Một con vịt xòe ra hai cái cánh!', 4]]); tl.rig = singer;
+        if (tl.data.steps[0].text !== '♪ Một con vịt xòe ra hai cái cánh! ♪') hong('sing', `the sung line is not in timeline.data with ♪ (the captions) — got ${tl.data.steps[0].text}`);
+        const { share, wide } = sung(tl, singer, 4);
+        if (share < 0.7 || wide < 0.75) hong('sing', `a person singing should keep the mouth open through the notes (open ${(share * 100).toFixed(0)} % of the line) with a wide long note (${wide.toFixed(2)})`);
+        tl.time(2); const p = singer.sing85Probe(), mic = p.mic && p.mic.getBoundingClientRect(), lips = p.lips && p.lips.getBoundingClientRect();
+        if (!(p.sing === 1 && p.notes >= 2)) hong('sing', `singing with music notes in the middle of the line (sing ${p.sing}, notes ${p.notes})`);
+        if (!mic || !lips || Math.hypot(mic.x - lips.x - lips.width / 2, mic.y - lips.y - lips.height / 2) > 60) hong('sing', 'the microphone is not held up at the mouth');
+        tl.progress(1); if (singer.s.mieng > (singer.NGHI.mieng || 0) + 0.02 || singer.s.sing85 > 0.01 || singer.s.notes85 > 0.01) hong('sing', `the mouth stays open / notes stay after the line (mouth ${singer.s.mieng.toFixed(2)})`);
+        let said = ''; try { L.sequence(singer, [['sing', 'La', 30]]); } catch (error) { said = error.message; }
+        if (!said.includes('from 0.8 to 20')) hong('sing', `a 30 s sung line should be refused — got "${said}"`);
+        tl.kill(); singer.svg.remove();
+        for (const species of ['cat', 'dog', 'rabbit']) {
+          const pet = L.createPet(spot('left:900px;top:300px;width:200px;height:160px'), { species }).rig;
+          if (!pet.DONG_TAC.includes('sing')) hong('sing', `"sing" is not in the ${species}'s list of actions`);
+          const ptl = L.sequence(pet, [['sing', 'Meo meo meo, meo meo!', 3]]); ptl.rig = pet;
+          const r = sung(ptl, pet, 3);
+          if (r.share < 0.7 || r.wide < 0.85) hong('sing', `${species}: the mouth should stay open through the notes (${(r.share * 100).toFixed(0)} %) with a wide long note (${r.wide.toFixed(2)})`);
+          ptl.time(1.5); if (!(pet.s.sing85 === 1 && pet.s.notes84 > 0.9)) hong('sing', `${species}: not singing / no notes in the middle (sing ${pet.s.sing85}, notes ${pet.s.notes84})`);
+          ptl.progress(1); if (pet.s.mieng > 0.02 || pet.s.notes84 > 0.01) hong('sing', `${species}: the mouth stays open after the line (${pet.s.mieng.toFixed(2)})`);
+          ptl.kill(); pet.svg.remove();
+        }
+      }
       // ĐỢT 84 — THÚ NHẢY THEO NHẠC: `dance(style, bars, { bpm })` của mèo, chó, thỏ — cùng giờ phách với người (0,25 + n × 60 / bpm); mèo đang
       // bốn chân đứng lên nhảy hai chân (tay giơ lên một bên rồi bên kia), xong hạ xuống; chó, thỏ nhảy bốn chân; người dạt sang trái rồi phải theo
       // phách; nốt nhạc hiện quanh đầu; xong thì đứng yên đúng chỗ cũ; sai style / bars / bpm thì báo lỗi; `dance` có trong danh sách của ba loài.

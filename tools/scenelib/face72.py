@@ -17,7 +17,7 @@ SOLO = ('cough',)
 PET_SHARED = ('cough',)          # cũng là động tác thú (cùng tên): thú làm thì đi đường cũ của thú
 TIMES = (1, 5, 3)                # cough: (ít nhất, nhiều nhất, mặc định)
 USAGE = '["cough", { "times": 3 }]'
-SPEAK_STEPS = ('express', 'explain', 'speakCues')      # bước mang nét mặt của lượt (không lời: express; có lời: explain / speakCues)
+SPEAK_STEPS = ('express', 'explain', 'speakCues', 'sing')      # bước mang nét mặt của lượt (không lời: express; có lời: explain / speakCues)
 MARK = {'smug': 'sparkle', 'scared': 'gloom', 'disgusted': 'green', 'smitten': 'hearts'}
 ASK = {'smug': 'Does {who} look smug — eyes half closed, one eyebrow up, chin raised, arms folded, a little sparkle by the eye?',
        'scared': 'Does {who} look scared — wide eyes, open mouth, fists under the chin, blue lines on the forehead?',

@@ -594,6 +594,15 @@ export const COMBOS = {
     ],
     "vi": ["việc nhà quê", "làm việc ngoài sân", "trưa ở quê", "việc ở quê"]
   },
+  "singAlong": {
+    "params": ["pet"],
+    "about": "a person sings and the pet sings along on the same line (a cat on two legs, a dog howling — music notes around both), then a happy cheer (đợt 85)",
+    "steps": [
+      { "step": ["sing", "La la la, mình cùng hát nào!", 3.2], "with": { "$pet": [["sing", null, 3.2]] } },
+      "cheer"
+    ],
+    "vi": ["hát cùng thú", "hát cùng mèo", "hát cùng chó", "song ca với mèo", "song ca với chó", "hát với mèo", "hát với chó"]
+  },
   "danceWithPet": {
     "params": ["pet"],
     "about": "a person and the pet dance together on the same beat: the person's dance, the pet dancing beside (a cat on two legs, a dog bouncing, music notes) — then a high cheer (đợt 84)",

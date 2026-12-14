@@ -37,6 +37,9 @@ Một tệp kịch bản:
     tên: lời thoại                     tên (tâm trạng): lời thoại
                                        thú cũng nói được (đợt 82): "mèo (buồn): Con đói rồi!" — mõm mấp máy theo lời,
                                        "giọng hamy" ở dòng nhân vật cho tiếng thật; mèo đang đứng hai chân thì vung tay nói
+                                       HÁT (đợt 85): "bé (hát): Một con vịt xòe ra hai cái cánh!" — người hay thú hát lời ấy
+                                       (miệng mở theo nốt, nốt ngân, nốt nhạc bay); "bé (hát, micro): …" — cầm micro hát;
+                                       "Muop (vui, hát): Meo meo…"; combo "bé → Muop: hát cùng mèo" (song ca)
     tên: [hành động, hành động]        thú: [sợ] — một cảm xúc; [sợ, run] — giữ nét mặt sợ trong lúc run
     tên: [bật đèn] / [tắt đèn]         bật / tắt cây đèn của bối cảnh (phòng khách, công viên…)
     tên: [mất điện] / [có điện]        mọi đèn và màn hình tắt phụt / bật lại
@@ -201,6 +204,8 @@ PERSON_ACTIONS = {'nhảy': 'dance'}
 ACTIONS.update({'đi đều': 'march', 'diễu hành': 'march', 'đi thong thả': 'stroll', 'tản bộ': 'stroll', 'bước tại chỗ': 'stepInPlace',
                 'dậm chân tại chỗ': 'stepInPlace', 'bồn chồn': 'worry', 'lo âu': 'worry', 'xoắn tay lo lắng': 'worry'})
 TARGETED_RUN = {'chạy tới': ('run', None), 'chạy lại': ('run', None), 'chạy đến': ('run', None), 'chạy lại gần': ('run', None), 'chạy về phía': ('run', None)}
+SING_WORDS85 = {'hát', 'ca', 'hát hò', 'sing'}          # đợt 85: "bé (hát): lời bài hát"
+MIC_WORDS85 = {'micro', 'mic', 'cầm micro', 'mi-crô'}     # đợt 85: "bé (hát, micro): …" — cầm micro
 BRACKET_FIRST = {'cười lớn'}              # trong "[…]": từ này vừa là tâm trạng vừa là động tác — ưu tiên ĐỘNG TÁC
 TARGETED = {'cho thuốc': ('giveTreat', {'kind': 'pill'}), 'uống thuốc': ('giveTreat', {'kind': 'pill'}), 'cho bánh': ('giveTreat', None), 'cho ăn': ('giveTreat', None),
             'vuốt ve': ('stroke', None), 'xoa đầu': ('stroke', None), 'khám': ('examine', None), 'soi đèn': ('examine', None), 'rọi đèn': ('shine', None), 'rọi đèn pin': ('shine', None), 'soi đèn pin': ('shine', None), 'bế': ('carry', None), **{word: ('carry', {'jump': True}) for word in JUMP_WORDS74},
@@ -535,6 +540,7 @@ def build_scene(text, base):
 
 
 def build_parsed(head, cast, lines, base, soft_boxes=False):
+    sing_mics85 = set()          # đợt 85: ai hát "(hát, micro)" — cầm micro
     if not cast: raise ScriptError('chưa có dòng nhân vật, ví dụ: bác sĩ (vet) · chó (corgi, trên bàn)')
     preset = PRESETS.get(head.get('bối cảnh', 'phòng khám').lower())
     if not preset: raise ScriptError(f'bối cảnh "{head.get("bối cảnh")}" chưa có — dùng: {", ".join(sorted(set(PRESETS)))}')
@@ -724,6 +730,17 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
         who, mood_word, rest = who_of(m.group(1), where), (m.group(2) or '').strip().lower(), m.group(3).strip()
         pet, turn = is_pet(who), {'who': who}
         if who in narrator_labels and (mood_word or rest.startswith('[')): raise ScriptError(f'{where}: "{m.group(1).strip()}" là người dẫn không hiện hình — chỉ có lời ("{m.group(1).strip()}: <lời>"), không tâm trạng, không [hành động]')
+        # ĐỢT 85: "(hát)" — câu là lời bài HÁT ("bé (hát): Một con vịt…", "Muop (vui, hát): Meo meo…"); "(hát, micro)" — người cầm micro hát.
+        parts85 = [p.strip() for p in mood_word.split(',')] if mood_word else []
+        sung85, mic85 = any(p in SING_WORDS85 for p in parts85), any(p in MIC_WORDS85 for p in parts85)
+        if sung85 or mic85:
+            if not sung85: raise ScriptError(f'{where}: "micro" đi cùng "hát" — "{m.group(1).strip()} (hát, micro): lời bài hát"')
+            if rest.startswith('['): raise ScriptError(f'{where}: "(hát)" cần lời bài hát — "{m.group(1).strip()} (hát): La la la…", không phải [hành động]')
+            if who in narrator_labels: raise ScriptError(f'{where}: người dẫn không hiện hình không hát — chỉ có lời')
+            if mic85 and pet: raise ScriptError(f'{where}: {m.group(1).strip()} là thú — không cầm micro')
+            turn['sing'] = True
+            if mic85: sing_mics85.add(who)
+            mood_word = ', '.join(p for p in parts85 if p not in SING_WORDS85 and p not in MIC_WORDS85)
         if mood_word:
             table = PET_MOODS if pet else PERSON_MOODS
             mood = table.get(mood_word) or (mood_word if mood_word in table.values() else None)
@@ -822,6 +839,10 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
     needs = {'inject': 'syringe', 'leash': 'leash', 'readChart': 'clipboard', 'handOverBag': 'bag',
              'takeSelfie': 'phone'}      # đợt 39 C — điện thoại cất sẵn, lấy ra lúc chụp
     needs.update({'readPhone': 'phone'})          # đợt 51
+    for c in characters:          # đợt 85: "(hát, micro)" — người ấy cầm micro (đang cầm món khác thì báo)
+        if c['name'] in sing_mics85:
+            if c.get('holds') and c['holds'] != 'mic': raise ScriptError(f'"{c["name"]}" đã cầm {c["holds"]} — không cầm thêm micro được')
+            c['holds'] = 'mic'
     for turn in script:          # đợt 51: góc nhìn cầm điện thoại — người ấy tự có điện thoại cất sẵn
         who = next((c for c in characters if isinstance(turn, dict) and isinstance(turn.get('view'), dict) and 'phone' in turn['view'] and c['name'] == turn.get('who')), None)
         if who and not who.get('holds') and not who.get('species'): who['holds'], who['holdsHidden'] = 'phone', True

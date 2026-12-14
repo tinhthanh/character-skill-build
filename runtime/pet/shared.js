@@ -53,6 +53,7 @@ const NGHI = Object.freeze({
   lanh: 0, nhan: 0, nanh: 0,
   duoi: 0, duoiCong: 0,
   talk82: 0,
+  sing85: 0,      // đợt 85: đang hát (nốt nhạc: notes84)
   dance84: 0, notes84: 0, notesT84: 0,   // đợt 84: đang nhảy múa; nốt nhạc quanh đầu (độ hiện, pha bay lên)               // 0…1 đang NÓI có lời (đợt 82: `explain` / `speakCues` của con vật)
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
   glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1, home70: 0, face70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
