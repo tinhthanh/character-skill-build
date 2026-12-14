@@ -1393,6 +1393,10 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
       // … và dò như view con vật tự dựng (dời xa, vào gần tới 0,65) khi không có NGƯỜI nào trong khoảng 700 đơn vị quanh con vật — có người thì
       // dời máy hay đẩy họ ra mép khung (góc `alone` không né người).
       const lone44b = petView42c || (petFurn44b && !actors.some((actor) => actor.rig && typeof actor.rig.seatY === 'function' && shots.some((m) => Math.abs(actor.where - (m.x0 + m.x1) / 2) < 700)));
+      // ĐỢT 83: góc cận CHỈ CÓ CON VẬT trong khung dọc mà có người đứng gần (không `lone44b`): trước đây máy không lùi, không dời quá vùng chừa
+      // quanh con vật — TV kẹt lẹm dở ở mép (mèo đứng hai chân, `catLecture`, mèo nói — đợt 82). Cho lùi tới 30 % (ước lượng phẳng và phép chiếu
+      // thật), chỉ cần trọn THÂN con vật.
+      const pet83 = !!petOnly42c && tall && size === 'close' && !mixedClose && !lone44b;
       const body42c = () => { const q = shots.reduce((q, m) => ({ x0: Math.min(q.x0, m.x0), x1: Math.max(q.x1, m.x1) }), { x0: Infinity, x1: -Infinity }), pad = 0.06 * (q.x1 - q.x0); return { x0: q.x0 - pad, x1: q.x1 + pad }; };      // thân con vật + 6 % mỗi bên (đuôi, tai không chạm mép)
       let propCut42c = () => false;      // đợt 42 C: đặt máy ở x thì còn đồ đạc lẹm mép? (gán ở khối đồ đạc dưới)
       let propCut44b = () => 0;          // đợt 44 B: như trên, cho một chỗ đặt máy bất kỳ `{ x, distance }` (cả khi vào gần / lùi ra)
@@ -1494,12 +1498,12 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           if (best.bad > 0) {
             // Góc trung: lùi tới 1,45 / 1,6 (dọc) — góc trung hai người cách xa nhau (bà trên sofa, con mèo) thì xấp xỉ góc toàn; lùi
             // 1,2 thì TV vẫn chạm mép phải.
-            const top = Math.min(size === 'full' ? (portrait ? 1.6 : 1.35) : lone44b ? 1.1 : size === 'close' && !mixedClose ? 1 : (portrait ? 1.6 : 1.45), limit / base.distance);      // petOnly42c: lùi quá 10 % là con vật bé lại
+            const top = Math.min(size === 'full' ? (portrait ? 1.6 : 1.35) : lone44b ? 1.1 : pet83 ? 1.3 : size === 'close' && !mixedClose ? 1 : (portrait ? 1.6 : 1.45), limit / base.distance);      // petOnly42c: lùi quá 10 % là con vật bé lại
             const zoomIn42c = lone44b ? 0.65 : tall && size === 'close' && !mixedClose ? 0.8 : 1;
             for (let factor = zoomIn42c; factor <= top + 1e-6 && best.bad > 0; factor += 0.05) {
               const distance = zoomIn42c < 1 ? Math.max(250, base.distance * factor) : Math.max(base.distance, base.distance * factor), half = (W / 2) * distance / k;      // petView42c: cũng thử VÀO gần hơn (đồ đạc ra hẳn khung, con vật to hơn)
               const shift = size === 'full' ? Infinity : half * (portrait || lone44b ? 0.9 : 0.35);
-              const fitBox = lone44b ? body42c() : region, lo = Math.max(fitBox.x1 - half, base.x - shift), hi = Math.min(fitBox.x0 + half, base.x + shift);
+              const fitBox = lone44b || pet83 ? body42c() : region, lo = Math.max(fitBox.x1 - half, base.x - shift), hi = Math.min(fitBox.x0 + half, base.x + shift);
               if (lo > hi) continue;
               for (let n = 0; n <= 24; n++) {
                 const c = { ...base, x: lo + (hi - lo) * n / 24, y: base.y - c0 * (distance - base.distance), distance };
@@ -1742,6 +1746,9 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // mép cắt dở, nên dời máy 160 đơn vị đẩy hẳn con mèo ra ngoài khung vẫn được nhận (góc cận con mèo chỉ còn cái TV).
         const petsInside = (c) => { const span = (H * c.distance) / k, half = (W / 2) * c.distance / k;
           return shots.filter((m) => !m.person).every((m) => m.base >= c.y - 0.43 * span - span * 0.01 && m.top <= c.y + 0.57 * span + span * 0.01 && m.x0 >= c.x - half - span * 0.01 && m.x1 <= c.x + half + span * 0.01); };
+        // … gần trọn trong khung (≥ 90 % bề ngang hộp con vật, hộp tính cả đuôi) và KHÔNG dạt ra mép: tâm con vật cách giữa khung ≤ nửa của nửa
+        // khung (bản thử: TV trọn mà con mèo sát mép trái, mất đuôi — tệ hơn TV lẹm).
+        const petsCentred83 = (c) => { const half = (W / 2) * c.distance / k; return shots.filter((m) => !m.person).every((m) => (Math.min(m.x1, c.x + half) - Math.max(m.x0, c.x - half)) >= (m.x1 - m.x0) * 0.9 && Math.abs((m.x0 + m.x1) / 2 - c.x) <= half * 0.5); };
         for (let round = 0; round < 2; round++) {
           const start = test(cam), bottom = cam.y - 0.43 * H * cam.distance / k, inside = petsInside(cam);
           if (!start.props && !start.people) break;
@@ -1749,7 +1756,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           let found = null;
           const petH = Math.max(...shots.map((q) => q.top)) - Math.min(...shots.map((q) => q.base));
           for (const grow of [1, 0.95, 0.9, 1.05, 0.85, 1.1, 0.8, 1.2, 1.3, 1.45]) {
-            if (grow > 1 && !lone44b) continue;                                         // góc `alone` (cỡ đã khai theo động tác): không lùi ra
+            if (grow > 1 && !lone44b && !(pet83 && grow <= 1.3)) continue;              // góc `alone` (cỡ đã khai theo động tác): không lùi ra (đợt 83: trừ góc cận con vật khung dọc)
             if (grow < 1 && start.people) continue;                                       // có người lẹm mép: vào gần thì lộ thêm họ
 
             if (grow > 1.1 && petH / (H * cam.distance * grow / k) < 0.5) continue;      // lùi xa (lấy trọn TV ở xa phía sau) chỉ khi con vật vẫn ≥ 50 % khung
@@ -1757,7 +1764,10 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
               for (const sign of [1, -1]) {
                 if (grow === 1 && !d) continue;
                 const distance = Math.max(250, cam.distance * grow), c = { ...cam, x: cam.x + sign * d, y: bottom + 0.43 * H * distance / k, distance }, r = test(c);
-                if (score(r) < score(start) && r.pets <= start.pets && r.people <= start.people && (petsInside(c) || !inside)) { found = c; set.ruleLog.push({ rule: 'realNudge44b', by: sign * d, grow, props: [start.props, r.props], x: +c.x.toFixed(1), distance: +c.distance.toFixed(1), y: +c.y.toFixed(1) }); break; }
+                // Đợt 83: góc cận con vật khung dọc — ước lượng phẳng "trọn trong khung" tính cả chóp đuôi đang vẫy, loại mất những chỗ phép chiếu
+                // thật thấy con vật không bị cắt (`r.pets` 0): nhận khi phép chiếu thật sạch và tâm con vật còn ở giữa khung.
+                const loose83 = pet83 && !r.pets && petsCentred83(c);
+                if (score(r) < score(start) && r.pets <= start.pets && r.people <= start.people && (petsInside(c) || !inside || loose83)) { found = c; set.ruleLog.push({ rule: 'realNudge44b', by: sign * d, grow, props: [start.props, r.props], x: +c.x.toFixed(1), distance: +c.distance.toFixed(1), y: +c.y.toFixed(1) }); break; }
               }
               if (found) break;
             }

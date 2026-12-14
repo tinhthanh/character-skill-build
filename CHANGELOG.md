@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A pet's close shot keeps the TV whole** (wave 83) — a fix found while making the wave 82 demo: in a vertical living room, the close view of
+a cat standing on two legs (`standUpright`, combo `catLecture`, a talking cat) cut the wide TV behind it at the frame edge (acting_check
+"furniture inside the frame" ✗, 56–80 % of the TV shown).
+
+- **`set.frameOn`:** a close shot of only a pet in a vertical frame with a person nearby may now pull back up to 30 % (the flat estimate and
+  the real-projection nudge of wave 44 B), measured on the pet's body — but only where the pet stays nearly whole (≥ 90 %) and near the middle
+  (its centre within half of the half-frame): a first try took the TV whole by pushing the cat to the left edge, tail cut off.
+- **tools/script.py:** in a vertical living room the pet stands on the side away from the TV and the person on the side nearer it — a close
+  shot of a pet right in front of the TV cannot take it whole, while a person's medium shot can pull back to it.
+- CI `tvclose83`: the JSON scene with the cat in front of the TV and the script scene with "[mèo dạy đời]" pass acting_check.
+
 **Talking pets** (wave 82) — a cat, a dog or a rabbit says its own lines. Until now a pet's "say" was refused ("use bark") and `pawTalk`
 only mimed talking; a talking cat is the TikTok staple.
 
