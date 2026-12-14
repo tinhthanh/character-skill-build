@@ -16,6 +16,7 @@ from . import sing85          # đợt 85
 from . import dance84          # đợt 84
 from . import music86          # đợt 86
 from . import party87          # đợt 87
+from . import tet89          # đợt 89
 from . import react69          # đợt 69
 from . import face72          # đợt 72
 from . import tricks70          # đợt 70
@@ -146,6 +147,14 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
             if not step: continue
             plan = dance84.plan(op, float(step['start']), float(step['duration']))
             moments.append({'t': plan['times'][1], 'what': f'{op["who"]} dances', 'ask': plan['ask'], 'check': plan['check']})
+            continue
+        if op['kind'] == 'tet89':
+            # ĐỢT 89 — chúc Tết: tools/acting_check.py `tet89`.
+            step = next((step for n in (op['turn'], op['turn'] - 1, op['turn'] - 2, op['turn'] + 1) if 0 <= n < len(timings.get('reaches') or [])
+                         for step in timings['reaches'][n] if step['name'] == op['name'] and step.get('who') in (None, op['who'])), None)
+            if not step: continue
+            plan = tet89.solo_plan(op, float(step['start']), float(step['duration']))
+            moments.append({'t': plan['times'][1], 'what': f'{op["who"]} {op["name"]}', 'ask': plan['ask'], 'check': plan['check']})
             continue
         if op['kind'] == 'party87':
             # ĐỢT 87 — tiệc sinh nhật: tools/acting_check.py `party87`.

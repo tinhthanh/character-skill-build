@@ -3106,6 +3106,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'sing85' for key in SING85_KEYS for t in c.get(key) or []]      # đợt 85
     tool_times += [t for c in checks if c.get('kind') == 'music86' for key in MUSIC86_KEYS for t in c.get(key) or []]      # đợt 86
     tool_times += [t for c in checks if c.get('kind') == 'party87' for key in PARTY87_KEYS for t in c.get(key) or []]      # đợt 87
+    tool_times += [t for c in checks if c.get('kind') == 'tet89' for key in TET89_KEYS for t in c.get(key) or []]      # đợt 89
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
@@ -3183,6 +3184,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'sing85':         # đợt 85
             results.extend(check_sing85(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'tet89':          # đợt 89
+            results.extend(check_tet89(folder, c, shots, scales))
             continue
         if c['kind'] == 'party87':        # đợt 87
             results.extend(check_party87(folder, c, shots, scales))
@@ -5085,6 +5089,52 @@ def held88_row(folder, times, box, W, H):
     return (len(got) == len(times) and not bad and small >= HELD88_TALL,
             f'inside the frame at {len(got) - len(bad)} of {len(times)} moments' + (f' (cut at {", ".join(f"{t:g}" for t in bad)} s)' if bad else '')
             + f'; at least {small * 100:.1f} % of the frame height (least {HELD88_TALL * 100:g} %)')
+
+
+# ĐỢT 89 — CHÚC TẾT (`tet89`, set3d `careProbe` → `c89` của người). Chắp tay vái: hai lòng bàn tay áp vào nhau (cách nhau ≤ 6 % chiều cao người),
+# ở trước ngực (dưới cằm, trên hông — giữa mặt theo bề ngang); mỗi lần vái đầu cúi xuống ≥ 2 % chiều cao so với lúc đứng thẳng; đủ số lần;
+# rồi buông tay. (Trao bao lì xì là `handOverBag` — kiểm cặp hai người như túi thuốc.)
+TET89_KEYS = ('up', 'down', 'after')
+TET89_CLASP, TET89_DIP = 0.06, 0.02
+
+
+def check_tet89(folder, c, shots, scales):
+    """ĐỢT 89: chắp tay vái chúc Tết."""
+    who_n = c['who']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c89') or {}
+    tall = lambda t: (care(t).get(who_n) or {}).get('tall') or next((a.get('tall') for a in shots.get(float(t), []) if a['name'] == who_n), None) or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} bowWish — {text}', 'ok': bool(ok), 'note': note})
+
+    moments = c['up'] + c['down']
+    gaps, chest = [], []
+    for t in moments:
+        m, h = me(t), tall(t)
+        a, b, head = m.get('palmL'), m.get('palmR'), m.get('head')
+        if not (a and b and head and h): continue
+        gaps.append(math.hypot(a['x'] - b['x'], a['y'] - b['y']) / h)
+        mid = ((a['x'] + b['x']) / 2, (a['y'] + b['y']) / 2)
+        chest.append(head['y'] + head['h'] * 0.4 <= mid[1] <= head['y'] + 0.75 * h and abs(mid[0] - head['x']) <= head['w'] * 0.45)
+    row('palms pressed together', len(gaps) == len(moments) and max(gaps) <= TET89_CLASP,
+        f'palms {", ".join(f"{g * 100:.1f}" for g in gaps) or "not measured"} % of the height apart (most {TET89_CLASP * 100:g} %)')
+    row('the hands in front of the chest', len(chest) == len(moments) and all(chest), f'{sum(chest)} of {len(moments)} moments under the chin, over the hips, mid-body')
+    # Đầu so với HÔNG cùng lúc, chia chiều cao người lúc ấy — máy có thể cắt sang góc khác giữa lúc đứng thẳng và lúc cúi.
+    def lift(t):
+        m, h = me(t), tall(t)
+        head, hip = m.get('head'), m.get('hip')
+        return (hip['y'] - head['y']) / h if head and hip and h else None
+    up, down = lift(c['up'][0]), [lift(t) for t in c['down']]
+    dips = [up - d for d in down if d is not None] if up is not None else []
+    row(f'bows its head ({c["bows"]} times)', len(dips) == len(down) and min(dips, default=0) >= TET89_DIP,
+        f'the head lower by {", ".join(f"{d * 100:.1f}" for d in dips) or "—"} % of the height at each bow (least {TET89_DIP * 100:g} %)')
+    got = max((me(t).get('bows') or 0) for t in c['down'])
+    row('as many bows as asked', got == int(c['bows']), f'{got} of {c["bows"]} bows')
+    after = [me(t) for t in c['after']]
+    row('lets the hands go afterwards', bool(after) and all((m.get('clasp') or 0) <= 0.01 and (m.get('bow') or 0) <= 0.01 for m in after),
+        ', '.join(f'clasped {m.get("clasp") or 0:.2f}, bowing {m.get("bow") or 0:.2f}' for m in after))
+    return out
 
 
 # ĐỢT 87 — TIỆC SINH NHẬT (`party87`, set3d `careProbe` → `c87` của người). Thổi nến: hai lòng bàn tay đỡ dưới bánh, bánh ngay dưới mặt; nến

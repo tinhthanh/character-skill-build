@@ -41,6 +41,8 @@ Một tệp kịch bản:
                                        (miệng mở theo nốt, nốt ngân, nốt nhạc bay); "bé (hát, micro): …" — cầm micro hát;
                                        "Muop (vui, hát): Meo meo…"; combo "bé → Muop: hát cùng mèo" (song ca)
     tên: [hành động, hành động]        thú: [sợ] — một cảm xúc; [sợ, run] — giữ nét mặt sợ trong lúc run
+                                       TẾT (đợt 89): "bé: [chúc Tết]" — chắp tay vái; "bà → bé: lì xì" — trao bao lì xì bằng hai tay;
+                                       combo "bé → bà: mừng tuổi" (vái, nhận lì xì, vái cảm ơn)
                                        SINH NHẬT (đợt 87): "bé: [thổi nến]" — bưng bánh kem, ước, thổi tắt nến; "[bắn pháo giấy]";
                                        dòng nhân vật "bé (girl, mũ sinh nhật)" / "Muop (cat, mũ sinh nhật)"; combo "[tiệc sinh nhật]"
                                        ĐÀN (đợt 86): "bé: [đàn guitar]" — ôm đàn gẩy theo nhịp; "Muop: [đàn piano]" — đàn đồ chơi
@@ -434,6 +436,10 @@ ACTIONS.update({word: 'walkOnHindLegs' for word in ('đi hai chân sau', 'đi b�
 # "(đội mũ sinh nhật)" — người hay thú đội mũ sinh nhật suốt cảnh; combo "[tiệc sinh nhật]".
 ACTIONS.update({word: 'blowCandles' for word in ('thổi nến', 'thổi nến sinh nhật', 'ước rồi thổi nến', 'thổi nến bánh kem', 'thổi tắt nến')})
 ACTIONS.update({word: 'popConfetti' for word in ('bắn pháo giấy', 'giật pháo giấy', 'bắn pháo hoa giấy', 'bắn kim tuyến', 'nổ pháo giấy')})
+# ĐỢT 89 — TẾT: "[chúc Tết]" / "[vái]" (chắp tay vái), "bà → bé: lì xì" (trao bao lì xì bằng hai tay — người đưa tự có bao lì xì, người nhận
+# đón bằng hai tay); combo "bé → bà: mừng tuổi" (vái chúc Tết, nhận lì xì, vái cảm ơn).
+ACTIONS.update({word: 'bowWish' for word in ('chúc tết', 'chúc tết ông bà', 'vái', 'vái chào', 'chắp tay vái', 'chắp tay chúc tết', 'khoanh tay chúc tết', 'chúc mừng năm mới')})
+TARGETED.update({word: ('giveLixi', None) for word in ('lì xì', 'mừng tuổi cho', 'cho lì xì', 'đưa lì xì', 'phát lì xì', 'tặng lì xì')})
 HAT_WORDS87 = ('đội mũ sinh nhật', 'mũ sinh nhật', 'mũ tiệc', 'đội mũ tiệc', 'nón sinh nhật')
 # ĐỢT 86 — ĐÀN: người "[đàn guitar]" (ôm đàn gẩy theo nhịp), thú (mèo, chó, thỏ) "[đàn piano]" (cây đàn đồ chơi dưới sàn, hai chân trước bấm phím).
 # "[đàn]" / "[chơi đàn]" / "[đánh đàn]": người là guitar, thú là piano.

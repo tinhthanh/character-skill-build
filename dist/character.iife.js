@@ -1345,6 +1345,7 @@ const NGHI = Object.freeze({
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
   // ĐỢT 79 (runtime/person/yard79.js): lu nước, gáo đầy, gợn nước, số gáo đã uống; thóc (lớp), nắm đang bay, số nắm đã rơi, gà con tới, nhịp mổ;
   // đòn gánh (lớp), thùng đung đưa (độ).
+  bow89: 0, bows89: 0, clasp89: 0,      // ĐỢT 89 (runtime/person/tet89.js): chắp tay vái chúc Tết
   cake87: 0, candles87: 3, blown87: 0, flick87: 0, smoke87: 0, puff87: 0, confetti87: 0, pop87: 0, popAim87: -90,      // ĐỢT 87 (runtime/person/party87.js): bánh kem, nến, khói, hơi thổi; giấy màu, chớp
   guitar86: 0, strum86: 0, twang86: 0,      // ĐỢT 86 (runtime/person/music86.js): đang đàn guitar, số nhát gẩy, vệt dây rung
   sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
@@ -7262,9 +7263,12 @@ const __default = (RigSVG) => mix(RigSVG, class {
    * Chạy cùng nhịp với `other.takeBag(this)` (người nhận phải có túi đang cất: `items: { R: 'bag' }, itemsHidden: true`).
    */
   handOverBag(other) {
-    const s = this.s, k = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.5 && this._isBag(side));
+    const s = this.s, shown = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.5 && this._isBag(side));
+    // ĐỢT 89: BAO LÌ XÌ đã trao đi (đang cất) — lấy một bao mới ra rồi trao (lì xì cho nhiều người, nhiều lần).
+    const fresh = shown ? null : ['R', 'L'].find((side) => this.holds[side] && s['item' + side] <= 0.5 && this._isLixi89(side)), k = shown || fresh;
     if (!k) throw new Error('[character] handOverBag: this character is not holding a medicine bag — createCharacter(host, { id, items: { R: "bag" } })');
     const pair = this._pair(other, 'handOverBag'), dir = pair.dir, t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
+    if (fresh) t.to(s, { ['item' + fresh]: 1, duration: 0.15 }, 0);
     const spot = RigSVG._bagSpot(this, pair.other, pair, true), mine = this._poseGeo({ huong: dir * RigSVG.BAG_TURN, lean: dir * 3 });
     const hold = this._palmTo(k, spot.handle, mine, true), out = this._palmTo(k, { x: spot.handle.x - dir * 14, y: spot.handle.y + 6 }, mine, true), under = this._palmTo(o, spot.giverBase, mine, true);
     const head = this._lookAngles(spot.otherFace, { huong: dir * RigSVG.BAG_TURN, up: RigSVG.PAIR_UP });
@@ -7310,6 +7314,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     // Ôm túi về dáng cầm, cười, gật cảm ơn.
     t.to(s, { dauY: 7, cuoi: 1, mieng: 0.15, duration: 0.2, ease: 'power2.out' }, RigSVG.BAG_AT + 0.85).to(s, { dauY: 0, mieng: 0, duration: 0.25, ease: 'power2.inOut' }, RigSVG.BAG_AT + 1.05);
     this._khep(t, 0.6, RigSVG.BAG_AT + 0.35, { ['item' + k]: 1, itemZoomL: 1, itemZoomR: 1 });
+    // ĐỢT 89: BAO LÌ XÌ nhận xong thì cất vào túi áo — tay rảnh để vái cảm ơn, và nhận được bao sau.
+    if (this._isLixi89(k)) t.to(s, { ['item' + k]: 0, duration: 0.2 }, RigSVG.BAG_AT + 1.05);
     return t;
   }
 
@@ -7327,6 +7333,11 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const P = new DOMPoint(0, 10).matrixTransform(g), local = P.matrixTransform(m.inverse());
     const want = Math.max(0.05, (giver.rig.s['itemZoom' + giver.side] || 1) * scale(g) / scale(m));
     return { dx: (local.x - 0) * w, dy: (local.y - 10) * w, zoom: zoom + (want - zoom) * w };
+  }
+
+  _isLixi89(side) {
+    const item = this.el && this.el['item' + side];
+    return !!(item && item.querySelector && item.querySelector('[data-lixi89]'));
   }
 
   _isBag(side) {
@@ -14409,6 +14420,78 @@ const __default = (RigSVG) => mix(RigSVG, class {
 return { default: __default };
 })();
 
+/* ───── runtime/person/tet89.js ───── */
+__m['runtime/person/tet89.js'] = (function () {
+// runtime/person/tet89.js — đợt 89: TẾT — chúc Tết và lì xì.
+//   • `bowWish({ times })`: CHẮP TAY VÁI chúc Tết — hai bàn tay úp vào nhau trước ngực (đồ đang cầm cất đi), cúi đầu vái `times` lần (1…3),
+//     mắt híp cười; rồi buông tay.
+//   • BAO LÌ XÌ: món đồ cầm tay `lixi` (`items: { R: 'lixi' }`, scene "holds": "lixi") — phong bao đỏ viền vàng, chữ "Lộc" cách điệu trên
+//     đồng xu vàng. Mang `data-bag` như túi thuốc: `handOverBag` / `takeBag` trao nó bằng HAI TAY (đúng lệ lì xì), không nhảy lúc sang tay;
+//     tools/scene.py có bước `["giveLixi", "@bé"]` / `["takeLixi", "@bà"]` (= handOverBag / takeBag với bao lì xì — tools/scenelib/tet89.py).
+// Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
+//
+// Kênh: `bow89` (0…1 — đang vái: độ cúi), `bows89` (số lần đã vái), `clasp89` (0…1 — hai tay đang chắp).
+
+const { HONG, mix } = __m['runtime/person/shared.js'];
+
+/** BAO LÌ XÌ (đợt 89): hệ cổ tay như túi thuốc (cầm ở mép trên, thân bao treo dưới bàn tay). `data-bag` để handOverBag / takeBag nhận ra. */
+function lixi89(c, { color = '#d7261e', gold = '#f5c542' } = {}) {
+  const line = c.lineStroke || c.topShadow || '#3a3f4a';
+  return `
+        <g data-bag="1" data-lixi89="1" transform="translate(0 10) rotate(90)">
+          <rect x="-12" y="0" width="24" height="36" rx="2" fill="${color}" stroke="#7d1410" stroke-width="1.1"/>
+          <path d="M -12 0 L 0 9 L 12 0" fill="none" stroke="${gold}" stroke-width="1.6" stroke-linejoin="round"/>
+          <rect x="-9.5" y="2.4" width="19" height="31.2" rx="1.2" fill="none" stroke="${gold}" stroke-width=".9"/>
+          <circle cx="0" cy="21" r="7.2" fill="${gold}" stroke="#b8860b" stroke-width=".9"/>
+          <path d="M -3.6 17.4 h 7.2 M 0 15.6 v 10.8 M -3.4 21.4 l 3.4 2.2 l 3.4 -2.2 M -2.6 26 h 5.2" stroke="${color}" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+          <path d="M -9 31 q 2 -2 4 0 t 4 0 t 4 0 t 4 0" stroke="${gold}" stroke-width=".8" fill="none"/>
+        </g>
+        <g data-grip="1">${[-6.6, -2.2, 2.2, 6.6].map((x, i) => `<rect x="${x - 2.2}" y="-3" width="4.4" height="${10 - (i % 3)}" rx="2.2" fill="${c.skin}" stroke="${line}" stroke-width=".9"/>`).join('')}</g>`;
+}
+
+const __default = (RigSVG) => mix(RigSVG, class {
+  /** CHẮP TAY VÁI chúc Tết: hai bàn tay chắp trước ngực, cúi đầu vái `times` lần (1…3), cười híp mắt; rồi buông tay. */
+  bowWish({ times = 2 } = {}) {
+    if (!(Number.isInteger(times) && times >= 1 && times <= 3)) throw new Error(`[character] bowWish({ times }): times is a whole number from 1 to 3 — got ${JSON.stringify(times)}`);
+    this._stand57('bowWish');
+    const t = this.tl(), s = this.s, N = this.NGHI, c = this.nv.coThan || 1, keep = this._free68(t), was = s.huong;
+    const geo = this._poseGeo({ huong: 0 }), sy = this._shoulderY();
+    // Hai lòng bàn tay áp vào nhau giữa ngực (lệch nhau một chút — tay phải úp ngoài tay trái), rồi hạ / nâng theo mỗi lần vái.
+    const at = (dy) => ({ L: this._palmTo('L', { x: HONG.x - 3 * c, y: sy + (24 + dy) * c }, geo), R: this._palmTo('R', { x: HONG.x + 3 * c, y: sy + (22 + dy) * c }, geo) });
+    const up = at(0), down = at(12);
+    this._stage(t, ['L', 'R']);
+    if (Math.abs(s.huong) > 0.02) t.to(s, { huong: 0, duration: 0.25, ease: 'sine.inOut' }, 0);
+    t.set(s, { tayL: 'mo', tayR: 'mo', bows89: 0 }, 0.05);
+    t.to(s, { carryL: 0, carryR: 0, batL: up.L.bat, cangL: up.L.cang, batR: up.R.bat, cangR: up.R.cang, clasp89: 1, cuoi: 1, nhinX: 0, nhinY: 0, duration: 0.45, ease: 'power2.out' }, 0);
+    const B0 = 0.55, BOW = 0.9;
+    for (let n = 0; n < times; n++) {
+      const a = B0 + n * BOW;
+      t.to(s, { bow89: 1, dauY: 16, headPitch: 0.9, seat: 0.1, dau: N.dau, matY: 0.75, batL: down.L.bat, cangL: down.L.cang, batR: down.R.bat, cangR: down.R.cang, duration: 0.35, ease: 'power2.inOut' }, a);
+      t.set(s, { bows89: n + 1 }, a + 0.35);
+      t.to(s, { bow89: 0, dauY: 0, headPitch: 0, seat: 0, matY: 0.3, batL: up.L.bat, cangL: up.L.cang, batR: up.R.bat, cangR: up.R.cang, duration: 0.4, ease: 'power2.inOut' }, a + 0.45);
+    }
+    const E = B0 + times * BOW;
+    t.to(s, { matY: 0, mieng: 0.3, duration: 0.2 }, E - 0.05).to(s, { mieng: 0, duration: 0.25 }, E + 0.4);
+    t.to(s, { batL: N.batL, cangL: N.cangL, batR: N.batR, cangR: N.cangR, aimL: 0, aimR: 0, clasp89: 0, duration: 0.35, ease: 'power2.inOut' }, E + 0.15);
+    for (const side of Object.keys(keep)) t.to(s, { [side]: 1, duration: 0.15 }, E + 0.5);
+    this._khep(t, 0.35, E + 0.5, { ...keep, bows89: 0, huong: was });
+    return t;
+  }
+
+  /** Số đo (đợt 89 — tools/acting_check.py qua `set.careProbe()` → `c89`): hai lòng bàn tay, đầu, hông (mốc đo độ cúi), độ cúi, số lần vái, bao lì xì đang hiện. */
+  tet89Probe() {
+    const e = this.el, s = this.s, r3 = (x) => +(+x || 0).toFixed(3);
+    const at = (el, x, y) => { const m = el && el.getScreenCTM && el.getScreenCTM(); if (!m) return null; const q = new DOMPoint(x, y).matrixTransform(m); return { x: q.x, y: q.y, px: true }; };
+    const lixi = ['R', 'L'].map((k) => (this.holds[k] && s['item' + k] > 0.5 && e['item' + k] ? e['item' + k].querySelector('[data-lixi89]') : null)).find(Boolean) || null;
+    return { palmL: at(e.coTayL, 0, 10), palmR: at(e.coTayR, 0, 10), head: e.dau || null, hip: at(this.svg, HONG.x, HONG.y), bow: r3(s.bow89), bows: Math.round(+s.bows89 || 0), clasp: r3(s.clasp89), lixi };
+  }
+}, {
+  lists: { DONG_TAC: ['bowWish'] },      // đợt 89 — chúc Tết
+});
+
+return { lixi89, default: __default };
+})();
+
 /* ───── runtime/person/sing85.js ───── */
 __m['runtime/person/sing85.js'] = (function () {
 // runtime/person/sing85.js — đợt 85: a person SINGS — `sing(text, dur, { mood })`: a line of a song, the mouth held open on each sung syllable
@@ -16541,6 +16624,7 @@ const home68 = __m['runtime/person/home68.js'].default;
 const yard79 = __m['runtime/person/yard79.js'].default;
 const music86 = __m['runtime/person/music86.js'].default;
 const party87 = __m['runtime/person/party87.js'].default;
+const tet89 = __m['runtime/person/tet89.js'].default;
 const sing85 = __m['runtime/person/sing85.js'].default;
 const react69 = __m['runtime/person/react69.js'].default;
 const face72 = __m['runtime/person/face72.js'].default;
@@ -18710,7 +18794,7 @@ class RigSVG {
 // Mỗi nhóm động tác tự khai các động tác nó thêm vào danh sách nào và trạng thái nào `_khep` phải giữ (runtime/mix.js).
 // THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77, yard79, sing85, music86, party87]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77, yard79, sing85, music86, party87, tet89]) install(RigSVG);
 
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
@@ -28456,6 +28540,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c73 = Object.fromEntries(Object.entries(rig.physio73Probe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 89: chúc Tết, lì xì (`rig.tet89Probe()` của người — như đợt 87).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.tet89Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c89 = Object.fromEntries(Object.entries(rig.tet89Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 87: tiệc sinh nhật (`rig.party87Probe()` của người và con vật — như đợt 86).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
@@ -29417,6 +29508,12 @@ const COMBOS = {
     "about": "a birthday party: pops a party popper (confetti), then blows out the candles on a birthday cake after a wish, then a happy cheer (đợt 87; \"wears\": \"partyHat\" for the hat)",
     "steps": ["popConfetti", ["blowCandles", { "candles": 3 }], "cheer"],
     "vi": ["tiệc sinh nhật", "mừng sinh nhật", "sinh nhật vui vẻ", "đón sinh nhật", "tổ chức sinh nhật"]
+  },
+  "tetGreeting": {
+    "params": ["elder"],
+    "about": "a child wishes an elder a happy Tết: bows with palms pressed together, receives a red envelope (lì xì) from them with both hands, bows again to thank them (đợt 89)",
+    "steps": ["bowWish", { "step": ["takeLixi", "$elder"], "with": { "$elder": [["giveLixi", "$self"]] } }, ["bowWish", { "times": 1 }]],
+    "vi": ["mừng tuổi", "chúc tết nhận lì xì", "xin lì xì", "chúc tết lấy lì xì", "mừng tuổi ông bà"]
   },
   "jamSession": {
     "params": ["pet"],
@@ -30528,6 +30625,7 @@ const { carrier50c } = __m['runtime/parts.js'];
 const { DESK54_ITEMS } = __m['runtime/desk54-items.js'];
 const { testKit55 } = __m['runtime/person/clinic55.js'];
 const { mic85 } = __m['runtime/person/sing85.js'];
+const { lixi89 } = __m['runtime/person/tet89.js'];
 const { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS, definitionToInternal, definitionToPublic, configToInternal, stateToInternal, DRAWING_SLOTS, DEFINITION_KEYS } = __m['runtime/schema.js'];
 const { createSet, OVERVIEW, CAMERA_LIMITS } = __m['runtime/set3d.js'];
 const { COMBOS, isCombo, expandCombo, combo } = __m['runtime/combos.js'];
@@ -30763,13 +30861,14 @@ Object.assign(ITEMS, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b }
 Object.assign(ITEMS, { carrier: carrier50c }); Object.assign(kit.parts, { carrier: carrier50c });       // đợt 50 C: `items: { L: 'carrier' }` — lồng vận chuyển xách ở quai
 Object.assign(ITEMS, DESK54_ITEMS); Object.assign(kit.parts, DESK54_ITEMS);       // đợt 54: `items: { L: 'tablet' }` / { kind: 'tablet', screen: 'calendar' }, 'receipt', 'vaccineCard'
 Object.assign(ITEMS, { testKit: testKit55 }); Object.assign(kit.parts, { testKit: testKit55 });
+Object.assign(ITEMS, { lixi: lixi89 }); Object.assign(kit.parts, { lixi: lixi89 });       // đợt 89: `items: { R: 'lixi' }` — bao lì xì (trao bằng handOverBag / takeBag)
 Object.assign(ITEMS, { mic: mic85 }); Object.assign(kit.parts, { mic: mic85 });       // đợt 85: `items: { R: 'mic' }` — micro cầm tay (`sing` đưa lên miệng)       // đợt 55: `items: { R: 'testKit' }` — khay test nhanh (`rapidTest`)
 
 /**
  * Dựng một nhân vật NGƯỜI vào `host`.
  *   id           id nhân vật ('vet' mặc định); `list()` liệt kê
  *   config       object bộ số. Bỏ trống → dùng bộ số đã nướng vào bản dựng (nếu có); `null` → không dùng
- *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
+ *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | 'lixi' (đợt 89) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
  *   itemsHidden  true (hoặc ['R']) — món đồ có sẵn nhưng đang cất: để `take()` nhận nó, hay `showItem()` lấy ra
  */
 function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [] } = {}) {

@@ -2,6 +2,7 @@
 import json, os, re
 from .camera import check_camera
 from .expand import expand_combos, narrator_split, pair_restrain
+from . import tet89          # đợt 89
 from . import cage as cage49a          # đợt 49 A
 from . import feed50c          # đợt 50 C
 from .schema import (BACKGROUND_KEYS, BOX_KEYS, CAMERA_KEYS, CUTOUT_KEYS, CUTOUT_KINDS, DRIVE_KEYS, LAMP_KEYS, LIGHT_MOODS, NARRATOR_KEYS,
@@ -24,6 +25,7 @@ def load_scene(st):
     if args.no_grain and isinstance(scene.get('set'), dict): scene['set']['grain'] = False
     known('scene', scene, TOP_KEYS)
     scene['script'] = expand_combos(scene.get('script'))
+    tet89.rewrite(scene)                    # đợt 89: giveLixi / takeLixi → handOverBag / takeBag với bao lì xì
     scene['script'] = pair_restrain(scene['script'])                    # đợt 38 B: giữ con vật vừa khít phần việc người kia
     # ĐỢT 42 A — NGƯỜI DẪN KHÔNG HIỆN HÌNH: `{ "name": "loi_dan", "narrator": true, "voice": "baotrang" }` trong "characters". Chỉ nói (giọng + phụ đề),
     # không có thân trên màn hình, máy quay không bao giờ chiếu vào. Rút khỏi dàn nhân vật thật ở đây; lượt của họ đi riêng (`_narrator_turns`).
