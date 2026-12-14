@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**Dancing pets** (wave 84) — a cat, a dog or a rabbit dances to the beat (the TikTok dancing cat). Until now `dance` was a person's only.
+
+- **`dance(style, bars, { bpm })`** on the pet rig (runtime/pet/dance84.js) — the same call and the same beat times as a person's dance (beat n
+  at 0.25 + n × 60 / bpm), so a person and a pet in one "together" turn bounce on the same beats. A cat stands up in the first beats and
+  dances on two legs (a bounce on every beat, a paw up one side then the other, both paws out with the hips swaying, a final pose with a wink),
+  then drops back on all fours (a cat already upright stays up); dogs and rabbits on all fours (a front hop / a rabbit hop, a front paw
+  lifted, tail wagging, a play bow). Three coloured music notes float up around the head. Channels `dance84`, `notes84`, `notesT84`;
+  `set.careProbe()` reports `c84`. `dance` is in the action list of all three species.
+- **tools/scene.py:** `["dance", …]` on a pet's turn (a pet's "run" is still refused); in a vertical frame the camera takes the whole
+  dancing pet (a loose close shot alone on it, notes included). **tools/script.py:** "[nhảy múa]" / "[quẩy]" on a pet.
+- **Combo `danceWithPet`** ("nhảy cùng mèo", "nhảy cùng chó", "quẩy cùng thú cưng" …): the person and the pet dance together, then a cheer.
+- **acting_check `check_dance84`:** music notes around it, a sway side to side reversing on the beat, a bounce on the beat, the paws (a cat's
+  front paw up by its face; a dog's or rabbit's front paw lifted), still and back as it was after. CI `dance84` (a vertical scene, a
+  landscape scene with a rabbit, an upright calico at 100 bpm and a dog at 150 bpm, the script words).
+
 **A pet's close shot keeps the TV whole** (wave 83) — a fix found while making the wave 82 demo: in a vertical living room, the close view of
 a cat standing on two legs (`standUpright`, combo `catLecture`, a talking cat) cut the wide TV behind it at the frame edge (acting_check
 "furniture inside the frame" ✗, 56–80 % of the TV shown).

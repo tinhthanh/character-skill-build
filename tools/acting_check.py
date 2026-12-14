@@ -3097,6 +3097,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'home68' for key in HOME68_KEYS for t in c.get(key) or []]      # đợt 68
     tool_times += [t for c in checks if c.get('kind') == 'yard79' for key in YARD79_KEYS for t in c.get(key) or []]      # đợt 79
     tool_times += [t for c in checks if c.get('kind') == 'talk82' for key in TALK82_KEYS for t in c.get(key) or []]      # đợt 82
+    tool_times += [t for c in checks if c.get('kind') == 'dance84' for key in DANCE84_KEYS for t in c.get(key) or []]      # đợt 84
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
@@ -3165,6 +3166,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'home68':         # đợt 68
             results.extend(check_home68(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'dance84':        # đợt 84
+            results.extend(check_dance84(folder, c, shots, scales))
             continue
         if c['kind'] == 'talk82':         # đợt 82
             results.extend(check_talk82(folder, c, shots, scales))
@@ -4948,6 +4952,52 @@ def check_yard79(folder, c, shots, scales):
     shown(c['after'], lambda t: any(me(t).get(k) for k in YARD79_LEFT[name]), 'everything is put away afterwards', want=False)
     things = {'scoopWater': ('jar',), 'scatterGrain': ('landed', 'chick'), 'carryYoke': ('bucket0', 'bucket1')}[name]
     out.extend(things_framed80(folder, who_n, name, c['times'], things, me))      # đợt 80
+    return out
+
+
+# ĐỢT 84 — CON VẬT NHẢY MÚA (`dance84`, set3d `careProbe` → `c84` của con vật): nốt nhạc bay quanh đầu suốt điệu nhảy; đầu dạt trái / phải theo từng
+# phách; người nhún / nảy theo phách; mèo nhảy trên hai chân, một bàn chân trước giơ lên ngang mặt; chó / thỏ nhấc một chân trước; xong thì thôi
+# nhảy, nốt nhạc tắt, về thế lúc đầu.
+DANCE84_KEYS = ('sway', 'bob', 'paws', 'notes', 'start', 'after')
+DANCE84_SWAY, DANCE84_BOB, DANCE84_LIFT, DANCE84_SHARE = 0.02, 0.008, 0.02, 0.7
+
+
+def check_dance84(folder, c, shots, scales):
+    """ĐỢT 84: con vật nhảy múa theo nhịp."""
+    who_n = c['who']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c84') or {}
+    tall = lambda t: next((a.get('tall') for a in shots.get(float(t), []) if a['name'] == who_n), None) or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} dances — {text}', 'ok': ok, 'note': note})
+
+    seen = [me(t).get('notes') or 0 for t in c['notes']]
+    row('music notes float around it', bool(seen) and min(seen) >= 2, f'notes shown: {seen} (least 2 each time)')
+    xs = [(t, (me(t).get('head') or {}).get('x'), tall(t)) for t in c['sway']]
+    steps = [(b[1] - a[1]) / max(a[2], 1) for a, b in zip(xs, xs[1:]) if a[1] is not None and b[1] is not None and a[2]]
+    swung = [abs(d) >= DANCE84_SWAY and (i == 0 or d * steps[i - 1] < 0) for i, d in enumerate(steps)]      # mỗi phách dạt đủ xa, ngược chiều phách trước
+    row('sways side to side on the beat', bool(swung) and sum(swung) >= DANCE84_SHARE * len(swung),
+        f'{sum(swung)} of {len(swung)} beats swing the other way, ≥ {DANCE84_SWAY * 100:g} % of its height (least {DANCE84_SHARE * 100:g} %)')
+    bobs = []
+    for a, b in c.get('pairs') or []:
+        ya, yb, h = (me(a).get('head') or {}).get('y'), (me(b).get('head') or {}).get('y'), tall(a)
+        if ya is not None and yb is not None and h: bobs.append(abs(ya - yb) / h >= DANCE84_BOB)
+    row('bounces on the beat', bool(bobs) and sum(bobs) >= DANCE84_SHARE * len(bobs), f'{sum(bobs)} of {len(bobs)} beats move the head ≥ {DANCE84_BOB * 100:g} % of its height up / down')
+    mid = c['times'][1] if len(c['times']) > 1 else c['times'][0]
+    upright = (me(mid).get('up') or 0) >= 0.9
+    lifted = []
+    for t in c.get('paws') or []:
+        q, h = me(t), tall(t)
+        paw, far, head = q.get('paw'), q.get('far'), q.get('head')
+        if not paw or not far or not head or not h: continue
+        if upright: lifted.append(min(paw['y'], far['y']) <= head['y'] + 0.6 * head.get('h', 0))      # mèo: bàn chân lên tới ngang mặt
+        else: lifted.append(abs(paw['y'] - far['y']) / h >= DANCE84_LIFT)                         # chó, thỏ: một chân trước nhấc khỏi sàn
+    row('a cat on its hind legs, a front paw up by the face' if upright else 'a front paw lifted in turn', bool(lifted) and sum(lifted) >= DANCE84_SHARE * len(lifted),
+        f'{sum(lifted)} of {len(lifted)} moments')
+    a0, a1 = me(c['start'][0]), me(c['after'][0])
+    row('stops after the dance, back as it was', (a1.get('dance') or 0) <= 0.01 and not a1.get('notes') and abs((a1.get('up') or 0) - (a0.get('up') or 0)) <= 0.05,
+        f'dancing {a1.get("dance") or 0}, notes {a1.get("notes") or 0}, on two legs {a0.get("up") or 0} → {a1.get("up") or 0}')
     return out
 
 

@@ -594,6 +594,15 @@ export const COMBOS = {
     ],
     "vi": ["việc nhà quê", "làm việc ngoài sân", "trưa ở quê", "việc ở quê"]
   },
+  "danceWithPet": {
+    "params": ["pet"],
+    "about": "a person and the pet dance together on the same beat: the person's dance, the pet dancing beside (a cat on two legs, a dog bouncing, music notes) — then a high cheer (đợt 84)",
+    "steps": [
+      { "step": ["dance", "happy", 2], "with": { "$pet": [["dance", "happy", 2]] } },
+      "cheer"
+    ],
+    "vi": ["nhảy cùng thú", "nhảy cùng mèo", "nhảy cùng chó", "quẩy cùng thú cưng", "nhảy với mèo", "nhảy với chó"]
+  },
   "catAsksForFood": {
     "params": [],
     "about": "a talking cat asks for its dinner: stands up on two legs, says \"Meo! Con đói rồi, cho con ăn đi mà!\" with its front paws, points at you, then drops back to four legs (đợt 82; its own words: a \"say\" on the cat's turn)",

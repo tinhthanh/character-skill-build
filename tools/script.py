@@ -84,7 +84,8 @@ Một tệp kịch bản:
                                        dáng ấy cho các cử chỉ sau, tới [về bốn chân]) · [khua tay]: miệng mấp máy, chân trước vung theo câu nói (chưa
                                        có tiếng) · combo: mèo: [mèo dạy đời]
     tên: [chạy] [nhảy lên] [nhảy cẫng] [nhảy] [nhảy múa] [quẩy]   chạy tại chỗ, nhảy mừng (hai chân rời sàn), nhảy múa theo nhịp (người;
-                                       "[nhảy]" của thú vẫn là nhảy chồm) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
+                                       "[nhảy]" của thú vẫn là nhảy chồm; thú cũng [nhảy múa] / [quẩy] được — đợt 84: mèo nhảy hai chân, nốt nhạc bay)
+                                       · bé → mèo: nhảy cùng mèo (người và thú nhảy cùng nhịp) · tên → tên khác: chạy tới (chạy lại đứng cạnh người / con vật ấy)
     tên → con vật: dắt đi dạo           dắt chó (hay mèo đeo yếm) đi dạo — tự móc dây, chó kiệu trước, đánh hơi, ngoái lại; "dắt chó đi dạo",
                                        "dắt đi", "dắt đi dạo sang trái", "dắt đi dạo 200" (quãng, đơn vị khung); dây vẫn móc ("tháo dây" sau)
     tên → con vật: đặt bát / cho ăn / cho uống nước   đặt bát xuống trước mõm, đổ hạt (hay nước — "cho uống", "đặt bát nước"), lùi lại; con vật
