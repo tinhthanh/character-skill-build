@@ -3104,6 +3104,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'talk82' for key in TALK82_KEYS for t in c.get(key) or []]      # đợt 82
     tool_times += [t for c in checks if c.get('kind') == 'dance84' for key in DANCE84_KEYS for t in c.get(key) or []]      # đợt 84
     tool_times += [t for c in checks if c.get('kind') == 'sing85' for key in SING85_KEYS for t in c.get(key) or []]      # đợt 85
+    tool_times += [t for c in checks if c.get('kind') == 'music86' for key in MUSIC86_KEYS for t in c.get(key) or []]      # đợt 86
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
@@ -3181,6 +3182,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'sing85':         # đợt 85
             results.extend(check_sing85(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'music86':        # đợt 86
+            results.extend(check_music86(folder, c, shots, scales))
             continue
         if c['kind'] == 'yard79':         # đợt 79
             results.extend(check_yard79(folder, c, shots, scales))
@@ -5057,6 +5061,86 @@ def check_sing85(folder, c, shots, scales):
     after = [me(t) for t in c['after']]
     row('stops after the line: mouth back as at rest, notes gone', bool(after) and all((m.get('mouth') or 0) <= max(0.05, (m.get('rest') or 0) + 0.05) and (m.get('sing') or 0) <= 0.01 and not (m.get('notes') or 0) for m in after),
         ', '.join(f'singing {m.get("sing") or 0:.2f}, mouth {m.get("mouth") or 0:.2f}, notes {m.get("notes") or 0}' for m in after))
+    return out
+
+
+# ĐỢT 86 — ĐÀN (`music86`, set3d `careProbe` → `c86` của người và con vật). Guitar: cây đàn ôm trước thân (lỗ thoát âm dưới cằm, trên hông, giữa
+# người), tay gẩy ở trên dây gần lỗ thoát âm, tay kia giữ cần đàn; gẩy theo phách (đúng phách tay ở thấp — gẩy xuống, giữa phách tay đã lên); đủ
+# số nhát. Piano: cây đàn trên sàn ngay trước hai chân trước, con vật ngồi; đúng phách có một phím sáng; trước mỗi phách một bàn chân trước nhấc
+# lên khỏi phím. Cả hai: nốt nhạc bay quanh đầu; xong thì cất đàn, tắt nốt nhạc.
+MUSIC86_KEYS = ('hits', 'swing', 'notes', 'after')
+MUSIC86_STRUM, MUSIC86_NECK, MUSIC86_STROKE, MUSIC86_SHARE = 0.08, (15, 60), 0.012, 0.75
+MUSIC86_KEY, MUSIC86_TAP = 0.9, 0.015
+
+
+def check_music86(folder, c, shots, scales):
+    """ĐỢT 86: người đàn guitar, con vật đàn piano — theo phách."""
+    who_n, name = c['who'], c['name']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c86') or {}
+    tall = lambda t: (care(t).get(who_n) or {}).get('tall') or next((a.get('tall') for a in shots.get(float(t), []) if a['name'] == who_n), None) or 0
+    out = []
+    verb = 'plays the guitar' if name == 'playGuitar' else 'plays the piano'
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {verb} — {text}', 'ok': bool(ok), 'note': note})
+
+    def gap(t, a, b):
+        p, q, h = me(t).get(a), me(t).get(b), tall(t)
+        return math.hypot(p['x'] - q['x'], p['y'] - q['y']) / h if p and q and h else None
+
+    hits, pairs = c['hits'], c.get('pairs') or []
+    if name == 'playGuitar':
+        def across(t):
+            m, h = me(t), tall(t)
+            hole, head = m.get('hole'), m.get('head')
+            if not hole or not head or not h: return False
+            return abs(hole['x'] - head['x']) <= 0.2 * h and head['y'] + head['h'] * 0.35 <= hole['y'] <= head['y'] + 0.75 * h
+        held = [t for t in hits if across(t)]
+        row(f'holds a guitar across the body ({len(hits)} beats)', len(held) == len(hits), f'the sound hole in front of the body at {len(held)} of {len(hits)} beats')
+        strum = [g for g in (gap(t, 'strumHand', 'hole') for t in hits) if g is not None]
+        row('the strumming hand is over the strings', len(strum) == len(hits) and max(strum) <= MUSIC86_STRUM,
+            f'the strumming palm at most {max(strum, default=0):.3f} × height from the sound hole (most {MUSIC86_STRUM:g})' if strum else 'not measured')
+        def rise(t):
+            m = me(t); hole, hand = m.get('hole'), m.get('fretHand')
+            return math.degrees(math.atan2(hole['y'] - hand['y'], abs(hand['x'] - hole['x']) or 1e-6)) if hole and hand else None
+        fret = [a for a in (rise(t) for t in hits) if a is not None]
+        row('the other hand holds the neck, up to the side', len(fret) == len(hits) and all(MUSIC86_NECK[0] <= a <= MUSIC86_NECK[1] for a in fret),
+            f'the neck rises {min(fret, default=0):.0f}…{max(fret, default=0):.0f}° from the sound hole to the fretting hand (want {MUSIC86_NECK[0]}…{MUSIC86_NECK[1]}°)' if fret else 'not measured')
+        strokes = []
+        for a, b in pairs:
+            p, q, h = me(a).get('strumHand'), me(b).get('strumHand'), tall(a)
+            if p and q and h: strokes.append((p['y'] - q['y']) / h >= MUSIC86_STROKE)
+        row('strums on the beat (down on the beat, up between)', bool(strokes) and sum(strokes) >= MUSIC86_SHARE * len(strokes),
+            f'{sum(strokes)} of {len(strokes)} beats: the hand lower on the beat than between by ≥ {MUSIC86_STROKE * 100:g} % of the height')
+        got = me(hits[-1]).get('strums') or 0
+        row('a strum on every beat', got >= int(c['beats']), f'{got} of {c["beats"]} strums')
+    else:
+        def before(t):
+            m, h = me(t), tall(t)
+            piano, paw = m.get('piano'), m.get('paw')
+            if not piano or not paw or not h: return False
+            return abs(paw['x'] - piano['x']) <= piano['w'] * 0.75 and abs(paw['y'] - piano['y']) <= piano['h'] * 1.2 + 0.08 * h
+        at = [t for t in hits if before(t)]
+        row(f'a toy piano right at its front paws ({len(hits)} beats)', len(at) == len(hits), f'the keyboard under the paws at {len(at)} of {len(hits)} beats')
+        sat = [t for t in hits if (me(t).get('sat') or 0) >= 0.9]
+        row('sits at the keyboard', len(sat) == len(hits), f'sitting at {len(sat)} of {len(hits)} beats')
+        lit = [t for t in hits if me(t).get('lit')]
+        row('a key lights up on every beat', len(lit) >= MUSIC86_KEY * len(hits), f'a key lit at {len(lit)} of {len(hits)} beats (least {MUSIC86_KEY * 100:g} %)')
+        taps = []
+        for a, b in pairs:
+            h = tall(a)
+            low = lambda t: min((me(t).get(k) or {}).get('y', 1e9) for k in ('paw', 'far'))
+            if h and low(a) < 1e8 and low(b) < 1e8: taps.append((low(a) - low(b)) / h >= MUSIC86_TAP)
+        row('taps the keys with its front paws in turn', bool(taps) and sum(taps) >= MUSIC86_SHARE * len(taps),
+            f'{sum(taps)} of {len(taps)} beats: a front paw raised before the beat by ≥ {MUSIC86_TAP * 100:g} % of its height')
+        got = me(hits[-1]).get('taps') or 0
+        row('a key on every beat', got >= int(c['beats']), f'{got} of {c["beats"]} keys')
+    notes = [me(t).get('notes') or 0 for t in c['notes']]
+    row('music notes float around it', all(n >= 2 for n in notes), f'notes shown: {notes} (least 2 each time)')
+    after = [me(t) for t in c['after']]
+    thing = 'guitar' if name == 'playGuitar' else 'piano'
+    row(f'puts the {thing} away afterwards, notes gone', bool(after) and all(not m.get(thing) and (m.get('playing') or 0) <= 0.01 and not (m.get('notes') or 0) for m in after),
+        ', '.join(f'playing {m.get("playing") or 0:.2f}, {thing} {"shown" if m.get(thing) else "gone"}, notes {m.get("notes") or 0}' for m in after))
     return out
 
 

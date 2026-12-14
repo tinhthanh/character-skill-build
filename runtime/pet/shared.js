@@ -53,6 +53,7 @@ const NGHI = Object.freeze({
   lanh: 0, nhan: 0, nanh: 0,
   duoi: 0, duoiCong: 0,
   talk82: 0,
+  piano86: 0, key86: 0, press86: 0, tap86: 0,      // đợt 86: đàn piano đồ chơi (độ hiện), phím đang sáng, độ sáng, số phím đã bấm
   sing85: 0,      // đợt 85: đang hát (nốt nhạc: notes84)
   dance84: 0, notes84: 0, notesT84: 0,   // đợt 84: đang nhảy múa; nốt nhạc quanh đầu (độ hiện, pha bay lên)               // 0…1 đang NÓI có lời (đợt 82: `explain` / `speakCues` của con vật)
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)

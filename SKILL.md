@@ -200,6 +200,12 @@ clips for every voice file.
    (back on four after), a dog / rabbit bounces on all fours, music notes around the head; same beat times as a person's, so
    `{"together": [{"who": "be", "do": [["dance","happy",2]]}, {"who": "Muop", "do": [["dance","happy",2]]}]}` keeps them in step; combo
    `["danceWithPet", "@Muop"]` ("be → Muop: nhảy cùng mèo"); script "Muop: [nhảy múa]" / "[quẩy]" (a pet's "[nhảy]" is still a jump).
+   PLAYING MUSIC (đợt 86): `["playGuitar", { "bars": 2, "bpm": 120 }]` — a person (standing) holds an acoustic guitar across the belly,
+   one hand on the neck, the other strumming over the sound hole on every beat; `["playPiano", { "bars": 2 }]` — a cat / dog / rabbit sits
+   at a toy keyboard on the floor (drawn by the pet) and taps a key on every beat with its front paws in turn, the key lighting up. Music
+   notes around the head; the beat times of a dance, so `{"together": [{"who": "be", "do": [["playGuitar", {"bars": 2}]]}, {"who": "Muop",
+   "do": [["playPiano", {"bars": 2}]]}]}` plays in time. Combo `["jamSession", "@Muop"]` ("be → Muop: đàn cùng mèo"); script
+   "bé: [đàn guitar]", "Muop: [đàn piano]" ("[đàn]": a person's guitar, a pet's piano).
    SINGING (đợt 85): `"sing": true` on a turn with a "say" line — a person or a pet SINGS it (the step `["sing", text, dur]`): the mouth stays
    open on each syllable, the last word of a phrase is a long trembling note with the eyes shut, the head sways, music notes float around the
    head, the captions show ♪ … ♪; "dur" 0.8…20 (default 0.8 + 0.55 s a word). A person with `"holds": "mic"` sings into the microphone. No

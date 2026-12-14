@@ -233,6 +233,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                DANCING PETS (wave 84): ["dance", "happy", 2, { "bpm": 120 }] on a cat, dog or rabbit — a cat dances on two legs, a dog /
                rabbit on all fours, music notes around the head; same beats as a person's dance ("together" keeps them in step); a
                vertical frame takes the whole pet. Combo ["danceWithPet", "@pet"] (a person and the pet dance, then cheer).
+               PLAYING MUSIC (wave 86): ["playGuitar", { "bars": 2, "bpm": 120 }] — a person (standing) strums an acoustic guitar on
+               every beat; ["playPiano", { "bars": 2 }] — a cat, dog or rabbit taps a toy keyboard on the floor, a key on every beat.
+               The beats of a dance ("together" keeps them in time). Combo ["jamSession", "@pet"] (guitar + piano, then cheer).
                SINGING (wave 85): ["sing", "La la la!", 3] — a person or a pet sings (mouth open on the notes, a long trembling note,
                head swaying, music notes; ♪ in the captions); `null` words sing without a caption. A person holding "mic" sings into
                it. Combo ["singAlong", "@pet"] (the person and the pet sing at once, then cheer).

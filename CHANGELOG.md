@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+**Playing music** (wave 86) — a person plays the guitar, a pet plays a toy piano (the TikTok keyboard cat), on the beat.
+
+- **`playGuitar({ bars, bpm })`** on the person rig (runtime/person/music86.js): an acoustic guitar (held tool 101) across the belly, one hand
+  on the neck — sliding to a new chord every bar —, the other hand strumming over the sound hole: down on every beat, up between, the strings
+  flashing; the head nods on the beat, a smile, music notes around the head. The strumming arm is drawn over the guitar. Played standing;
+  things held are put away and taken out again. Channels `guitar86`, `strum86`; `set.careProbe()` reports `c86`.
+- **`playPiano({ bars, bpm })`** on the pet rig (runtime/pet/music86.js) — cats, dogs, rabbits: the pet sits behind a toy keyboard on the
+  floor (drawn by the pet, at its front paws) and taps a key on every beat with its front paws in turn, the key lighting up; head bobbing,
+  ears twitching, tail swaying, music notes; a cat standing on two legs gets down first. Channels `piano86`, `key86`, `tap86`.
+- Both on the beat times of a dance (beat n at 0.25 + n × 60 / bpm), so a guitar, a piano and a dancing pet in one "together" turn keep in
+  time. `bars` 1…8, `bpm` 60…180.
+- **tools/scene.py:** `["playGuitar", { "bars": 2, "bpm": 120 }]`, `["playPiano", { "bars": 2 }]`. **tools/script.py:** "bé: [đàn guitar]",
+  "Muop: [đàn piano]"; "[đàn]" / "[chơi đàn]" / "[đánh đàn]" is the guitar for a person, the piano for a pet.
+- **Combo `jamSession`** ("đàn cùng mèo", "chơi nhạc cùng chó", "lập ban nhạc" …): the person's guitar and the pet's piano together, then a
+  cheer.
+- **acting_check `check_music86`:** the guitar across the body, the strumming palm over the sound hole, the neck rising to the other hand,
+  strums on the beat (the hand lower on the beat than between), a strum on every beat; the piano at the front paws, sitting, a key lit on
+  every beat, a paw raised before each beat; music notes; everything put away after. CI `music86` (vertical girl + cat, landscape with a
+  dog, a rabbit, an upright calico and a guitar + piano duet, the script words).
+
 **Singing** (wave 85) — a person or a pet sings a line (the TikTok singing cat, a kid's karaoke). Until now every line was spoken.
 
 - **`sing(text, dur, { mood })`** on the person rig (runtime/person/sing85.js) and **`sing(text, dur)`** on the pet rig (runtime/pet/sing85.js):

@@ -612,6 +612,15 @@ export const COMBOS = {
     ],
     "vi": ["nhảy cùng thú", "nhảy cùng mèo", "nhảy cùng chó", "quẩy cùng thú cưng", "nhảy với mèo", "nhảy với chó"]
   },
+  "jamSession": {
+    "params": ["pet"],
+    "about": "a person plays the guitar and the pet plays a toy piano beside them on the same beat (the strums and the keys together, music notes around both) — then a happy cheer (đợt 86)",
+    "steps": [
+      { "step": ["playGuitar", { "bars": 2 }], "with": { "$pet": [["playPiano", { "bars": 2 }]] } },
+      "cheer"
+    ],
+    "vi": ["đàn cùng thú", "đàn cùng mèo", "đàn cùng chó", "chơi nhạc cùng mèo", "chơi nhạc cùng chó", "song tấu với mèo", "song tấu với chó", "lập ban nhạc"]
+  },
   "catAsksForFood": {
     "params": [],
     "about": "a talking cat asks for its dinner: stands up on two legs, says \"Meo! Con đói rồi, cho con ăn đi mà!\" with its front paws, points at you, then drops back to four legs (đợt 82; its own words: a \"say\" on the cat's turn)",
