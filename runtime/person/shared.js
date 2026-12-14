@@ -157,6 +157,7 @@ const NGHI = Object.freeze({
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
   // ĐỢT 79 (runtime/person/yard79.js): lu nước, gáo đầy, gợn nước, số gáo đã uống; thóc (lớp), nắm đang bay, số nắm đã rơi, gà con tới, nhịp mổ;
   // đòn gánh (lớp), thùng đung đưa (độ).
+  cake87: 0, candles87: 3, blown87: 0, flick87: 0, smoke87: 0, puff87: 0, confetti87: 0, pop87: 0, popAim87: -90,      // ĐỢT 87 (runtime/person/party87.js): bánh kem, nến, khói, hơi thổi; giấy màu, chớp
   guitar86: 0, strum86: 0, twang86: 0,      // ĐỢT 86 (runtime/person/music86.js): đang đàn guitar, số nhát gẩy, vệt dây rung
   sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
   jar79: 0, full79: 0, ripple79: 0, sip79: 0, yard79: 0, fly79: 0, grain79: 0, chick79: 0, peck79: 0, yoke79: 0, sway79: 0,

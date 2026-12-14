@@ -2758,6 +2758,38 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 87 — TIỆC SINH NHẬT: `blowCandles` — bánh (dụng cụ 102) trong tay, đủ nến cháy lúc đầu, mắt nhắm lúc ước, chu môi lúc thổi, hết nến
+      // sau khi thổi, cất bánh; `popConfetti` — ống (dụng cụ 103) giơ lên, giấy màu hiện sau tiếng nổ rồi tắt, cất ống; `wear('partyHat')` vẽ mũ trên
+      // đầu người và ba loài; sai số nến / thời gian ước thì báo lỗi; có trong danh sách động tác.
+      {
+        const host = L.createCharacter(spot('left:900px;top:200px;width:300px;height:400px'), { id: 'girl' }).rig; host.render();
+        for (const name of ['blowCandles', 'popConfetti']) if (!RigSVG.DONG_TAC.includes(name)) hong(name, `"${name}" is not in a person's list of actions`);
+        const tl = L.sequence(host, [['blowCandles', { candles: 4, wish: 1 }]]); tl.rig = host;
+        tl.time(0.6); let p = host.party87Probe();
+        if (!(p.cake && p.candles === 4 && p.lit === 4)) hong('blowCandles', `the cake with 4 burning candles in hand at the start (cake ${!!p.cake}, candles ${p.candles}, lit ${p.lit})`);
+        tl.time(1.1); if (!(host.s.matY > 0.8)) hong('blowCandles', `the eyes should be shut for the wish (${host.s.matY.toFixed(2)})`);
+        tl.time(2.05); if (!(host.s.chum > 0.8 && host.s.puff87 > 0.5)) hong('blowCandles', `round lips and puffs while blowing (lips ${host.s.chum.toFixed(2)}, puff ${host.s.puff87.toFixed(2)})`);
+        tl.time(3.25); p = host.party87Probe(); if (!(p.cake && p.lit === 0)) hong('blowCandles', `every candle out after the blow (lit ${p.lit})`);
+        tl.progress(1); if (Math.round(host.s.gadgetR) || host.party87Probe().cake) hong('blowCandles', 'the cake stays in the hand after');
+        let said = ''; try { L.sequence(host, [['blowCandles', { candles: 6 }]]); } catch (error) { said = error.message; }
+        if (!said.includes('candles is a whole number from 1 to 5')) hong('blowCandles', `6 candles should be refused — got "${said}"`);
+        tl.kill();
+        const pt = L.sequence(host, ['popConfetti']); pt.rig = host;
+        pt.time(0.6); if (!host.party87Probe().popper) hong('popConfetti', 'no party popper in the hand before the pop');
+        pt.time(1.2); p = host.party87Probe(); if (!(p.confetti && p.paper >= 12)) hong('popConfetti', `coloured paper should burst out after the pop (${p.paper} pieces)`);
+        pt.progress(1); p = host.party87Probe(); if (p.popper || p.confetti) hong('popConfetti', 'the popper / paper stay after');
+        pt.kill();
+        host.wear('partyHat'); if (!host.party87Probe().hat) hong('partyHat', 'wear("partyHat") draws no hat on a person');
+        host.wear('partyHat', false); if (host.party87Probe().hat) hong('partyHat', 'the person\'s party hat stays after taking it off');
+        host.svg.remove();
+        for (const species of ['cat', 'dog', 'rabbit']) {
+          const pet = L.createPet(spot('left:900px;top:300px;width:200px;height:160px'), { species }).rig;
+          pet.wear('partyHat');
+          const hat = pet.party87Probe().hat, head = pet.el.dau.getBoundingClientRect(), box = hat && hat.getBoundingClientRect();
+          if (!hat || !(box.y + box.height / 2 < head.y + head.height / 2)) hong('partyHat', `${species}: no party hat on top of the head`);
+          pet.svg.remove();
+        }
+      }
       // ĐỢT 86 — ĐÀN: người `playGuitar({ bars, bpm })` — cây đàn (dụng cụ 101) trong tay giữ cần, tay gẩy ở lỗ thoát âm và vẽ ĐÈ lên đàn, đúng
       // phách tay gẩy thấp hơn giữa phách, đủ số nhát; con vật `playPiano` — cây đàn hiện ngay trước chân, đúng phách một phím sáng, trước phách
       // một chân trước nhấc lên; cả hai có nốt nhạc; xong thì cất đàn; sai bars / bpm thì báo lỗi; có trong danh sách động tác.

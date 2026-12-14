@@ -13,8 +13,8 @@ NARRATOR_TURN_KEYS = ('who', 'say', 'audio', 'dur', 'voice', 'view')
 NARRATOR_RIG = 'vet'                                     # rig vô hình mượn để có miệng / cue / phụ đề; không bao giờ `set.place`
 
 
-WEARABLES = ('cone', 'bandage', 'muzzle', 'bow', 'bandana', 'harness', 'shirt')      # phụ kiện thú đeo suốt cảnh (rig.wear) — đợt 55: rọ mõm; đợt 56: nơ, khăn, yếm, áo
-PERSON_WEARABLES = ('mask', 'gloves', 'cap')              # phụ kiện người: khẩu trang, găng tay, mũ phẫu thuật
+WEARABLES = ('cone', 'bandage', 'muzzle', 'bow', 'bandana', 'harness', 'shirt', 'partyHat')      # phụ kiện thú đeo suốt cảnh (rig.wear) — đợt 55: rọ mõm; đợt 56: nơ, khăn, yếm, áo
+PERSON_WEARABLES = ('mask', 'gloves', 'cap', 'partyHat')              # phụ kiện người: khẩu trang, găng tay, mũ phẫu thuật
 PROP_KEYS = ('kind', 'x', 'height', 'color', 'width', 'tabletop', 'back', 'front', 'fill', 'reading', 'door', 'facing')
 CAT_SPECIES = ('cat', 'orange_cat', 'black_cat', 'white_cat', 'calico')
 CAT_BREEDS = ('calico',)                                 # giống mèo mà tên không có chữ "cat" (runtime/rig-thu.js LOAI)

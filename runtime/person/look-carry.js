@@ -248,7 +248,7 @@ export default (RigSVG) => mix(RigSVG, class {
 
   /**
    * ĐEO / THÁO phụ kiện — có hiệu lực ngay và suốt mọi động tác (không phải một bước trên timeline):
-   *   wear('mask')  khẩu trang y tế     wear('gloves')  găng tay y tế     wear('cap')  mũ phẫu thuật
+   *   wear('mask')  khẩu trang y tế     wear('gloves')  găng tay y tế     wear('cap')  mũ phẫu thuật     wear('partyHat')  mũ sinh nhật
    *   wear('mask', false) tháo ra. Trả về chính rig.
    */
   wear(kind, on = true) {
@@ -260,12 +260,13 @@ export default (RigSVG) => mix(RigSVG, class {
     this._applyWear();
     return this;
   }
-  static WEARABLES = ['mask', 'gloves', 'cap'];
+  static WEARABLES = ['mask', 'gloves', 'cap', 'partyHat'];      // đợt 87: mũ sinh nhật (runtime/person/party87.js)
   _applyWear() {
     const e = this.el;
     if (!e) return;
     if (e.khauTrang) e.khauTrang.style.display = this.wearing.has('mask') ? '' : 'none';
     if (e.muMo) e.muMo.style.display = this.wearing.has('cap') ? '' : 'none';
+    if (this._hat87) this._hat87(e);          // đợt 87: mũ sinh nhật
     this._veGang(e, this.s);
   }
 

@@ -61,6 +61,9 @@ What a definition can say, beyond face, hair and colours:
   and jump on, and three new drawn props — a banana tree, a water jar, a haystack.
 - **Yard chores** — scoop water from the clay jar with a coconut-shell ladle and drink (`scoopWater`), scatter grain for the chicks
   (`scatterGrain`), carry two buckets on a shoulder pole (`carryYoke`); combo `yardChores`.
+- **A birthday party** — `["blowCandles", { "candles": 3 }]`: a cake held up in both hands, a wish with the eyes shut, a big blow — the
+  flames go out, smoke curls up; `"popConfetti"`: a party popper bursts coloured paper; `"wears": "partyHat"` on a person or a pet (wave 87);
+  combo `birthdayParty`; script "bé: [thổi nến]", "bé (girl, mũ sinh nhật)".
 - **Playing music** — `["playGuitar", { "bars": 2 }]`: a person holds an acoustic guitar across the belly and strums it on every beat;
   `["playPiano", { "bars": 2 }]`: a cat, dog or rabbit sits at a toy keyboard on the floor and taps a key on every beat with its front
   paws, the key lighting up; the beats of a dance, so they play together (wave 86); combo `jamSession`; script "bé: [đàn guitar]",

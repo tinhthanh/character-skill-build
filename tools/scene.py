@@ -121,8 +121,8 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                thermometer to the pet's rear, held 1.5 s, then read: { "reading": "38.5°C" } as 3rd argument after the hold,
                e.g. ["takeTemp", "@pet", 1.5, { "reading": "39.2°C" }]); ["givePill", "@pet"] (one hand holds the head, the
                other puts a pill in its mouth — the pet opens its mouth and chews by itself; both hands must be free).
-               A pet's `"wears": "cone"` (or "bandage", "muzzle", "bow", "bandana", "harness", "shirt", or a list) keeps it on for the whole scene; a person's
-               "wears": "mask" | "gloves" | "cap" (or a list). Pets: "greet", "play", ["goIn", 90] … ["comeOut", 90].
+               A pet's `"wears": "cone"` (or "bandage", "muzzle", "bow", "bandana", "harness", "shirt", "partyHat", or a list) keeps it on for the whole scene; a person's
+               "wears": "mask" | "gloves" | "cap" | "partyHat" (or a list). Pets: "greet", "play", ["goIn", 90] … ["comeOut", 90].
                "kneel" … "standUp" (down at a pet on the floor); "sitOnFloor" … "standUp" (cross-legged on the floor: a pet
                comes over to be stroked / carried onto the lap); ["lieDown", "floor" | "sofa", { "sleep": true }] … "standUp" (the
                sofa: stand or sit the person at it — the seat height is the sofa box's); ["pickUp", "@dog"] (the toy by the dog —
@@ -233,6 +233,8 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                DANCING PETS (wave 84): ["dance", "happy", 2, { "bpm": 120 }] on a cat, dog or rabbit — a cat dances on two legs, a dog /
                rabbit on all fours, music notes around the head; same beats as a person's dance ("together" keeps them in step); a
                vertical frame takes the whole pet. Combo ["danceWithPet", "@pet"] (a person and the pet dance, then cheer).
+               BIRTHDAY (wave 87): ["blowCandles", { "candles": 3, "wish": 1.2 }] — a cake held up, a wish, the candles blown out;
+               "popConfetti" — a party popper bursts coloured paper; "wears": "partyHat" on a person or a pet. Combo "birthdayParty".
                PLAYING MUSIC (wave 86): ["playGuitar", { "bars": 2, "bpm": 120 }] — a person (standing) strums an acoustic guitar on
                every beat; ["playPiano", { "bars": 2 }] — a cat, dog or rabbit taps a toy keyboard on the floor, a key on every beat.
                The beats of a dance ("together" keeps them in time). Combo ["jamSession", "@pet"] (guitar + piano, then cheer).
