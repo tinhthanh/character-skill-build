@@ -32,6 +32,8 @@ const CAMERA_KEYS = ['yaw', 'pitch', 'distance', 'lens', 'x', 'y', 'z', 'zoom', 
 const FURNITURE = ['tv', 'table', 'counter', 'chair', 'stool', 'monitor', 'carrier', 'scale'];
 // Góc trung rộng ≥ 85 % góc toàn của cùng chủ thể: cắt sang nó gần như không đổi khung (đợt 31, `direct`).
 const MEDIUM_WIDE = 0.85;
+// Đợt 88: dụng cụ cầm tay từ số này trở lên là ĐỒ CẦM TRƯỚC NGỰC (101 đàn guitar, 102 bánh sinh nhật, 103 pháo giấy) — góc trung lấy trọn.
+const HELD_GADGET88 = 101;
 
 /** Giới hạn của máy quay: góc chúc (độ, âm là ngước lên) và góc vòng sang hai bên (độ). */
 export const CAMERA_LIMITS = Object.freeze({ pitch: [-8, 15], yaw: 60 });
@@ -1228,7 +1230,10 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // ĐỢT 64: hộp các-tông (`sitInBox`) vẽ NGOÀI nhóm thân con vật — đo cả nó, không thì máy dời né sofa đẩy hộp (và con mèo
         // ngồi trong hộp) ra lẹm mép khung dọc. ĐỢT 66: mọi đạo cụ ở gốc SVG của con vật mang `data-in-frame` (cái ly, dưa leo, chuột, trụ cào).
         const join = (a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; };
-        const extras = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : [])].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width);
+        // ĐỢT 88: ĐỒ CẦM TRƯỚC NGỰC (dụng cụ số ≥ 101 trong tay — đàn guitar, bánh sinh nhật, pháo giấy) cũng là "đồ vật": góc trung lấy trọn nó.
+        const held88 = typeof actor.rig.seatY === 'function' && actor.rig.el ? ['L', 'R'].map((side) => { const kind = Math.round((actor.rig.s && actor.rig.s['gadget' + side]) || 0), g = actor.rig.el['gadget' + side];
+          return kind >= HELD_GADGET88 && g && g.style.display !== 'none' ? [...g.children].find((child) => +child.getAttribute('data-gadget') === kind) : null; }).filter(Boolean) : [];
+        const extras = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : []), ...held88].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width);
         const r = extras.reduce(join, drawnRect(part));
         // ĐỢT 80: ĐỒ VẬT NGƯỜI TỰ VẼ (bếp, chậu cây, dây phơi, lu nước, thùng gánh, gà con, máy in, khay cát … — lớp `data-in-frame` ở gốc SVG):
         // góc trung của người lấy cả chúng (bề ngang và đáy), không thì khung "từ thắt lưng" cắt mất chính cái việc đang làm (demo đợt 79).
@@ -1254,7 +1259,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // Đợt 52 A: người đang ÔM con vật — đáy bọc con vật (thân nó gập dưới đầu, có khi thấp hơn hông người tay ngắn): góc trung lấy cả nó.
         const cb = typeof actor.rig._cuddleBottom52 === 'function' ? actor.rig._cuddleBottom52() : -Infinity, ctm52 = Number.isFinite(cb) && actor.rig.svg.getScreenCTM();
         const petBase = ctm52 ? toY(new DOMPoint(0, cb).matrixTransform(ctm52).y) : null;
-        const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom) } : null;
+        const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom), ...(held88.length ? { held88: true } : {}) } : null;
         return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, upper, core, rig: actor.rig, petBase, props,
                  lying: !!(actor.rig.s && actor.rig.s.lie42e > 0.5) };          // đợt 42 E: người NẰM — khung lấy cả thân nằm (xem `regionOf`)
       };
@@ -1282,12 +1287,14 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }
         const y0 = size === 'close' ? m.base + 0.62 * h : size === 'medium' ? m.base + 0.45 * h : m.base;
         const y = size === 'medium' && m.petBase != null ? Math.min(y0, Math.max(m.base + 0.37 * h, m.petBase - 0.03 * h)) : y0;      // đợt 52 A: `petBase`
+        // Đợt 88: đồ cầm trước ngực — chừa thêm dưới đáy và hai bên (đáy cây đàn chạm mép dưới khung).
+        if (size === 'medium' && m.props && m.props.held88) { const pw = 0.05 * h; return { x0: Math.min(across.x0, m.props.x0 - pw), x1: Math.max(across.x1, m.props.x1 + pw), y0: Math.min(y, m.props.base - pw), y1: m.top }; }
         if (size === 'medium' && m.props) return { x0: Math.min(across.x0, m.props.x0), x1: Math.max(across.x1, m.props.x1), y0: Math.min(y, m.props.base), y1: m.top };      // đợt 80: đồ vật người tự vẽ
         return { x0: across.x0, x1: across.x1, y0: y, y1: m.top + (size === 'close' ? 0.08 * h : 0) };
       };
       // `at: [t0, t1, …]` + `seek(t)`: đo ở từng lúc rồi gộp — khung chứa mọi chỗ chủ thể đứng trong khoảng ấy.
       const spread = (a, b) => (a && b ? { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1) } : a || b);
-      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base) } : a.props || b.props, lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
+      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base), ...(a.props.held88 || b.props.held88 ? { held88: true } : {}) } : a.props || b.props, lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
       // Người KHÁC cũng đo qua các mốc: bác sĩ bước tới khám rồi lùi về ngay trong nhịp — đo ở đầu / cuối nhịp thì không thấy
       // lúc họ đứng sát con vật (đợt 18: góc cận con mèo vẫn lẹm nửa mặt bác sĩ).
       const otherActors = (avoid || actors.filter((actor) => !wanted.includes(actor) && actor.rig).map((actor) => actor.rig)).map((rig) => actors.find((actor) => actor.rig === rig)).filter(Boolean);
@@ -1777,6 +1784,21 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           cam = found;
         }
       }
+      // ĐỢT 88: ĐỒ CẦM TRƯỚC NGỰC ở góc trung (đáy cây đàn thấp, góc bị `limit` giữ hẹp hơn góc toàn): hạ máy cho đáy khung dưới đáy món đồ
+      // (đỉnh đầu vẫn trong khung); chưa đủ thì lùi ra (trong `limit`).
+      if (size === 'medium') {
+        const held = shots.filter((m) => m.person && m.props && m.props.held88);
+        if (held.length) {
+          const low = Math.min(...held.map((m) => m.props.base)), high = Math.max(...shots.map((m) => m.top));
+          for (let grow = 1; grow <= 1.3 + 1e-6; grow += 0.05) {
+            const distance = cam.distance * grow;
+            if (grow > 1 && distance > limit) break;
+            const span = H * distance / k, need = low - 0.03 * span, room = high + 0.01 * span;
+            const y = Math.min(cam.y, need + 0.43 * span);
+            if (y + 0.57 * span >= room) { if (y !== cam.y || grow > 1) set.ruleLog.push({ rule: 'held88frame', by: +(y - cam.y).toFixed(1), grow: +grow.toFixed(2) }); cam = { ...cam, y, distance }; break; }
+          }
+        }
+      }
       const z = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
       // `whole` (đợt 31): mọi CON VẬT trong chủ thể trọn trong khung — `direct` chỉ nhận góc trung thay thế khi đúng thế.
       const span = (H * cam.distance) / k, half = (W / 2) * cam.distance / k;
@@ -1934,6 +1956,19 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // ĐỢT 80: khung đo lại cho nhịp tự vẽ đồ vật gần như khung đang có (cùng chủ thể, cùng cỡ, lệch < 4 % bề ngang) — giữ, không cắt sang khung y hệt.
         if (beat.drawn80 && shot && !shot.fixed && shot.values && shot.size === beat.size && same(shot.subjects, beat.subjects)
             && Math.abs(values.distance - shot.values.distance) < 0.04 * shot.values.distance && Math.abs(values.x - shot.values.x) < 0.04 * shot.values.distance) continue;
+        // ĐỢT 88: góc TRUNG đo lại cho nhịp cầm đồ trước ngực (bánh sinh nhật thấp dưới cằm — khung hẹp hơn góc của câu nói trước) mà lẹm đồ
+        // đạc (TV ở mép phải phòng khách dọc): nhích máy; vẫn lẹm thì giữ góc đang có nếu nó không lẹm.
+        if (beat.drawn80 && beat.size === 'medium') {
+          tl.seek(times[1] !== undefined ? times[1] : times[0], false); set.update();
+          const cut = edgeCut(values);
+          if (cut.length) {
+            const moved = nudge(values, beat.subjects), still = edgeCut(moved).length;
+            const keep = still && shot && !shot.fixed && shot.values && shot.size === beat.size && same(shot.subjects, beat.subjects) && !edgeCut(shot.values).length;
+            set.ruleLog.push({ rule: 'held88', t: +at.toFixed(2), cut: cut.map((p) => `${p.name} ${Math.round(p.shown * 100)} %`), nudged: !still, kept: !!keep });
+            if (keep) continue;
+            if (!still) values = moved;
+          }
+        }
         if (beat.size !== 'full') values = bigPet44b(beat.subjects, beat.size, { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek: (time) => { tl.seek(time, false); set.update(); } }, values, times);      // đợt 44 B
         // SỔ GÓC MÁY (đợt 31): góc trung ghi kèm bề rộng góc TOÀN của cùng chủ thể ở cùng các lúc — cùng ống kính thì bề rộng
         // khung tỉ lệ với khoảng cách máy. Góc trung ≥ 85 % góc toàn là cắt sang một khung gần như cũ (`tools/scene.py` nhắc,

@@ -10,6 +10,7 @@ from . import shop50b          # đợt 50 B
 from . import desk58          # đợt 58
 from . import feed50c          # đợt 50 C
 from . import home57, home68, yard79          # đợt 80: các việc tự vẽ đồ vật
+from .views import HANDHELD88          # đợt 88: đồ cầm trước ngực
 from .approach import pets_walk_up, kneel_to_low_pet, walk_to_pay_stand, walk_to_pick_up, join_selfie, walk_into_reach, turn_tail_for_temp
 from .emit import emit_together, emit_turn
 from .entry_cues import collect_shows, collect_popup, collect_lamps, collect_power_and_sky, collect_toasts
@@ -151,6 +152,11 @@ def _director_beat(beats, director, emitted, entry, first_turn, names, st):
         if drawn and beat.get('subjects') and not beat.get('fixed'):
             beat['size'] = 'full'; beat['floor44b'] = True; beat['drawn80'] = True
             beat.pop('mid', None)
+        # ĐỢT 88: ĐỒ CẦM TRƯỚC NGỰC (đàn guitar, bánh sinh nhật, pháo giấy — views.HANDHELD88): góc TRUNG người ấy (views.beat_of), ĐO LẠI như
+        # nhịp tự vẽ đồ vật — góc trung của câu nói trước được đo khi chưa cầm gì (pháo giơ cao, TV lẹm mép: demo đợt 87).
+        held = [turn for turn in group if isinstance(turn, dict) and turn.get('who') in names and not names[turn['who']]['_pet']
+                and any((step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in HANDHELD88 for step in (turn.get('do') or []))]
+        if held and beat.get('subjects') and not beat.get('fixed') and beat.get('size') == 'medium': beat['drawn80'] = True
         # SAU ĐỢT 53 — BẾ CON VẬT LÊN (`carry`, `weigh`, cho vào lồng / túi): đổi góc sau 1 s như nhịp có người đi. Giữ góc trung của câu nói
         # trước đủ 2,5 s thì lúc cúi xuống bế, con vật dưới sàn ở ngoài khung (acting_check: "the pet stays in the frame" 0 %). Không phải
         # `pickUp` ("@con vật" ở đó là món đồ cạnh nó — `tidyUp`), không phải lượt đầu cảnh (góc toàn mở đầu đã có con vật, cắt sau 1 s thì

@@ -18882,6 +18882,7 @@ const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const CAMERA_KEYS = ['yaw', 'pitch', 'distance', 'lens', 'x', 'y', 'z', 'zoom', 'blur'];
 const FURNITURE = ['tv', 'table', 'counter', 'chair', 'stool', 'monitor', 'carrier', 'scale'];
 const MEDIUM_WIDE = 0.85;
+const HELD_GADGET88 = 101;
 const CAMERA_LIMITS = Object.freeze({ pitch: [-8, 15], yaw: 60 });
 const OVERVIEW = Object.freeze({ pitch: 14, lens: 5000, distance: 5000 });
 function checkCamera(values, where) {
@@ -19683,7 +19684,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (mark) mark.style.display = 'none';
         const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect();
         const join = (a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; };
-        const extras = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : [])].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width);
+        const held88 = typeof actor.rig.seatY === 'function' && actor.rig.el ? ['L', 'R'].map((side) => { const kind = Math.round((actor.rig.s && actor.rig.s['gadget' + side]) || 0), g = actor.rig.el['gadget' + side];
+          return kind >= HELD_GADGET88 && g && g.style.display !== 'none' ? [...g.children].find((child) => +child.getAttribute('data-gadget') === kind) : null; }).filter(Boolean) : [];
+        const extras = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : []), ...held88].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width);
         const r = extras.reduce(join, drawnRect(part));
         const things = extras.length ? extras.reduce(join) : null;
         if (mark) mark.style.display = shown || '';
@@ -19698,7 +19701,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const core = coreEls.length && typeof actor.rig.seatY === 'function' ? { x0: toX(Math.min(...coreEls.map((r) => r.left))), x1: toX(Math.max(...coreEls.map((r) => r.right))) } : null;
         const cb = typeof actor.rig._cuddleBottom52 === 'function' ? actor.rig._cuddleBottom52() : -Infinity, ctm52 = Number.isFinite(cb) && actor.rig.svg.getScreenCTM();
         const petBase = ctm52 ? toY(new DOMPoint(0, cb).matrixTransform(ctm52).y) : null;
-        const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom) } : null;
+        const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom), ...(held88.length ? { held88: true } : {}) } : null;
         return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, upper, core, rig: actor.rig, petBase, props,
                  lying: !!(actor.rig.s && actor.rig.s.lie42e > 0.5) };          // đợt 42 E: người NẰM — khung lấy cả thân nằm (xem `regionOf`)
       };
@@ -19716,11 +19719,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }
         const y0 = size === 'close' ? m.base + 0.62 * h : size === 'medium' ? m.base + 0.45 * h : m.base;
         const y = size === 'medium' && m.petBase != null ? Math.min(y0, Math.max(m.base + 0.37 * h, m.petBase - 0.03 * h)) : y0;      // đợt 52 A: `petBase`
+        if (size === 'medium' && m.props && m.props.held88) { const pw = 0.05 * h; return { x0: Math.min(across.x0, m.props.x0 - pw), x1: Math.max(across.x1, m.props.x1 + pw), y0: Math.min(y, m.props.base - pw), y1: m.top }; }
         if (size === 'medium' && m.props) return { x0: Math.min(across.x0, m.props.x0), x1: Math.max(across.x1, m.props.x1), y0: Math.min(y, m.props.base), y1: m.top };      // đợt 80: đồ vật người tự vẽ
         return { x0: across.x0, x1: across.x1, y0: y, y1: m.top + (size === 'close' ? 0.08 * h : 0) };
       };
       const spread = (a, b) => (a && b ? { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1) } : a || b);
-      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base) } : a.props || b.props, lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
+      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base), ...(a.props.held88 || b.props.held88 ? { held88: true } : {}) } : a.props || b.props, lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
       const otherActors = (avoid || actors.filter((actor) => !wanted.includes(actor) && actor.rig).map((actor) => actor.rig)).map((rig) => actors.find((actor) => actor.rig === rig)).filter(Boolean);
       const mergeHead = (a, b) => (a && b ? merge(a, b) : a || b);
       const mergeOther = (a, b) => (a && b ? { ...merge(a, b), head: mergeHead(a.head, b.head) } : a || b);
@@ -20084,6 +20088,19 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           cam = found;
         }
       }
+      if (size === 'medium') {
+        const held = shots.filter((m) => m.person && m.props && m.props.held88);
+        if (held.length) {
+          const low = Math.min(...held.map((m) => m.props.base)), high = Math.max(...shots.map((m) => m.top));
+          for (let grow = 1; grow <= 1.3 + 1e-6; grow += 0.05) {
+            const distance = cam.distance * grow;
+            if (grow > 1 && distance > limit) break;
+            const span = H * distance / k, need = low - 0.03 * span, room = high + 0.01 * span;
+            const y = Math.min(cam.y, need + 0.43 * span);
+            if (y + 0.57 * span >= room) { if (y !== cam.y || grow > 1) set.ruleLog.push({ rule: 'held88frame', by: +(y - cam.y).toFixed(1), grow: +grow.toFixed(2) }); cam = { ...cam, y, distance }; break; }
+          }
+        }
+      }
       const z = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
       const span = (H * cam.distance) / k, half = (W / 2) * cam.distance / k;
       const whole = shots.filter((m) => !m.person).every((m) => m.base >= cam.y - 0.43 * span - span * 0.01 && m.top <= cam.y + 0.57 * span && m.x0 >= cam.x - half && m.x1 <= cam.x + half);
@@ -20195,6 +20212,17 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         try { values = set.frameOn(beat.subjects, beat.size, { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek: (time) => { tl.seek(time, false); set.update(); }, hands: gesture }); } catch (error) { continue; }      // chủ thể đang không thấy (được bế…)
         if (beat.drawn80 && shot && !shot.fixed && shot.values && shot.size === beat.size && same(shot.subjects, beat.subjects)
             && Math.abs(values.distance - shot.values.distance) < 0.04 * shot.values.distance && Math.abs(values.x - shot.values.x) < 0.04 * shot.values.distance) continue;
+        if (beat.drawn80 && beat.size === 'medium') {
+          tl.seek(times[1] !== undefined ? times[1] : times[0], false); set.update();
+          const cut = edgeCut(values);
+          if (cut.length) {
+            const moved = nudge(values, beat.subjects), still = edgeCut(moved).length;
+            const keep = still && shot && !shot.fixed && shot.values && shot.size === beat.size && same(shot.subjects, beat.subjects) && !edgeCut(shot.values).length;
+            set.ruleLog.push({ rule: 'held88', t: +at.toFixed(2), cut: cut.map((p) => `${p.name} ${Math.round(p.shown * 100)} %`), nudged: !still, kept: !!keep });
+            if (keep) continue;
+            if (!still) values = moved;
+          }
+        }
         if (beat.size !== 'full') values = bigPet44b(beat.subjects, beat.size, { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek: (time) => { tl.seek(time, false); set.update(); } }, values, times);      // đợt 44 B
         if (beat.size === 'full' && tallView && beat.subjects.some((rig) => typeof rig.seatY === 'function')) {
           const cut = edgeCut(values);

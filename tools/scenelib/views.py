@@ -6,6 +6,7 @@ from .schema import CAMERA_KEYS, VIEW_KEYS, VIEW_SIZES
 from .sets import ROOM_DEFAULTS
 from .util import fail, js, known
 from . import phone51          # đợt 51
+from . import music86, party87          # đợt 88: đồ cầm trước ngực
 
 # Moods strong enough for the auto director to frame the speaker alone, close (beat_of).
 STRONG = ('angry', 'crying', 'surprised', 'worried', 'sad', 'laughing', 'embarrassed')
@@ -97,6 +98,9 @@ def view_of(st, turn, where):
                   'dur': seconds, 'ease': view.get('ease', 'sine.inOut'), 'where': where})
 
 
+HANDHELD88 = music86.PERSON + party87.SOLO          # đợt 88: việc một mình với đồ cầm trước ngực — góc trung
+
+
 def beat_of(st, entry, first, last):
     beats, height, names, spoken, width = st.take('beats', 'height', 'names', 'spoken', 'width')
     span = {'first': first, 'last': last}
@@ -159,6 +163,12 @@ def beat_of(st, entry, first, last):
         # ĐỢT 39 A: quầy thu ngân / cà phê một mình — góc trung (tờ tiền, thẻ, con dấu, bình rót, khăn chỉ vài pixel ở góc toàn).
         if not targets and any((step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in DESK_ACTIONS for step in turn.get('do', [])):
             return dict(span, subjects=[who['name']], size='full' if any((step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in DESK_PAY + ('wipeCounter',) for step in turn.get('do', [])) else 'medium')
+        # ĐỢT 88: ĐỒ CẦM TRƯỚC NGỰC (đàn guitar, bánh kem, ống pháo giấy): góc TRUNG một mình người ấy — ở góc toàn (nhất là khung dọc) ngọn nến,
+        # khói, dây đàn chỉ vài pixel (demo đợt 87: thổi nến ở góc toàn). Đồ ấy hiện ngay đầu bước, ở trước ngực / cạnh mặt — trong góc trung.
+        # Khung DỌC + đàn guitar: cần đàn chìa ngang — góc trung rộng bằng góc toàn (bề ngang là giới hạn): giữ góc toàn như trước.
+        held = [step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None for step in turn.get('do', [])]
+        if not targets and any(step in HANDHELD88 and not (step in music86.PERSON and height > width * 1.2) for step in held):
+            return dict(span, subjects=[who['name']], size='medium')
         # Rửa tay, đeo / tháo găng (đợt 38 B): góc trung một mình người ấy — bọt, găng ở hai bàn tay trước ngực chỉ vài pixel ở góc toàn.
         if not targets and any((step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in PREP_ACTIONS for step in turn.get('do', [])):
             return dict(span, subjects=[who['name']], size='medium')
