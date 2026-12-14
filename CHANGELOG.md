@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**The camera frames a held prop** (wave 88) — found while making the wave 87 demo: the birthday cake was blown out in a full shot (the
+flames a few pixels), and the popper, raised after a line's medium shot, pushed that shot to cut the TV.
+
+- **tools/scenelib/views.py:** a person's solo turn of `playGuitar`, `blowCandles` or `popConfetti` (`HANDHELD88`) gets a medium shot of
+  them, not the full shot — except the guitar in a vertical frame, whose neck makes the medium shot as wide as the full one.
+- **tools/scenelib/script_turns.py:** that beat is measured again with the prop in hand (the `drawn80` flag of wave 80), not kept from the
+  line before, framed with empty hands.
+- **`set.frameOn`:** a held tool numbered 101 or more (the guitar, the cake, the popper) counts as a thing the medium shot takes whole,
+  with room around it; the shot is lowered (or pulled back within its limit) so the bottom of the prop is inside — the guitar's body touched
+  the bottom edge. The director nudges a re-measured medium shot that cuts the furniture, or keeps the old shot if that one cuts none.
+- **acting_check:** new rows "the cake / popper / guitar is big and whole in the frame" (inside by 1 % of the frame, at least 5 % of its
+  height). CI `held88` (a vertical girl with a popper, a cake and a guitar, lines between; a landscape man with a guitar and woman with a
+  cake): each held-prop moment in a medium shot of that person, the new rows and the furniture rows pass.
+
 **A birthday party** (wave 87) — blow out the candles, pop a party popper, party hats.
 
 - **`blowCandles({ candles, wish })`** on the person rig (runtime/person/party87.js): a birthday cake (held tool 102) held up in both hands,

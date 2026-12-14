@@ -5068,6 +5068,25 @@ def check_sing85(folder, c, shots, scales):
     return out
 
 
+# ĐỢT 88 — ĐỒ CẦM TRƯỚC NGỰC TRONG KHUNG (bánh sinh nhật, pháo giấy, đàn guitar): ở các lúc đang cầm, món đồ nằm TRỌN trong khung (cách mép
+# ≥ 1 % bề ngang / bề cao) và ĐỦ TO (cao ≥ 5 % bề cao khung) — máy (tools/scenelib/views.py: góc trung, đo lại khi cầm) không để món đồ ra mép
+# hay nhỏ xíu trong góc toàn.
+HELD88_EDGE, HELD88_TALL = 0.01, 0.05
+
+
+def held88_row(folder, times, box, W, H):
+    """(đạt, ghi chú) cho món đồ cầm `box(t)` (tâm x, y, w, h — px của khung) ở các lúc `times`."""
+    seen = [(t, box(t)) for t in times]
+    got = [(t, b) for t, b in seen if b]
+    if not got: return False, 'not measured'
+    bad = [t for t, b in got if b['x'] - b['w'] / 2 < HELD88_EDGE * W or b['x'] + b['w'] / 2 > (1 - HELD88_EDGE) * W
+           or b['y'] - b['h'] / 2 < HELD88_EDGE * H or b['y'] + b['h'] / 2 > (1 - HELD88_EDGE) * H]
+    small = min(b['h'] for _, b in got) / H
+    return (len(got) == len(times) and not bad and small >= HELD88_TALL,
+            f'inside the frame at {len(got) - len(bad)} of {len(times)} moments' + (f' (cut at {", ".join(f"{t:g}" for t in bad)} s)' if bad else '')
+            + f'; at least {small * 100:.1f} % of the frame height (least {HELD88_TALL * 100:g} %)')
+
+
 # ĐỢT 87 — TIỆC SINH NHẬT (`party87`, set3d `careProbe` → `c87` của người). Thổi nến: hai lòng bàn tay đỡ dưới bánh, bánh ngay dưới mặt; nến
 # cháy đủ trước khi thổi; mắt nhắm lúc ước; chu môi, hơi thổi ra; nến tắt hết, khói bốc lên; rồi cất bánh. Pháo giấy: ống giơ lên ngang mặt;
 # chớp ở miệng ống; giấy màu bung lên trên miệng ống rồi rơi xuống; rồi cất hết.
@@ -5102,6 +5121,7 @@ def check_party87(folder, c, shots, scales):
             top, face = m.get('top'), m.get('face')
             return bool(top and face and h and face['y'] < top['y'] <= face['y'] + PARTY87_BELOW * h)
         shown(c['hold'], below, 'the cake is held up just under the face')
+        row('the cake is big and whole in the frame', *held88_row(folder, c['hold'], lambda t: me(t).get('cake'), *frame_size(folder)))          # đợt 88
         lit = [me(t).get('lit') or 0 for t in c['lit']]
         row(f'{n} candles burning before the blow', bool(lit) and all(v == n for v in lit) and all((me(t).get('candles') or 0) == n for t in c['lit']), f'flames lit: {lit} (want {n})')
         eyes = [me(t).get('eyes') or 0 for t in c['wish']]
@@ -5115,6 +5135,7 @@ def check_party87(folder, c, shots, scales):
             tip, face = m.get('tip'), m.get('face')
             return bool(m.get('popper') and tip and face and h and tip['y'] <= face['y'] + face['h'] / 2 - 0.02 * h)          # miệng ống trên cằm
         shown(c['raise'], up, 'holds a party popper up beside the face')
+        row('the popper is big and whole in the frame', *held88_row(folder, c['raise'], lambda t: me(t).get('popper'), *frame_size(folder)))          # đợt 88
         shown(c['flash'], lambda t: me(t).get('flash'), 'pop! a flash at the mouth of the tube')
         def burst(t):
             m = me(t); paper, tip = m.get('confetti'), m.get('tip')
@@ -5159,6 +5180,7 @@ def check_music86(folder, c, shots, scales):
             return abs(hole['x'] - head['x']) <= 0.2 * h and head['y'] + head['h'] * 0.35 <= hole['y'] <= head['y'] + 0.75 * h
         held = [t for t in hits if across(t)]
         row(f'holds a guitar across the body ({len(hits)} beats)', len(held) == len(hits), f'the sound hole in front of the body at {len(held)} of {len(hits)} beats')
+        row('the guitar is big and whole in the frame', *held88_row(folder, hits, lambda t: me(t).get('guitar'), *frame_size(folder)))          # đợt 88
         strum = [g for g in (gap(t, 'strumHand', 'hole') for t in hits) if g is not None]
         row('the strumming hand is over the strings', len(strum) == len(hits) and max(strum) <= MUSIC86_STRUM,
             f'the strumming palm at most {max(strum, default=0):.3f} × height from the sound hole (most {MUSIC86_STRUM:g})' if strum else 'not measured')
