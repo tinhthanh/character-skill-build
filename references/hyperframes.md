@@ -263,6 +263,10 @@ goes to `captions()` like a person's (karaoke word times included).
 A pet DANCES with the person's step too (wave 84): `[cat, ['dance', 'happy', 2, { bpm: 120 }]]` — same beat times as
 `[me, ['dance', 'happy', 2, { bpm: 120 }]]`, so the two start together and bounce in step.
 
+Anyone SINGS with `['sing', 'Một con vịt xòe ra hai cái cánh!', 3.4]` (wave 85) — a speech step, so `captions()` shows the
+line (with ♪); give a person `items: { R: 'mic' }` and the microphone goes up to the mouth. `[cat, ['sing', null, 3]]` sings
+along without a caption.
+
 **Automatic camera.** Pass `camera` and the conversation directs itself — it cuts to whoever
 is speaking and returns to the wide shot after the last line:
 

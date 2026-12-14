@@ -12,6 +12,7 @@ from . import cage as cage49a          # đợt 49 A
 from . import exam50a          # đợt 50 A
 from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
+from . import sing85          # đợt 85
 from . import desk58          # đợt 58
 from . import clinic55          # đợt 55
 from . import spa56          # đợt 56
@@ -451,7 +452,15 @@ def turn_code(st, turn, where):
         if not any((item if isinstance(item, str) else item.get('kind')) == 'phone' for item in (who.get('holds') or {}).values()):
             fail(f'{where}: "phone": true needs "{who["name"]}" to hold a phone — "holds": "phone"')
         steps.append("['phoneUp']")
-    if 'say' in turn:
+    holds_mic = 'mic' in [h if isinstance(h, str) else (h or {}).get('kind') for h in ((who.get('holds') or {}).values() if isinstance(who.get('holds'), dict) else [who.get('holds')])]
+    if 'sing' in turn:
+        # ĐỢT 85: câu HÁT — bước `sing` thay cho `explain` (người và con vật); không giọng đọc (voice-tts nói, không hát).
+        sing85.check_turn(turn, where)
+        words = str(turn['say']).strip()
+        sung_mood = f", {{ mood: {js(mood)} }}" if mood and not who['_pet'] else ''
+        steps.append(f"['sing', {js(words)}, {sing85.seconds(turn, where):g}{sung_mood}]")
+        sing85.note(st, who, mood, holds_mic and not who['_pet'], sing85.seconds(turn, where))
+    elif 'say' in turn:
         words = str(turn['say']).strip()
         # Giọng đọc: lượt (hoặc nhân vật) khai `voice` mà chưa có tệp tiếng thì tạo tệp bằng voice-tts — một lần.
         voice = turn.get('voice', who.get('voice'))
@@ -485,6 +494,7 @@ def turn_code(st, turn, where):
     for step in turn.get('do', []):
         steps.append(step_code(st, step, where, who['name']))
         if who['_pet'] and isinstance(step, list) and step[:1] == ['explain'] and 'say' not in turn: talk82.note(st, who, 'explain', mood)          # đợt 82: lời trong combo (`catAsksForFood`)
+        if isinstance(step, list) and step[:1] == ['sing'] or step == 'sing': sing85.note(st, who, None, holds_mic and not who['_pet'], step[2] if isinstance(step, list) and len(step) > 2 and isinstance(step[2], (int, float)) else 3.0)          # đợt 85: câu hát trong "do" / combo
     if who['_pet'] and mood and (turn.get('do') or 'say' in turn): steps.append("['mood', null]")       # đợt 82: con vật nói có lời giữ nét mặt suốt câu
     if 'mark' in turn:
         # DẤU CẢM XÚC trên đầu suốt lượt: bật lên trước lời / động tác, tắt ở cuối lượt. Lượt chỉ có dấu: giữ 1,4 s.

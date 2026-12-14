@@ -61,6 +61,9 @@ What a definition can say, beyond face, hair and colours:
   and jump on, and three new drawn props — a banana tree, a water jar, a haystack.
 - **Yard chores** — scoop water from the clay jar with a coconut-shell ladle and drink (`scoopWater`), scatter grain for the chicks
   (`scatterGrain`), carry two buckets on a shoulder pole (`carryYoke`); combo `yardChores`.
+- **Singing** — `"sing": true` on a turn sings its "say" line, for a person or a pet: the mouth held open on each syllable, a long
+  trembling note with the eyes shut at the end of a phrase, the head swaying, music notes around the head, ♪ in the captions; a person
+  holding a microphone (`"holds": "mic"`) sings into it (wave 85); combo `singAlong`; script "bé (hát, micro): Một con vịt…".
 - **Dancing pets** — `["dance", "happy", 2, { "bpm": 120 }]` on a cat, a dog or a rabbit: a cat stands up and dances on two legs (paws up,
   hips swaying, a final pose), a dog or a rabbit bounces on all fours with a paw lifted and the tail wagging, music notes float around the
   head; the same beat times as a person's dance, so they dance together in one "together" turn (wave 84); combo `danceWithPet`.

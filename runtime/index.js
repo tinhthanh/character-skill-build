@@ -28,6 +28,7 @@ import { carrier50c } from './parts.js';
 // đợt 54: món đồ của quầy lễ tân — máy tính bảng, tờ hoá đơn, sổ tiêm phòng
 import { DESK54_ITEMS } from './desk54-items.js';
 import { testKit55 } from './person/clinic55.js';
+import { mic85 } from './person/sing85.js';
 import { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS,
          definitionToInternal, definitionToPublic, configToInternal, stateToInternal, DRAWING_SLOTS, DEFINITION_KEYS } from './schema.js';
 import { createSet, OVERVIEW, CAMERA_LIMITS } from './set3d.js';
@@ -263,13 +264,14 @@ Object.assign(ITEMS, { toy: toy42e, bowl: bowl42e }); Object.assign(kit.parts, {
 Object.assign(ITEMS, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b }); Object.assign(kit.parts, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b });       // đợt 50 B: `items: { R: 'foodBag' }` — món hàng lấy trên kệ, quét mã
 Object.assign(ITEMS, { carrier: carrier50c }); Object.assign(kit.parts, { carrier: carrier50c });       // đợt 50 C: `items: { L: 'carrier' }` — lồng vận chuyển xách ở quai
 Object.assign(ITEMS, DESK54_ITEMS); Object.assign(kit.parts, DESK54_ITEMS);       // đợt 54: `items: { L: 'tablet' }` / { kind: 'tablet', screen: 'calendar' }, 'receipt', 'vaccineCard'
-Object.assign(ITEMS, { testKit: testKit55 }); Object.assign(kit.parts, { testKit: testKit55 });       // đợt 55: `items: { R: 'testKit' }` — khay test nhanh (`rapidTest`)
+Object.assign(ITEMS, { testKit: testKit55 }); Object.assign(kit.parts, { testKit: testKit55 });
+Object.assign(ITEMS, { mic: mic85 }); Object.assign(kit.parts, { mic: mic85 });       // đợt 85: `items: { R: 'mic' }` — micro cầm tay (`sing` đưa lên miệng)       // đợt 55: `items: { R: 'testKit' }` — khay test nhanh (`rapidTest`)
 
 /**
  * Dựng một nhân vật NGƯỜI vào `host`.
  *   id           id nhân vật ('vet' mặc định); `list()` liệt kê
  *   config       object bộ số. Bỏ trống → dùng bộ số đã nướng vào bản dựng (nếu có); `null` → không dùng
- *   items        { L | R: 'cup' | 'clipboard' | 'phone' | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
+ *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
  *   itemsHidden  true (hoặc ['R']) — món đồ có sẵn nhưng đang cất: để `take()` nhận nó, hay `showItem()` lấy ra
  */
 export function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [] } = {}) {
@@ -366,7 +368,7 @@ export function list() {
  * `breathe`: nhịp thở và đung đưa nhẹ chồng lên cả chuỗi (mặc định bật).
  */
 // Các bước CÓ LỜI, và quãng "về chỗ" (miệng đã khép, tay đang thu về) ở cuối mỗi bước ấy.
-const SPEECH_STEPS = ['speak', 'explain', 'speakCues', 'call'];
+const SPEECH_STEPS = ['speak', 'explain', 'speakCues', 'call', 'sing'];      // đợt 85: `sing` — lời bài hát lên phụ đề (có ♪)
 const SPEECH_SETTLE = 0.55;
 const PAIR_39A = ['giveChange', 'takeChange', 'stampCard', 'takeCard'];      // đợt 39 A: đưa tiền thối / đóng dấu rồi đưa thẻ — cả nhóm `together` bắt đầu cùng lúc, đích là mỏ neo
 const PAIR_SYNC = ['highFive', 'hug', 'patShoulder', 'whisper', 'hearWhisper', 'handOverBag', 'takeBag'];      // đợt 38 C: động tác hai người — cả nhóm `together` bắt đầu cùng lúc
@@ -473,7 +475,8 @@ export function sequence(rig, stepList, { gap = 0.1, sampleRate = 60, breathe = 
     // đầu; `speakCues` lấy từ `{ text }` (tham số thứ ba) hoặc từ `metadata.text` của bộ cue.
     if (SPEECH_STEPS.includes(name)) {
       const text = name === 'speakCues' ? (args[2] && args[2].text) || (args[0] && args[0].metadata && args[0].metadata.text) : args[0];
-      if (typeof text === 'string' && text.trim()) entry.text = text.trim();
+      if (typeof text === 'string' && text.trim()) entry.text = name === 'sing' ? `♪ ${text.trim()} ♪` : text.trim();
+      if (name === 'sing') entry.sung = true;
       // ĐỢT 81: GIỜ TỪNG CHỮ đo từ chính tệp tiếng (`tools/cues.py` → `metadata.words`, [bắt đầu, kết thúc] giây từ đầu bước) — chữ karaoke
       // tô theo giọng thật. Chỉ dùng khi khớp đúng số chữ của lời hiện trên phụ đề.
       const timed = name === 'speakCues' && args[0] && args[0].metadata && args[0].metadata.words;

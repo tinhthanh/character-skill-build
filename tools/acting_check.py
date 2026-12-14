@@ -3103,6 +3103,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'yard79' for key in YARD79_KEYS for t in c.get(key) or []]      # đợt 79
     tool_times += [t for c in checks if c.get('kind') == 'talk82' for key in TALK82_KEYS for t in c.get(key) or []]      # đợt 82
     tool_times += [t for c in checks if c.get('kind') == 'dance84' for key in DANCE84_KEYS for t in c.get(key) or []]      # đợt 84
+    tool_times += [t for c in checks if c.get('kind') == 'sing85' for key in SING85_KEYS for t in c.get(key) or []]      # đợt 85
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
@@ -3177,6 +3178,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'talk82':         # đợt 82
             results.extend(check_talk82(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'sing85':         # đợt 85
+            results.extend(check_sing85(folder, c, shots, scales))
             continue
         if c['kind'] == 'yard79':         # đợt 79
             results.extend(check_yard79(folder, c, shots, scales))
@@ -5003,6 +5007,56 @@ def check_dance84(folder, c, shots, scales):
     a0, a1 = me(c['start'][0]), me(c['after'][0])
     row('stops after the dance, back as it was', (a1.get('dance') or 0) <= 0.01 and not a1.get('notes') and abs((a1.get('up') or 0) - (a0.get('up') or 0)) <= 0.05,
         f'dancing {a1.get("dance") or 0}, notes {a1.get("notes") or 0}, on two legs {a0.get("up") or 0} → {a1.get("up") or 0}')
+    return out
+
+
+# ĐỢT 85 — HÁT (`sing85`, set3d `careProbe` → `c85` của người và con vật): suốt câu ở thế hát; miệng MỞ gần suốt câu (hát liền hơi — nói thì
+# khép giữa các âm), có nốt NGÂN (miệng mở to, giữ ≥ 0,4 s); đầu đung đưa theo giai điệu; nốt nhạc bay quanh đầu; người cầm micro thì đầu micro ở
+# ngay miệng; mặt trong khung; hết câu miệng khép, nốt nhạc tắt.
+SING85_KEYS = ('sing', 'after')
+SING85_OPEN, SING85_SHARE, SING85_LONG, SING85_HELD = 0.25, 0.7, 0.6, 0.4
+SING85_SWAY = {'person': 8, 'pet': 4}          # biên độ đung đưa ít nhất (độ nghiêng đầu `dau` của người; `dauX` của con vật)
+SING85_MIC = 0.06                               # đầu micro cách miệng ≤ chừng này × chiều cao người (khung `dau` đo được rộng gấp mấy cái đầu)
+
+
+def check_sing85(folder, c, shots, scales):
+    """ĐỢT 85: hát — miệng mở liền hơi, nốt ngân, đầu đung đưa, nốt nhạc, micro ở miệng, rồi thôi."""
+    who_n = c['who']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c85') or {}
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} sings — {text}', 'ok': ok, 'note': note})
+
+    times = c['sing']
+    on = [t for t in times if (me(t).get('sing') or 0) >= 0.99]
+    row(f'singing through the whole line ({len(times)} moments)', bool(times) and len(on) == len(times), f'{len(on)} of {len(times)} moments')
+    mouth = [me(t).get('mouth') or 0 for t in times]
+    share = sum(1 for v in mouth if v >= SING85_OPEN) / (len(mouth) or 1)
+    row('the mouth stays open through the notes (sung, not spoken)', share >= SING85_SHARE, f'open ≥ {SING85_OPEN:g} at {share * 100:.0f} % of the line (least {SING85_SHARE * 100:g} %)')
+    best, start = 0.0, None
+    for t, v in zip(times, mouth):
+        if v >= SING85_LONG: start = t if start is None else start; best = max(best, t - start)
+        else: start = None
+    row('a long note held', best >= SING85_HELD, f'the mouth wide (≥ {SING85_LONG:g}) for {best:.2f} s at most (least {SING85_HELD:g} s)')
+    sway = [me(t).get('sway') or 0 for t in times]
+    want = SING85_SWAY['pet' if c.get('pet') else 'person']
+    row('the head sways with the tune', max(sway, default=0) - min(sway, default=0) >= want, f'head swings {max(sway, default=0) - min(sway, default=0):.1f}° (least {want})')
+    notes = [me(t).get('notes') or 0 for t in c['times']]
+    row('music notes float around it', all(n >= 2 for n in notes), f'notes shown: {notes} (least 2 each time)')
+    W, H = frame_size(folder)
+    seen = [t for t in times if (h := me(t).get('head')) and 0 <= h['x'] <= W and 0 <= h['y'] <= H]
+    row('the face is in the frame', len(seen) >= 0.8 * len(times), f'{len(seen)} of {len(times)} moments (least 80 %)')
+    if c.get('mic'):
+        gaps = []
+        for t in c['times']:
+            m = me(t); mic, lips, tall = m.get('mic'), m.get('lips'), (care(t).get(who_n) or {}).get('tall')
+            if mic and lips and tall: gaps.append(math.hypot(mic['x'] - lips['x'], mic['y'] - lips['y']) / tall)
+        row('sings into the microphone (at the mouth)', len(gaps) == len(c['times']) and max(gaps) <= SING85_MIC,
+            f'microphone head {", ".join(f"{g:.2f}" for g in gaps) or "not found"} × its height from the mouth (most {SING85_MIC:g})')
+    after = [me(t) for t in c['after']]
+    row('stops after the line: mouth back as at rest, notes gone', bool(after) and all((m.get('mouth') or 0) <= max(0.05, (m.get('rest') or 0) + 0.05) and (m.get('sing') or 0) <= 0.01 and not (m.get('notes') or 0) for m in after),
+        ', '.join(f'singing {m.get("sing") or 0:.2f}, mouth {m.get("mouth") or 0:.2f}, notes {m.get("notes") or 0}' for m in after))
     return out
 
 

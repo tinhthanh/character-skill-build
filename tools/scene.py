@@ -233,6 +233,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                DANCING PETS (wave 84): ["dance", "happy", 2, { "bpm": 120 }] on a cat, dog or rabbit — a cat dances on two legs, a dog /
                rabbit on all fours, music notes around the head; same beats as a person's dance ("together" keeps them in step); a
                vertical frame takes the whole pet. Combo ["danceWithPet", "@pet"] (a person and the pet dance, then cheer).
+               SINGING (wave 85): ["sing", "La la la!", 3] — a person or a pet sings (mouth open on the notes, a long trembling note,
+               head swaying, music notes; ♪ in the captions); `null` words sing without a caption. A person holding "mic" sings into
+               it. Combo ["singAlong", "@pet"] (the person and the pet sing at once, then cheer).
                Daily life at home (wave 68, people, alone — the things are drawn for you): ["eatWithChopsticks", { "bites": 3 }] (1…6),
                ["cook", { "times": 3 }] (1…6, a mini stove and a pan), ["sweepFloor", { "strokes": 4 }] (2…8, a long broom, a pile of
                dirt), ["fanSelf", { "hold": 2 }] (1…8 s, also seated), ["waterPlants", { "hold": 2 }] (1…6 s, a potted plant),
@@ -337,6 +340,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
   popup        3D sets: `"popup": { "on": "screen", "title": "New appointment", "text": "Milo, 15:00", "hold": 2.5 }` on a
                turn pops a notification card up ON the screen of a set.cutouts "monitor" (or a "laptop" with "facing":
                "viewer") given that "name" — it follows the camera with the screen.
+  sing         `"sing": true` on a turn with a "say" line (wave 85): the line is SUNG — the step `sing` instead of a spoken line,
+               for a person or a pet; "dur" 0.8…20 s (default 0.8 + 0.55 s a word); no "audio", and a character's "voice" is left
+               out (voice-tts speaks, it cannot sing). A person with "holds": "mic" sings into the microphone.
   voice        `"voice": "maichi"` on a character — a pet too (wave 82) — (or on one turn) speaks its lines with the `voice-tts` command
                (Vietnamese; `voice-tts voices` lists them). Each line is synthesised ONCE into voice/ next to the
                scene file and reused — delete a file to have it spoken again. `"voice": false` on a turn keeps

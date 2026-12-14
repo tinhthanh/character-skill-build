@@ -200,6 +200,12 @@ clips for every voice file.
    (back on four after), a dog / rabbit bounces on all fours, music notes around the head; same beat times as a person's, so
    `{"together": [{"who": "be", "do": [["dance","happy",2]]}, {"who": "Muop", "do": [["dance","happy",2]]}]}` keeps them in step; combo
    `["danceWithPet", "@Muop"]` ("be → Muop: nhảy cùng mèo"); script "Muop: [nhảy múa]" / "[quẩy]" (a pet's "[nhảy]" is still a jump).
+   SINGING (đợt 85): `"sing": true` on a turn with a "say" line — a person or a pet SINGS it (the step `["sing", text, dur]`): the mouth stays
+   open on each syllable, the last word of a phrase is a long trembling note with the eyes shut, the head sways, music notes float around the
+   head, the captions show ♪ … ♪; "dur" 0.8…20 (default 0.8 + 0.55 s a word). A person with `"holds": "mic"` sings into the microphone. No
+   voice for sung lines (voice-tts speaks, it cannot sing — a character's "voice" is left out of them). In a "together" turn two singers sing
+   at once; `["sing", null, 3]` sings without words (no caption). Combo `["singAlong", "@Muop"]` ("bé → Muop: hát cùng mèo"); script
+   "bé (hát): Một con vịt…", "bé (hát, micro): …", "Muop (hát): Meo meo…".
    Grooming (đợt 42 F): `["bathPet", "@pet"]` on a pet with `"inTub": true` (it stands in a bath tub sized to it — 3D sets), `["towelDry", "@pet"]`,
    `["brushTeeth", "@pet"]` — the pet's wet / foamy / fluffy fur, open mouth, shake-off and lip-lick follow the person by themselves.
    Scripts: "tắm" (the tub comes by itself), "lau khô" / "lau khô lông", "đánh răng"; cast option "trong chậu".
