@@ -23,7 +23,7 @@ def note(st, who, step, mood=None):
 def plan(op, t0, duration):
     """Các lúc đo, tính từ đầu bước `t0`: dày suốt câu (đủ để thấy mõm mở, khép nhiều lần), và một lúc sau câu."""
     speech = max(0.4, duration - SETTLE)
-    n = max(8, min(30, int(speech / 0.08)))
+    n = max(10, min(40, int(speech / 0.05)))          # nhịp khép mõm giữa hai âm có khi chỉ 0,1 s: đo dày hơn thế
     talk = [round(t0 + 0.1 + (speech - 0.2) * i / (n - 1), 2) for i in range(n)]
     times = [talk[1], talk[n // 2], talk[-2]]
     return {'times': times, 'ask': [ASK.format(who=op['who'])],
