@@ -944,6 +944,7 @@ const NGHI = Object.freeze({
   pulse60L: 0, pulse60R: 0, gum60L: 0, gum60R: 0, petGum60: 0, petBlanket60: 0,
   milk61L: 0, milk61R: 0, drip61L: 0, drip61R: 0, petDrip61: 0, petSuck61: 0,
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
+  guitar86: 0, strum86: 0, twang86: 0,      // ĐỢT 86 (runtime/person/music86.js): đang đàn guitar, số nhát gẩy, vệt dây rung
   sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
   jar79: 0, full79: 0, ripple79: 0, sip79: 0, yard79: 0, fly79: 0, grain79: 0, chick79: 0, peck79: 0, yoke79: 0, sway79: 0,
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
@@ -8610,6 +8611,7 @@ const NGHI = Object.freeze({
   lanh: 0, nhan: 0, nanh: 0,
   duoi: 0, duoiCong: 0,
   talk82: 0,
+  piano86: 0, key86: 0, press86: 0, tap86: 0,      // đợt 86: đàn piano đồ chơi (độ hiện), phím đang sáng, độ sáng, số phím đã bấm
   sing85: 0,      // đợt 85: đang hát (nốt nhạc: notes84)
   dance84: 0, notes84: 0, notesT84: 0,   // đợt 84: đang nhảy múa; nốt nhạc quanh đầu (độ hiện, pha bay lên)               // 0…1 đang NÓI có lời (đợt 82: `explain` / `speakCues` của con vật)
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
@@ -10155,6 +10157,94 @@ const __default = (RigSVG) => mix(RigSVG, class {
   }
 }, {
   lists: { DONG_TAC: ['scoopWater', 'scatterGrain', 'carryYoke'] },      // đợt 79 — việc ở sân quê
+});
+return { default: __default };
+})();
+__m['runtime/person/music86.js'] = (function () {
+const { HONG, RAD, clamp, mix } = __m['runtime/person/shared.js'];
+const LEAD86 = 0.25;            // phách đầu ở giây này của bước (= DANCE_LEAD_42D) — đàn cùng người / con vật nhảy thì cùng phách
+const HOLE86 = 112;             // lỗ thoát âm cách lòng bàn tay chừng ấy dọc cần đàn (đơn vị bàn tay)
+const NECK_ANGLE86 = 32;        // cần đàn chếch lên chừng ấy độ trên phương ngang
+const GUITAR86 = `<g data-gadget="101" data-guitar86="1">
+    <path d="M -6.5 -62 L 6.5 -62 L 5 -36 L -5 -36 Z" fill="#5d3a1a" stroke="#3b2410" stroke-width="1"/>
+    ${[-56, -48, -40].map((y) => `<circle cx="-8" cy="${y}" r="1.7" fill="#d9d9d9"/><circle cx="8" cy="${y}" r="1.7" fill="#d9d9d9"/>`).join('')}
+    <rect x="-4.2" y="-37" width="8.4" height="${HOLE86 - 4}" fill="#7a4a22" stroke="#3b2410" stroke-width="1"/>
+    ${[-24, -8, 8, 24, 40, 56].map((y) => `<path d="M -4.2 ${y} H 4.2" stroke="#d6c08a" stroke-width="1"/>`).join('')}
+    <g transform="translate(0 ${HOLE86}) scale(1.3) translate(0 ${-HOLE86})">
+    <path d="M -27 ${HOLE86 - 16} C -30 ${HOLE86 - 34} -10 ${HOLE86 - 34} -6 ${HOLE86 - 30} L 6 ${HOLE86 - 30} C 10 ${HOLE86 - 34} 30 ${HOLE86 - 34} 27 ${HOLE86 - 16}
+             C 25 ${HOLE86 - 6} 21 ${HOLE86 - 2} 25 ${HOLE86 + 6} C 40 ${HOLE86 + 30} 26 ${HOLE86 + 50} 0 ${HOLE86 + 50} C -26 ${HOLE86 + 50} -40 ${HOLE86 + 30} -25 ${HOLE86 + 6}
+             C -21 ${HOLE86 - 2} -25 ${HOLE86 - 6} -27 ${HOLE86 - 16} Z" fill="#e3a04f" stroke="#7a4a1c" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M -21 ${HOLE86 - 14} C -20 ${HOLE86 - 26} -9 ${HOLE86 - 26} -6 ${HOLE86 - 24}" stroke="#f6cf8e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <rect x="-4.2" y="${HOLE86 - 32}" width="8.4" height="20" fill="#7a4a22"/>
+    <circle cx="0" cy="${HOLE86}" r="9" fill="#3b2410" stroke="#7a4a1c" stroke-width="1.4"/>
+    <rect x="-11" y="${HOLE86 + 26}" width="22" height="5" rx="2" fill="#5d3a1a"/>
+    <g data-twang86="1" style="display:none"><path d="M -15 ${HOLE86 + 8} Q 0 ${HOLE86 + 15} 15 ${HOLE86 + 8} M -13 ${HOLE86 + 15} Q 0 ${HOLE86 + 22} 13 ${HOLE86 + 15}" stroke="#fff6c8" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <path d="M -2.4 -36 V ${HOLE86 + 36} M -0.8 -36 V ${HOLE86 + 36} M 0.8 -36 V ${HOLE86 + 36} M 2.4 -36 V ${HOLE86 + 36}" stroke="#f4f1e6" stroke-width=".5"/>
+    <circle data-hole86="1" cx="0" cy="${HOLE86}" r="0.6" fill="none"/><circle data-neck86="1" cx="0" cy="10" r="0.6" fill="none"/>
+  </g>`;
+const __default = (RigSVG) => mix(RigSVG, class {
+  playGuitar({ bars = 2, bpm = 120 } = {}) {
+    if (!(Number.isInteger(bars) && bars >= 1 && bars <= 8)) throw new Error(`[character] playGuitar({ bars }): bars is a whole number from 1 to 8 — got ${JSON.stringify(bars)}`);
+    if (!(typeof bpm === 'number' && bpm >= 60 && bpm <= 180)) throw new Error(`[character] playGuitar({ bpm }): bpm is a number from 60 to 180 — got ${JSON.stringify(bpm)}`);
+    this._stand57('playGuitar');
+    const t = this.tl(), s = this.s, N = this.NGHI, c = this.nv.coThan || 1, keep = this._free68(t), was = s.huong, B = 60 / bpm, total = bars * 4;
+    const geo = this._poseGeo({ huong: 0 }), k = 'R', o = 'L', m = geo[k].x < geo[o].x ? -1 : 1;     // tay R giữ cần đàn (cần chĩa về phía vai R), tay L gẩy
+    const u = this._handUnit57(k), sy = this._shoulderY();
+    const hole = { x: HONG.x - m * 8 * c, y: sy + 64 * c }, a = NECK_ANGLE86 * RAD, L = (HOLE86 - 10) * u;
+    const palm = { x: hole.x + m * Math.cos(a) * L, y: hole.y - Math.sin(a) * L };
+    const grip = this._tipTo57(k, palm, geo, 10), th = Math.atan2(hole.y - palm.y, hole.x - palm.x) / RAD;
+    const spin = (k === 'L' ? -1 : 1) * (((th - grip.dir + 540) % 360) - 180);
+    const down = this._palmTo(o, { x: hole.x + m * 4 * c, y: hole.y + 16 * c }, geo), up = this._palmTo(o, { x: hole.x - m * 4 * c, y: hole.y - 10 * c }, geo);
+    this._stage(t, [k, o]);
+    if (Math.abs(s.huong) > 0.02) t.to(s, { huong: 0, duration: 0.25, ease: 'sine.inOut' }, 0);
+    t.set(s, { ['gadget' + k]: 101, ['tay' + k]: 'nam', ['tay' + o]: 'nam', strum86: 0 }, 0.05);
+    t.to(s, { guitar86: 1, cuoi: 1, nhinX: 0, nhinY: 0.4, ['carry' + k]: 0, ['carry' + o]: 0, ['bat' + k]: grip.bat, ['cang' + k]: grip.cang, ['gadgetTurn' + k]: spin,
+              ['bat' + o]: up.bat, ['cang' + o]: up.cang, duration: 0.22, ease: 'power2.out' }, 0);
+    t.to(s, { notes85: 1, duration: 0.35, ease: 'power1.out' }, LEAD86);
+    t.fromTo(s, { notesT85: 0 }, { notesT85: total / 3, duration: total * B, ease: 'none', immediateRender: false }, LEAD86);
+    for (let n = 0; n < total; n++) {
+      const at = LEAD86 + n * B, side = n % 2 ? 1 : -1;
+      t.to(s, { ['bat' + o]: down.bat, ['cang' + o]: down.cang, duration: Math.min(0.12, B * 0.25), ease: 'power2.in' }, at - Math.min(0.12, B * 0.25))
+       .to(s, { ['bat' + o]: up.bat, ['cang' + o]: up.cang, duration: B * 0.4, ease: 'sine.inOut' }, at + B * 0.3);
+      t.set(s, { strum86: n + 1 }, at);
+      t.fromTo(s, { twang86: 1 }, { twang86: 0, duration: Math.min(0.3, B * 0.7), ease: 'power1.out', immediateRender: false }, at);
+      t.to(s, { dauY: 3, duration: B * 0.2, ease: 'power2.out' }, at).to(s, { dauY: 0, duration: B * 0.5, ease: 'sine.inOut' }, at + B * 0.2);
+      if (n % 4 === 0) t.to(s, { dau: N.dau + side * 6, than: side * 1.5, duration: B * 1.6, ease: 'sine.inOut' }, at);
+      if (n % 4 === 0 && n) t.to(s, { ['bat' + k]: grip.bat + (n % 8 ? 3 : 0), duration: 0.12, ease: 'power1.inOut' }, at - 0.1);
+    }
+    const E = LEAD86 + total * B;
+    t.to(s, { notes85: 0, guitar86: 0, dau: N.dau, than: 0, dauY: 0, nhinY: 0, duration: 0.25, ease: 'power1.in' }, E);
+    t.to(s, { ['bat' + k]: N['bat' + k], ['cang' + k]: N['cang' + k], ['bat' + o]: N['bat' + o], ['cang' + o]: N['cang' + o], ['gadgetTurn' + k]: 0, aimL: 0, aimR: 0, duration: 0.35, ease: 'power2.inOut' }, E + 0.05);
+    t.set(s, { ['gadget' + k]: 0, ['tay' + k]: 'mo', ['tay' + o]: 'mo' }, E + 0.4);
+    for (const side of Object.keys(keep)) t.to(s, { [side]: 1, duration: 0.15 }, E + 0.45);
+    this._khep(t, 0.35, E + 0.45, { ...keep, huong: was, strum86: 0 });
+    return t;
+  }
+  _drawMusic86() {
+    const e = this.el, s = this.s;
+    for (const side of ['L', 'R']) {
+      const box = e['gadget' + side];
+      if (!box || Math.round(s['gadget' + side]) !== 101) continue;
+      let tool = box.querySelector('[data-guitar86]');
+      if (!tool) { box.insertAdjacentHTML('beforeend', GUITAR86); tool = box.lastElementChild; }
+      tool.style.display = '';
+      const w = tool.querySelector('[data-twang86]'), on = clamp(+s.twang86 || 0, 0, 1) > 0.05;
+      if ((w.style.display === 'none') === on) w.style.display = on ? '' : 'none';
+      if (on) w.setAttribute('opacity', clamp(+s.twang86, 0, 1).toFixed(2));
+    }
+  }
+  music86Probe() {
+    const e = this.el, s = this.s, r3 = (x) => +(+x || 0).toFixed(3), g = this._n85;
+    const side = ['L', 'R'].find((k) => Math.round(s['gadget' + k]) === 101 && e['gadget' + k]) || null;
+    const tool = side ? e['gadget' + side].querySelector('[data-guitar86]') : null, other = side === 'L' ? 'R' : 'L';
+    const shown = g && g.style.display !== 'none' ? [...g.children].filter((p) => +p.getAttribute('opacity') > 0.15) : [];
+    const at = (el) => { const m = el && el.getScreenCTM && el.getScreenCTM(); if (!m) return null; const q = new DOMPoint(0, 10).matrixTransform(m); return { x: q.x, y: q.y, px: true }; };      // lòng bàn tay
+    return { playing: r3(s.guitar86), strums: Math.round(+s.strum86 || 0), hole: tool ? tool.querySelector('[data-hole86]') : null, neck: tool ? tool.querySelector('[data-neck86]') : null,
+             guitar: tool, strumHand: side ? at(e['coTay' + other]) : null, fretHand: side ? at(e['coTay' + side]) : null, notes: shown.length, note: shown[0] || null, head: e.dau || null };
+  }
+}, {
+  lists: { DONG_TAC: ['playGuitar'] },      // đợt 86 — đàn guitar
 });
 return { default: __default };
 })();
@@ -11778,6 +11868,7 @@ const spa56 = __m['runtime/person/spa56.js'].default;
 const home57 = __m['runtime/person/home57.js'].default;
 const home68 = __m['runtime/person/home68.js'].default;
 const yard79 = __m['runtime/person/yard79.js'].default;
+const music86 = __m['runtime/person/music86.js'].default;
 const sing85 = __m['runtime/person/sing85.js'].default;
 const react69 = __m['runtime/person/react69.js'].default;
 const face72 = __m['runtime/person/face72.js'].default;
@@ -12452,7 +12543,8 @@ class RigSVG {
     if (xa && e['bat' + xa].parentNode === e.tren) e.tren.appendChild(e['bat' + (xa === 'L' ? 'R' : 'L')]);      // tay gần vẫn nằm trên tay xa đang cầm đồ
     if (!xa) {
       const diem = (b) => Math.abs(s['bat' + b]) + Math.abs(s['cang' + b]);
-      const tren = diem('L') > diem('R') + 8 ? e.batL : e.batR, duoi = tren === e.batL ? e.batR : e.batL;
+      const strum86 = s.guitar86 >= 0.5 ? (Math.round(s.gadgetR) === 101 ? e.batL : Math.round(s.gadgetL) === 101 ? e.batR : null) : null;
+      const tren = strum86 || (diem('L') > diem('R') + 8 ? e.batL : e.batR), duoi = tren === e.batL ? e.batR : e.batL;
       if (duoi.compareDocumentPosition(tren) & Node.DOCUMENT_POSITION_PRECEDING) e.tren.appendChild(tren);
     }
     const farHug = ah > 0.3 ? xa : null;
@@ -12785,7 +12877,7 @@ class RigSVG {
     this._drawDesk58();                       // đợt 58: ống nghe, vé số, nhãn; mã QR trên điện thoại, nhãn trên túi thuốc; điện thoại bàn, cây lấy số
     this._drawSurgery59();                    // đợt 59: tông đơ, kẹp bông i-ốt, lọ thuốc, xi lanh rút thuốc, mặt nạ oxy — hình dựng lần đầu dùng
     this._drawRecovery60();                   // đợt 60: cái chăn gấp trong tay — hình dựng lần đầu dùng
-    this._drawHome68(); this._drawYard79(); this._drawReact69(); this._drawSing85(); this._drawClinic71(); this._drawFace72(); this._drawPhysio73();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
+    this._drawHome68(); this._drawYard79(); this._drawMusic86(); this._drawReact69(); this._drawSing85(); this._drawClinic71(); this._drawFace72(); this._drawPhysio73();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
     this._drawWard61();                       // đợt 61: túi dịch, bình sữa, giọt sữa trên cổ tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
@@ -13208,7 +13300,7 @@ class RigSVG {
   }
 }
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77, yard79, sing85]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77, yard79, sing85, music86]) install(RigSVG);
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
 __m['runtime/pet/poses.js'] = (function () {
@@ -16114,6 +16206,74 @@ const __default = (RigThu) => {
 };
 return { default: __default };
 })();
+__m['runtime/pet/music86.js'] = (function () {
+const { DAT, clamp, mix } = __m['runtime/pet/shared.js'];
+const LEAD86 = 0.25;            // phách đầu (như runtime/person/music86.js)
+const KEYS86 = 7;               // phím trắng
+const KEY_W86 = 11, KEY_H86 = 22, BODY_H86 = 9;
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    playPiano({ bars = 2, bpm = 120 } = {}) {
+      if (!(Number.isInteger(bars) && bars >= 1 && bars <= 8)) throw new Error(`[character] playPiano({ bars }): bars is a whole number from 1 to 8 — got ${JSON.stringify(bars)}`);
+      if (!(typeof bpm === 'number' && bpm >= 60 && bpm <= 180)) throw new Error(`[character] playPiano({ bpm }): bpm is a number from 60 to 180 — got ${JSON.stringify(bpm)}`);
+      const t = this.tl(), s = this.s, B = 60 / bpm, total = bars * 4, up = (+s.up67 || 0) > 0.01, sat = (+s.ngoi || 0) > 0.99 && !s.nam;
+      if (up) t.to(s, { up67: 0, tnGoc: 0, txGoc: 0, tnCo67: 0, txCo67: 0, duration: 0.2, ease: 'power2.in' }, 0);
+      if (!sat) t.to(s, { ngoi: 1, nam: 0, duration: 0.22, ease: 'power2.out' }, 0);
+      t.set(s, { key86: 3, press86: 0, tap86: 0 }, 0);
+      t.to(s, { piano86: 1, cuoi: 1, mieng: 0.25, taiL: 0.3, taiR: 0.3, nhinY: 0.6, dau: 8, duration: 0.2, ease: 'power2.out' }, 0);
+      t.to(s, { notes84: 1, duration: 0.3, ease: 'power1.out' }, LEAD86);
+      t.fromTo(s, { notesT84: 0 }, { notesT84: total / 3, duration: total * B, ease: 'none', immediateRender: false }, LEAD86);
+      const tune = [3, 4, 5, 4, 2, 3, 1, 3, 5, 6, 4, 2, 3, 5, 4, 3];
+      for (let n = 0; n < total; n++) {
+        const at = LEAD86 + n * B, near = n % 2 === 0, k = near ? 'tn' : 'tx', lift = Math.min(0.16, B * 0.35);
+        t.to(s, { [k + 'Nhac']: 1, [k + 'Goc']: 38, duration: lift, ease: 'power2.out' }, at - lift - 0.06)
+         .to(s, { [k + 'Nhac']: 0, [k + 'Goc']: 0, duration: 0.06, ease: 'power2.in' }, at - 0.06);          // chạm phím đúng phách
+        t.set(s, { key86: tune[n % tune.length], tap86: n + 1 }, at);
+        t.fromTo(s, { press86: 1 }, { press86: 0, duration: Math.min(0.35, B * 0.8), ease: 'power1.out', immediateRender: false }, at);
+        t.to(s, { dauY: 3, duration: B * 0.2, ease: 'power2.out' }, at).to(s, { dauY: 0, duration: B * 0.5, ease: 'sine.inOut' }, at + B * 0.2);
+        if (n % 2 === 0) t.to(s, { dauX: near ? 2 : -2, duoi: (n % 4 ? -1 : 1) * 28, taiL: n % 4 ? 0.6 : 0.2, taiR: n % 4 ? 0.2 : 0.6, duration: B * 1.6, ease: 'sine.inOut' }, at);
+      }
+      const E = LEAD86 + total * B;
+      t.to(s, { notes84: 0, piano86: 0, press86: 0, tnNhac: 0, txNhac: 0, tnGoc: 0, txGoc: 0, dauX: 0, dauY: 0, duration: 0.25, ease: 'power1.in' }, E);
+      this._khep(t, 0.35, E + 0.25, { tap86: 0, ...(sat ? {} : { ngoi: 0 }) });
+      return t;
+    }
+    _veMusic86() {
+      const s = this.s, e = this.el, a = clamp(+s.piano86 || 0, 0, 1), nv = this.nv;
+      if (!(a > 0.001) && !this._p86) return;
+      if (!this._p86) {
+        if (!e.goc) return;
+        const W = KEYS86 * KEY_W86, x0 = -W / 2;
+        const whites = Array.from({ length: KEYS86 }, (_, i) => `<rect data-key86="${i}" x="${x0 + i * KEY_W86}" y="${-KEY_H86}" width="${KEY_W86}" height="${KEY_H86}" rx="1.5" fill="#fbfbf7" stroke="#55505a" stroke-width=".9"/>`).join('');
+        const blacks = [0, 1, 3, 4, 5].map((i) => `<rect x="${x0 + (i + 1) * KEY_W86 - 3.4}" y="${-KEY_H86}" width="6.8" height="${KEY_H86 * 0.58}" rx="1" fill="#2a2730"/>`).join('');
+        e.goc.insertAdjacentHTML('beforeend', `<g data-piano86="1">
+          <rect x="${x0 - 7}" y="${-KEY_H86 - BODY_H86}" width="${W + 14}" height="${KEY_H86 + BODY_H86 + 4}" rx="5" fill="#e2445c" stroke="#8c1f33" stroke-width="1.4"/>
+          <circle cx="${x0 + 6}" cy="${-KEY_H86 - BODY_H86 / 2}" r="2.4" fill="#ffd23f"/><circle cx="${x0 + 14}" cy="${-KEY_H86 - BODY_H86 / 2}" r="2.4" fill="#3fa9f5"/>
+          ${whites}${blacks}</g>`);
+        this._p86 = e.goc.lastElementChild;
+      }
+      const g = this._p86;
+      g.style.display = a > 0.001 ? '' : 'none';
+      if (!(a > 0.001)) return;
+      const x = nv.S0.x - 5 + 5 + nv.chanT.rong * 0.22, y = DAT + 3;
+      g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.6 + 0.4 * a).toFixed(3)})`);
+      g.setAttribute('opacity', a.toFixed(2));
+      const lit = Math.round(+s.key86 || 0), glow = clamp(+s.press86 || 0, 0, 1);
+      g.querySelectorAll('[data-key86]').forEach((key, i) => key.setAttribute('fill', i === lit && glow > 0.05 ? (glow > 0.5 ? '#ffd23f' : '#ffe98a') : '#fbfbf7'));
+    }
+    music86Probe() {
+      const s = this.s, e = this.el, r3 = (x) => +(+x || 0).toFixed(3), g = this._n84, p = this._p86 && this._p86.style.display !== 'none' ? this._p86 : null;
+      const shown = g && g.style.display !== 'none' ? [...g.children].filter((q) => +q.getAttribute('opacity') > 0.15) : [];
+      const lit = p && clamp(+s.press86 || 0, 0, 1) > 0.05 ? p.querySelector(`[data-key86="${Math.round(+s.key86 || 0)}"]`) : null;
+      return { playing: r3(s.piano86), taps: Math.round(+s.tap86 || 0), piano: p, lit, paw: e.tnBan || null, far: e.txBan || null, lift: r3(Math.max(+s.tnNhac || 0, +s.txNhac || 0)),
+               notes: shown.length, note: shown[0] || null, head: e.dau || null, sat: r3(s.ngoi) };
+    }
+  });
+  for (const kind of ['cat', 'dog', 'rabbit']) if (RigThu.DONG_TAC[kind]) RigThu.DONG_TAC[kind].push('playPiano');
+  Object.assign(RigThu.TEN_DONG_TAC, { playPiano: 'Đàn piano' });
+};
+return { default: __default };
+})();
 __m['runtime/pet/surgery59.js'] = (function () {
 const { clamp, pha, mix } = __m['runtime/pet/shared.js'];
 const SHAVE_FROM59 = 0.26, SHAVE_LEN59 = 0.4;      // mảng cạo: từ 26 % đoạn khuỷu → bàn chân, dài tới 40 % khi cạo xong
@@ -16593,6 +16753,7 @@ const xray77 = __m['runtime/pet/xray77.js'].default;
 const talk82 = __m['runtime/pet/talk82.js'].default;
 const dance84 = __m['runtime/pet/dance84.js'].default;
 const sing85 = __m['runtime/pet/sing85.js'].default;
+const music86 = __m['runtime/pet/music86.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -16927,7 +17088,7 @@ class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
-    this._veClinic71(); this._vePhysio73(); this._veXray77(); this._veDance84();          // đợt 84: nốt nhạc khi nhảy múa                // đợt 71: vết thương, mũi chỉ, cao răng
+    this._veClinic71(); this._vePhysio73(); this._veXray77(); this._veDance84(); this._veMusic86();          // đợt 84: nốt nhạc khi nhảy múa                // đợt 71: vết thương, mũi chỉ, cao răng
     this._veWard61();                  // đợt 61: cây treo dịch, túi, dây truyền tới chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
@@ -17491,7 +17652,7 @@ class RigThu {
     return { x: 200 + s.x - 125, y: top, width: 250, height: bottom - top };
   }
 }
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77, talk82, dance84, sing85]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77, talk82, dance84, sing85, music86]) install(RigThu);
 return { RigThu };
 })();
 __m['runtime/characters.js'] = (function () {
@@ -20157,6 +20318,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.music86Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c86 = Object.fromEntries(Object.entries(rig.music86Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.sing85Probe !== 'function' || !out[name]) continue;
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c85 = Object.fromEntries(Object.entries(rig.sing85Probe()).map(([key, v]) => [key, one(v)]));
@@ -21008,6 +21175,15 @@ const COMBOS = {
       "cheer"
     ],
     "vi": ["nhảy cùng thú", "nhảy cùng mèo", "nhảy cùng chó", "quẩy cùng thú cưng", "nhảy với mèo", "nhảy với chó"]
+  },
+  "jamSession": {
+    "params": ["pet"],
+    "about": "a person plays the guitar and the pet plays a toy piano beside them on the same beat (the strums and the keys together, music notes around both) — then a happy cheer (đợt 86)",
+    "steps": [
+      { "step": ["playGuitar", { "bars": 2 }], "with": { "$pet": [["playPiano", { "bars": 2 }]] } },
+      "cheer"
+    ],
+    "vi": ["đàn cùng thú", "đàn cùng mèo", "đàn cùng chó", "chơi nhạc cùng mèo", "chơi nhạc cùng chó", "song tấu với mèo", "song tấu với chó", "lập ban nhạc"]
   },
   "catAsksForFood": {
     "params": [],

@@ -61,6 +61,10 @@ What a definition can say, beyond face, hair and colours:
   and jump on, and three new drawn props — a banana tree, a water jar, a haystack.
 - **Yard chores** — scoop water from the clay jar with a coconut-shell ladle and drink (`scoopWater`), scatter grain for the chicks
   (`scatterGrain`), carry two buckets on a shoulder pole (`carryYoke`); combo `yardChores`.
+- **Playing music** — `["playGuitar", { "bars": 2 }]`: a person holds an acoustic guitar across the belly and strums it on every beat;
+  `["playPiano", { "bars": 2 }]`: a cat, dog or rabbit sits at a toy keyboard on the floor and taps a key on every beat with its front
+  paws, the key lighting up; the beats of a dance, so they play together (wave 86); combo `jamSession`; script "bé: [đàn guitar]",
+  "Muop: [đàn]".
 - **Singing** — `"sing": true` on a turn sings its "say" line, for a person or a pet: the mouth held open on each syllable, a long
   trembling note with the eyes shut at the end of a phrase, the head swaying, music notes around the head, ♪ in the captions; a person
   holding a microphone (`"holds": "mic"`) sings into it (wave 85); combo `singAlong`; script "bé (hát, micro): Một con vịt…".

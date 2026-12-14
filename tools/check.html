@@ -2758,6 +2758,40 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 86 — ĐÀN: người `playGuitar({ bars, bpm })` — cây đàn (dụng cụ 101) trong tay giữ cần, tay gẩy ở lỗ thoát âm và vẽ ĐÈ lên đàn, đúng
+      // phách tay gẩy thấp hơn giữa phách, đủ số nhát; con vật `playPiano` — cây đàn hiện ngay trước chân, đúng phách một phím sáng, trước phách
+      // một chân trước nhấc lên; cả hai có nốt nhạc; xong thì cất đàn; sai bars / bpm thì báo lỗi; có trong danh sách động tác.
+      {
+        const B = 0.5, beat = (n) => 0.25 + n * B;
+        const player = L.createCharacter(spot('left:900px;top:200px;width:300px;height:400px'), { id: 'girl' }).rig; player.render();
+        if (!RigSVG.DONG_TAC.includes('playGuitar')) hong('playGuitar', '"playGuitar" is not in a person\'s list of actions');
+        const tl = L.sequence(player, [['playGuitar', { bars: 1 }]]); tl.rig = player;
+        const palm = (k) => { const q = new DOMPoint(0, 10).matrixTransform(player.el['coTay' + k].getScreenCTM()); return q; };
+        tl.time(beat(1) + 0.02); const p = player.music86Probe(), hole = p.hole && p.hole.getBoundingClientRect(), down = palm('L');
+        if (!(p.guitar && p.playing === 1 && Math.round(player.s.gadgetR) === 101)) hong('playGuitar', `no guitar in the hand while playing (playing ${p.playing}, gadget ${player.s.gadgetR})`);
+        if (!hole || Math.hypot(down.x - hole.x, down.y - hole.y) > 40) hong('playGuitar', 'the strumming hand is not at the sound hole on the beat');
+        if (player.el.batL.compareDocumentPosition(player.el.batR) & Node.DOCUMENT_POSITION_FOLLOWING) hong('playGuitar', 'the strumming arm is drawn under the guitar (the neck hand\'s arm)');
+        tl.time(beat(1) + B * 0.62); const up = palm('L');
+        if (!(down.y - up.y > 3)) hong('playGuitar', `the strumming hand does not go down on the beat and up between (${down.y.toFixed(1)} vs ${up.y.toFixed(1)})`);
+        tl.time(beat(3) + 0.05); if (player.s.strum86 !== 4 || player.music86Probe().notes < 2) hong('playGuitar', `4 strums with music notes — got ${player.s.strum86} strums, ${player.music86Probe().notes} notes`);
+        tl.progress(1); if (Math.round(player.s.gadgetR) || player.s.guitar86 > 0.01 || player.s.notes85 > 0.01) hong('playGuitar', 'the guitar / notes stay after playing');
+        let said = ''; try { L.sequence(player, [['playGuitar', { bars: 9 }]]); } catch (error) { said = error.message; }
+        if (!said.includes('bars is a whole number from 1 to 8')) hong('playGuitar', `9 bars should be refused — got "${said}"`);
+        tl.kill(); player.svg.remove();
+        for (const species of ['cat', 'dog', 'rabbit']) {
+          const pet = L.createPet(spot('left:900px;top:300px;width:200px;height:160px'), { species }).rig;
+          if (!pet.DONG_TAC.includes('playPiano')) hong('playPiano', `"playPiano" is not in the ${species}'s list of actions`);
+          const ptl = L.sequence(pet, [['playPiano', { bars: 1 }]]); ptl.rig = pet;
+          ptl.time(beat(2) - 0.08); const lifted = Math.max(pet.s.tnNhac, pet.s.txNhac);
+          ptl.time(beat(2) + 0.03); const q = pet.music86Probe();
+          if (!(q.piano && q.lit && q.sat >= 0.99)) hong('playPiano', `${species}: on the beat it should sit at the piano with a key lit (piano ${!!q.piano}, lit ${!!q.lit}, sitting ${q.sat})`);
+          if (!(lifted > 0.6 && Math.max(pet.s.tnNhac, pet.s.txNhac) < 0.2)) hong('playPiano', `${species}: a paw should be up before the beat and down on it (${lifted.toFixed(2)} → ${Math.max(pet.s.tnNhac, pet.s.txNhac).toFixed(2)})`);
+          const kb = q.piano.getBoundingClientRect(), paw = pet.el.tnBan.getBoundingClientRect();
+          if (Math.abs(paw.x + paw.width / 2 - kb.x - kb.width / 2) > kb.width * 0.75) hong('playPiano', `${species}: the keyboard is not at the front paws`);
+          ptl.progress(1); if (pet.s.piano86 > 0.01 || pet.s.notes84 > 0.01 || (pet._p86 && pet._p86.style.display !== 'none')) hong('playPiano', `${species}: the piano / notes stay after playing`);
+          ptl.kill(); pet.svg.remove();
+        }
+      }
       // ĐỢT 85 — HÁT: `sing(text, dur)` của người và của mèo, chó, thỏ — miệng mở liền hơi gần suốt câu (không khép giữa các âm như nói), có nốt
       // ngân (mở to, rung), đầu đung đưa, nốt nhạc hiện; lời vào `timeline.data` có ♪ (phụ đề); người cầm micro (`items: { R: 'mic' }`) đưa nó
       // lên sát miệng; hết câu miệng khép, nốt nhạc tắt; `dur` ngoài 0,8…20 thì báo lỗi; `sing` có trong danh sách động tác của người và ba loài.

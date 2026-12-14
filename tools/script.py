@@ -41,6 +41,9 @@ Một tệp kịch bản:
                                        (miệng mở theo nốt, nốt ngân, nốt nhạc bay); "bé (hát, micro): …" — cầm micro hát;
                                        "Muop (vui, hát): Meo meo…"; combo "bé → Muop: hát cùng mèo" (song ca)
     tên: [hành động, hành động]        thú: [sợ] — một cảm xúc; [sợ, run] — giữ nét mặt sợ trong lúc run
+                                       ĐÀN (đợt 86): "bé: [đàn guitar]" — ôm đàn gẩy theo nhịp; "Muop: [đàn piano]" — đàn đồ chơi
+                                       dưới sàn, hai chân trước bấm phím; "[đàn]": người là guitar, thú là piano; combo "bé → Muop:
+                                       đàn cùng mèo" (cùng nhịp)
     tên: [bật đèn] / [tắt đèn]         bật / tắt cây đèn của bối cảnh (phòng khách, công viên…)
     tên: [mất điện] / [có điện]        mọi đèn và màn hình tắt phụt / bật lại
     tên: [trời tối dần] / [hoàng hôn] / [trời sáng]   trời chuyển giờ trong 6 giây
@@ -425,6 +428,13 @@ ACTIONS.update({word: 'balanceTreat' for word in ('giữ bánh trên mũi', 'đ�
 ACTIONS.update({word: 'dashAround' for word in ('chạy điên', 'chạy loạn', 'chạy như điên', 'phóng như điên')})
 ACTIONS.update({word: 'stealFood' for word in ('ăn vụng', 'ăn trộm', 'trộm đồ ăn', 'ăn vụng đùi gà', 'ăn trộm đùi gà')})
 ACTIONS.update({word: 'walkOnHindLegs' for word in ('đi hai chân sau', 'đi bằng hai chân sau')})
+# ĐỢT 86 — ĐÀN: người "[đàn guitar]" (ôm đàn gẩy theo nhịp), thú (mèo, chó, thỏ) "[đàn piano]" (cây đàn đồ chơi dưới sàn, hai chân trước bấm phím).
+# "[đàn]" / "[chơi đàn]" / "[đánh đàn]": người là guitar, thú là piano.
+ACTIONS.update({word: 'playGuitar' for word in ('đàn guitar', 'đánh guitar', 'chơi guitar', 'gảy đàn', 'gẩy đàn', 'ôm đàn', 'đàn ghi ta', 'đánh đàn ghi ta')})
+ACTIONS.update({word: 'playPiano' for word in ('đàn piano', 'chơi piano', 'đánh đàn piano', 'bấm đàn', 'đàn organ', 'bấm phím đàn')})
+MUSIC_WORDS86 = ('đàn', 'chơi đàn', 'đánh đàn', 'chơi nhạc')
+ACTIONS.update({word: 'playGuitar' for word in MUSIC_WORDS86})
+PET_ACTIONS86 = {word: 'playPiano' for word in MUSIC_WORDS86}          # chữ mà THÚ làm khác người
 DOG_ACTIONS = {'đi hai chân': 'walkOnHindLegs', 'đi bằng hai chân': 'walkOnHindLegs', 'đi như người': 'walkOnHindLegs'}          # chữ mà CHÓ làm khác mèo
 POWER = {'mất điện': 'off', 'cúp điện': 'off', 'có điện': 'on', 'có điện lại': 'on'}
 ACTIONS.update({'ngồi bệt': 'sitOnFloor', 'ngồi xếp bằng': 'sitOnFloor', 'ngồi bệt xuống': 'sitOnFloor', 'nằm xuống': 'lieDown', 'nằm sàn': 'lieDown', 'nằm sofa': ['lieDown', 'sofa'], 'nằm ngủ': ['lieDown', 'floor', {'sleep': True}], 'nhặt': 'pickUp', 'nhặt lên': 'pickUp', 'nhặt đồ chơi': 'pickUp', 'nhặt bóng': 'pickUp'}); TARGETED.update({'nhặt': ('pickUp', None), 'nhặt lên': ('pickUp', None), 'nhặt đồ chơi': ('pickUp', None)})      # ĐỢT 42 E — sát sàn: ngồi bệt, nằm (sàn / sofa), nhặt đồ ("bé → chó: nhặt" — đồ chơi cạnh con chó)
@@ -783,6 +793,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                     turn.setdefault('do', []).append(['holdSign', signs[int(word.split('#')[1])]] if word.startswith('giơ bảng#') else list(PRESENTER_WORDS[word]))
                 elif not pet and word in PERSON_ACTIONS: turn.setdefault('do', []).append(PERSON_ACTIONS[word])          # đợt 42 D: người "nhảy" là nhảy múa
                 elif pet and is_cat(who) and word in CAT_ACTIONS: turn.setdefault('do', []).append(CAT_ACTIONS[word])          # đợt 67: mèo "đứng hai chân" là đứng như người
+                elif pet and word in PET_ACTIONS86: turn.setdefault('do', []).append(PET_ACTIONS86[word])          # đợt 86: thú "đàn" là đàn piano
                 elif pet and is_dog(who) and word in DOG_ACTIONS: turn.setdefault('do', []).append(DOG_ACTIONS[word])          # đợt 70: chó "đi hai chân" là đi hai chân sau
                 elif pet and (jump75 := JUMP_ONTO75.match(word)):          # đợt 75: "mèo: [nhảy lên bàn]" / "[nhảy lên sofa]" / "[nhảy xuống]"
                     if jump75.group(1) == 'xuống': turn.setdefault('do', []).append('jumpDown'); continue
