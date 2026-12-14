@@ -263,6 +263,9 @@ goes to `captions()` like a person's (karaoke word times included).
 A pet DANCES with the person's step too (wave 84): `[cat, ['dance', 'happy', 2, { bpm: 120 }]]` — same beat times as
 `[me, ['dance', 'happy', 2, { bpm: 120 }]]`, so the two start together and bounce in step.
 
+A birthday (wave 87): `[me, ['blowCandles', { candles: 3 }]]`, `[me, 'popConfetti']`; `rig.wear('partyHat')` puts a cone hat on a
+person or a pet.
+
 A person PLAYS THE GUITAR with `[me, ['playGuitar', { bars: 2 }]]` and a pet the toy piano with `[cat, ['playPiano', { bars: 2 }]]`
 (wave 86) — the beats of `dance`, so started together they play in time.
 

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+**A birthday party** (wave 87) — blow out the candles, pop a party popper, party hats.
+
+- **`blowCandles({ candles, wish })`** on the person rig (runtime/person/party87.js): a birthday cake (held tool 102) held up in both hands,
+  1…5 candles burning with flickering flames, the cake placed so the flames sit just under the mouth; the eyes shut for a wish (0.5…4 s),
+  a lean in and a round-lipped blow — puffs of air, the flames go out one after another, smoke curls up — then a grin. Channels `cake87`,
+  `candles87`, `blown87`, `smoke87`, `puff87`; `set.careProbe()` reports `c87`.
+- **`popConfetti()`**: a party popper (held tool 103) held up beside the face, the other hand yanks the string — a flash at the tube and a
+  burst of coloured paper flying up and out (away from the face) and fluttering down. Channels `confetti87`, `pop87`, `popAim87`. The
+  puffs and the paper are drawn at the SVG root, so the camera does not frame them.
+- **Party hat** — `wear('partyHat')` for people (in the hat group, it follows the hair) and pets (cats, dogs, rabbits: on top of the
+  head between the ears); scene `"wears": "partyHat"`.
+- **tools/scene.py:** `["blowCandles", { "candles": 3, "wish": 1.2 }]`, `"popConfetti"`. **tools/script.py:** "bé: [thổi nến]",
+  "[bắn pháo giấy]", cast option "bé (girl, mũ sinh nhật)" / "Muop (cat, mũ sinh nhật)".
+- **Combo `birthdayParty`** ("[tiệc sinh nhật]", "mừng sinh nhật" …): popConfetti, blowCandles, cheer.
+- **acting_check `check_party87`:** the cake in both hands just under the face, all candles burning before, the eyes shut for the wish,
+  round lips and puffs while blowing, every flame out with smoke after, the cake put away; the popper up beside the face, a flash, the
+  paper bursting up then falling, all put away. CI `party87` (vertical girl + cat in hats, landscape with five candles, a man's popper, a
+  dog and a rabbit in hats, the script words; checks the hats are drawn).
+
 **Playing music** (wave 86) — a person plays the guitar, a pet plays a toy piano (the TikTok keyboard cat), on the beat.
 
 - **`playGuitar({ bars, bpm })`** on the person rig (runtime/person/music86.js): an acoustic guitar (held tool 101) across the belly, one hand

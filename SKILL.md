@@ -200,6 +200,10 @@ clips for every voice file.
    (back on four after), a dog / rabbit bounces on all fours, music notes around the head; same beat times as a person's, so
    `{"together": [{"who": "be", "do": [["dance","happy",2]]}, {"who": "Muop", "do": [["dance","happy",2]]}]}` keeps them in step; combo
    `["danceWithPet", "@Muop"]` ("be → Muop: nhảy cùng mèo"); script "Muop: [nhảy múa]" / "[quẩy]" (a pet's "[nhảy]" is still a jump).
+   BIRTHDAY (đợt 87): `["blowCandles", { "candles": 3, "wish": 1.2 }]` — a person (standing) holds up a birthday cake (1…5 candles), shuts the
+   eyes for a wish (0.5…4 s), blows — the flames go out, smoke curls up; `"popConfetti"` — a party popper, a burst of coloured paper;
+   `"wears": "partyHat"` on a person or a pet — a striped cone hat. Combo `"birthdayParty"` ("bé: [tiệc sinh nhật]"); script "[thổi nến]",
+   "[bắn pháo giấy]", cast "bé (girl, mũ sinh nhật)".
    PLAYING MUSIC (đợt 86): `["playGuitar", { "bars": 2, "bpm": 120 }]` — a person (standing) holds an acoustic guitar across the belly,
    one hand on the neck, the other strumming over the sound hole on every beat; `["playPiano", { "bars": 2 }]` — a cat / dog / rabbit sits
    at a toy keyboard on the floor (drawn by the pet) and taps a key on every beat with its front paws in turn, the key lighting up. Music

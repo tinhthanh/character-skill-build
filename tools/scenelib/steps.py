@@ -30,6 +30,7 @@ from . import yard79          # đợt 79
 from . import talk82          # đợt 82
 from . import dance84          # đợt 84
 from . import music86          # đợt 86
+from . import party87          # đợt 87
 from . import react69          # đợt 69
 from . import face72          # đợt 72
 from . import tricks70          # đợt 70
@@ -357,6 +358,7 @@ def step_code(st, step, where, actor=None):
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == surgery59.SOLO and actor in names: return surgery59.solo_code(st, step, where, actor)          # đợt 59: rút thuốc vào xi lanh
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == ward61.SOLO and actor in names: return ward61.solo_code(st, step, where, actor)          # đợt 61: thử sữa trên cổ tay
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home68.SOLO and actor in names: return home68.solo_code(st, step, where, actor)          # đợt 68: đời sống trong nhà
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in party87.SOLO and actor in names: return party87.solo_code(st, step, where, actor)          # đợt 87: thổi nến, bắn pháo giấy
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in music86.STEPS and actor in names: return music86.code(st, step, where, actor)          # đợt 86: đàn guitar, đàn piano
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in yard79.SOLO and actor in names: return yard79.solo_code(st, step, where, actor)          # đợt 79: việc ở sân quê
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in react69.SOLO and actor in names and not (names[actor]['_pet'] and (step if isinstance(step, str) else step[0]) in react69.PET_SHARED): return react69.solo_code(st, step, where, actor)          # đợt 69: phản ứng hài (người)

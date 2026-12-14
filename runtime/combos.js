@@ -612,6 +612,12 @@ export const COMBOS = {
     ],
     "vi": ["nhảy cùng thú", "nhảy cùng mèo", "nhảy cùng chó", "quẩy cùng thú cưng", "nhảy với mèo", "nhảy với chó"]
   },
+  "birthdayParty": {
+    "params": [],
+    "about": "a birthday party: pops a party popper (confetti), then blows out the candles on a birthday cake after a wish, then a happy cheer (đợt 87; \"wears\": \"partyHat\" for the hat)",
+    "steps": ["popConfetti", ["blowCandles", { "candles": 3 }], "cheer"],
+    "vi": ["tiệc sinh nhật", "mừng sinh nhật", "sinh nhật vui vẻ", "đón sinh nhật", "tổ chức sinh nhật"]
+  },
   "jamSession": {
     "params": ["pet"],
     "about": "a person plays the guitar and the pet plays a toy piano beside them on the same beat (the strums and the keys together, music notes around both) — then a happy cheer (đợt 86)",

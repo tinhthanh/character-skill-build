@@ -3105,6 +3105,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'dance84' for key in DANCE84_KEYS for t in c.get(key) or []]      # đợt 84
     tool_times += [t for c in checks if c.get('kind') == 'sing85' for key in SING85_KEYS for t in c.get(key) or []]      # đợt 85
     tool_times += [t for c in checks if c.get('kind') == 'music86' for key in MUSIC86_KEYS for t in c.get(key) or []]      # đợt 86
+    tool_times += [t for c in checks if c.get('kind') == 'party87' for key in PARTY87_KEYS for t in c.get(key) or []]      # đợt 87
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
     tool_times += [t for c in checks if c.get('kind') == 'petAct' and c.get('r69') for key in REACT69_PET_KEYS for t in c['r69'].get(key) or []]      # đợt 69
@@ -3182,6 +3183,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'sing85':         # đợt 85
             results.extend(check_sing85(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'party87':        # đợt 87
+            results.extend(check_party87(folder, c, shots, scales))
             continue
         if c['kind'] == 'music86':        # đợt 86
             results.extend(check_music86(folder, c, shots, scales))
@@ -5061,6 +5065,64 @@ def check_sing85(folder, c, shots, scales):
     after = [me(t) for t in c['after']]
     row('stops after the line: mouth back as at rest, notes gone', bool(after) and all((m.get('mouth') or 0) <= max(0.05, (m.get('rest') or 0) + 0.05) and (m.get('sing') or 0) <= 0.01 and not (m.get('notes') or 0) for m in after),
         ', '.join(f'singing {m.get("sing") or 0:.2f}, mouth {m.get("mouth") or 0:.2f}, notes {m.get("notes") or 0}' for m in after))
+    return out
+
+
+# ĐỢT 87 — TIỆC SINH NHẬT (`party87`, set3d `careProbe` → `c87` của người). Thổi nến: hai lòng bàn tay đỡ dưới bánh, bánh ngay dưới mặt; nến
+# cháy đủ trước khi thổi; mắt nhắm lúc ước; chu môi, hơi thổi ra; nến tắt hết, khói bốc lên; rồi cất bánh. Pháo giấy: ống giơ lên ngang mặt;
+# chớp ở miệng ống; giấy màu bung lên trên miệng ống rồi rơi xuống; rồi cất hết.
+PARTY87_KEYS = ('hold', 'wish', 'lit', 'blow', 'out', 'raise', 'flash', 'burst', 'fall', 'after')
+PARTY87_PALM, PARTY87_BELOW, PARTY87_EYES, PARTY87_LIPS = 0.16, 0.4, 0.8, 0.8
+
+
+def check_party87(folder, c, shots, scales):
+    """ĐỢT 87: thổi nến trên bánh kem, bắn pháo giấy."""
+    who_n, name = c['who'], c['name']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c87') or {}
+    tall = lambda t: (care(t).get(who_n) or {}).get('tall') or next((a.get('tall') for a in shots.get(float(t), []) if a['name'] == who_n), None) or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': bool(ok), 'note': note})
+
+    def shown(times, test, label, want=True):
+        got = [bool(test(t)) for t in times]
+        row(label, bool(times) and all(g == want for g in got), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'blowCandles':
+        n = int(c.get('candles') or 3)
+        def held(t):
+            m, h = me(t), tall(t)
+            top, a, b = m.get('top'), m.get('palmL'), m.get('palmR')
+            if not (m.get('cake') and top and a and b and h): return False
+            return all(p['y'] > top['y'] and abs(p['x'] - top['x']) <= PARTY87_PALM * h for p in (a, b))
+        shown(c['hold'], held, 'holds a birthday cake in both hands (palms under it)')
+        def below(t):
+            m, h = me(t), tall(t)
+            top, face = m.get('top'), m.get('face')
+            return bool(top and face and h and face['y'] < top['y'] <= face['y'] + PARTY87_BELOW * h)
+        shown(c['hold'], below, 'the cake is held up just under the face')
+        lit = [me(t).get('lit') or 0 for t in c['lit']]
+        row(f'{n} candles burning before the blow', bool(lit) and all(v == n for v in lit) and all((me(t).get('candles') or 0) == n for t in c['lit']), f'flames lit: {lit} (want {n})')
+        eyes = [me(t).get('eyes') or 0 for t in c['wish']]
+        row('the eyes shut for a wish', bool(eyes) and min(eyes) >= PARTY87_EYES, f'eyes closed {", ".join(f"{v:.2f}" for v in eyes)} (least {PARTY87_EYES:g})')
+        shown(c['blow'], lambda t: (me(t).get('lips') or 0) >= PARTY87_LIPS and me(t).get('puff'), 'blows with rounded lips, puffs of air toward the candles')
+        shown(c['out'], lambda t: (me(t).get('lit') or 0) == 0 and (me(t).get('smoke') or 0) >= 1, 'every flame goes out, smoke curls up')
+        shown(c['after'], lambda t: me(t).get('cake') or me(t).get('puff'), 'puts the cake away afterwards', want=False)
+    else:
+        def up(t):
+            m, h = me(t), tall(t)
+            tip, face = m.get('tip'), m.get('face')
+            return bool(m.get('popper') and tip and face and h and tip['y'] <= face['y'] + face['h'] / 2 - 0.02 * h)          # miệng ống trên cằm
+        shown(c['raise'], up, 'holds a party popper up beside the face')
+        shown(c['flash'], lambda t: me(t).get('flash'), 'pop! a flash at the mouth of the tube')
+        def burst(t):
+            m = me(t); paper, tip = m.get('confetti'), m.get('tip')
+            return bool(paper and tip and paper['y'] < tip['y'] and (m.get('paper') or 0) >= 12)
+        shown(c['burst'], burst, 'coloured paper bursts up out of it')
+        a, b = (me(c['burst'][0]).get('confetti') or {}), (me(c['fall'][0]).get('confetti') or {})
+        row('and flutters down', bool(a and b and b['y'] > a['y']), f'the paper\'s middle at {a.get("y", 0):.0f} px, then {b.get("y", 0):.0f} px' if a and b else 'not measured')
+        shown(c['after'], lambda t: me(t).get('popper') or me(t).get('confetti'), 'puts the popper away, the paper gone', want=False)
     return out
 
 

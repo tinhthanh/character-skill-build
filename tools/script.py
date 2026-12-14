@@ -41,6 +41,8 @@ Một tệp kịch bản:
                                        (miệng mở theo nốt, nốt ngân, nốt nhạc bay); "bé (hát, micro): …" — cầm micro hát;
                                        "Muop (vui, hát): Meo meo…"; combo "bé → Muop: hát cùng mèo" (song ca)
     tên: [hành động, hành động]        thú: [sợ] — một cảm xúc; [sợ, run] — giữ nét mặt sợ trong lúc run
+                                       SINH NHẬT (đợt 87): "bé: [thổi nến]" — bưng bánh kem, ước, thổi tắt nến; "[bắn pháo giấy]";
+                                       dòng nhân vật "bé (girl, mũ sinh nhật)" / "Muop (cat, mũ sinh nhật)"; combo "[tiệc sinh nhật]"
                                        ĐÀN (đợt 86): "bé: [đàn guitar]" — ôm đàn gẩy theo nhịp; "Muop: [đàn piano]" — đàn đồ chơi
                                        dưới sàn, hai chân trước bấm phím; "[đàn]": người là guitar, thú là piano; combo "bé → Muop:
                                        đàn cùng mèo" (cùng nhịp)
@@ -428,6 +430,11 @@ ACTIONS.update({word: 'balanceTreat' for word in ('giữ bánh trên mũi', 'đ�
 ACTIONS.update({word: 'dashAround' for word in ('chạy điên', 'chạy loạn', 'chạy như điên', 'phóng như điên')})
 ACTIONS.update({word: 'stealFood' for word in ('ăn vụng', 'ăn trộm', 'trộm đồ ăn', 'ăn vụng đùi gà', 'ăn trộm đùi gà')})
 ACTIONS.update({word: 'walkOnHindLegs' for word in ('đi hai chân sau', 'đi bằng hai chân sau')})
+# ĐỢT 87 — TIỆC SINH NHẬT (người): "[thổi nến]" (bánh kem có nến, ước rồi thổi), "[bắn pháo giấy]" (ống pháo giấy, giấy màu bung); dòng nhân vật
+# "(đội mũ sinh nhật)" — người hay thú đội mũ sinh nhật suốt cảnh; combo "[tiệc sinh nhật]".
+ACTIONS.update({word: 'blowCandles' for word in ('thổi nến', 'thổi nến sinh nhật', 'ước rồi thổi nến', 'thổi nến bánh kem', 'thổi tắt nến')})
+ACTIONS.update({word: 'popConfetti' for word in ('bắn pháo giấy', 'giật pháo giấy', 'bắn pháo hoa giấy', 'bắn kim tuyến', 'nổ pháo giấy')})
+HAT_WORDS87 = ('đội mũ sinh nhật', 'mũ sinh nhật', 'mũ tiệc', 'đội mũ tiệc', 'nón sinh nhật')
 # ĐỢT 86 — ĐÀN: người "[đàn guitar]" (ôm đàn gẩy theo nhịp), thú (mèo, chó, thỏ) "[đàn piano]" (cây đàn đồ chơi dưới sàn, hai chân trước bấm phím).
 # "[đàn]" / "[chơi đàn]" / "[đánh đàn]": người là guitar, thú là piano.
 ACTIONS.update({word: 'playGuitar' for word in ('đàn guitar', 'đánh guitar', 'chơi guitar', 'gảy đàn', 'gẩy đàn', 'ôm đàn', 'đàn ghi ta', 'đánh đàn ghi ta')})
@@ -593,11 +600,12 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 if low == 'ngồi' or (not pet and word in ('ghế', 'sofa', 'ghế đá', 'chõng', 'chõng tre')): entry['seated'] = True
             elif low == 'đeo loa': entry.setdefault('wears', []).append('cone')
             elif low in ('băng chân', 'băng'): entry.setdefault('wears', []).append('bandage')
+            elif low in HAT_WORDS87: entry.setdefault('wears', []).append('partyHat')      # đợt 87: mũ sinh nhật (người hay thú)
             elif low in WEAR_WORDS_56 and pet: entry.setdefault('wears', []).append(WEAR_WORDS_56[low])      # đợt 56: nơ, khăn cổ, yếm, áo (và rọ mõm)
             elif low.startswith('giọng '): entry['voice'] = option.split(' ', 1)[1].strip()
             elif low in ('trong chậu', 'trong chậu tắm') and pet: entry['inTub'] = True          # đợt 42 F
             elif low in BUILD_WORDS_52B and pet: entry['build'] = BUILD_WORDS_52B[low]               # đợt 52 B: dáng tròn (chibi)
-            else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, đeo nơ, khăn cổ, đeo yếm, mặc áo, rọ mõm, dáng tròn, giọng …)')
+            else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, mũ sinh nhật, đeo nơ, khăn cổ, đeo yếm, mặc áo, rọ mõm, dáng tròn, giọng …)')
         if 'on' in entry:
             x, z, width, depth = boxes[entry['on']]
             entry['x'], entry['z'] = x + width / 2, z - depth / 2
