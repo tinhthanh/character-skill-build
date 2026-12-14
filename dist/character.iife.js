@@ -12151,7 +12151,8 @@ const NGHI = Object.freeze({
   matY: 0, nhinX: 0, nhinY: 0, dongTu: 1, mieng: 0, luoi: 0, cuoi: 0.4,
   lanh: 0, nhan: 0, nanh: 0,
   duoi: 0, duoiCong: 0,
-  talk82: 0,               // 0…1 đang NÓI có lời (đợt 82: `explain` / `speakCues` của con vật)
+  talk82: 0,
+  dance84: 0, notes84: 0, notesT84: 0,   // đợt 84: đang nhảy múa; nốt nhạc quanh đầu (độ hiện, pha bay lên)               // 0…1 đang NÓI có lời (đợt 82: `explain` / `speakCues` của con vật)
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
   glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1, home70: 0, face70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
   ballMouth: 0,            // 1 = ngậm quả bóng (`fetch`)
@@ -22015,6 +22016,136 @@ const __default = (RigThu) => {
 return { default: __default };
 })();
 
+/* ───── runtime/pet/dance84.js ───── */
+__m['runtime/pet/dance84.js'] = (function () {
+// runtime/pet/dance84.js — đợt 84: a pet DANCES to a beat (the TikTok dancing cat): `dance(style, bars, { bpm })`, the same call and the same beat
+// times as a person's `dance` (runtime/person/motion.js, wave 42 D) — a person and a pet dancing in one turn ("together") bounce on the same beats.
+// A cat dances on two legs (it stands up during the first beats if it is on all fours, and goes back down after): a bounce on every beat, the
+// paws up one side then the other, then both paws high waving with the hips swaying, a final pose (one paw up to the sky). Dogs and rabbits dance
+// on all fours: a hop of the front on every beat, a front paw lifted in turn, the head bobbing, the tail wagging hard; the final pose a play bow.
+// Coloured music notes float up around the head while it dances.
+// Methods of `RigThu`, installed by runtime/rig-thu.js: `this` is the rig, `RigThu` its class.
+//
+// Kênh: `dance84` (0…1, đang nhảy — số đo), `notes84` (0…1, độ hiện của nốt nhạc), `notesT84` (pha bay lên của nốt: mỗi 1 là một lượt bay hết).
+// Nốt nhạc dựng lần đầu cần, trong nhóm gốc `goc` (theo con vật đi / lật hướng), quanh đầu.
+
+const { clamp, mix } = __m['runtime/pet/shared.js'];
+
+const LEAD84 = 0.25;           // phách đầu rơi ở giây này của bước — như `RigSVG.DANCE_LEAD_42D` của người (nhảy cùng nhau thì cùng phách)
+const RISE84 = 0.6;            // giây mèo dựng người lên / hạ xuống (như RISE67)
+const STYLES84 = { happy: { bob: 1, sway: 1, arm: 1 }, gentle: { bob: 0.55, sway: 0.6, arm: 0.75 } };
+const NOTES84 = [{ dx: -34, color: '#ff5fa2', k: 1 }, { dx: 4, color: '#3fa9f5', k: 0.85 }, { dx: 36, color: '#ffbf1f', k: 1.1 }];
+const NOTE_PATH84 = 'M 3.6 -18 L 5.4 -18 Q 13 -14 11.5 -5 Q 10 -10 5.4 -11.5 L 5.4 0 A 5.4 4 -20 1 1 3.6 -1.2 Z';
+
+const __default = (RigThu) => {
+  mix(RigThu, class {
+    static STYLES84 = STYLES84;
+
+    /**
+     * NHẢY MÚA theo nhịp (như `dance` của người): `style` 'happy' | 'gentle', `bars` ô nhịp (4 phách mỗi ô, 1…8), `{ bpm }` 60…180 (mặc định
+     * 120) — phách n ở giây 0,25 + n × 60 / bpm của bước. Mèo nhảy trên hai chân (đang bốn chân thì đứng lên trong hai phách đầu, xong thì hạ
+     * xuống); chó, thỏ nhảy bốn chân. Không rời chỗ đứng.
+     */
+    dance(style = 'happy', bars = 2, { bpm = 120 } = {}) {
+      const S = STYLES84[style];
+      if (!S) throw new Error(`[character] dance(style): style is 'happy' or 'gentle' — got ${JSON.stringify(style)}`);
+      if (!(Number.isInteger(bars) && bars >= 1 && bars <= 8)) throw new Error(`[character] dance(style, bars): bars is a whole number from 1 to 8 — got ${JSON.stringify(bars)}`);
+      if (!(typeof bpm === 'number' && bpm >= 60 && bpm <= 180)) throw new Error(`[character] dance(style, bars, { bpm }): bpm is a number from 60 to 180 — got ${JSON.stringify(bpm)}`);
+      const t = this.tl(), s = this.s, B = 60 / bpm, total = bars * 4, beat = (n) => LEAD84 + n * B, x0 = s.x, y0 = s.y;
+      const cat = this.nv.loai === 'cat', rabbit = this.nv.loai === 'rabbit';
+      // Mèo: đứng hai chân. Đang bốn chân (hay ngồi / nằm) thì dựng lên ngay từ đầu bước, xong trước phách 2 — phách vẫn ở đúng giờ.
+      const rose = cat && !(s.up67 > 0.99 && !s.ngoi && !s.nam);
+      let ready = LEAD84;
+      if (rose) {
+        t.to(s, { sauY: 5, truocY: 5, duration: 0.15, ease: 'power1.in' }, 0);
+        t.to(s, { up67: 1, ngoi: 0, nam: 0, sauY: 0, truocY: 0, duration: RISE84, ease: 'back.out(1.3)' }, 0.15);
+        ready = 0.15 + RISE84;
+      }
+      const up = cat;
+      t.to(s, { dance84: 1, cuoi: 1, mieng: 0.3, taiL: 0.35, taiR: 0.35, matY: 0, duration: 0.25, ease: 'power2.out' }, 0);
+      t.to(s, { notes84: 1, duration: 0.3, ease: 'power1.out' }, LEAD84);
+      t.fromTo(s, { notesT84: 0 }, { notesT84: total / 3, duration: total * B, ease: 'none', immediateRender: false }, LEAD84);
+      for (let n = 0; n < total; n++) {
+        const at = beat(n), bar = Math.floor(n / 4), side = n % 2 ? 1 : -1, last = n === total - 1 && total >= 4;
+        if (at < ready - 1e-6) continue;                   // còn đang đứng lên
+        if (up) {
+          // NHÚN theo phách: hai chân sau khuỵu xuống đúng phách, đứng lên giữa hai phách.
+          t.to(s, { sauY: 5 * S.bob, duration: B * 0.3, ease: 'power2.out' }, at).to(s, { sauY: 0, duration: B * 0.6, ease: 'sine.inOut' }, at + B * 0.3);
+          if (last) {
+            // TẠO DÁNG: chân trước gần chỉ thẳng lên trời, chân kia chống hông, đầu nghiêng, nháy mắt (mắt nhắm một nhịp).
+            t.to(s, { tnGoc: 160, tnCo67: -0.15, txGoc: 25, txCo67: 0.55, dau: 10, dauX: 2, x: x0, duoi: 30, duration: B * 0.35, ease: 'back.out(2)' }, at);
+            t.to(s, { matY: 0.9, duration: 0.1, ease: 'power2.out', yoyo: true, repeat: 1 }, at + B * 0.45);
+            continue;
+          }
+          if (bar % 2 === 0) {
+            // MỘT TAY MỘT BÊN: phách lẻ tay gần giơ chếch lên phía trước, phách chẵn tay xa giơ chếch lên phía sau lưng (tay mèo ngắn hơn cái đầu —
+            // giơ thẳng lên thì đầu che mất bàn tay); tay kia hạ ngang bụng; người dạt theo, đầu nghiêng theo.
+            const hi = 125 * S.arm, lo = 40;
+            t.to(s, { tnGoc: side > 0 ? hi : lo, txGoc: side > 0 ? -lo : -hi, tnCo67: side > 0 ? -0.15 : 0.25, txCo67: side > 0 ? 0.25 : -0.15, x: x0 + side * 5 * S.sway, dau: side * 9 * S.sway, dauX: side * 2,
+                      duoi: side * 30, duration: B * 0.45, ease: 'sine.inOut' }, at);
+          } else {
+            // DANG HAI TAY chếch lên (tay gần ra trước, tay xa ra sau) đung đưa theo phách, hông lắc — cùng chiều với phách như ô nhịp trước (đổi
+            // chiều ở chỗ chuyển ô thì hai phách liền nhau dạt cùng một bên), đầu nghiêng theo.
+            t.to(s, { tnGoc: (118 + side * 14) * S.arm, txGoc: -(118 - side * 14) * S.arm, tnCo67: -0.15, txCo67: -0.15, x: x0 + side * 6 * S.sway, dau: side * 7 * S.sway, dauX: side * 2,
+                      duoi: side * 30, duration: B * 0.5, ease: 'sine.inOut' }, at);
+          }
+        } else {
+          // BỐN CHÂN: phần trước nảy lên đúng phách (thỏ: cả người bật lên), đầu gật, đuôi vẫy mạnh, tai lắc.
+          if (rabbit) t.to(s, { y: y0 - 9 * S.bob, duration: B * 0.25, ease: 'power2.out' }, at).to(s, { y: y0, duration: B * 0.45, ease: 'power2.in' }, at + B * 0.25);
+          else t.to(s, { truocY: -6 * S.bob, sauY: 2 * S.bob, duration: B * 0.25, ease: 'power2.out' }, at).to(s, { truocY: 0, sauY: 0, duration: B * 0.55, ease: 'sine.inOut' }, at + B * 0.25);
+          if (last) {
+            // TẠO DÁNG: cúi mời chơi (play bow) — phần trước hạ thấp, mông chổng, đuôi vẫy.
+            t.to(s, { truocY: 9, sauY: -3, dau: -6, dauY: 4, duoi: 35, tnNhac: 0, x: x0, duration: B * 0.4, ease: 'back.out(1.6)' }, at + B * 0.1);
+            continue;
+          }
+          const lift = bar % 2 === 0 ? { tnNhac: side > 0 ? 1 : 0, tnGoc: side > 0 ? 60 : 0 } : { tnNhac: 0, tnGoc: 0 };
+          t.to(s, { ...lift, x: x0 + side * 4 * S.sway, dau: side * 8 * S.sway, dauX: side * 2, taiL: side > 0 ? 0.8 : -0.1, taiR: side > 0 ? -0.1 : 0.8,
+                    duoi: side * 40, duration: B * 0.45, ease: 'sine.inOut' }, at);
+        }
+      }
+      const end = beat(total);
+      t.to(s, { notes84: 0, dance84: 0, x: x0, y: y0, duration: 0.25, ease: 'power1.in' }, end);
+      if (rose) t.to(s, { up67: 0, tnGoc: 0, txGoc: 0, tnCo67: 0, txCo67: 0, duration: RISE84, ease: 'power2.inOut' }, end + 0.1);
+      else if (up) t.to(s, { tnGoc: 0, txGoc: 0, tnCo67: 0, txCo67: 0, duration: 0.35, ease: 'power2.inOut' }, end);
+      this._khep(t, 0.35, end + (rose ? RISE84 + 0.1 : 0.3), rose ? { up67: 0, x: x0 } : { x: x0 });
+      return t;
+    }
+
+    // NỐT NHẠC quanh đầu: ba nốt màu bay lên lệch pha, hiện mờ dần ở trên — dựng lần đầu cần.
+    _veDance84() {
+      const s = this.s, e = this.el, a = clamp(+s.notes84 || 0, 0, 1);
+      if (!(a > 0.001) && !this._n84) return;
+      if (!this._n84) {
+        if (!(a > 0.001) || !e.goc || !e.dau) return;
+        e.goc.insertAdjacentHTML('beforeend', `<g data-notes84="1">${NOTES84.map((n) => `<path d="${NOTE_PATH84}" fill="${n.color}" stroke="#3a2a33" stroke-width="1.3" stroke-linejoin="round"/>`).join('')}</g>`);
+        this._n84 = e.goc.lastElementChild;
+      }
+      const g = this._n84;
+      g.style.display = a > 0.001 ? '' : 'none';
+      if (!(a > 0.001)) return;
+      const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(e.dau.getAttribute('transform') || ''), hx = m ? +m[1] : 200, hy = m ? +m[2] : 300;
+      const k = this.nv.headScale || 1;
+      [...g.children].forEach((p, i) => {
+        const n = NOTES84[i], ph = (((+s.notesT84 || 0) + i / 3) % 1 + 1) % 1, rise = ph * 55 * k;
+        p.setAttribute('transform', `translate(${(hx + n.dx * k + Math.sin(ph * 6.3 + i) * 5).toFixed(1)} ${(hy - 48 * k - rise).toFixed(1)}) scale(${(n.k * k * 1.25).toFixed(2)})`);
+        p.setAttribute('opacity', (a * Math.min(1, ph * 5, (1 - ph) * 3)).toFixed(2));
+      });
+    }
+
+    /** Số đo (đợt 84 — tools/check.html, tools/acting_check.py qua `set.careProbe()` → `c84`): đang nhảy, nốt nhạc đang hiện, đầu, bàn chân trước, thân. */
+    dance84Probe() {
+      const s = this.s, e = this.el, r3 = (x) => +(+x || 0).toFixed(3), g = this._n84;
+      const shown = g && g.style.display !== 'none' ? [...g.children].filter((p) => +p.getAttribute('opacity') > 0.15) : [];
+      return { dance: r3(s.dance84), notes: shown.length, note: shown[0] || null, up: r3(s.up67), head: e.dau || null, paw: e.tnBan || null, far: e.txBan || null, body: e.thanE || null };
+    }
+  });
+  for (const kind of ['cat', 'dog', 'rabbit']) if (RigThu.DONG_TAC[kind]) RigThu.DONG_TAC[kind].push('dance');
+  Object.assign(RigThu.TEN_DONG_TAC, { dance: 'Nhảy múa theo nhạc' });
+};
+
+return { default: __default };
+})();
+
 /* ───── runtime/pet/surgery59.js ───── */
 __m['runtime/pet/surgery59.js'] = (function () {
 // runtime/pet/surgery59.js — đợt 59: the pet's side of the pre-surgery steps (runtime/person/surgery59.js) — the shaved patch on the near front leg,
@@ -22672,6 +22803,7 @@ const perch75 = __m['runtime/pet/perch75.js'].default;
 const laptop76 = __m['runtime/pet/laptop76.js'].default;
 const xray77 = __m['runtime/pet/xray77.js'].default;
 const talk82 = __m['runtime/pet/talk82.js'].default;
+const dance84 = __m['runtime/pet/dance84.js'].default;
 const surgery59 = __m['runtime/pet/surgery59.js'].default;
 const recovery60 = __m['runtime/pet/recovery60.js'].default;
 const ward61 = __m['runtime/pet/ward61.js'].default;
@@ -23070,7 +23202,7 @@ class RigThu {
     this._veHome57(s);                 // đợt 57: vũng nôn, khay cát, hạt cát bới lấp
     this._veSurgery59();               // đợt 59: mảng lông cạo, vệt i-ốt trên ống chân trước
     this._veRecovery60();              // đợt 60: chăn trên lưng, lợi khi môi được vén
-    this._veClinic71(); this._vePhysio73(); this._veXray77();                // đợt 71: vết thương, mũi chỉ, cao răng
+    this._veClinic71(); this._vePhysio73(); this._veXray77(); this._veDance84();          // đợt 84: nốt nhạc khi nhảy múa                // đợt 71: vết thương, mũi chỉ, cao răng
     this._veWard61();                  // đợt 61: cây treo dịch, túi, dây truyền tới chân trước
     if (this._b52) this._veBreed52b(s, H, S);       // đợt 52 B: đuôi bông, viền lông xù, yếm trắng, cẳng chân màu điểm / găng
     if (this.markEl && this.m) drawMark(this.markEl, this.m);
@@ -23839,7 +23971,7 @@ class RigThu {
 
 }
 // Mỗi nhóm tự khai các động tác nó thêm vào danh sách nào (runtime/mix.js). THỨ TỰ cài là thứ tự của các danh sách — nhóm mới thêm vào CUỐI.
-for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77, talk82]) install(RigThu);
+for (const install of [poses, play, basic, species, tricks, mood, grooming, leash, exam, cuddle52, breeds52b, clinic55, spa56, home57, surgery59, recovery60, ward61, mischief66, upright67, react69, tricks70, clinic71, physio73, perch75, laptop76, xray77, talk82, dance84]) install(RigThu);
 
 return { RigThu };
 })();
@@ -26946,7 +27078,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             if (time !== null) seek(time);
             set.update();
             props = Math.max(props, set.propFraming().filter((p) => !p.front).reduce((sum, p) => sum + (p.minor ? 1 : 10), 0));      // đồ quan trọng (TV, đồ đang dùng) nặng gấp mười
-            const cut = edgeCuts44b(names);
+            const cut = edgeCuts44b(names, pet83 || (tall && size === 'close'));
             pets += cut.pets + set.framing().filter((q) => q.pet && names.includes(q.name)).length; people += cut.people;
           }
           trial = null; Object.assign(camera, kept);
@@ -27088,6 +27220,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               const p = new DOMPoint(shot.x, shot.y).matrixTransform(ctm), q = new DOMPoint(shot.x + shot.width, shot.y + shot.height).matrixTransform(ctm);
               const x0 = (Math.min(p.x, q.x) - box.left) * sx, x1 = (Math.max(p.x, q.x) - box.left) * sx, seen = x1 > x0 ? (Math.min(x1, W) - Math.max(x0, 0)) / (x1 - x0) : 0;
               if (seen >= 0.2 && seen <= 0.8) count++;
+              else if (H > W * 1.2 && seen < 0.2 && headSliver84(head, box, sx, W)) count++;      // đợt 84: khung dọc — một mẩu đầu ló ở mép
             }
             const top = (head.top - box.top) * sy, headH = head.height * sy;
             const t0 = Math.max(0, (torso.top - box.top) * sy), t1 = Math.min(H, (torso.bottom - box.top) * sy);
@@ -27593,6 +27726,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c73 = Object.fromEntries(Object.entries(rig.physio73Probe()).map(([key, v]) => [key, one(v)]));
       }
+      // đợt 84: con vật nhảy múa (`rig.dance84Probe()` — như đợt 77).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.dance84Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c84 = Object.fromEntries(Object.entries(rig.dance84Probe()).map(([key, v]) => [key, one(v)]));
+      }
       // đợt 82: con vật nói có lời (`rig.talk82Probe()` — như đợt 77).
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
@@ -27774,7 +27914,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
   // xa tít suốt lúc bế, `framing()` báo người ấy bị mép khung cắt (cảnh thử đợt 29). Ẩn các lớp ấy lúc đo.
   // ĐỢT 44 B — AI BỊ MÉP KHUNG CẮT ở khung vừa vẽ, đo như acting_check: người — khung chụp cả người (`shotBox('full')`) thấy 20…80 % bề
   // ngang (đầu đã ra hẳn trên mép trên thì thôi); con vật trong `pets` (tên) — thấy < 70 % khung chụp của nó.
-  function edgeCuts44b(pets = []) {
+  // ĐỢT 84: `sliver` (góc cận con vật khung dọc) — cả MẨU ĐẦU người ló ở mép trái / phải (thân thấy < 20 %, đầu thấy 3…97 % bề ngang) cũng
+  // là cắt dở: góc cận chó nhảy cạnh bé còn nửa cái tai và mái tóc của bé ở mép trái (demo đợt 84).
+  function edgeCuts44b(pets = [], sliver = false) {
     const W = view.clientWidth, H = view.clientHeight, box = view.getBoundingClientRect(), sx = W / (box.width || 1), sy = H / (box.height || 1);
     let people = 0, cutPets = 0;
     for (const actor of actors) {
@@ -27791,9 +27933,17 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (head && head.height && head.bottom <= box.top) continue;
         const seen = (Math.min(x1, W) - Math.max(x0, 0)) / (x1 - x0);
         if (seen >= 0.2 && seen <= 0.8) people++;
+        else if (sliver && seen < 0.2 && headSliver84(head, box, sx, W)) people++;
       } else if (Math.max(0, Math.min(x1, W) - Math.max(x0, 0)) * Math.max(0, Math.min(y1, H) - Math.max(y0, 0)) / ((x1 - x0) * (y1 - y0)) < 0.7) cutPets++;
     }
     return { people, pets: cutPets };
+  }
+
+  // ĐỢT 84: MẨU ĐẦU người ló ở mép trái / phải — đầu (hình vẽ `head`, getBoundingClientRect) thấy 3…97 % bề ngang (acting_check HEAD_SLIVER).
+  function headSliver84(head, box, sx, W) {
+    if (!head || !(head.width > 0)) return false;
+    const h0 = (head.left - box.left) * sx, h1 = (head.right - box.left) * sx, shown = (Math.min(h1, W) - Math.max(h0, 0)) / (h1 - h0);
+    return shown > 0.03 && shown < 0.97;
   }
 
   function drawnRect(element) {
@@ -28492,6 +28642,15 @@ const COMBOS = {
       ["scoopWater", { "sips": 1 }]
     ],
     "vi": ["việc nhà quê", "làm việc ngoài sân", "trưa ở quê", "việc ở quê"]
+  },
+  "danceWithPet": {
+    "params": ["pet"],
+    "about": "a person and the pet dance together on the same beat: the person's dance, the pet dancing beside (a cat on two legs, a dog bouncing, music notes) — then a high cheer (đợt 84)",
+    "steps": [
+      { "step": ["dance", "happy", 2], "with": { "$pet": [["dance", "happy", 2]] } },
+      "cheer"
+    ],
+    "vi": ["nhảy cùng thú", "nhảy cùng mèo", "nhảy cùng chó", "quẩy cùng thú cưng", "nhảy với mèo", "nhảy với chó"]
   },
   "catAsksForFood": {
     "params": [],

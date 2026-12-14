@@ -260,6 +260,9 @@ A PET talks with the same steps (wave 82): `[cat, ['speakCues', window.VOICE_CUE
 `[cat, ['explain', 'Con đói rồi!', 2]]` — its mouth opens and closes with the words, and the line
 goes to `captions()` like a person's (karaoke word times included).
 
+A pet DANCES with the person's step too (wave 84): `[cat, ['dance', 'happy', 2, { bpm: 120 }]]` — same beat times as
+`[me, ['dance', 'happy', 2, { bpm: 120 }]]`, so the two start together and bounce in step.
+
 **Automatic camera.** Pass `camera` and the conversation directs itself — it cuts to whoever
 is speaking and returns to the wide shot after the last line:
 

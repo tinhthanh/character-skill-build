@@ -230,6 +230,9 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                TALKING PETS (wave 82): "say" on a pet's turn (+ "voice" on the pet or the turn, "audio", "dur") — the mouth opens and
                closes with the words, the head nods, a cat on two legs talks with its paws; captions / karaoke as for a person; a
                vertical frame goes close on it. Combo "catAsksForFood" (stand up, "Meo! Con đói rồi…", point, back down; cats).
+               DANCING PETS (wave 84): ["dance", "happy", 2, { "bpm": 120 }] on a cat, dog or rabbit — a cat dances on two legs, a dog /
+               rabbit on all fours, music notes around the head; same beats as a person's dance ("together" keeps them in step); a
+               vertical frame takes the whole pet. Combo ["danceWithPet", "@pet"] (a person and the pet dance, then cheer).
                Daily life at home (wave 68, people, alone — the things are drawn for you): ["eatWithChopsticks", { "bites": 3 }] (1…6),
                ["cook", { "times": 3 }] (1…6, a mini stove and a pan), ["sweepFloor", { "strokes": 4 }] (2…8, a long broom, a pile of
                dirt), ["fanSelf", { "hold": 2 }] (1…8 s, also seated), ["waterPlants", { "hold": 2 }] (1…6 s, a potted plant),

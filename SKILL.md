@@ -196,6 +196,10 @@ clips for every voice file.
    by themselves (nothing to add for the pet). Scripts: "cắt móng", "nhỏ mắt", "vệ sinh tai" / "lau tai", "quét chip <số>".
    Whole body: `["run", "@dog"]` (or `["run", 300]` — a real run with a flight phase), `["jump", 2]` (jump for joy, both feet off the floor),
    `["dance", "happy", 2, { "bpm": 120 }]` (on the beat, for social videos) — their turns get a full shot. Scripts: "chạy tới", "nhảy cẫng", "nhảy" / "quẩy".
+   A PET dances too (đợt 84): the same `["dance", style, bars, { bpm }]` on a cat, dog or rabbit — a cat stands up and dances on two legs
+   (back on four after), a dog / rabbit bounces on all fours, music notes around the head; same beat times as a person's, so
+   `{"together": [{"who": "be", "do": [["dance","happy",2]]}, {"who": "Muop", "do": [["dance","happy",2]]}]}` keeps them in step; combo
+   `["danceWithPet", "@Muop"]` ("be → Muop: nhảy cùng mèo"); script "Muop: [nhảy múa]" / "[quẩy]" (a pet's "[nhảy]" is still a jump).
    Grooming (đợt 42 F): `["bathPet", "@pet"]` on a pet with `"inTub": true` (it stands in a bath tub sized to it — 3D sets), `["towelDry", "@pet"]`,
    `["brushTeeth", "@pet"]` — the pet's wet / foamy / fluffy fur, open mouth, shake-off and lip-lick follow the person by themselves.
    Scripts: "tắm" (the tub comes by itself), "lau khô" / "lau khô lông", "đánh răng"; cast option "trong chậu".

@@ -2758,6 +2758,39 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 84 — THÚ NHẢY THEO NHẠC: `dance(style, bars, { bpm })` của mèo, chó, thỏ — cùng giờ phách với người (0,25 + n × 60 / bpm); mèo đang
+      // bốn chân đứng lên nhảy hai chân (tay giơ lên một bên rồi bên kia), xong hạ xuống; chó, thỏ nhảy bốn chân; người dạt sang trái rồi phải theo
+      // phách; nốt nhạc hiện quanh đầu; xong thì đứng yên đúng chỗ cũ; sai style / bars / bpm thì báo lỗi; `dance` có trong danh sách của ba loài.
+      {
+        for (const species of ['cat', 'dog', 'rabbit']) {
+          const pet = L.createPet(spot('left:900px;top:300px;width:200px;height:160px'), { species }).rig;
+          if (!pet.DONG_TAC.includes('dance')) hong('dance', `"dance" is not in the ${species}'s list of actions`);
+          const x0 = pet.s.x, B = 0.5;
+          const tl = L.sequence(pet, [['dance', 'happy', 2]]);
+          const xs = [];
+          for (let n = 2; n < 7; n++) { tl.time(0.25 + n * B + B * 0.45); xs.push(pet.s.x - x0); }
+          if (pet.s.dance84 !== 1 || !(pet.s.notes84 > 0.9)) hong('dance', `${species}: not dancing / no music notes in the middle (dance84 ${pet.s.dance84}, notes ${pet.s.notes84})`);
+          const flips = xs.slice(1).filter((d, i) => Math.sign(d) !== Math.sign(xs[i]) && Math.abs(d) > 1).length;
+          if (flips < 3) hong('dance', `${species}: should sway side to side on the beat — x ${xs.map((d) => d.toFixed(1)).join(', ')}`);
+          if (species === 'cat') {
+            tl.time(1.2); if (!(pet.s.up67 > 0.95)) hong('dance', `the cat should dance on two legs (up67 ${pet.s.up67})`);
+            tl.time(0.25 + 3 * B + B * 0.45); if (!(pet.s.tnGoc > 100)) hong('dance', `the cat's near paw should be up on an odd beat (tnGoc ${pet.s.tnGoc})`);
+          } else { tl.time(0.25 + 3 * B + B * 0.45); if (!(pet.s.tnNhac > 0.8)) hong('dance', `${species}: a front paw should lift on an odd beat (tnNhac ${pet.s.tnNhac})`); }
+          tl.progress(1);
+          if (pet.s.dance84 > 0.01 || pet.s.notes84 > 0.01 || Math.abs(pet.s.x - x0) > 0.5 || (species === 'cat' && pet.s.up67 > 0.01))
+            hong('dance', `${species}: not back as it was after the dance (dance84 ${pet.s.dance84}, x ${pet.s.x - x0}, up ${pet.s.up67})`);
+          tl.kill(); pet.svg.remove();
+        }
+        const cat = L.createPet(spot('left:900px;top:300px;width:200px;height:160px'), { species: 'cat' }).rig;
+        const stays = L.sequence(cat, ['standUpright', ['dance', 'gentle', 1, { bpm: 100 }]]);
+        stays.progress(1); if (!(cat.s.up67 > 0.99)) hong('dance', `a cat already standing on two legs should stay up after its dance (up67 ${cat.s.up67})`);
+        stays.kill();
+        for (const [bad, want] of [[['dance', 'wild'], "'happy' or 'gentle'"], [['dance', 'happy', 9], 'from 1 to 8'], [['dance', 'happy', 2, { bpm: 300 }], 'from 60 to 180']]) {
+          let said = ''; try { L.sequence(cat, [bad]); } catch (error) { said = error.message; }
+          if (!said.includes(want)) hong('dance', `${JSON.stringify(bad)} should be refused with "${want}" — got "${said}"`);
+        }
+        cat.svg.remove();
+      }
       // ĐỢT 82 — CON VẬT NÓI CÓ LỜI: `explain` / `speakCues` của mèo, chó, thỏ — mõm mở ra khép lại nhiều lần suốt câu (không há một lần rồi đứng),
       // `talk82` bật suốt câu, hết câu mõm khép; lời vào `timeline.data` (phụ đề), giờ từng chữ của bộ cue cũng vậy (karaoke); mèo đứng hai chân thì
       // chân trước vung theo nhịp; bộ cue rỗng thì đoán nhịp; `explain` có trong danh sách động tác của cả ba loài.

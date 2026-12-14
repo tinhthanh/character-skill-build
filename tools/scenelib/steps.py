@@ -27,6 +27,7 @@ from . import ward61          # đợt 61
 from . import home68          # đợt 68
 from . import yard79          # đợt 79
 from . import talk82          # đợt 82
+from . import dance84          # đợt 84
 from . import react69          # đợt 69
 from . import face72          # đợt 72
 from . import tricks70          # đợt 70
@@ -271,7 +272,8 @@ def step_code(st, step, where, actor=None):
     # (`cheer({ narrow: true })`: nắm tay giơ cạnh vai). Người viết tự cho tham số thì giữ của họ.
     # ĐỢT 42 D — chạy / nhảy lên / nhảy múa: kiểm tra đối số ngay ở đây (lỗi rõ ràng thay cho lỗi của trình duyệt lúc dựng).
     motion = step if isinstance(step, str) else step[0] if isinstance(step, list) and step and isinstance(step[0], str) else None
-    if motion in ('run', 'dance') and actor in names and names[actor]['_pet']: fail(f'{where}: "{motion}" is a person\'s action — for a pet use "walk", "jump" or "play"')
+    if motion == 'run' and actor in names and names[actor]['_pet']: fail(f'{where}: "run" is a person\'s action — for a pet use "walk", "jump" or "play"')
+    if motion == 'dance' and actor in names and names[actor]['_pet']: return dance84.pet_code(st, step, where, actor)          # đợt 84: thú nhảy múa
     if motion in WHOLE_BODY and actor in names and not names[actor]['_pet']:          # "jump" của thú là động tác của rig thú
         args = list(step[1:]) if isinstance(step, list) else []
         num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
