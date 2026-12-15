@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**Wide eyes do not blink while talking** (wave 99) — found in the wave 98 demo: a blink fell in the middle of the boy's surprised line
+("Ủa, cái hộp giấy dưới gầm bàn đang động đậy kìa!"), and the frame of it showed him half-asleep instead of wide-eyed.
+
+- `express()` never blinked for the wide-eyed faces; a spoken line in such a mood did (`speak`, `explain`, `speakCues`, a phone call
+  at the counter or at the desk). `_tone` (runtime/person/speech.js) now reports `stare` — the mood opens the eyes wider than usual
+  (surprised, scared) — and those lines do not blink. Other moods blink as before.
+- CI `stare99`: two surprised lines, a scared one and a happy one, the eyelids measured every 0.1 s — wide open throughout the first
+  three (the old code: up to 0.87 mid-blink), the happy line still blinks.
+- A line in one of wave 72's moods (smug, scared, disgusted, smitten) is not a "plain spoken line" (`talk95`): its face marks are
+  looked at, so the TV behind must stay whole — the wave 99 demo's scared boy in front of the TV had his close shot only moved
+  sideways and the TV cut at the edge (acting_check: "tv cut by the right edge (74 % shown)"). CI `stare99` also builds that script.
+
 **A close shot of one person in a vertical frame is a face** (wave 98) — found in the wave 97 demo: a chibi head with its pigtails is
 about 0.6 of the body's height wide, so a close shot that kept the whole head inside the frame's width was 78–84 % of the full shot —
 the size of the medium shot (77–80 %). Cutting from a plain line to a strong-mood line, the camera did not seem to move in.

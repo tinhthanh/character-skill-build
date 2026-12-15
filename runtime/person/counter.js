@@ -480,7 +480,7 @@ export default (RigSVG) => mix(RigSVG, class {
       }
       t.to(s, { nhinY: 0.8, mayL: mood ? 0 : 0.25, mayR: mood ? 0 : 0.25, duration: 0.3 }, at);
     }
-    if (dur > 1.2) this._chop(t, at + dur * 0.5);
+    if (dur > 1.2 && !(text && this._tone(mood).stare)) this._chop(t, at + dur * 0.5);      // đợt 99: mắt trợn thì không chớp
     this._khep(t, 0.5, at + dur, held ? { ['phone' + k]: was } : {});
     return t;
   }

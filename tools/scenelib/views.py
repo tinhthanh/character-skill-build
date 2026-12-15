@@ -4,6 +4,7 @@ from .actions import HANDS_ON_CARE, DESK_ACTIONS, DESK_PAY, PREP_ACTIONS
 from .camera import CAMERA_SPEED, NORMAL_LENS, check_camera
 from .schema import CAMERA_KEYS, VIEW_KEYS, VIEW_SIZES
 from .sets import ROOM_DEFAULTS
+from . import face72          # đợt 99
 from .util import fail, js, known
 from . import phone51          # đợt 51
 from . import music86, party87          # đợt 88: đồ cầm trước ngực
@@ -151,6 +152,8 @@ def _beat_of(st, entry, first, last):
         # Đợt 95 `talk95`: chỉ có LỜI NÓI thường (không hát, không động tác) — không khoảnh khắc nào được chấm trong nhịp, góc cận thay góc
         # trung được để TV sau lưng lẹm mép.
         plain = all(turn.get('say') and not turn.get('do') and not turn.get('sing') for turn in group)
+        # Đợt 99: bốn nét mặt đợt 72 (tự đắc, sợ, ghê tởm, mê mẩn) CÓ khoảnh khắc được chấm (dấu hiệu trên mặt) — TV sau lưng phải trọn.
+        plain = plain and not any(turn.get('mood') in face72.MOODS for turn in group)
         if height > width * 1.2 and talker.get('mood') not in STRONG: return dict(span, subjects=[who['name']], size='close' if who['_pet'] else 'medium', speech=True, **({'talk95': True} if plain else {}))
         if company: return dict(span, subjects=[who['name']] + company, size='medium', speech=True)
         if talker.get('mood') in STRONG or not listener: return dict(span, subjects=[who['name']], size='close' if talker.get('mood') in STRONG else 'medium', speech=True, **({'talk95': True} if plain else {}))      # đợt 97: cả góc cận nét mặt mạnh
