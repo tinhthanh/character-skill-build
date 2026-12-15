@@ -20382,8 +20382,8 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 for (const a of set.actingProbe()) {
                   const b = a.body, h = a.headBox;
                   if (!a.person || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
-                  const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), head = h && h.x1 > h.x0 ? (Math.min(h.x1, W) - Math.max(h.x0, 0)) / (h.x1 - h.x0) : 0;
-                  if ((seen >= 0.2 && seen <= 0.8) || (tallView && seen < 0.2 && head > 0.03 && head < 0.97)) n++;
+                  const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
+                  if ((seen >= 0.2 && seen <= 0.8) || (tallView && seen < 0.2 && h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) n++;      // đợt 92: mẩu đầu (cả nét viền ~4 px ngoài khung)
                 }
               }
               trial = null; Object.assign(camera, kept); set.update();
@@ -20864,8 +20864,8 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
   }
   function headSliver84(head, box, sx, W) {
     if (!head || !(head.width > 0)) return false;
-    const h0 = (head.left - box.left) * sx, h1 = (head.right - box.left) * sx, shown = (Math.min(h1, W) - Math.max(h0, 0)) / (h1 - h0);
-    return shown > 0.03 && shown < 0.97;
+    const h0 = (head.left - box.left) * sx, h1 = (head.right - box.left) * sx, px = Math.min(h1, W) - Math.max(h0, 0), shown = px / (h1 - h0);
+    return px > -3 && shown < 0.97;
   }
   function drawnRect(element) {
     const covers = [...element.querySelectorAll('svg svg [data-shade], svg svg [data-bounce]')].map((el) => [el, el.style.display]);
