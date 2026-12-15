@@ -14,12 +14,33 @@ LINE99 = 'Trời ơi, cái gì vậy nè, sao lại có chuyện như vầy đư
 SCENE99 = {'id': 'stare99', 'camera': 'auto', 'width': 1080, 'height': 1920, 'set': {'preset': 'living-room'},
            'characters': [{'name': 'be', 'id': 'girl', 'x': -150, 'z': -500}],
            'script': [{'who': 'be', 'say': LINE99, 'mood': m, 'view': {'on': ['be'], 'size': 'close'}} for m in ('surprised', 'surprised', 'scared', 'happy')]}
+# Đợt 99, lượt hai — demo đợt 99: câu SỢ (nét mặt đợt 72 — có khoảnh khắc được chấm) của anh đứng trước TV không phải "câu nói thường":
+# góc cận chỉ dời ngang (`talk95`) thì cái TV sau lưng lẹm mép đúng lúc chấm dấu hiệu sợ.
+WORDS99 = """bối cảnh: phòng khách
+khung: tiktok
+bé (girl) · anh (boy)
+bé (vui): Anh ơi, tối nay mình coi phim hoạt hình nha!
+anh (vui): Ừ, để anh tắt đèn cho giống rạp phim.
+bé (ngạc nhiên): Ủa, cái bóng đen gì sau rèm cửa kìa anh?
+anh (sợ hãi): Trời ơi, ma... ma hả em?
+bé (suy nghĩ): Khoan đã, hình như là cái áo mưa của mẹ treo đó.
+anh (ngượng): À... anh biết mà, anh giỡn với em thôi.
+bé (cười): Hi hi, anh hai sợ ma kìa!
+"""
 PROBE = ("(() => { const tl = Object.values(window.__timelines)[0], lines = %s;"
          " return lines.map(([a, b]) => { const out = []; for (let t = a + 0.4; t < b - 0.2; t += 0.1) { tl.seek(t, false); out.push(window.__set.careProbe().be.c72.shut); } return out; }); })()")
 
 
-@case('stare99', parts=('stare99',), uses=('speak', 'explain', 'mood', 'careProbe'))
+@case('stare99', parts=('stare99', 'words99'), uses=('speak', 'explain', 'mood', 'careProbe'))
 def stare99(work, problems, part):
+    if part == 'words99':
+        path = os.path.join(work, 'words99.txt')
+        open(path, 'w', encoding='utf-8').write(WORDS99)
+        done = subprocess.run([sys.executable, os.path.join(HERE, 'script.py'), path], capture_output=True, text=True)
+        if done.returncode != 0: problems.append('words99: the script does not build: ' + (done.stderr or done.stdout).strip()[-400:]); return
+        acted = subprocess.run([sys.executable, os.path.join(HERE, 'acting_check.py'), os.path.join(work, 'words99')], capture_output=True, text=True)
+        if acted.returncode != 0: problems.append('words99: ' + ('\n'.join(line for line in acted.stdout.splitlines() if '✗' in line)[-900:] or acted.stderr.strip()[-900:]))
+        return
     path = os.path.join(os.path.dirname(STAGE), f'_check_{scratch(part)}.json')
     try:
         json.dump(SCENE99, open(path, 'w', encoding='utf-8'), ensure_ascii=False)

@@ -10,6 +10,9 @@
   (surprised, scared) — and those lines do not blink. Other moods blink as before.
 - CI `stare99`: two surprised lines, a scared one and a happy one, the eyelids measured every 0.1 s — wide open throughout the first
   three (the old code: up to 0.87 mid-blink), the happy line still blinks.
+- A line in one of wave 72's moods (smug, scared, disgusted, smitten) is not a "plain spoken line" (`talk95`): its face marks are
+  looked at, so the TV behind must stay whole — the wave 99 demo's scared boy in front of the TV had his close shot only moved
+  sideways and the TV cut at the edge (acting_check: "tv cut by the right edge (74 % shown)"). CI `stare99` also builds that script.
 
 **A close shot of one person in a vertical frame is a face** (wave 98) — found in the wave 97 demo: a chibi head with its pigtails is
 about 0.6 of the body's height wide, so a close shot that kept the whole head inside the frame's width was 78–84 % of the full shot —
