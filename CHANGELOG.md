@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+**The shot log tells where the camera really is; a child in front of the TV gets a close-up** (wave 95) — found after the wave 94 demo.
+
+- After a medium shot is chosen the camera is nudged once more for furniture at the frame edges, and that nudge can move it back ×1.45.
+  The shot log (`set.shotLog`) and acting_check kept the ratio from before it: the boy's spoken medium shot was logged at 81 % of the
+  full shot and filmed at 98 %; a mooncake close-up was logged at 84 % and filmed at 121 % — wider than the full shot. Now the first
+  medium shot is judged as nudged (`tries.nudged`); the log carries `final` (the ratio after the last nudge) and `distance`, and
+  acting_check reads `final`; a shot already nudged while it was judged is not nudged again (at another moment of the timeline the
+  nudge could come out different — the vet's two-shot: moved 32 sideways, then backed ×1.08). A medium beat whose shot is ≥ 85 % of
+  the full shot once nudged cuts to the full shot: `held93` / `bow90` for those beats, else `furniture95` — the medium shot was fine
+  but cuts the TV or furniture in use, and framed whole it is as wide as the full shot (acting_check: "full shot kept for the
+  furniture"; rule `nudgedWide95`). Three CI scenes had passed on the old numbers: a mother by the sofa her son lies on, a girl
+  singing in front of the TV — both now `furniture95` — and the vet comforting the grandmother (now a real medium shot, 80 %).
+- A child alone in a vertical frame in front of the TV (wave 94: no medium shot — every medium cut the TV, the full shot was kept):
+  the close-up that stands in for the medium takes the head and shirt, the head filling the frame's width, down to the chest
+  (`CLOSE95` in runtime/set3d.js), ~83 % of the full shot; the TV behind may be cut at the edge — the last nudge only moves it sideways.
+  Only for a line that is just spoken (`talk95` — no action, no song, no gesture: no moment is looked at in it); other beats keep the
+  old close-up, the furniture whole.
+- CI `honest95` (the child in front of the TV; the wave 94 demo script — the camera at each medium shot is where the log says).
+
 **The lantern on the side away from the neighbour** (wave 94) — found in the wave 93 demo: the girl held her star lantern up in her right
 hand, towards the boy standing beside her; in the vertical frame the medium shot that kept the whole lantern took him in too — a small
 shot of two.

@@ -108,7 +108,8 @@ without the pet, the pet drawn on top of everything) at least 70 % of it and 60 
 (the toucher on top, then with the hands painted) at least 70 % of the touching hand shows and at least 5 % of it lies
 on or against the pet (a hand in view that hovers beside it is not a touch). A seated person leans at most
 25° to reach a pet on the floor. Every medium shot the automatic camera chose (`set.shotLog`) must be narrower than
-85 % of the full shot of the same subjects — a cut to it would barely change the frame — and none may be kept as the full
+85 % of the full shot of the same subjects where the camera really stands, after its last nudge for furniture at the
+edges (`final`, wave 95) — a cut to it would barely change the frame — and none may be kept as the full
 shot (the last line counts them). A stroke is followed every 0.1 s over the strokes (`track` in `moments.json`): the hand
 stays on or against the pet at every moment (≥ 15 % of it) and no more than 10 % of it sinks past the pet's outline. A
 hand smaller than 1000 px in the capture (a very wide shot) is measured again at twice the resolution — at 1× its
