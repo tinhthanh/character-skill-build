@@ -8,6 +8,7 @@ from .util import fail, js, known
 from . import phone51          # đợt 51
 from . import music86, party87          # đợt 88: đồ cầm trước ngực
 from . import tet89          # đợt 90: vái chúc Tết — góc trung
+from . import moon93          # đợt 93: đèn ông sao, bánh trung thu — đồ cầm trước ngực
 
 # Moods strong enough for the auto director to frame the speaker alone, close (beat_of).
 STRONG = ('angry', 'crying', 'surprised', 'worried', 'sad', 'laughing', 'embarrassed')
@@ -99,7 +100,7 @@ def view_of(st, turn, where):
                   'dur': seconds, 'ease': view.get('ease', 'sine.inOut'), 'where': where})
 
 
-HANDHELD88 = music86.PERSON + party87.SOLO          # đợt 88: việc một mình với đồ cầm trước ngực — góc trung
+HANDHELD88 = music86.PERSON + party87.SOLO + moon93.SOLO          # đợt 88: việc một mình với đồ cầm trước ngực — góc trung (đợt 93: đèn ông sao, bánh trung thu)
 
 
 NOCUT90 = ('handOverBag', 'takeBag') + tet89.SOLO          # đợt 90: túi / bao lì xì sang tay, vái chúc Tết

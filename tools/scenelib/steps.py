@@ -32,6 +32,7 @@ from . import dance84          # đợt 84
 from . import music86          # đợt 86
 from . import party87          # đợt 87
 from . import tet89          # đợt 89
+from . import moon93          # đợt 93
 from . import react69          # đợt 69
 from . import face72          # đợt 72
 from . import tricks70          # đợt 70
@@ -360,6 +361,7 @@ def step_code(st, step, where, actor=None):
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == surgery59.SOLO and actor in names: return surgery59.solo_code(st, step, where, actor)          # đợt 59: rút thuốc vào xi lanh
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == ward61.SOLO and actor in names: return ward61.solo_code(st, step, where, actor)          # đợt 61: thử sữa trên cổ tay
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home68.SOLO and actor in names: return home68.solo_code(st, step, where, actor)          # đợt 68: đời sống trong nhà
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in moon93.SOLO and actor in names: return moon93.solo_code(st, step, where, actor)          # đợt 93: Trung thu — đèn ông sao, bánh trung thu
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in tet89.SOLO and actor in names: return tet89.solo_code(st, step, where, actor)          # đợt 89: chắp tay vái chúc Tết
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in party87.SOLO and actor in names: return party87.solo_code(st, step, where, actor)          # đợt 87: thổi nến, bắn pháo giấy
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in music86.STEPS and actor in names: return music86.code(st, step, where, actor)          # đợt 86: đàn guitar, đàn piano

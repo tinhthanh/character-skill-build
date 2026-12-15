@@ -618,6 +618,12 @@ export const COMBOS = {
     "steps": ["popConfetti", ["blowCandles", { "candles": 3 }], "cheer"],
     "vi": ["tiệc sinh nhật", "mừng sinh nhật", "sinh nhật vui vẻ", "đón sinh nhật", "tổ chức sinh nhật"]
   },
+  "midAutumn": {
+    "params": [],
+    "about": "the Mid-Autumn festival (Trung thu): holds up a glowing star lantern that sways, then eats a mooncake, a happy cheer (đợt 93)",
+    "steps": [["carryLantern", { "secs": 3 }], ["eatMooncake", { "bites": 2 }], "cheer"],
+    "vi": ["trung thu", "vui trung thu", "tết trung thu", "đón trung thu", "chơi trung thu", "phá cỗ trung thu"]
+  },
   "tetGreeting": {
     "params": ["elder"],
     "about": "a child wishes an elder a happy Tết: bows with palms pressed together, receives a red envelope (lì xì) from them with both hands, bows again to thank them (đợt 89)",

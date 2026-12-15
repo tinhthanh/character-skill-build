@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**The Mid-Autumn festival — a star lantern and a mooncake** (wave 93).
+
+- **`carryLantern({ secs })`** on the person rig (runtime/person/moon93.js): a red five-pointed star lantern (đèn ông sao, held tool 104) on a
+  bamboo stick, taken out once the arm is up and held beside the head, the stick leaning out; a candle glowing and flickering inside; the
+  lantern sways side to side for 1.5…6 s; the eyes look up at it. **`eatMooncake({ bites })`**: a round golden mooncake (held tool 105)
+  held in front of the chest, brought to the open mouth — a bite, a round notch in the cake — then chewing, the eyes narrowed; 1…3 bites.
+  Channels `lantern93`, `glow93`, `mooncake93`, `bitten93`; `set.careProbe()` reports `c93`.
+- **tools/scene.py:** `["carryLantern", { "secs": 3 }]`, `["eatMooncake", { "bites": 2 }]` (tools/scenelib/moon93.py); both are held props
+  (wave 88's medium shot). **tools/script.py:** "bé: [rước đèn]" / "[cầm đèn ông sao]", "anh: [ăn bánh trung thu]".
+- **Combo `midAutumn`** ("[trung thu]"): the lantern, the mooncake, a cheer.
+- **Camera:** a held-prop beat (`held93` — guitar, cake, popper, lantern, mooncake) cuts straight in instead of gliding from the line
+  before (mid-glide the lantern was cut by the frame edge), and like the bow (wave 90) moves away from a person beside it whose head
+  peeks in at the edge — or keeps the full shot (acting_check: "full shot kept for the thing held").
+- **acting_check `check_moon93`:** the lantern up at the height of the head, big and whole in the frame, glowing, swaying (the star moves
+  ≥ 3 % of height between the ends of a swing), the eyes looking up, put down after; the mooncake below the face, big and whole, at the
+  open mouth for each bite, a notch per bite, chewing, put away after. CI `moon93` (vertical, landscape, the script words and the combo).
+
 **No sliver of a head at the frame edge** (wave 92) — found in the wave 91 demo: at the boy's last bow a thin dark curve showed at the
 left edge — 6 px of the grandmother's head (0.8 % of a big chibi head).
 

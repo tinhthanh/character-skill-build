@@ -438,6 +438,8 @@ ACTIONS.update({word: 'blowCandles' for word in ('thổi nến', 'thổi nến s
 ACTIONS.update({word: 'popConfetti' for word in ('bắn pháo giấy', 'giật pháo giấy', 'bắn pháo hoa giấy', 'bắn kim tuyến', 'nổ pháo giấy')})
 # ĐỢT 89 — TẾT: "[chúc Tết]" / "[vái]" (chắp tay vái), "bà → bé: lì xì" (trao bao lì xì bằng hai tay — người đưa tự có bao lì xì, người nhận
 # đón bằng hai tay); combo "bé → bà: mừng tuổi" (vái chúc Tết, nhận lì xì, vái cảm ơn).
+ACTIONS.update({word: 'carryLantern' for word in ('rước đèn', 'cầm đèn ông sao', 'rước đèn ông sao', 'giơ đèn ông sao', 'cầm đèn trung thu', 'rước đèn trung thu', 'đèn ông sao')})      # đợt 93
+ACTIONS.update({word: 'eatMooncake' for word in ('ăn bánh trung thu', 'ăn bánh nướng', 'ăn bánh dẻo', 'cắn bánh trung thu', 'ăn bánh trung thu ngon')})      # đợt 93
 ACTIONS.update({word: 'bowWish' for word in ('chúc tết', 'chúc tết ông bà', 'vái', 'vái chào', 'chắp tay vái', 'chắp tay chúc tết', 'khoanh tay chúc tết', 'chúc mừng năm mới')})
 TARGETED.update({word: ('giveLixi', None) for word in ('lì xì', 'mừng tuổi cho', 'cho lì xì', 'đưa lì xì', 'phát lì xì', 'tặng lì xì')})
 HAT_WORDS87 = ('đội mũ sinh nhật', 'mũ sinh nhật', 'mũ tiệc', 'đội mũ tiệc', 'nón sinh nhật')
