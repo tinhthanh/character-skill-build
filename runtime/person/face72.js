@@ -157,7 +157,9 @@ export default (RigSVG) => {
       const part = (i) => { const g = L && L.children[i]; return g && g.style.display !== 'none' ? g : null; };
       const palm = (k) => { const el = e['coTay' + k]; if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, 10).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
       return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
-               fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY) };
+               fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY),
+               // đợt 96: nét mặt LÚC NÓI — đầu nghiêng, hướng nhìn, miệng tròn / mở, nước mắt, má đỏ, mồ hôi
+               tilt: r3(s.dau - this.NGHI.dau), lookX: r3(s.nhinX), lookY: r3(s.nhinY), round: r3(s.chum), open: r3(s.mieng), tears: r3(s.khoc), blush: r3(s.doMa), sweat: r3(s.moHoi) };
     }
   }, { lists: { DONG_TAC: ['cough'] } });
 };

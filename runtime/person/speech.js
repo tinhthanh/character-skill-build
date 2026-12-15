@@ -36,7 +36,7 @@ export default (RigSVG) => mix(RigSVG, class {
    * Không có `mood` thì là kiểu nói mặc định: tươi tỉnh, hơi cười.
    */
   _tone(mood, brows = 0.5, smile = 0.5) {
-    if (!mood) return { start: { mayL: brows, mayR: brows, cuoi: smile }, corner: (value) => value, eyes: 0 };
+    if (!mood) return { start: { mayL: brows, mayR: brows, cuoi: smile }, corner: (value) => value, eyes: 0, pose: {}, mouth: (h) => h };
     const face = RigSVG.EXPRESSIONS[mood];
     if (!face) throw new Error(`[character] no mood "${mood}" (available: ${Object.keys(RigSVG.EXPRESSIONS).join(', ')})`);
     // Khoé miệng bám SÁT nét mặt, khẩu hình chỉ xê dịch nó chút ít. Trộn 70/30 thì với nét mặt buồn / giận (khoé −0,5)
@@ -44,23 +44,32 @@ export default (RigSVG) => mix(RigSVG, class {
     // và nhân vật lo lắng cứ mở miệng là cười.
     const corner = (value) => face.cuoi * 0.9 + (value - 0.45) * 0.22;
     // Mắt chỉ khép MỘT PHẦN so với nét mặt đứng yên: nói mà mắt lim dim (vui, cười) thì thành ra nhếch mép, buồn ngủ.
-    const eyes = (face.matY || 0) * 0.35;
-    // Đợt 72: dấu hiệu của nét mặt (mắt tim, vạch sợ, mặt xanh, sao lấp lánh) giữ suốt câu.
-    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72'].filter((k) => face[k]).map((k) => [k, face[k]]));
-    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks }, corner, eyes };
+    // ĐỢT 96: … chỉ với nét mặt CƯỜI. Mắt MỞ TO (ngạc nhiên) giữ trọn; mắt sụp của nét mặt không cười (mệt, buồn ngủ, khóc, buồn) giữ
+    // 3/4 — 35 % thì lúc nói chúng thành một gương mặt bình thường (demo đợt 95: "Anh lại xem TV nữa hả?" ngạc nhiên mà mắt không to).
+    const lid = face.matY || 0, eyes = lid < 0 ? lid : lid * ((face.cuoi || 0) > 0.3 ? 0.35 : 0.75);
+    // Đợt 72: dấu hiệu của nét mặt (mắt tim, vạch sợ, mặt xanh, sao lấp lánh) giữ suốt câu. Đợt 96: cả nước mắt, má đỏ, giọt mồ hôi.
+    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi'].filter((k) => face[k]).map((k) => [k, face[k]]));
+    // ĐỢT 96 — DÁNG ĐẦU và HƯỚNG NHÌN của nét mặt (suy nghĩ: đầu nghiêng, mắt liếc lên; bối rối: đầu nghiêng; ngượng: liếc đi) là
+    // TÂM của lớp đảo đầu / đảo mắt lúc nói (`speakCues`), không bị nó xoá. `dauY` / `than` / `vai` để cử chỉ tay giữ như cũ.
+    const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));
+    // ĐỢT 96 — DÁNG MIỆNG: nét mặt há miệng tròn (ngạc nhiên `chum` 0,6) giữ miệng chữ O giữa các tiếng — khẩu hình chỉ mở thêm.
+    const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
+    const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, 0.28), chum: Math.max(h.chum, face.chum * 0.85) }) : (h) => h;
+    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth };
   }
 
-  _khauHinh(t, soAm, nhip, corner = (value) => value) {
+  _khauHinh(t, soAm, nhip, corner = (value) => value, mouth = (h) => h) {
     const s = this.s;
     let truoc = -1;
     for (let i = 0; i < soAm; i++) {
       let k;
       do { k = Math.floor(ngauNhien() * KHAU.length); } while (k === truoc && KHAU.length > 1);
       truoc = k;
-      const h = KHAU[k], a = i * nhip, giam = i % 5 === 4 ? 0.35 : 1;   // cuối nhịp thì hụt hơi
+      const h = mouth(KHAU[k]), a = i * nhip, giam = i % 5 === 4 ? 0.35 : 1;   // cuối nhịp thì hụt hơi
+      const shut = mouth({ mieng: h.mieng * giam * 0.16, chum: h.chum * 0.5, cuoi: h.cuoi });      // đợt 96: giữa hai tiếng vẫn giữ dáng miệng của nét mặt
       t.to(s, { mieng: h.mieng * giam * nhieu(0.82, 1.08), chum: h.chum, cuoi: corner(h.cuoi),
                 duration: nhip * 0.45, ease: 'power1.out' }, a)
-       .to(s, { mieng: h.mieng * giam * 0.16, chum: h.chum * 0.5,
+       .to(s, { mieng: shut.mieng, chum: shut.chum,
                 duration: nhip * 0.55, ease: 'power1.in' }, a + nhip * 0.45);
     }
     return t;
@@ -78,9 +87,9 @@ export default (RigSVG) => mix(RigSVG, class {
     if (toListener) this._stage(t, [arm], 0.1); else this._openUp(t);
     const soAm = this._soAm(text, dur), nhip = dur / soAm;
     t.set(s, { ['tay' + arm]: 'mo' }, 0);
-    t.to(s, { ...tone.start, nhinX: 0.8, duration: 0.2 }, 0);
+    t.to(s, { ...tone.start, nhinX: tone.pose.nhinX ?? 0.8, duration: 0.2 }, 0);
     this.blinkTo = tone.eyes;
-    this._khauHinh(t, soAm, nhip, tone.corner);
+    this._khauHinh(t, soAm, nhip, tone.corner, tone.mouth);
     // đầu và tay phụ hoạ theo câu nói
     t.to(s, { dau: -3, dauY: 2, duration: dur * 0.35, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.1);
     // Cử chỉ là MỞ cẳng tay sang bên một nhịp, bàn tay xoè (dáng nhỏ của `explain`). Dáng cũ nâng bàn tay lên ngang bụng
@@ -310,10 +319,10 @@ export default (RigSVG) => mix(RigSVG, class {
     // để hai tay ngang nhau là bàn tay phải bị bàn tay trái che mất.
 
     // Không đặt lại dáng tay ở đây: cử chỉ (`_cuChi`) đi thẳng từ tư thế nghỉ của nhân vật.
-    t.to(s, { ...tone.start, nhinX: 0.8, duration: 0.35, ease: 'power2.out' }, 0);
+    t.to(s, { ...tone.start, nhinX: tone.pose.nhinX ?? 0.8, duration: 0.35, ease: 'power2.out' }, 0);
 
     this.blinkTo = tone.eyes;
-    this._khauHinh(t, soAm, nhip, tone.corner);
+    this._khauHinh(t, soAm, nhip, tone.corner, tone.mouth);
 
     // Bỏ nhịp nào rơi vào 0.5s cuối: đang vung dở thì bị `_khep` giật về nghỉ.
     // Mọi âm tiết đều là ứng viên; `_cuChi` tự giãn các cử chỉ cách nhau đủ xa. Bản trước chỉ lấy âm thứ 1, 6,
@@ -368,7 +377,7 @@ export default (RigSVG) => mix(RigSVG, class {
     // nhau ngang bụng — không phải thế nghỉ đan tay. Giữa hai mệnh đề tay về
     // đây, nên nền chính là tư thế người xem nhìn thấy nhiều nhất.
     // Không đặt lại dáng tay ở đây: cử chỉ (`_cuChi`) đi thẳng từ tư thế nghỉ của nhân vật.
-    t.to(s, { ...tone.start, nhinX: 0.6, duration: 0.3, ease: 'power2.out' }, 0);
+    t.to(s, { ...tone.start, nhinX: tone.pose.nhinX ?? 0.6, duration: 0.3, ease: 'power2.out' }, 0);
 
     // LỚP NỀN SỐNG — thở, đảo đầu, đảo mắt, chạy suốt cả câu trên những kênh
     // mà tầng nhịp tay KHÔNG đụng tới (`tho`, `dauX`, `nhinX`). Thiếu lớp này
@@ -380,8 +389,9 @@ export default (RigSVG) => mix(RigSVG, class {
     // ~2px, dưới ngưỡng mắt thấy, còn xoay `dau` làm đổi pixel trên KHẮP đường
     // bao đầu. Hai kênh này KHÔNG đụng `dauY`/`than` — hai khoá đó do
     // `_cuChi` giữ, chồng tween lên nhau là đầu giằng co.
-    this._troi(t, 'dau', -3.4, 3.4, D, 1.0, 2.6);
-    this._troi(t, 'dauX', -4, 4, D, 0.9, 2.4);
+    const P = tone.pose;      // đợt 96: đảo quanh dáng đầu của nét mặt
+    this._troi(t, 'dau', (P.dau || 0) - 3.4, (P.dau || 0) + 3.4, D, 1.0, 2.6);
+    this._troi(t, 'dauX', (P.dauX || 0) - 4, (P.dauX || 0) + 4, D, 0.9, 2.4);
 
     // ĐỨNG KHÔNG PHẢI LÀ ĐỨNG YÊN. Người đứng nói dồn trọng tâm qua lại giữa
     // hai chân suốt buổi. Đo bản trước trên chính file mp4: vùng chân đứng im
@@ -415,8 +425,9 @@ export default (RigSVG) => mix(RigSVG, class {
     // nó đứng một chỗ rồi nhảy sang chỗ khác (saccade). Cho `nhinX` chạy sin
     // thì thành mắt đảo như búp bê; nhảy rồi giữ mới ra người đang nói.
     for (let m = nhieu(0.5, 1.0); m < D - 0.3; m += nhieu(1.1, 2.0)) {
-      t.to(s, { nhinX: nhieu(-0.9, 1.4), nhinY: nhieu(-0.7, 0.5),
-                duration: 0.12, ease: 'power2.out' }, m);
+      // Đợt 96: nét mặt có hướng nhìn riêng (suy nghĩ, ngượng) — mắt nhảy QUANH hướng ấy, biên độ nhỏ hơn.
+      t.to(s, P.nhinX != null || P.nhinY != null ? { nhinX: (P.nhinX || 0) + nhieu(-0.4, 0.4), nhinY: (P.nhinY || 0) + nhieu(-0.3, 0.3), duration: 0.12, ease: 'power2.out' }
+                                                : { nhinX: nhieu(-0.9, 1.4), nhinY: nhieu(-0.7, 0.5), duration: 0.12, ease: 'power2.out' }, m);
     }
 
     // MIỆNG ĐI TRƯỚC TIẾNG `LEAD` giây. Đo trên một câu 7,5 s (giọng máy + cue `spectral`): bắt đầu đổi khẩu hình đúng
@@ -425,7 +436,7 @@ export default (RigSVG) => mix(RigSVG, class {
     // dân hoạt hình: khẩu hình sớm một hai khung), nên dời mọi khẩu hình sớm lên.
     const VAO = 0.06, LEAD = 0.06;
     for (const c of ds) {
-      const h = RHUBARB[c.value] || RHUBARB.X;
+      const h = tone.mouth(RHUBARB[c.value] || RHUBARB.X);      // đợt 96: dáng miệng của nét mặt
       t.to(s, { mieng: h.mieng, chum: h.chum, cuoi: tone.corner(h.cuoi),
                 duration: Math.min(VAO, Math.max(0.02, (c.end - c.start) * 0.6)),
                 ease: 'power1.out' }, Math.max(0, c.start - LEAD));

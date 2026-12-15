@@ -446,7 +446,7 @@ export default (RigSVG) => mix(RigSVG, class {
   _talkInto(t, text, dur, at, mood) {
     const s = this.s, tone = this._tone(mood), soAm = this._soAm(text, dur), nhip = dur / soAm, talk = gsap.timeline();
     t.to(s, { ...tone.start, duration: 0.2 }, at);
-    this._khauHinh(talk, soAm, nhip, tone.corner);
+    this._khauHinh(talk, soAm, nhip, tone.corner, tone.mouth);
     t.add(talk, at);
     t.to(s, { mieng: 0, duration: 0.15 }, at + dur);
   }
