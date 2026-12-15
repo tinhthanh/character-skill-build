@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**A child alone in a vertical frame gets a medium shot** (wave 91) — found in the wave 90 demo: the girl's and the boy's lines in a
+three-person living room were kept in the full shot ("medium shot … not kept as the full shot").
+
+- A chibi child's head is wide — about 0.57 of their height — so the medium shot's width (head and shirt at 90 % of the frame width)
+  was as wide as the full shot, and every try (loose, moment, core, close) stayed above the 85 % limit. **`set.frameOn`:** the `core` try
+  in a vertical frame lets the head and shirt use 97 % of the width (the hair stays inside, the arms may leave the frame) — 0.80 of the
+  full shot for the girl, 0.83 for the boy. Adults are unchanged (their medium is height-limited).
+- CI `kids91` (the demo's script: no medium shot kept as the full shot, each child's line in a medium shot).
+
 **Tết, after the wave 89 demo** (wave 90).
 
 - **The red envelope is put away until the give:** a giver gets one envelope put away in EACH hand (`"holds": { "R": "lixi", "L": "lixi" }`,

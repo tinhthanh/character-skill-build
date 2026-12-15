@@ -19840,7 +19840,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }
         if (timed) seek(at[0]);
       }
-      let cam = solve(region);
+      let cam = solve(region, fill, core && tall && size !== 'full' && shots.some((m) => m.person) ? 0.97 : null);
       if (reach && (reach.x0 < region.x0 || reach.x1 > region.x1 || reach.y1 > region.y1)) {
         const loose = solve(reach, 0.92, 0.94), middle = H > W * 1.2 ? 0.55 : 0.5;
         const distance = Math.max(cam.distance, Math.min(loose.distance, limit)), half = (W / 2) * distance / k * 0.97;
