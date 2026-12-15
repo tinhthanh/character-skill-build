@@ -618,6 +618,12 @@ export const COMBOS = {
     "steps": ["popConfetti", ["blowCandles", { "candles": 3 }], "cheer"],
     "vi": ["tiệc sinh nhật", "mừng sinh nhật", "sinh nhật vui vẻ", "đón sinh nhật", "tổ chức sinh nhật"]
   },
+  "tetGreeting": {
+    "params": ["elder"],
+    "about": "a child wishes an elder a happy Tết: bows with palms pressed together, receives a red envelope (lì xì) from them with both hands, bows again to thank them (đợt 89)",
+    "steps": ["bowWish", { "step": ["takeLixi", "$elder"], "with": { "$elder": [["giveLixi", "$self"]] } }, ["bowWish", { "times": 1 }]],
+    "vi": ["mừng tuổi", "chúc tết nhận lì xì", "xin lì xì", "chúc tết lấy lì xì", "mừng tuổi ông bà"]
+  },
   "jamSession": {
     "params": ["pet"],
     "about": "a person plays the guitar and the pet plays a toy piano beside them on the same beat (the strums and the keys together, music notes around both) — then a happy cheer (đợt 86)",

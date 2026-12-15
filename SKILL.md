@@ -200,6 +200,10 @@ clips for every voice file.
    (back on four after), a dog / rabbit bounces on all fours, music notes around the head; same beat times as a person's, so
    `{"together": [{"who": "be", "do": [["dance","happy",2]]}, {"who": "Muop", "do": [["dance","happy",2]]}]}` keeps them in step; combo
    `["danceWithPet", "@Muop"]` ("be → Muop: nhảy cùng mèo"); script "Muop: [nhảy múa]" / "[quẩy]" (a pet's "[nhảy]" is still a jump).
+   TẾT (đợt 89): `["bowWish", { "times": 2 }]` — a person (standing) presses the palms together at the chest and bows (1…3 times);
+   `["giveLixi", "@be"]` — a red envelope (item `"lixi"`) handed over with both hands, the child takes it with both hands and pockets it (the
+   envelopes are added for you; an elder can give again). Combo `["tetGreeting", "@ba"]` ("bé → bà: mừng tuổi"); script "[chúc Tết]",
+   "bà → bé: lì xì". Limit: the same person walking over to give a second child an envelope — that child's hands miss it; let another adult give.
    BIRTHDAY (đợt 87): `["blowCandles", { "candles": 3, "wish": 1.2 }]` — a person (standing) holds up a birthday cake (1…5 candles), shuts the
    eyes for a wish (0.5…4 s), blows — the flames go out, smoke curls up; `"popConfetti"` — a party popper, a burst of coloured paper;
    `"wears": "partyHat"` on a person or a pet — a striped cone hat. Combo `"birthdayParty"` ("bé: [tiệc sinh nhật]"); script "[thổi nến]",

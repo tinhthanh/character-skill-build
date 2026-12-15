@@ -31,6 +31,7 @@ from . import talk82          # đợt 82
 from . import dance84          # đợt 84
 from . import music86          # đợt 86
 from . import party87          # đợt 87
+from . import tet89          # đợt 89
 from . import react69          # đợt 69
 from . import face72          # đợt 72
 from . import tricks70          # đợt 70
@@ -341,10 +342,11 @@ def step_code(st, step, where, actor=None):
         held = [item if isinstance(item, str) else (item or {}).get('kind') for item in holds.values()] if isinstance(holds, dict) else [holds]
         # Đợt 43 B: túi đang cầm, món kia cất (`"holdsHidden": ["L"]` — phát thuốc: bìa đơn thuốc cất ở tay trái) cũng được.
         hidden = names[actor].get('holdsHidden')
-        bag_hands = [k for k, item in holds.items() if (item if isinstance(item, str) else (item or {}).get('kind')) == 'bag'] if isinstance(holds, dict) else ['R']
-        if care == 'handOverBag' and not names[actor].get('_labelled58') and ('bag' not in held or hidden is True or (isinstance(hidden, list) and all(k in hidden for k in bag_hands))):
+        bag_hands = [k for k, item in holds.items() if (item if isinstance(item, str) else (item or {}).get('kind')) in ('bag', 'lixi')] if isinstance(holds, dict) else ['R']
+        bagged = 'bag' in held or 'lixi' in held          # đợt 89: bao lì xì trao như túi thuốc (giveLixi / takeLixi)
+        if care == 'handOverBag' and not names[actor].get('_labelled58') and (not bagged or hidden is True or (isinstance(hidden, list) and all(k in hidden for k in bag_hands))):
             fail(f'{where}: "handOverBag" needs a medicine bag in hand — give "{actor}" "holds": "bag" (shown, not "holdsHidden")')
-        if care == 'takeBag' and ('bag' not in held or not names[actor].get('holdsHidden')):
+        if care == 'takeBag' and (not bagged or not names[actor].get('holdsHidden')):
             fail(f'{where}: "takeBag" needs a put-away medicine bag — give "{actor}" "holds": "bag" and "holdsHidden": true (["handOverBag", "@{actor}"] alone in a turn does it for you)')
     # ĐỢT 42 E — SÁT SÀN: kiểm tra đối số; nằm SOFA trong bối cảnh 3D: mặt nằm cao đúng bằng mặt hộp dưới người (`lift`, đơn vị khung).
     floor = step if isinstance(step, str) else step[0] if isinstance(step, list) and step and isinstance(step[0], str) else None
@@ -358,6 +360,7 @@ def step_code(st, step, where, actor=None):
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == surgery59.SOLO and actor in names: return surgery59.solo_code(st, step, where, actor)          # đợt 59: rút thuốc vào xi lanh
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) == ward61.SOLO and actor in names: return ward61.solo_code(st, step, where, actor)          # đợt 61: thử sữa trên cổ tay
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in home68.SOLO and actor in names: return home68.solo_code(st, step, where, actor)          # đợt 68: đời sống trong nhà
+    if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in tet89.SOLO and actor in names: return tet89.solo_code(st, step, where, actor)          # đợt 89: chắp tay vái chúc Tết
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in party87.SOLO and actor in names: return party87.solo_code(st, step, where, actor)          # đợt 87: thổi nến, bắn pháo giấy
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in music86.STEPS and actor in names: return music86.code(st, step, where, actor)          # đợt 86: đàn guitar, đàn piano
     if (step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in yard79.SOLO and actor in names: return yard79.solo_code(st, step, where, actor)          # đợt 79: việc ở sân quê

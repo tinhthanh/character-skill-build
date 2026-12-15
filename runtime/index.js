@@ -29,6 +29,7 @@ import { carrier50c } from './parts.js';
 import { DESK54_ITEMS } from './desk54-items.js';
 import { testKit55 } from './person/clinic55.js';
 import { mic85 } from './person/sing85.js';
+import { lixi89 } from './person/tet89.js';
 import { COLOR_KEYS, PERSON_STATE_KEYS, PET_STATE_KEYS, HAND_SHAPES, CONFIG_GROUPS, PET_SHAPE_KEYS,
          definitionToInternal, definitionToPublic, configToInternal, stateToInternal, DRAWING_SLOTS, DEFINITION_KEYS } from './schema.js';
 import { createSet, OVERVIEW, CAMERA_LIMITS } from './set3d.js';
@@ -265,13 +266,14 @@ Object.assign(ITEMS, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b }
 Object.assign(ITEMS, { carrier: carrier50c }); Object.assign(kit.parts, { carrier: carrier50c });       // đợt 50 C: `items: { L: 'carrier' }` — lồng vận chuyển xách ở quai
 Object.assign(ITEMS, DESK54_ITEMS); Object.assign(kit.parts, DESK54_ITEMS);       // đợt 54: `items: { L: 'tablet' }` / { kind: 'tablet', screen: 'calendar' }, 'receipt', 'vaccineCard'
 Object.assign(ITEMS, { testKit: testKit55 }); Object.assign(kit.parts, { testKit: testKit55 });
+Object.assign(ITEMS, { lixi: lixi89 }); Object.assign(kit.parts, { lixi: lixi89 });       // đợt 89: `items: { R: 'lixi' }` — bao lì xì (trao bằng handOverBag / takeBag)
 Object.assign(ITEMS, { mic: mic85 }); Object.assign(kit.parts, { mic: mic85 });       // đợt 85: `items: { R: 'mic' }` — micro cầm tay (`sing` đưa lên miệng)       // đợt 55: `items: { R: 'testKit' }` — khay test nhanh (`rapidTest`)
 
 /**
  * Dựng một nhân vật NGƯỜI vào `host`.
  *   id           id nhân vật ('vet' mặc định); `list()` liệt kê
  *   config       object bộ số. Bỏ trống → dùng bộ số đã nướng vào bản dựng (nếu có); `null` → không dùng
- *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
+ *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | 'lixi' (đợt 89) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
  *   itemsHidden  true (hoặc ['R']) — món đồ có sẵn nhưng đang cất: để `take()` nhận nó, hay `showItem()` lấy ra
  */
 export function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [] } = {}) {

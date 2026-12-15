@@ -380,9 +380,12 @@ export default (RigSVG) => mix(RigSVG, class {
    * Chạy cùng nhịp với `other.takeBag(this)` (người nhận phải có túi đang cất: `items: { R: 'bag' }, itemsHidden: true`).
    */
   handOverBag(other) {
-    const s = this.s, k = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.5 && this._isBag(side));
+    const s = this.s, shown = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.5 && this._isBag(side));
+    // ĐỢT 89: BAO LÌ XÌ đã trao đi (đang cất) — lấy một bao mới ra rồi trao (lì xì cho nhiều người, nhiều lần).
+    const fresh = shown ? null : ['R', 'L'].find((side) => this.holds[side] && s['item' + side] <= 0.5 && this._isLixi89(side)), k = shown || fresh;
     if (!k) throw new Error('[character] handOverBag: this character is not holding a medicine bag — createCharacter(host, { id, items: { R: "bag" } })');
     const pair = this._pair(other, 'handOverBag'), dir = pair.dir, t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
+    if (fresh) t.to(s, { ['item' + fresh]: 1, duration: 0.15 }, 0);
     const spot = RigSVG._bagSpot(this, pair.other, pair, true), mine = this._poseGeo({ huong: dir * RigSVG.BAG_TURN, lean: dir * 3 });
     const hold = this._palmTo(k, spot.handle, mine, true), out = this._palmTo(k, { x: spot.handle.x - dir * 14, y: spot.handle.y + 6 }, mine, true), under = this._palmTo(o, spot.giverBase, mine, true);
     const head = this._lookAngles(spot.otherFace, { huong: dir * RigSVG.BAG_TURN, up: RigSVG.PAIR_UP });
@@ -428,6 +431,8 @@ export default (RigSVG) => mix(RigSVG, class {
     // Ôm túi về dáng cầm, cười, gật cảm ơn.
     t.to(s, { dauY: 7, cuoi: 1, mieng: 0.15, duration: 0.2, ease: 'power2.out' }, RigSVG.BAG_AT + 0.85).to(s, { dauY: 0, mieng: 0, duration: 0.25, ease: 'power2.inOut' }, RigSVG.BAG_AT + 1.05);
     this._khep(t, 0.6, RigSVG.BAG_AT + 0.35, { ['item' + k]: 1, itemZoomL: 1, itemZoomR: 1 });
+    // ĐỢT 89: BAO LÌ XÌ nhận xong thì cất vào túi áo — tay rảnh để vái cảm ơn, và nhận được bao sau.
+    if (this._isLixi89(k)) t.to(s, { ['item' + k]: 0, duration: 0.2 }, RigSVG.BAG_AT + 1.05);
     return t;
   }
 
@@ -445,6 +450,11 @@ export default (RigSVG) => mix(RigSVG, class {
     const P = new DOMPoint(0, 10).matrixTransform(g), local = P.matrixTransform(m.inverse());
     const want = Math.max(0.05, (giver.rig.s['itemZoom' + giver.side] || 1) * scale(g) / scale(m));
     return { dx: (local.x - 0) * w, dy: (local.y - 10) * w, zoom: zoom + (want - zoom) * w };
+  }
+
+  _isLixi89(side) {
+    const item = this.el && this.el['item' + side];
+    return !!(item && item.querySelector && item.querySelector('[data-lixi89]'));
   }
 
   _isBag(side) {

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**Tết — wishing a happy new year and lucky money** (wave 89).
+
+- **`bowWish({ times })`** on the person rig (runtime/person/tet89.js): things held are put away, both palms pressed together in front of the
+  chest, then 1…3 bows — the head dips, the face looks down, the knees give a little, a smile with narrowed eyes —, then the hands let go.
+  Channels `bow89`, `bows89`, `clasp89`; `set.careProbe()` reports `c89`.
+- **Red envelope (lì xì):** item `lixi` (`items: { R: 'lixi' }`, scene `"holds": "lixi"`): red with a gold border and a gold coin, carried like the
+  medicine bag, so `handOverBag` / `takeBag` give it with both hands. A giver whose envelope is already given takes a new one out; the child
+  pockets it after taking it.
+- **tools/scene.py:** `["bowWish", { "times": 2 }]`; `["giveLixi", "@be"]` / `["takeLixi", "@ba"]` become handOverBag / takeBag with the
+  envelope, the giver given one to hold and the child a put-away one (tools/scenelib/tet89.py). **tools/script.py:** "bé: [chúc Tết]" /
+  "[vái]", "bà → bé: lì xì".
+- **Combo `tetGreeting`** ("bé → bà: mừng tuổi"): bow, take the envelope from the elder, bow once to thank them.
+- **acting_check `check_tet89`:** palms pressed together, the hands in front of the chest, the head lower at each bow (against the hips, so a
+  cut between moments does not matter), as many bows as asked, the hands let go afterwards; the envelope goes through the pair rows of
+  handOverBag. CI `tet89` (a vertical girl and her grandmother, a landscape family, the script words and the combo).
+- Limit: the same person walking over to give a second child an envelope after giving one — that child's hands stop short of it.
+
 **The camera frames a held prop** (wave 88) — found while making the wave 87 demo: the birthday cake was blown out in a full shot (the
 flames a few pixels), and the popper, raised after a line's medium shot, pushed that shot to cut the TV.
 

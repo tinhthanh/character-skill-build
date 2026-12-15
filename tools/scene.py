@@ -233,6 +233,8 @@ A 3D SET — a room with depth and a camera that changes angle; the characters s
                DANCING PETS (wave 84): ["dance", "happy", 2, { "bpm": 120 }] on a cat, dog or rabbit — a cat dances on two legs, a dog /
                rabbit on all fours, music notes around the head; same beats as a person's dance ("together" keeps them in step); a
                vertical frame takes the whole pet. Combo ["danceWithPet", "@pet"] (a person and the pet dance, then cheer).
+               TẾT (wave 89): ["bowWish", { "times": 2 }] — palms together at the chest, a bow; ["giveLixi", "@be"] — a red envelope
+               given with both hands (the giver gets "holds": "lixi", the child a put-away one); combo ["tetGreeting", "@ba"].
                BIRTHDAY (wave 87): ["blowCandles", { "candles": 3, "wish": 1.2 }] — a cake held up, a wish, the candles blown out;
                "popConfetti" — a party popper bursts coloured paper; "wears": "partyHat" on a person or a pet. Combo "birthdayParty".
                PLAYING MUSIC (wave 86): ["playGuitar", { "bars": 2, "bpm": 120 }] — a person (standing) strums an acoustic guitar on

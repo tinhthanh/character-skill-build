@@ -2758,6 +2758,39 @@ try {
         }
         vet.svg.remove(); pet.svg.remove(); rabbit.svg.remove();
       }
+      // ĐỢT 89 — TẾT: `bowWish` — hai lòng bàn tay chắp vào nhau trước ngực, đầu cúi xuống ở mỗi lần vái, đủ số lần, xong buông tay; sai `times`
+      // thì báo lỗi; có trong danh sách động tác. BAO LÌ XÌ (`items: { R: 'lixi' }`): handOverBag / takeBag trao nó (sang tay đúng BAG_AT), người
+      // nhận cất vào túi sau đó; người đưa đã trao rồi vẫn trao được bao thứ hai (lấy bao mới ra).
+      {
+        const at = (el) => { const r = el.getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; };
+        const host = L.createCharacter(spot('left:900px;top:200px;width:300px;height:400px'), { id: 'girl', items: { R: 'cup' } }).rig; host.render();
+        if (!RigSVG.DONG_TAC.includes('bowWish')) hong('bowWish', '"bowWish" is not in a person\'s list of actions');
+        const tl = L.sequence(host, [['bowWish', { times: 2 }]]); tl.rig = host;
+        const u = host.svg.getScreenCTM().a;
+        tl.time(0.5); let p = host.tet89Probe(); const head0 = at(host.el.dau)[1];
+        if (!(p.palmL && p.palmR && Math.hypot(p.palmL.x - p.palmR.x, p.palmL.y - p.palmR.y) / u < 14)) hong('bowWish', `the palms should be pressed together (${p.palmL && p.palmR ? (Math.hypot(p.palmL.x - p.palmR.x, p.palmL.y - p.palmR.y) / u).toFixed(0) : '?'} units apart)`);
+        if (host.s.itemR > 0.5) hong('bowWish', 'the cup should be put away while bowing');
+        tl.time(0.95); if (!(at(host.el.dau)[1] - head0 > 8 * u)) hong('bowWish', `the head should go down at the bow (${((at(host.el.dau)[1] - head0) / u).toFixed(1)} units)`);
+        tl.time(2.3); if (host.s.bows89 !== 2) hong('bowWish', `two bows asked, ${host.s.bows89} counted`);
+        tl.progress(1); if (host.s.clasp89 > 0.01 || host.s.bow89 > 0.01 || host.s.itemR < 0.5) hong('bowWish', 'does not let the hands go / take the cup back afterwards');
+        tl.kill();
+        let said = ''; try { L.sequence(host, [['bowWish', { times: 4 }]]); } catch (error) { said = error.message; }
+        if (!said.includes('times is a whole number from 1 to 3')) hong('bowWish', `4 bows should be refused — got "${said}"`);
+        host.svg.remove();
+        const elder = L.createCharacter(spot('left:600px;top:0px;width:200px;height:235px'), { id: 'granny', items: { R: 'lixi' } }).rig;
+        const kid = L.createCharacter(spot('left:745px;top:59px;width:150px;height:176px'), { id: 'boy', items: { L: 'lixi' }, itemsHidden: true }).rig;
+        if (!elder.el.itemR.querySelector('[data-lixi89]') || !elder._isBag('R')) hong('lixi', 'the red envelope item is not drawn (or not a bag for handOverBag)');
+        for (const round of [1, 2]) {
+          const la = L.sequence(elder, [['handOverBag', kid]]), lb = L.sequence(kid, [['takeBag', elder]]);
+          const owners = (t) => { la.time(t); lb.time(t); elder.apDung(); kid.apDung(); return [elder.s.itemR > 0.5, kid.s.itemL > 0.5]; };
+          const before = owners(L.RigSVG.BAG_AT - 0.1), after = owners(L.RigSVG.BAG_AT + 0.1);
+          if (!(before[0] && !before[1] && !after[0] && after[1])) hong('lixi', `round ${round}: the envelope does not pass from the giver to the child at ${L.RigSVG.BAG_AT} s (before ${before}, after ${after})`);
+          la.progress(1); lb.progress(1);
+          if (kid.s.itemL > 0.5) hong('lixi', `round ${round}: the child should pocket the envelope afterwards`);
+          la.kill(); lb.kill();
+        }
+        elder.svg.remove(); kid.svg.remove();
+      }
       // ĐỢT 87 — TIỆC SINH NHẬT: `blowCandles` — bánh (dụng cụ 102) trong tay, đủ nến cháy lúc đầu, mắt nhắm lúc ước, chu môi lúc thổi, hết nến
       // sau khi thổi, cất bánh; `popConfetti` — ống (dụng cụ 103) giơ lên, giấy màu hiện sau tiếng nổ rồi tắt, cất ống; `wear('partyHat')` vẽ mũ trên
       // đầu người và ba loài; sai số nến / thời gian ước thì báo lỗi; có trong danh sách động tác.
