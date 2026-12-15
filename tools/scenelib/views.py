@@ -148,7 +148,10 @@ def _beat_of(st, entry, first, last):
         # KHUNG DỌC (9:16) hẹp ngang: hai người cạnh nhau là hai hình nhỏ xíu — quay NGƯỜI NÓI một mình (góc đơn), câu
         # đáp của người kia sẽ là góc đơn của họ: kiểu "người nói / người nghe" quen thuộc của video dọc.
         # Đợt 82: CON VẬT nói — nhỏ hơn người nhiều, góc trung của nó vẫn là một hình nhỏ giữa sàn: quay cận cái mặt đang nói.
-        if height > width * 1.2 and talker.get('mood') not in STRONG: return dict(span, subjects=[who['name']], size='close' if who['_pet'] else 'medium', speech=True)
+        # Đợt 95 `talk95`: chỉ có LỜI NÓI thường (không hát, không động tác) — không khoảnh khắc nào được chấm trong nhịp, góc cận thay góc
+        # trung được để TV sau lưng lẹm mép.
+        plain = all(turn.get('say') and not turn.get('do') and not turn.get('sing') for turn in group)
+        if height > width * 1.2 and talker.get('mood') not in STRONG: return dict(span, subjects=[who['name']], size='close' if who['_pet'] else 'medium', speech=True, **({'talk95': True} if plain else {}))
         if company: return dict(span, subjects=[who['name']] + company, size='medium', speech=True)
         if talker.get('mood') in STRONG or not listener: return dict(span, subjects=[who['name']], size='close' if talker.get('mood') in STRONG else 'medium', speech=True)
         return dict(span, subjects=[who['name'], listener], size='medium', speech=True)

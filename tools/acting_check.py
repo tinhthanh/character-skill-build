@@ -652,14 +652,22 @@ def check_shots(folder, log):
             results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s — full shot kept for the ' + ('bow' if shot['how'] == 'bow90' else 'thing held'), 'ok': True,
                             'note': f'every medium shot cuts the person standing beside (it would be {shot["first"] * 100:.0f} % as wide as the full shot)'})
             continue
+        # ĐỢT 95: góc trung dùng được, chỉ là món đồ quan trọng (TV, đồ đang dùng) ở mép thì máy phải lùi tới ≥ 85 % góc toàn mới trọn nó — góc toàn.
+        if shot.get('how') == 'furniture95':
+            results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s — full shot kept for the furniture', 'ok': True,
+                            'note': f'the medium shot ({shot["first"] * 100:.0f} % as wide as the full shot) cuts the TV or furniture in use; framed whole it is ≥ {MEDIUM_WIDE * 100:g} %'})
+            continue
         if shot.get('how') == 'full':
             tried = '; '.join(f'{name} {t["ratio"] * 100:.0f} %' + (f' cutting {", ".join(t["cut"])}' if t.get('cut') else '') + ('' if t.get('whole', True) else ', a pet cut')
                               for name, t in (shot.get('tries') or {}).items() if isinstance(t, dict) and 'ratio' in t)
             results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s not kept as the full shot', 'ok': False, 'kept': True,
                             'note': f'kept the full shot — the medium one was {shot["first"] * 100:.0f} % as wide' + (f' (tried: {tried})' if tried else '')})
             continue
-        results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s narrower than the full shot', 'ok': shot['ratio'] < MEDIUM_WIDE, 'ratio': shot['ratio'],
-                        'note': f'{shot["ratio"] * 100:.0f} % as wide as the full shot (limit {MEDIUM_WIDE * 100:g} %)' + (f'; {shot["first"] * 100:.0f} % before furniture at the edges was let go' if shot.get('how') == 'loose' else '')
+        # ĐỢT 95: tỉ lệ của máy THẬT — sau lần nhích cuối cho đồ đạc ở mép (`final`); góc cận 3c từng được ghi 0,83 mà máy lùi tới 1,2.
+        real = shot.get('final', shot['ratio'])
+        results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s narrower than the full shot', 'ok': real < MEDIUM_WIDE, 'ratio': real,
+                        'note': f'{real * 100:.0f} % as wide as the full shot (limit {MEDIUM_WIDE * 100:g} %)'
+                                + (f'; {shot["ratio"] * 100:.0f} % before the last nudge for furniture at the edges' if real != shot['ratio'] else '') + (f'; {shot["first"] * 100:.0f} % before furniture at the edges was let go' if shot.get('how') == 'loose' else '')
                                 + (f'; {shot["first"] * 100:.0f} % framed over the whole beat, now at the moment of the action' if shot.get('how') == 'moment' else '')
                                 + (f'; {shot["first"] * 100:.0f} % for both, now {who.split(", ")[0]} alone' if shot.get('how') == 'single' else '')})
     return results

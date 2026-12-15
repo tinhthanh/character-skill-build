@@ -26334,6 +26334,10 @@ const CAMERA_KEYS = ['yaw', 'pitch', 'distance', 'lens', 'x', 'y', 'z', 'zoom', 
 const FURNITURE = ['tv', 'table', 'counter', 'chair', 'stool', 'monitor', 'carrier', 'scale'];
 // Góc trung rộng ≥ 85 % góc toàn của cùng chủ thể: cắt sang nó gần như không đổi khung (đợt 31, `direct`).
 const MEDIUM_WIDE = 0.85;
+// ĐỢT 95 — GÓC CẬN THAY GÓC TRUNG (khung dọc, một người, góc trung nào cũng lẹm TV sau lưng — bé đứng trước TV): đầu chibi kể cả bím tóc
+// rộng ~0,6 chiều cao người, nên góc cận thường (vai trở lên chiếm 38 % chiều cao, đầu trong 90 % bề ngang) vẫn bằng 92 % góc toàn — giữ
+// góc toàn. Góc cận này lấy LÕI (đầu, thân áo), đầu choán trọn bề ngang khung, vùng vai trở lên chiếm tới 60 % chiều cao: ~82 % góc toàn.
+const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
 // Đợt 88: dụng cụ cầm tay từ số này trở lên là ĐỒ CẦM TRƯỚC NGỰC (101 đàn guitar, 102 bánh sinh nhật, 103 pháo giấy) — góc trung lấy trọn.
 const HELD_GADGET88 = 101;
 
@@ -27587,7 +27591,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           const hw = m.head.x1 - m.head.x0, pets = shots.filter((q) => !q.person), side = pets.length && (pets[0].x0 + pets[0].x1) / 2 > (m.head.x0 + m.head.x1) / 2 ? 1 : -1;
           return { x0: side < 0 ? Math.min(across.x0, m.head.x0 - 1.0 * hw) : across.x0, x1: side > 0 ? Math.max(across.x1, m.head.x1 + 1.0 * hw) : across.x1, y0: m.base + 0.62 * h, y1: m.head.top - 0.22 * (m.head.top - m.head.base) };
         }
-        const y0 = size === 'close' ? m.base + 0.62 * h : size === 'medium' ? m.base + 0.45 * h : m.base;
+        const y0 = size === 'close' ? m.base + (core && tall ? CLOSE95.chest : 0.62) * h : size === 'medium' ? m.base + 0.45 * h : m.base;
         const y = size === 'medium' && m.petBase != null ? Math.min(y0, Math.max(m.base + 0.37 * h, m.petBase - 0.03 * h)) : y0;      // đợt 52 A: `petBase`
         // Đợt 88: đồ cầm trước ngực — chừa thêm dưới đáy và hai bên (đáy cây đàn chạm mép dưới khung).
         if (size === 'medium' && m.props && m.props.held88) { const pw = 0.05 * h; return { x0: Math.min(across.x0, m.props.x0 - pw), x1: Math.max(across.x1, m.props.x1 + pw), y0: Math.min(y, m.props.base - pw), y1: m.top }; }
@@ -27670,7 +27674,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       // ĐỢT 91: góc trung theo LÕI (`core`) trong khung DỌC — lõi (đầu, thân áo) dùng tới 97 % bề ngang khung: đầu chibi trẻ con rộng ~0,57 chiều
       // cao người, ở 90 % thì góc trung bé gái một mình rộng 0,86 góc toàn (máy giữ góc toàn — demo đợt 90). Tóc chạm sát mép là được.
-      let cam = solve(region, fill, core && tall && size !== 'full' && shots.some((m) => m.person) ? 0.97 : null);
+      let cam = solve(region, fill, core && tall && size !== 'full' && shots.some((m) => m.person) ? (size === 'close' ? CLOSE95.wide : 0.97) : null);
       // Bàn tay chỉ cần NẰM TRONG khung (92 % bề cao, 94 % bề ngang), không phải chiếm phần khung của người: reo hai tay lên cao
       // mà tính như đầu thì góc trung lùi xa hơn cả góc toàn (123 %). Máy lùi đủ cho cả hai, ngắm giữa vùng có tay.
       if (reach && (reach.x0 < region.x0 || reach.x1 > region.x1 || reach.y1 > region.y1)) {
@@ -28144,12 +28148,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       const nameOfRig = (rig) => { const actor = actors.find((item) => item.rig === rig); return actor ? actor.host.id || actor.host.dataset.name || '' : ''; };
       // `far64` (đợt 64): dời ngang XA hơn (tới 240), gần như không lùi — chỉ dùng ở lần thử cuối của góc trung khung dọc.
       const person0_64 = (rig) => !!rig && typeof rig.seatY === 'function';
-      const nudge = (v, subjects, minorToo42c = false, far64 = false) => {
+      const nudged95 = new WeakSet();      // đợt 95: các góc đã nhích lúc chấm
+      const nudge = (v, subjects, minorToo42c = false, far64 = false, still95 = false) => {      // `still95`: chỉ dời ngang, không lùi (góc cận 3c — đợt 95)
         const cut = edgeCut(v, minorToo42c);
         if (!cut.length) return v;
         const names = subjects.map(nameOfRig), toward = cut[0].edge === 'right' ? 1 : -1;
         // về phía món ấy (lấy trọn) trước, rồi ra xa nó (đẩy hẳn ra ngoài — cái bàn khám lộ 12 % ở mép góc trung bác sĩ)
-        for (const sign of [toward, -toward]) for (const grow of far64 ? [1, 1.04] : [1, 1.04, 1.08, 1.12, 1.2, 1.3, 1.45]) for (const d of far64 ? [0, 24, 48, 80, 112, 144, 176, 208, 240] : [0, 8, 16, 24, 32, 48, 64, 80]) {
+        for (const sign of [toward, -toward]) for (const grow of still95 ? [1] : far64 ? [1, 1.04] : [1, 1.04, 1.08, 1.12, 1.2, 1.3, 1.45]) for (const d of far64 ? [0, 24, 48, 80, 112, 144, 176, 208, 240] : [0, 8, 16, 24, 32, 48, 64, 80]) {
           if (grow === 1 && !d) continue;
           const test = { ...v, x: +(v.x + sign * d).toFixed(1), distance: +(v.distance * grow).toFixed(1) }, kept = { ...camera };
           trial = { ...test }; set.update();
@@ -28291,17 +28296,23 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             if (used) values = roomy;
           }
         }
-        let size = beat.size, reaction = null;
+        let size = beat.size, reaction = null, how = null, logged95 = null, full95 = null;
         if (beat.size === 'medium') {
           const seek = (time) => { tl.seek(time, false); set.update(); };
-          let full = null, how = 'medium';
+          let full = null;
+          how = 'medium';
           const tries = {};                                                                  // các lần dựng lại (để soát: vì sao giữ góc toàn)
           const ratio = values.distance;
           // Lượt có ĐỘNG TÁC TAY (đợt 33, lượt hai): góc trung được lùi tới 83 % góc toàn (không phải 80 %) để bàn tay chỉ của người lớn
           // trong khung dọc có dư ở mép — vẫn hẹp hơn mốc 85 %.
           const cap = gesture ? 0.83 : 0.8;
           try { full = set.frameOn(beat.subjects, 'full', { lamps: !!beat.lamp, at: times, seek }); } catch (error) { full = null; }
-          if (full && values.distance >= MEDIUM_WIDE * full.distance) {
+          // ĐỢT 95: chấm góc trung đầu tiên như máy sẽ đứng THẬT — sau lần nhích cho đồ đạc ở mép (lùi tới ×1,45). Góc nói của anh (demo
+          // đợt 94) được nhận ở 0,81 rồi lần nhích cuối lùi nó tới 0,98 góc toàn: thử các cách khác như mọi góc trung quá rộng.
+          const pre95 = full && values.distance < MEDIUM_WIDE * full.distance ? nudge(values, beat.subjects) : null;
+          if (pre95 && pre95.distance >= MEDIUM_WIDE * full.distance) tries.nudged = +(pre95.distance / full.distance).toFixed(3);
+          else if (pre95) { values = pre95; nudged95.add(values); }
+          if (full && (values.distance >= MEDIUM_WIDE * full.distance || tries.nudged)) {
             let loose = null;
             try { loose = set.frameOn(beat.subjects, 'medium', { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek, limit: full.distance * cap, hands: gesture }); } catch (error) { loose = null; }
             // Đồ đạc ở mép: `edgeCut` (phép chiếu thật) — góc trung bác sĩ phòng khám khung dọc ước phẳng 0,58 "lẹm" mà hình thật
@@ -28316,6 +28327,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             const judged = (name, v) => {
               if (!v) return null;
               const w = nudge(v, beat.subjects), r = usable(w, name === 'core');
+              nudged95.add(w);
               tries[name] = { ratio: r.ratio, cut: r.cut, whole: r.whole, ...(w !== v ? { nudged: true } : {}) };
               return r.ok ? w : null;
             };
@@ -28371,11 +28383,11 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 // góc khác hẳn góc toàn (không phải "cắt sang khung gần như cũ").
                 else if (tallView && beat.subjects.length === 1 && person0_64(beat.subjects[0]) && (got = (() => {
                   let near = null;
-                  try { near = set.frameOn(beat.subjects, 'close', { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek, hands: gesture }); } catch (error) { return null; }
+                  try { near = set.frameOn(beat.subjects, 'close', { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek, hands: gesture, ...(beat.talk95 && !gesture ? { core: true, fill: CLOSE95.fill } : {}) }); } catch (error) { return null; }      // đợt 95: đầu chibi choán cả bề ngang
                   const r = { ratio: +(near.distance / full.distance).toFixed(3) }; tries.close = r;
                   return near.distance < MEDIUM_WIDE * full.distance ? near : null;
                 })())) { values = got; size = 'close'; how = 'close'; }
-                else { values = full; size = 'full'; how = 'full'; }      // (4) vẫn không được: giữ góc toàn
+                else { values = full; size = 'full'; how = tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
           }
@@ -28436,13 +28448,27 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             }
           }
           const nameOf = (rig) => { const actor = actors.find((item) => item.rig === rig); return actor ? actor.host.dataset.name || actor.host.id || '' : ''; };
-          set.shotLog.push({ t: +at.toFixed(2), end: +beat.end.toFixed(2), size: beat.size, subjects: beat.subjects.map(nameOf), how,
+          full95 = full;
+          set.shotLog.push(logged95 = { t: +at.toFixed(2), end: +beat.end.toFixed(2), size: beat.size, subjects: beat.subjects.map(nameOf), how,
                              first: full ? +(ratio / full.distance).toFixed(3) : null, ratio: full ? +(values.distance / full.distance).toFixed(3) : null, tries, ...(gesture ? { hands: handsInside(values, beat.subjects, gesture) } : {}),
                              ...(reaction ? { then: { t: +reaction.at.toFixed(2), until: +reaction.until.toFixed(2), subjects: reaction.subjects.map(nameOf) } } : {}) });
           // Thành góc toàn của đúng những chủ thể của góc đang có: giữ nguyên, không cắt.
           if (size === 'full' && shot && !shot.fixed && shot.size === 'full' && same(shot.subjects, beat.subjects)) continue;
         }
-        values = nudge(values, size === 'full' || !reaction ? beat.subjects : beat.subjects.slice(0, 1), index === 0 && size === 'full');
+        // ĐỢT 95: góc cận thay góc trung (3c) nhận đồ đạc sau lưng lẹm mép — chỉ dời ngang; lùi ×1,45 cho trọn cái TV sau lưng bé thì
+        // góc cận rộng hơn cả góc toàn (nhật ký ghi 0,83 mà máy thật đứng ở 1,2 góc toàn). Nhật ký ghi cả tỉ lệ SAU khi nhích (`final`).
+        // … một lần: góc đã nhích lúc chấm thì thôi (nhích lại ở một lúc khác của dòng thời gian có khi ra khác — góc bác sĩ đợt 43: dời 32 / lùi ×1,08).
+        if (!nudged95.has(values)) values = nudge(values, size === 'full' || !reaction ? beat.subjects : beat.subjects.slice(0, 1), index === 0 && size === 'full', false, how === 'close' && beat.talk95 && !gesture);
+        if (logged95 && full95) {
+          // … góc trung mà lần nhích cuối lùi tới ≥ 85 % góc toàn không còn là góc trung (góc ăn bánh: 0,84 → 1,21): góc toàn.
+          if (size !== 'full' && values.distance >= MEDIUM_WIDE * full95.distance) {
+            set.ruleLog.push({ rule: 'nudgedWide95', t: +at.toFixed(2), how: logged95.how, ratio: +(values.distance / full95.distance).toFixed(3) });
+            values = nudge(full95, beat.subjects); size = 'full'; reaction = null; delete logged95.then;
+            logged95.how = beat.bow90 ? 'bow90' : beat.held93 ? 'held93' : 'furniture95';
+          }
+          logged95.final = +(values.distance / full95.distance).toFixed(3);
+          logged95.distance = values.distance;
+        }
         // Đợt 44 B: không LIA nếu khung giữa chừng lẹm đồ đạc quan trọng mà hai đầu không lẹm (góc trung → góc toàn lúc bố vẫy tay: TV lộ 38 %
         // ở mép phải giữa lúc lia), hay nhịp nhặt đồ (góc toàn phải có ngay) — CẮT thẳng sang.
         const glideCut44b = (a, b) => {
