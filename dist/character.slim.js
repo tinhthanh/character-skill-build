@@ -10539,11 +10539,13 @@ const MOONCAKE93 = `<g data-gadget="105" data-mooncake93="1"><g transform="trans
     <circle cx="0" cy="${CAKE_C93}" r="2.2" fill="#a8661c"/>
   </g></g>`;
 const __default = (RigSVG) => mix(RigSVG, class {
-  carryLantern({ secs = 3 } = {}) {
+  carryLantern({ secs = 3, side = null } = {}) {
     if (!(typeof secs === 'number' && secs >= 1.5 && secs <= 6)) throw new Error(`[character] carryLantern({ secs }): secs is 1.5 to 6 seconds — got ${JSON.stringify(secs)}`);
+    if (side !== null && side !== 'left' && side !== 'right') throw new Error(`[character] carryLantern({ side }): side is "left" or "right" — got ${JSON.stringify(side)}`);
     this._stand57('carryLantern');
     const t = this.tl(), s = this.s, N = this.NGHI, c = this.nv.coThan || 1, keep = this._free68(t), was = s.huong;
-    const geo = this._poseGeo({ huong: 0 }), k = 'R', m = geo.R.x < geo.L.x ? -1 : 1, sy = this._shoulderY();
+    const geo = this._poseGeo({ huong: 0 }), sy = this._shoulderY();
+    const k = side ? ((geo.R.x > geo.L.x) === (side === 'right') ? 'R' : 'L') : 'R', m = geo[k].x < geo[k === 'R' ? 'L' : 'R'].x ? -1 : 1;      // m: phía ngoài của tay cầm
     const palm = { x: geo[k].x + m * 46 * c, y: sy - 28 * c }, a = this._tipTo57(k, palm, geo, 10), th = -90 + m * 28;
     const spin = (k === 'L' ? -1 : 1) * (((th - a.dir + 540) % 360) - 180);
     this._stage(t, [k]);

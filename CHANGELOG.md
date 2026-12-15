@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**The lantern on the side away from the neighbour** (wave 94) — found in the wave 93 demo: the girl held her star lantern up in her right
+hand, towards the boy standing beside her; in the vertical frame the medium shot that kept the whole lantern took him in too — a small
+shot of two.
+
+- **`carryLantern({ secs, side })`:** `side` ("left" / "right") is the side of the screen the lantern goes up on — the hand on that side
+  holds it (the right hand when not said).
+- **tools/scene.py:** `["carryLantern", { "secs": 3, "side": "left" }]`; a scene that does not say holds the lantern up on the side away
+  from the nearest character (the wave 93 demo: the girl's lantern beat is now a medium shot of her alone, the boy out of the frame).
+- CI `lantern94` (neighbour on the right / on the left, a side chosen by the scene, a side that is neither).
+
 **The Mid-Autumn festival — a star lantern and a mooncake** (wave 93).
 
 - **`carryLantern({ secs })`** on the person rig (runtime/person/moon93.js): a red five-pointed star lantern (đèn ông sao, held tool 104) on a
