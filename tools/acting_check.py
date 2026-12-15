@@ -2040,7 +2040,7 @@ def check_reading(folder, c, shots):
     return out
 
 
-HEAD_SLIVER = (0.03, 0.97)  # đợt 84: khung dọc — đầu người thấy chừng này bề ngang mà thân < 20 %: một mẩu đầu ló ở mép
+HEAD_SLIVER = (2, 0.97)     # đợt 84: khung dọc — đầu người thấy hơn 2 px (đợt 92 — trước: 3 % bề ngang đầu) tới 97 % mà thân < 20 %: một mẩu đầu ló ở mép
 PERSON_CUT = (0.2, 0.8)    # người bị mép trái / phải khung CẮT DỞ: thấy 20…80 % bề ngang khung thân (đợt 35, lượt hai — Gemini: bác sĩ lẹm mép)
 
 
@@ -2065,7 +2065,7 @@ def check_people_framed(folder, moments, shots):
             elif tall and seen < PERSON_CUT[0] and (hb := a.get('headBox')) and hb['x1'] > hb['x0']:
                 # Đợt 84: khung dọc — MẨU ĐẦU người ló ở mép (thân thấy < 20 %, đầu thấy 3…97 %): góc cận chó nhảy còn nửa cái tai, mái tóc của bé.
                 hs = (min(hb['x1'], W) - max(hb['x0'], 0)) / (hb['x1'] - hb['x0'])
-                if HEAD_SLIVER[0] < hs < HEAD_SLIVER[1]: cut.append(f'a piece of {a["name"]}\'s head peeks in at the {"left" if hb["x0"] < 0 else "right"} edge ({hs * 100:.0f} % of the head)')
+                if HEAD_SLIVER[0] < hs * (hb['x1'] - hb['x0']) and hs < HEAD_SLIVER[1]: cut.append(f'a piece of {a["name"]}\'s head peeks in at the {"left" if hb["x0"] < 0 else "right"} edge ({hs * 100:.0f} % of the head)')
         out.append({'scene': folder, 'what': f'people inside the frame at {m["t"]:g} s ({m.get("what", "")})', 'ok': not cut, 'note': '; '.join(cut) or 'nobody cut by the left / right edge'})
     return out
 

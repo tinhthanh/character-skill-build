@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**No sliver of a head at the frame edge** (wave 92) — found in the wave 91 demo: at the boy's last bow a thin dark curve showed at the
+left edge — 6 px of the grandmother's head (0.8 % of a big chibi head).
+
+- A piece of a person's head peeking in at the left / right edge of a vertical frame counted only from 3 % of the head's width. It now
+  counts from **more than 2 px**: acting_check (`HEAD_SLIVER`), the camera (`headSliver84` — pet close shots, `bigPet44b`) and the
+  bow's `bow90` (which then moves the camera — here 24 to the side, 1.16× back).
+- CI `sliver92` (the wave 90 / 91 demo script).
+
 **A child alone in a vertical frame gets a medium shot** (wave 91) — found in the wave 90 demo: the girl's and the boy's lines in a
 three-person living room were kept in the full shot ("medium shot … not kept as the full shot").
 
