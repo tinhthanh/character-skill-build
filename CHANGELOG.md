@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+**A scared face gets its close shot again** (wave 100) — found in the wave 99 demo: the boy in front of the TV said "Trời ơi, ma...
+ma hả em?" scared, and the camera backed off to his full shot (distance 554, against 382 for his other close shot). Wave 99 had taken
+wave 72's four moods (smug, scared, disgusted, smitten) out of the plain spoken lines (`talk95`), so that the TV behind stayed whole
+at the moment the face is looked at. The only way to keep the TV whole was to back off.
+
+- acting_check's furniture rule (`check_props`) let no important piece of furniture be cut at a moment that is looked at. A moment
+  that only looks at a face (`face72`), inside a close shot of that same person (`how: close`, narrower than 85 % of the full
+  shot), now lets the furniture behind be cut at the edge, as in every close shot (`face100`; the row reads "behind a face in its
+  close shot"). A face moment in a medium shot, in somebody else's close shot or after the close shot, and a moment that looks at
+  an action, still want the TV whole.
+- The four moods are plain spoken lines again (views.py), and the scared line is a close shot as tight as the boy's other one
+  (distance 383).
+- Placing the people elsewhere does not fix this (tried in this wave). With the group moved left (x −300 / 0), the boy still has a
+  piece of the TV at the edge of his close shot while he holds the mooncake, and the cake comes out small in the shot kept instead.
+  Moved further left, the girl stands in the corner and the opening loses the TV. Standing deeper (z −640) keeps the same camera
+  distances: only the ratios to the full shot change.
+- CI `face100`: the wave 99 demo script (the scared line is a close shot, acting_check notes the TV as allowed), and the rule on
+  made-up probes (six cases).
+
 **Wide eyes do not blink while talking** (wave 99) — found in the wave 98 demo: a blink fell in the middle of the boy's surprised line
 ("Ủa, cái hộp giấy dưới gầm bàn đang động đậy kìa!"), and the frame of it showed him half-asleep instead of wide-eyed.
 

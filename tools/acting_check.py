@@ -27,7 +27,8 @@ các mục `check` (đợt 28): động tác chạm (vuốt ve, khám, cho ăn, 
     thấy được = chỗ ảnh thường khác ảnh "ẩn". (Bà ngồi sofa cúi 40° qua đầu gối vuốt mèo, mèo đứng nửa sau ống chân bà.)
   • ĐỒ ĐẠC TRONG KHUNG (đợt 30): ở mọi khoảnh khắc của moments.json, không món đồ đạc nào (hộp: sofa, bàn, kệ; tấm: TV, bàn,
     quầy, ghế) bị mép trái / phải cắt dở hay chạm mép (`set.propFraming()`); vật ở tiền cảnh thì thôi. Đợt 31: đồ đạc PHỤ (không
-    phải TV, không ai ngồi / đứng trên nó) được lẹm mép, trừ ở khoảnh khắc mở cảnh.
+    phải TV, không ai ngồi / đứng trên nó) được lẹm mép, trừ ở khoảnh khắc mở cảnh. Đợt 100: khoảnh khắc chỉ chấm nét mặt (`face72`)
+    trong góc cận của chính người ấy — mọi đồ đạc sau lưng (cả TV) được lẹm mép (`face100`).
   • TAY VUỐT (đợt 32): ở mọi mốc mỗi 0,1 s suốt các lần vuốt, bàn tay sát con vật (≥ 5 % trong 3 px quanh hình nó) và không
     lún qua viền nó quá 25 % — không chỉ ở lúc được hỏi.
   • TAY TRONG KHUNG (đợt 33): ở lúc được hỏi của mỗi động tác tay (vẫy, chỉ, giơ ngón, reo…), hai bàn tay của người làm nằm
@@ -611,21 +612,33 @@ def check_put_down(folder, c, frames):
              'note': f'moves {slide * 100:.1f} % of height between {spots[0][0]:g} and {spots[-1][0]:g} s (limit {PUT_STILL * 100:g} %)' if len(spots) > 1 else 'measured at one moment only'}]
 
 
-def check_props(folder, moments, cuts):
+def face100(m, log):
+    """ĐỢT 100: khoảnh khắc chỉ chấm NÉT MẶT (`face72` — tự đắc, sợ, ghê tởm, mê mẩn) rơi trong GÓC CẬN của chính người ấy (how `close`:
+    nhịp cận `closeLog`, hay góc cận 3c thay góc trung `shotLog`) còn hẹp hơn hẳn góc toàn: người chấm nhìn cái mặt, đồ đạc sau lưng (cả cái
+    TV) lẹm mép như ở mọi góc cận — không phải giữ trọn."""
+    check = m.get('check') or {}
+    if check.get('kind') != 'face72' or not check.get('who'): return False
+    return any(s.get('how') == 'close' and s.get('subjects') == [check['who']] and s.get('final', s.get('ratio') or 1) < MEDIUM_WIDE
+               and s['t'] - 0.05 <= m['t'] <= s['end'] + 0.05 for s in log or [])
+
+
+def check_props(folder, moments, cuts, log=None):
     """ĐỒ ĐẠC TRONG KHUNG (đợt 30): ở mỗi khoảnh khắc của moments.json (lúc người chấm nhìn), không món đồ đạc nào (sofa, bàn,
     kệ, TV, quầy) bị mép trái / phải khung cắt dở hay chạm mép — trọn trong khung phải cách mép 3 % nửa khung. Vật ở tiền
-    cảnh thì thôi. (TV ở mép phải góc mở đầu phòng khách, kệ TV chạm mép khung dọc — người chấm thấy, máy không báo.)"""
+    cảnh thì thôi. (TV ở mép phải góc mở đầu phòng khách, kệ TV chạm mép khung dọc — người chấm thấy, máy không báo.)
+    Đợt 100: trừ khoảnh khắc nét mặt trong góc cận của chính người ấy (`face100`)."""
     results = []
     for m in moments:
         found = cuts.get(float(m['t'])) if isinstance(m.get('t'), (int, float)) else None
         if found is None: continue
         # Đồ đạc PHỤ (`minor`: không phải TV, không ai ngồi / đứng trên nó — đợt 31) được lẹm mép ở góc trung, không ở khoảnh khắc
         # mở cảnh (góc toàn; người chấm được hỏi về đồ đạc ở đó).
-        bad = [c for c in found if not c.get('front') and not (c.get('minor') and (m.get('what') != 'opening' or m.get('close')))]      # đợt 63: `close` — mở bằng góc cận
+        face = face100(m, log)
+        bad = [c for c in found if not c.get('front') and not face and not (c.get('minor') and (m.get('what') != 'opening' or m.get('close')))]      # đợt 63: `close` — mở bằng góc cận
         minor = [c for c in found if not c.get('front') and c not in bad]
         results.append({'scene': folder, 'what': f'furniture inside the frame at {m["t"]:g} s ({m.get("what", "")})', 'ok': not bad,
                         'note': ('; '.join(f'{c["name"]} cut by the {c["edge"]} edge ({c["shown"] * 100:.0f} % shown)' for c in bad) or 'none cut by the left / right edge')
-                                + (' (allowed: ' + '; '.join(f'{c["name"]} {c["shown"] * 100:.0f} % at the {c["edge"]} edge' for c in minor) + ' — not in use)' if minor else '')})
+                                + (' (allowed: ' + '; '.join(f'{c["name"]} {c["shown"] * 100:.0f} % at the {c["edge"]} edge' for c in minor) + (' — behind a face in its close shot' if face else ' — not in use') + ')' if minor else '')})
     return results
 
 
@@ -3136,7 +3149,7 @@ def check_one_scene(folder):
     # NẤP (đợt 35): con vật thấy bao nhiêu, đầu bao nhiêu — đo bằng pixel ở lúc được hỏi.
     hide_jobs = [(c['times'][len(c['times']) // 2], c['who'], c.get('target') or c['who']) for c in checks if c['kind'] == 'petAct' and c['name'] == 'hide']
     hidden = pet_pixels_sharp(folder, hide_jobs, KEEP and os.path.join(KEEP, 'hide')) if hide_jobs else None
-    results = check_props(folder, moments, cuts) + check_depths(folder) + check_shots(folder, log) + check_seen(folder, checks, KEEP) + check_track(folder, checks, KEEP and os.path.join(KEEP, 'track'))
+    results = check_props(folder, moments, cuts, log) + check_depths(folder) + check_shots(folder, log) + check_seen(folder, checks, KEEP) + check_track(folder, checks, KEEP and os.path.join(KEEP, 'track'))
     global DOG_TARGETS
     DOG_TARGETS = {c['target'] for c in checks if c.get('kind') == 'petAct' and c.get('name') in DOG_ACTS and c.get('target')}
     results += check_people_framed(folder, moments, shots)
