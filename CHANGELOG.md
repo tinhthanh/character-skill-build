@@ -6,8 +6,10 @@
 left edge — 6 px of the grandmother's head (0.8 % of a big chibi head).
 
 - A piece of a person's head peeking in at the left / right edge of a vertical frame counted only from 3 % of the head's width. It now
-  counts from **more than 2 px**: acting_check (`HEAD_SLIVER`), the camera (`headSliver84` — pet close shots, `bigPet44b`) and the
-  bow's `bow90` (which then moves the camera — here 24 to the side, 1.16× back).
+  counts in pixels, outline included: the geometric box leaves out the ~4 px outline drawn around it (the ear's box ended 2 px inside
+  the frame, its outline still showed), so a head whose edge is less than 3 px outside the frame counts — acting_check (`HEAD_SLIVER`),
+  the camera (`headSliver84` — pet close shots, `bigPet44b`) and the bow's `bow90` (which then moves the camera — here 48 to the side,
+  1.16× back).
 - CI `sliver92` (the wave 90 / 91 demo script).
 
 **A child alone in a vertical frame gets a medium shot** (wave 91) — found in the wave 90 demo: the girl's and the boy's lines in a

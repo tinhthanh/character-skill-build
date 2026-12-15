@@ -2040,7 +2040,7 @@ def check_reading(folder, c, shots):
     return out
 
 
-HEAD_SLIVER = (2, 0.97)     # đợt 84: khung dọc — đầu người thấy hơn 2 px (đợt 92 — trước: 3 % bề ngang đầu) tới 97 % mà thân < 20 %: một mẩu đầu ló ở mép
+HEAD_SLIVER = (-3, 0.97)    # đợt 84: khung dọc — mẩu đầu người ló ở mép mà thân < 20 %: đợt 92 — tính theo px (trước: 3 % bề ngang đầu), cả NÉT VIỀN ~4 px vẽ ngoài khung hình học: mép đầu chưa ra ngoài mép khung quá 3 px
 PERSON_CUT = (0.2, 0.8)    # người bị mép trái / phải khung CẮT DỞ: thấy 20…80 % bề ngang khung thân (đợt 35, lượt hai — Gemini: bác sĩ lẹm mép)
 
 
@@ -2063,9 +2063,9 @@ def check_people_framed(folder, moments, shots):
             seen = (min(b['x1'], W) - max(b['x0'], 0)) / (b['x1'] - b['x0'])
             if PERSON_CUT[0] <= seen <= PERSON_CUT[1]: cut.append(f'{a["name"]} {seen * 100:.0f} % ({"left" if b["x0"] < 0 else "right"} edge)')
             elif tall and seen < PERSON_CUT[0] and (hb := a.get('headBox')) and hb['x1'] > hb['x0']:
-                # Đợt 84: khung dọc — MẨU ĐẦU người ló ở mép (thân thấy < 20 %, đầu thấy 3…97 %): góc cận chó nhảy còn nửa cái tai, mái tóc của bé.
+                # Đợt 84: khung dọc — MẨU ĐẦU người ló ở mép (thân thấy < 20 %, đầu thấy tới 97 % — đợt 92: từ −3 px, xem HEAD_SLIVER): góc cận chó nhảy còn nửa cái tai, mái tóc của bé.
                 hs = (min(hb['x1'], W) - max(hb['x0'], 0)) / (hb['x1'] - hb['x0'])
-                if HEAD_SLIVER[0] < hs * (hb['x1'] - hb['x0']) and hs < HEAD_SLIVER[1]: cut.append(f'a piece of {a["name"]}\'s head peeks in at the {"left" if hb["x0"] < 0 else "right"} edge ({hs * 100:.0f} % of the head)')
+                if HEAD_SLIVER[0] < hs * (hb['x1'] - hb['x0']) and hs < HEAD_SLIVER[1]: cut.append(f'a piece of {a["name"]}\'s head peeks in at the {"left" if hb["x0"] < 0 else "right"} edge ({hs * 100:.0f} % of the head, {hs * (hb["x1"] - hb["x0"]):.0f} px — its outline draws ~4 px past that)')
         out.append({'scene': folder, 'what': f'people inside the frame at {m["t"]:g} s ({m.get("what", "")})', 'ok': not cut, 'note': '; '.join(cut) or 'nobody cut by the left / right edge'})
     return out
 
