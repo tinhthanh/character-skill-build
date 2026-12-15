@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**A close shot of one person in a vertical frame is a face** (wave 98) — found in the wave 97 demo: a chibi head with its pigtails is
+about 0.6 of the body's height wide, so a close shot that kept the whole head inside the frame's width was 78–84 % of the full shot —
+the size of the medium shot (77–80 %). Cutting from a plain line to a strong-mood line, the camera did not seem to move in.
+
+- `set.frameOn(…, 'close')` of one person in a vertical frame takes the width of the FACE — the skin of the head (`el.khuon`), padded
+  6 % each side; pigtails, ears and spiky hair may leave the frame at the sides — and lets the region (shoulders to just above the
+  head) fill 55 % of the frame's height (`FACE98` in runtime/set3d.js). The wave 97 demo's close shots: 56–65 % of the full shot.
+- Only for a close beat of a plain spoken line (`talk95` — the director passes `face98`; `set.frameOn` keeps it off by default): a
+  bow or an action looked at in a close beat keeps the old close shot (the bow's close cut the TV behind). Also kept as before:
+  landscape close shots, a person with a pet, pets alone, a person holding or using a drawn prop (the mooncake, the
+  guitar…), a beat with hand gestures, a person lying down, and the wave 95 close shot that stands in for a medium one (`core`).
+- CI `face98` (the wave 97 demo script: five close shots, each ≤ 72 % of the full shot and clearly tighter than the medium shots).
+
 **A person's close shot stays close** (wave 97) — found in the wave 96 demo: the boy, standing in front of the TV, said two lines in
 strong moods (embarrassed, worried) meant for close shots; the director's last nudge for furniture at the frame edges backed the camera
 off ×1.45 to keep the TV whole, and he came out small, almost the full shot (distance 666 against ~440 for his other close shots). No
