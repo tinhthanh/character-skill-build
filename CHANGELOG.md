@@ -14,8 +14,11 @@ trưa rồi.") was a medium shot (distance 544); the sparkle by the eye was a do
 - The camera does not GLIDE to the next shot when a person would be half cut midway while neither end cuts them — it cuts straight
   (`glideCut44b`, which did this for furniture; people are measured like acting_check — `peopleSeen101`). Wave 72's scene: the glide
   from the two-shot to the boy's disgusted close left the mother 79 % in the frame at the moment his face is measured.
+- The little hearts floating above a smitten person's head are hidden while the camera measures them (like the ! ? zzz marks): they
+  counted as the top of the head, and the smitten close shot of the wave 101 demo pushed the girl's face down, her chin out of the frame.
 - CI `moods101`: the wave 100 demo script in a vertical and in a landscape frame — the smug, scared and disgusted lines are each a
-  close shot of the boy alone, and acting_check passes. CI `face72` (both scenes) covers the other two.
+  close shot of the boy alone, and acting_check passes; the wave 101 demo script (the smitten close shot). CI `face72` (both
+  scenes) covers the other two.
 
 **A scared face gets its close shot again** (wave 100) — found in the wave 99 demo: the boy in front of the TV said "Trời ơi, ma...
 ma hả em?" scared, and the camera backed off to his full shot (distance 554, against 382 for his other close shot). Wave 99 had taken

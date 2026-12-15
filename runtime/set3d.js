@@ -1232,6 +1232,10 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // Dấu cảm xúc trên đầu (! ? zzz) không phải là người / con vật: ẩn đi lúc đo, không thì có dấu là khung lùi xa hơn.
         const mark = actor.rig.markEl, shown = mark && mark.style.display;
         if (mark) mark.style.display = 'none';
+        // ĐỢT 101: … cả mấy trái tim nhỏ BAY LÊN trên đầu người mê mẩn (đợt 72, nằm trong nhóm đầu): đo cả chúng thì "đỉnh đầu" cao thêm cả
+        // đoạn tim bay — góc cận mặt đẩy mặt xuống, cằm ra ngoài mép dưới (demo đợt 101).
+        const floats = actor.rig.svg ? [...actor.rig.svg.querySelectorAll('[data-float72]')] : [], floatShown = floats.map((el) => el.style.display);
+        floats.forEach((el) => { el.style.display = 'none'; });
         const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect();
         // ĐỢT 64: hộp các-tông (`sitInBox`) vẽ NGOÀI nhóm thân con vật — đo cả nó, không thì máy dời né sofa đẩy hộp (và con mèo
         // ngồi trong hộp) ra lẹm mép khung dọc. ĐỢT 66: mọi đạo cụ ở gốc SVG của con vật mang `data-in-frame` (cái ly, dưa leo, chuột, trụ cào).
@@ -1245,6 +1249,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // góc trung của người lấy cả chúng (bề ngang và đáy), không thì khung "từ thắt lưng" cắt mất chính cái việc đang làm (demo đợt 79).
         const things = extras.length ? extras.reduce(join) : null;
         if (mark) mark.style.display = shown || '';
+        floats.forEach((el, i) => { el.style.display = floatShown[i]; });
         if (hidden) host.style.display = 'none';
         if (!r.width || !at.scale) return null;
         const sx = W / box.width, sy = H / box.height, toX = (px) => actor.where + ((px - box.left) * sx - at.x) / at.scale, toY = (py) => actor.spot.y + (at.y - (py - box.top) * sy) / at.scale;

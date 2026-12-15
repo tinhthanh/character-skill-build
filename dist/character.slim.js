@@ -19885,6 +19885,8 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (hidden) host.style.display = '';
         const mark = actor.rig.markEl, shown = mark && mark.style.display;
         if (mark) mark.style.display = 'none';
+        const floats = actor.rig.svg ? [...actor.rig.svg.querySelectorAll('[data-float72]')] : [], floatShown = floats.map((el) => el.style.display);
+        floats.forEach((el) => { el.style.display = 'none'; });
         const at = set.project(actor.where, actor.spot.y, actor.spot.z), box = view.getBoundingClientRect();
         const join = (a, b) => { const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom); return { left, right, top, bottom, width: right - left, height: bottom - top }; };
         const held88 = typeof actor.rig.seatY === 'function' && actor.rig.el ? ['L', 'R'].map((side) => { const kind = Math.round((actor.rig.s && actor.rig.s['gadget' + side]) || 0), g = actor.rig.el['gadget' + side];
@@ -19893,6 +19895,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const r = extras.reduce(join, drawnRect(part));
         const things = extras.length ? extras.reduce(join) : null;
         if (mark) mark.style.display = shown || '';
+        floats.forEach((el, i) => { el.style.display = floatShown[i]; });
         if (hidden) host.style.display = 'none';
         if (!r.width || !at.scale) return null;
         const sx = W / box.width, sy = H / box.height, toX = (px) => actor.where + ((px - box.left) * sx - at.x) / at.scale, toY = (py) => actor.spot.y + (at.y - (py - box.top) * sy) / at.scale;
