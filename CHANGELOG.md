@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+**Tết, after the wave 89 demo** (wave 90).
+
+- **The red envelope is put away until the give:** a giver gets one envelope put away in EACH hand (`"holds": { "R": "lixi", "L": "lixi" }`,
+  `"holdsHidden": true`) — nobody holds a red envelope when the scene opens; `handOverBag` takes one out as the give starts.
+- **The same giver can give a second child on the other side:** the envelope comes out of the hand NEAR the child (`RigSVG._lixiSide90`;
+  `takeBag` takes it from that same hand). Wave 89 used the same hand both times — it reached across the body and stopped 9.6 % of
+  height short of the child's hands. The wave 89 limit is gone.
+- **A bow gets a medium shot** (tools/scenelib/views.py): with the nearest person standing beside (within 360 across, 200 deep —
+  `tet89.beside`), alone in a vertical frame. `set` (`bow90`): when that shot cuts the person beside (measured like acting_check, also
+  after the furniture nudge) the camera moves away from them (up to 240) or a little nearer / farther; if no shot is clean it keeps the
+  full shot (acting_check: "full shot kept for the bow"). The bow beat cuts in rather than gliding from the speaker's shot (the glide's
+  middle frames cut the grandmother).
+- **No cut-away in the middle of a bow or an envelope give** (`nocut90`): the single shot of the one acting no longer cuts to the other
+  person half-way through the beat — in a landscape family scene that cut fell exactly as the envelope changed hands.
+- CI `tet90` (a father gives two children on both sides; a vertical girl and her grandmother).
+
 **Tết — wishing a happy new year and lucky money** (wave 89).
 
 - **`bowWish({ times })`** on the person rig (runtime/person/tet89.js): things held are put away, both palms pressed together in front of the
@@ -17,7 +33,6 @@
 - **acting_check `check_tet89`:** palms pressed together, the hands in front of the chest, the head lower at each bow (against the hips, so a
   cut between moments does not matter), as many bows as asked, the hands let go afterwards; the envelope goes through the pair rows of
   handOverBag. CI `tet89` (a vertical girl and her grandmother, a landscape family, the script words and the combo).
-- Limit: the same person walking over to give a second child an envelope after giving one — that child's hands stop short of it.
 
 **The camera frames a held prop** (wave 88) — found while making the wave 87 demo: the birthday cake was blown out in a full shot (the
 flames a few pixels), and the popper, raised after a line's medium shot, pushed that shot to cut the TV.

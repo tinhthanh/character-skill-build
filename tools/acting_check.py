@@ -647,6 +647,11 @@ def check_shots(folder, log):
             results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s — full shot chosen for the gesture', 'ok': True,
                             'note': f'no medium shot holds both hands (it would be {shot["first"] * 100:.0f} % as wide as the full shot); the full shot with the hands is {shot["ratio"] * 100:.0f} %'})
             continue
+        # ĐỢT 90: góc VÁI CHÚC TẾT — góc trung nào cũng cắt dở người đứng bên (dời máy tới 240, nhích gần / xa): máy giữ góc toàn như đợt 89.
+        if shot.get('how') == 'bow90':
+            results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s — full shot kept for the bow', 'ok': True,
+                            'note': f'every medium shot cuts the person standing beside (it would be {shot["first"] * 100:.0f} % as wide as the full shot)'})
+            continue
         if shot.get('how') == 'full':
             tried = '; '.join(f'{name} {t["ratio"] * 100:.0f} %' + (f' cutting {", ".join(t["cut"])}' if t.get('cut') else '') + ('' if t.get('whole', True) else ', a pet cut')
                               for name, t in (shot.get('tries') or {}).items() if isinstance(t, dict) and 'ratio' in t)

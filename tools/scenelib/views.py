@@ -7,6 +7,7 @@ from .sets import ROOM_DEFAULTS
 from .util import fail, js, known
 from . import phone51          # đợt 51
 from . import music86, party87          # đợt 88: đồ cầm trước ngực
+from . import tet89          # đợt 90: vái chúc Tết — góc trung
 
 # Moods strong enough for the auto director to frame the speaker alone, close (beat_of).
 STRONG = ('angry', 'crying', 'surprised', 'worried', 'sad', 'laughing', 'embarrassed')
@@ -101,7 +102,21 @@ def view_of(st, turn, where):
 HANDHELD88 = music86.PERSON + party87.SOLO          # đợt 88: việc một mình với đồ cầm trước ngực — góc trung
 
 
+NOCUT90 = ('handOverBag', 'takeBag') + tet89.SOLO          # đợt 90: túi / bao lì xì sang tay, vái chúc Tết
+
+
 def beat_of(st, entry, first, last):
+    """Nhịp máy của một lượt (`_beat_of`). ĐỢT 90 (`nocut90`): lượt TRAO TÚI / BAO LÌ XÌ, lượt VÁI — góc đơn người làm không cắt sang
+    người kia giữa nhịp (set3d): cú cắt rơi đúng lúc túi sang tay (túi "nhảy" nửa khung hình — landscape89), hay giữa hai lần vái."""
+    beat = _beat_of(st, entry, first, last)
+    group = entry['together'] if isinstance(entry, dict) and isinstance(entry.get('together'), list) else [entry]
+    name = lambda step: step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None
+    if beat.get('subjects') and any(name(step) in NOCUT90 for turn in group if isinstance(turn, dict) for step in (turn.get('do') or [])):
+        beat['nocut90'] = True
+    return beat
+
+
+def _beat_of(st, entry, first, last):
     beats, height, names, spoken, width = st.take('beats', 'height', 'names', 'spoken', 'width')
     span = {'first': first, 'last': last}
     if isinstance(entry, dict) and 'view' in entry: return dict(span, fixed=True)
@@ -169,6 +184,11 @@ def beat_of(st, entry, first, last):
         held = [step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None for step in turn.get('do', [])]
         if not targets and any(step in HANDHELD88 and not (step in music86.PERSON and height > width * 1.2) for step in held):
             return dict(span, subjects=[who['name']], size='medium')
+        # ĐỢT 90: CHẮP TAY VÁI chúc Tết — góc TRUNG: hai bàn tay chắp trước ngực, cái cúi đầu chỉ vài pixel ở góc toàn (demo đợt 89). Lấy
+        # cả NGƯỜI GẦN NHẤT đứng sát bên (người được chúc — vái ông bà đứng cạnh), không ai sát bên thì một mình người vái. Khung DỌC: một
+        # mình (hai người cạnh nhau rộng gần bằng góc toàn — máy lùi về góc đơn rồi cắt sang người kia giữa hai lần vái).
+        if not targets and any(step in tet89.SOLO for step in held):
+            return dict(span, subjects=[who['name']] + (tet89.beside(names, who) if height <= width * 1.2 else []), size='medium', bow90=True)
         # Rửa tay, đeo / tháo găng (đợt 38 B): góc trung một mình người ấy — bọt, găng ở hai bàn tay trước ngực chỉ vài pixel ở góc toàn.
         if not targets and any((step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in PREP_ACTIONS for step in turn.get('do', [])):
             return dict(span, subjects=[who['name']], size='medium')
