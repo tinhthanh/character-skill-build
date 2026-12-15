@@ -331,7 +331,7 @@ export default (RigSVG) => mix(RigSVG, class {
       const nods = Math.max(1, Math.round(dur / 0.9));
       for (let n = 0; n < nods; n++) { const a = at + 0.15 + n * dur / nods; t.to(s, { dauY: 3, mieng: 0.12, duration: 0.22, ease: 'sine.out' }, a).to(s, { dauY: 0, mieng: 0, duration: 0.3, ease: 'sine.inOut' }, a + 0.22); }
     }
-    if (dur > 1.2) this._chop(t, at + dur * 0.5);
+    if (dur > 1.2 && !(text && this._tone(mood).stare)) this._chop(t, at + dur * 0.5);      // đợt 99: mắt trợn thì không chớp
     // 3. Đặt ống nghe lại lên giá; tay về nghỉ; máy ẩn đi.
     const D = at + dur + 0.05;
     t.to(s, { ['bat' + k]: reach.bat, ['cang' + k]: reach.cang, ['gadgetTurn' + k]: 0, dau: N.dau, dauX: 0, duration: 0.45, ease: 'power2.inOut' }, D);

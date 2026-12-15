@@ -2207,7 +2207,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
       }
       t.to(s, { nhinY: 0.8, mayL: mood ? 0 : 0.25, mayR: mood ? 0 : 0.25, duration: 0.3 }, at);
     }
-    if (dur > 1.2) this._chop(t, at + dur * 0.5);
+    if (dur > 1.2 && !(text && this._tone(mood).stare)) this._chop(t, at + dur * 0.5);      // đợt 99: mắt trợn thì không chớp
     this._khep(t, 0.5, at + dur, held ? { ['phone' + k]: was } : {});
     return t;
   }
@@ -5805,7 +5805,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return Math.max(4, n);
   }
   _tone(mood, brows = 0.5, smile = 0.5) {
-    if (!mood) return { start: { mayL: brows, mayR: brows, cuoi: smile }, corner: (value) => value, eyes: 0, pose: {}, mouth: (h) => h };
+    if (!mood) return { start: { mayL: brows, mayR: brows, cuoi: smile }, corner: (value) => value, eyes: 0, pose: {}, mouth: (h) => h, stare: false };
     const face = RigSVG.EXPRESSIONS[mood];
     if (!face) throw new Error(`[character] no mood "${mood}" (available: ${Object.keys(RigSVG.EXPRESSIONS).join(', ')})`);
     const corner = (value) => face.cuoi * 0.9 + (value - 0.45) * 0.22;
@@ -5814,7 +5814,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));
     const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
     const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, 0.28), chum: Math.max(h.chum, face.chum * 0.85) }) : (h) => h;
-    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth };
+    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth, stare: lid < 0 };
   }
   _khauHinh(t, soAm, nhip, corner = (value) => value, mouth = (h) => h) {
     const s = this.s;
@@ -5848,7 +5848,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const reach = Math.abs(beat[0][1] - this._restArm(arm)[1]) > 90 ? 0.5 : 0.35;
     t.to(s, { ['bat' + arm]: beat[0][0], ['cang' + arm]: beat[0][1], than: -1.5, duration: reach, ease: 'power2.out' }, 0.2)
      .to(s, { ['bat' + arm]: beat[1][0], ['cang' + arm]: beat[1][1], duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.2 + reach);
-    if (dur > 1.2) this._chop(t, dur * 0.55);
+    if (dur > 1.2 && !tone.stare) this._chop(t, dur * 0.55);
     this.blinkTo = 0;
     t.to(s, { mieng: 0, duration: 0.15 }, dur);
     this._khep(t, 0.5, dur + 0.05);
@@ -5969,7 +5969,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const stress = [];
     for (let i = 1; i < soAm; i += 3) stress.push(i * nhip);
     this._cuChi(t, moc, dur, stress, hand);
-    if (dur > 1.2) this._chop(t, dur * nhieu(0.4, 0.65));
+    if (dur > 1.2 && !tone.stare) this._chop(t, dur * nhieu(0.4, 0.65));
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.15 }, dur);
     this._khep(t, 0.5, dur + 0.05);
@@ -6024,7 +6024,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const stress = [];
     ds.forEach((c, i) => { if (c.value === 'D' || (i && ds[i - 1].value === 'X' && c.value !== 'X' && c.value !== 'A')) stress.push(c.start); });
     if (cuChi) this._cuChi(t, moc, D, stress, hand);
-    for (let b = nhieu(0.6, 1.2); b < D - 0.4; b += nhieu(1.8, 3.4)) this._chop(t, b);
+    if (!tone.stare) for (let b = nhieu(0.6, 1.2); b < D - 0.4; b += nhieu(1.8, 3.4)) this._chop(t, b);
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.18 }, D);
     this._khep(t, 0.5, D + 0.05, { x: x0 });       // `#khep` không đụng `x`; trả về đúng chỗ đứng lúc bắt đầu
@@ -11468,7 +11468,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
       const nods = Math.max(1, Math.round(dur / 0.9));
       for (let n = 0; n < nods; n++) { const a = at + 0.15 + n * dur / nods; t.to(s, { dauY: 3, mieng: 0.12, duration: 0.22, ease: 'sine.out' }, a).to(s, { dauY: 0, mieng: 0, duration: 0.3, ease: 'sine.inOut' }, a + 0.22); }
     }
-    if (dur > 1.2) this._chop(t, at + dur * 0.5);
+    if (dur > 1.2 && !(text && this._tone(mood).stare)) this._chop(t, at + dur * 0.5);      // đợt 99: mắt trợn thì không chớp
     const D = at + dur + 0.05;
     t.to(s, { ['bat' + k]: reach.bat, ['cang' + k]: reach.cang, ['gadgetTurn' + k]: 0, dau: N.dau, dauX: 0, duration: 0.45, ease: 'power2.inOut' }, D);
     t.set(s, { ['gadget' + k]: 0, ['tay' + k]: 'mo', lift58: 0 }, D + 0.45);

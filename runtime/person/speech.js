@@ -36,7 +36,7 @@ export default (RigSVG) => mix(RigSVG, class {
    * Không có `mood` thì là kiểu nói mặc định: tươi tỉnh, hơi cười.
    */
   _tone(mood, brows = 0.5, smile = 0.5) {
-    if (!mood) return { start: { mayL: brows, mayR: brows, cuoi: smile }, corner: (value) => value, eyes: 0, pose: {}, mouth: (h) => h };
+    if (!mood) return { start: { mayL: brows, mayR: brows, cuoi: smile }, corner: (value) => value, eyes: 0, pose: {}, mouth: (h) => h, stare: false };
     const face = RigSVG.EXPRESSIONS[mood];
     if (!face) throw new Error(`[character] no mood "${mood}" (available: ${Object.keys(RigSVG.EXPRESSIONS).join(', ')})`);
     // Khoé miệng bám SÁT nét mặt, khẩu hình chỉ xê dịch nó chút ít. Trộn 70/30 thì với nét mặt buồn / giận (khoé −0,5)
@@ -55,7 +55,9 @@ export default (RigSVG) => mix(RigSVG, class {
     // ĐỢT 96 — DÁNG MIỆNG: nét mặt há miệng tròn (ngạc nhiên `chum` 0,6) giữ miệng chữ O giữa các tiếng — khẩu hình chỉ mở thêm.
     const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
     const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, 0.28), chum: Math.max(h.chum, face.chum * 0.85) }) : (h) => h;
-    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth };
+    // ĐỢT 99 — MẮT TRỢN (nét mặt mở mắt to hơn thường: ngạc nhiên, sợ): không chớp suốt câu — như `express` (đợt trước đã không chớp
+    // với những nét ấy). Demo đợt 98: cái chớp rơi giữa câu ngạc nhiên, khung hình ấy anh lim dim.
+    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth, stare: lid < 0 };
   }
 
   _khauHinh(t, soAm, nhip, corner = (value) => value, mouth = (h) => h) {
@@ -100,7 +102,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const reach = Math.abs(beat[0][1] - this._restArm(arm)[1]) > 90 ? 0.5 : 0.35;
     t.to(s, { ['bat' + arm]: beat[0][0], ['cang' + arm]: beat[0][1], than: -1.5, duration: reach, ease: 'power2.out' }, 0.2)
      .to(s, { ['bat' + arm]: beat[1][0], ['cang' + arm]: beat[1][1], duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.2 + reach);
-    if (dur > 1.2) this._chop(t, dur * 0.55);
+    if (dur > 1.2 && !tone.stare) this._chop(t, dur * 0.55);
     this.blinkTo = 0;
     t.to(s, { mieng: 0, duration: 0.15 }, dur);
     this._khep(t, 0.5, dur + 0.05);
@@ -334,7 +336,7 @@ export default (RigSVG) => mix(RigSVG, class {
     for (let i = 1; i < soAm; i += 3) stress.push(i * nhip);
     this._cuChi(t, moc, dur, stress, hand);
 
-    if (dur > 1.2) this._chop(t, dur * nhieu(0.4, 0.65));
+    if (dur > 1.2 && !tone.stare) this._chop(t, dur * nhieu(0.4, 0.65));
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.15 }, dur);
     this._khep(t, 0.5, dur + 0.05);
@@ -470,7 +472,7 @@ export default (RigSVG) => mix(RigSVG, class {
     ds.forEach((c, i) => { if (c.value === 'D' || (i && ds[i - 1].value === 'X' && c.value !== 'X' && c.value !== 'A')) stress.push(c.start); });
     if (cuChi) this._cuChi(t, moc, D, stress, hand);
 
-    for (let b = nhieu(0.6, 1.2); b < D - 0.4; b += nhieu(1.8, 3.4)) this._chop(t, b);
+    if (!tone.stare) for (let b = nhieu(0.6, 1.2); b < D - 0.4; b += nhieu(1.8, 3.4)) this._chop(t, b);
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.18 }, D);
     this._khep(t, 0.5, D + 0.05, { x: x0 });       // `#khep` không đụng `x`; trả về đúng chỗ đứng lúc bắt đầu
