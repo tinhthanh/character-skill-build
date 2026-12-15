@@ -5099,9 +5099,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
   }
   handOverBag(other) {
     const s = this.s, shown = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.5 && this._isBag(side));
-    const fresh = shown ? null : ['R', 'L'].find((side) => this.holds[side] && s['item' + side] <= 0.5 && this._isLixi89(side)), k = shown || fresh;
+    const pair = this._pair(other, 'handOverBag'), dir = pair.dir, fresh = shown ? null : RigSVG._lixiSide90(this, dir), k = shown || fresh;
     if (!k) throw new Error('[character] handOverBag: this character is not holding a medicine bag — createCharacter(host, { id, items: { R: "bag" } })');
-    const pair = this._pair(other, 'handOverBag'), dir = pair.dir, t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
+    const t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
     if (fresh) t.to(s, { ['item' + fresh]: 1, duration: 0.15 }, 0);
     const spot = RigSVG._bagSpot(this, pair.other, pair, true), mine = this._poseGeo({ huong: dir * RigSVG.BAG_TURN, lean: dir * 3 });
     const hold = this._palmTo(k, spot.handle, mine, true), out = this._palmTo(k, { x: spot.handle.x - dir * 14, y: spot.handle.y + 6 }, mine, true), under = this._palmTo(o, spot.giverBase, mine, true);
@@ -5128,7 +5128,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
               cuoi: 0.7, mayL: 0.55, mayR: 0.55, duration: 0.5, ease: 'power2.inOut' }, 0.25);
     t.to(s, { ['bat' + k]: hold.bat, ['cang' + k]: hold.cang, ['bat' + o]: under.bat, ['cang' + o]: under.cang, duration: 0.35, ease: 'power2.out' }, 0.75);
     const handScale = (rig, side) => { const m = rig.el['coTay' + side].getScreenCTM(); return m ? Math.hypot(m.a, m.b) : 1; };
-    const giverSide = ['R', 'L'].find((side) => pair.other.holds[side] && pair.other._isBag(side)) || 'R';
+    const giverSide = RigSVG._lixiSide90(pair.other, -dir, false) || ['R', 'L'].find((side) => pair.other.holds[side] && pair.other._isBag(side)) || 'R';
     t.set(s, { ['tay' + k]: 'nam', ['itemZoom' + k]: RigSVG.BAG_ZOOM * handScale(pair.other, giverSide) / (handScale(this, k) || 1) }, RigSVG.BAG_AT);
     t.to(s, { ['item' + k]: 1, duration: 0.06 }, RigSVG.BAG_AT);
     const givers = this.bagGivers44a || (this.bagGivers44a = []);
@@ -5151,6 +5151,10 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const P = new DOMPoint(0, 10).matrixTransform(g), local = P.matrixTransform(m.inverse());
     const want = Math.max(0.05, (giver.rig.s['itemZoom' + giver.side] || 1) * scale(g) / scale(m));
     return { dx: (local.x - 0) * w, dy: (local.y - 10) * w, zoom: zoom + (want - zoom) * w };
+  }
+  static _lixiSide90(rig, dir, stowed = true) {
+    const near = dir > 0 ? 'R' : 'L', far = near === 'R' ? 'L' : 'R';
+    return [near, far].find((side) => rig.holds[side] && (!stowed || rig.s['item' + side] <= 0.5) && rig._isLixi89(side)) || null;
   }
   _isLixi89(side) {
     const item = this.el && this.el['item' + side];
@@ -20337,7 +20341,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 if ((got = judged('single', single))) {
                   values = got; how = 'single';
                   const others = beat.subjects.filter((rig) => rig !== actor), cutAt = Math.max(at + 1.2, (at + beat.end) / 2);
-                  if (others.length && cutAt <= beat.end - 1.2 && !(next && cutAt > next.time - 0.8)) {
+                  if (others.length && !beat.nocut90 && cutAt <= beat.end - 1.2 && !(next && cutAt > next.time - 0.8)) {
                     const after = beats[index + 1], through = after && !after.fixed && after.subjects.length && after.subjects.every((rig) => others.includes(rig)) && !(next && after.time >= next.time) ? after : null;
                     const when = [(cutAt + beat.end) / 2].concat(through ? [(through.time + through.end) / 2] : []);
                     let pet = null;
@@ -20365,6 +20369,48 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               if (handsInside(w, beat.subjects, gesture)) { values = w; size = 'full'; how = 'gesture'; reaction = null; }
             }
           }
+          if (beat.bow90 && size !== 'full' && full) {
+            const last = Math.max(at, beat.end - 0.05), when = [], mine = beat.subjects.map(nameOfRig);
+            for (let time = at; time < last; time += 0.2) when.push(+time.toFixed(3));
+            when.push(last);
+            const cut90 = (v) => {
+              const kept = { ...camera }, W = view.clientWidth;
+              let n = 0;
+              trial = { ...v };
+              for (const time of when) {
+                tl.seek(time, false);
+                for (const a of set.actingProbe()) {
+                  const b = a.body, h = a.headBox;
+                  if (!a.person || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
+                  const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), head = h && h.x1 > h.x0 ? (Math.min(h.x1, W) - Math.max(h.x0, 0)) / (h.x1 - h.x0) : 0;
+                  if ((seen >= 0.2 && seen <= 0.8) || (tallView && seen < 0.2 && head > 0.03 && head < 0.97)) n++;
+                }
+              }
+              trial = null; Object.assign(camera, kept); set.update();
+              return n;
+            };
+            const whole = (v) => {
+              const kept = { ...camera };
+              let ok = true;
+              trial = { ...v };
+              for (const time of when) { tl.seek(time, false); set.update(); if (set.framing().some((c) => mine.includes(c.name))) { ok = false; break; } }
+              trial = null; Object.assign(camera, kept); set.update();
+              return ok;
+            };
+            const base = nudge(values, beat.subjects);
+            if (cut90(base)) {
+              let clear = null;
+              search: for (const grow of [1, 0.92, 1.08, 0.85, 1.16]) for (const d of [0, 24, 48, 72, 96, 120, 160, 200, 240]) for (const sign of [1, -1]) {
+                if (grow === 1 && !d) continue;
+                const test = { ...base, x: +(base.x + sign * d).toFixed(1), distance: +(base.distance * grow).toFixed(1) };
+                if (test.distance >= MEDIUM_WIDE * full.distance) continue;
+                if (!cut90(test) && whole(test) && !edgeCut(test).length) { clear = test; break search; }
+              }
+              tries.clear90 = clear ? { x: +(clear.x - base.x).toFixed(1), grow: +(clear.distance / base.distance).toFixed(2) } : false;
+              if (clear) { values = clear; how += '+clear90'; }
+              else { values = full; size = 'full'; how = 'bow90'; reaction = null; }
+            }
+          }
           const nameOf = (rig) => { const actor = actors.find((item) => item.rig === rig); return actor ? actor.host.dataset.name || actor.host.id || '' : ''; };
           set.shotLog.push({ t: +at.toFixed(2), end: +beat.end.toFixed(2), size: beat.size, subjects: beat.subjects.map(nameOf), how,
                              first: full ? +(ratio / full.distance).toFixed(3) : null, ratio: full ? +(values.distance / full.distance).toFixed(3) : null, tries, ...(gesture ? { hands: handsInside(values, beat.subjects, gesture) } : {}),
@@ -20377,7 +20423,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           const ends = new Set(edgeCut(a).concat(edgeCut(b)).map((p) => p.name));
           return [0.25, 0.5, 0.75].some((f) => edgeCut({ ...b, ...Object.fromEntries(['x', 'y', 'z', 'distance'].map((key) => [key, +(a[key] + (b[key] - a[key]) * f).toFixed(1)])) }).some((p) => !ends.has(p.name)));
         };
-        const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !glideCut44b(shot.values, values);
+        const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !beat.bow90 && !glideCut44b(shot.values, values);
         tl.add(glide ? set.move(values, pan, 'sine.inOut') : set.cut(values), at);
         if (!glide) cuts.push(at);
         if (beat.drift) tl.add(set.move({ distance: +(values.distance * 1.14).toFixed(1) }, Math.max(0.5, Math.min(beat.drift, beat.end - at)), 'sine.inOut'), at + 0.05);

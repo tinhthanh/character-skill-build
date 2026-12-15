@@ -381,10 +381,11 @@ export default (RigSVG) => mix(RigSVG, class {
    */
   handOverBag(other) {
     const s = this.s, shown = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.5 && this._isBag(side));
-    // ĐỢT 89: BAO LÌ XÌ đã trao đi (đang cất) — lấy một bao mới ra rồi trao (lì xì cho nhiều người, nhiều lần).
-    const fresh = shown ? null : ['R', 'L'].find((side) => this.holds[side] && s['item' + side] <= 0.5 && this._isLixi89(side)), k = shown || fresh;
+    // ĐỢT 89: BAO LÌ XÌ đang cất — lấy một bao ra rồi trao (lì xì cho nhiều người, nhiều lần). Đợt 90: ở TAY GẦN người nhận (bao cất
+    // ở cả hai tay) — tay xa vươn chéo qua người không tới tay họ (lần trao thứ hai sang phía bên kia: hai bàn tay cách nhau ~9 %).
+    const pair = this._pair(other, 'handOverBag'), dir = pair.dir, fresh = shown ? null : RigSVG._lixiSide90(this, dir), k = shown || fresh;
     if (!k) throw new Error('[character] handOverBag: this character is not holding a medicine bag — createCharacter(host, { id, items: { R: "bag" } })');
-    const pair = this._pair(other, 'handOverBag'), dir = pair.dir, t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
+    const t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
     if (fresh) t.to(s, { ['item' + fresh]: 1, duration: 0.15 }, 0);
     const spot = RigSVG._bagSpot(this, pair.other, pair, true), mine = this._poseGeo({ huong: dir * RigSVG.BAG_TURN, lean: dir * 3 });
     const hold = this._palmTo(k, spot.handle, mine, true), out = this._palmTo(k, { x: spot.handle.x - dir * 14, y: spot.handle.y + 6 }, mine, true), under = this._palmTo(o, spot.giverBase, mine, true);
@@ -418,7 +419,7 @@ export default (RigSVG) => mix(RigSVG, class {
     // Cùng CỠ trên màn hình với túi trong tay người đưa (trẻ con, đứng xa máy hơn: đơn vị khung nhỏ hơn) — túi không co lại lúc sang tay;
     // rồi về cỡ của mình khi ôm túi về (`_khep`).
     const handScale = (rig, side) => { const m = rig.el['coTay' + side].getScreenCTM(); return m ? Math.hypot(m.a, m.b) : 1; };
-    const giverSide = ['R', 'L'].find((side) => pair.other.holds[side] && pair.other._isBag(side)) || 'R';
+    const giverSide = RigSVG._lixiSide90(pair.other, -dir, false) || ['R', 'L'].find((side) => pair.other.holds[side] && pair.other._isBag(side)) || 'R';
     t.set(s, { ['tay' + k]: 'nam', ['itemZoom' + k]: RigSVG.BAG_ZOOM * handScale(pair.other, giverSide) / (handScale(this, k) || 1) }, RigSVG.BAG_AT);
     t.to(s, { ['item' + k]: 1, duration: 0.06 }, RigSVG.BAG_AT);
     // Đợt 44 A: túi hiện ra đúng chỗ, đúng cỡ túi trong tay người đưa (đo lúc vẽ), rồi trượt về tay mình trong lúc tay người đưa còn
@@ -450,6 +451,14 @@ export default (RigSVG) => mix(RigSVG, class {
     const P = new DOMPoint(0, 10).matrixTransform(g), local = P.matrixTransform(m.inverse());
     const want = Math.max(0.05, (giver.rig.s['itemZoom' + giver.side] || 1) * scale(g) / scale(m));
     return { dx: (local.x - 0) * w, dy: (local.y - 10) * w, zoom: zoom + (want - zoom) * w };
+  }
+
+  // ĐỢT 90: tay lấy BAO LÌ XÌ ĐANG CẤT ra trao — tay gần người nhận (`dir`: họ ở bên phải màn hình +1, bên trái −1) nếu tay ấy có bao,
+  // không thì tay kia; null nếu không có. Người nhận (takeBag) tính cùng phép để túi sang tay từ đúng bàn tay — không xét "đang cất"
+  // (`stowed` false): lúc dựng bước của họ, trạng thái người đưa có thể đã là khung bao vừa lấy ra.
+  static _lixiSide90(rig, dir, stowed = true) {
+    const near = dir > 0 ? 'R' : 'L', far = near === 'R' ? 'L' : 'R';
+    return [near, far].find((side) => rig.holds[side] && (!stowed || rig.s['item' + side] <= 0.5) && rig._isLixi89(side)) || null;
   }
 
   _isLixi89(side) {

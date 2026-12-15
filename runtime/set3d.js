@@ -2046,7 +2046,8 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   // phản ứng với động tác (bà rọi đèn pin, con mèo giật mình). Nửa sau nhịp: góc trung của các chủ thể còn lại, đo
                   // đúng lúc ấy. Nhịp quá ngắn (mỗi góc < 1,2 s) thì thôi.
                   const others = beat.subjects.filter((rig) => rig !== actor), cutAt = Math.max(at + 1.2, (at + beat.end) / 2);
-                  if (others.length && cutAt <= beat.end - 1.2 && !(next && cutAt > next.time - 0.8)) {
+                  // Đợt 90: lượt TRAO TÚI / BAO LÌ XÌ (`nocut90`) không cắt — cú cắt rơi đúng lúc túi sang tay (túi nhảy nửa khung hình).
+                  if (others.length && !beat.nocut90 && cutAt <= beat.end - 1.2 && !(next && cutAt > next.time - 0.8)) {
                     // PHẢN ỨNG Ở LƯỢT SAU (đợt 33): nhịp ngay sau chỉ có con vật ấy (nó giật mình, sợ…) — góc chèn kéo dài tới hết nhịp
                     // ấy, đo cả lúc giữa nhịp ấy; không thì phản ứng rơi vào một góc mới (cắt từ góc trung sang góc cận cùng con vật).
                     const after = beats[index + 1], through = after && !after.fixed && after.subjects.length && after.subjects.every((rig) => others.includes(rig)) && !(next && after.time >= next.time) ? after : null;
@@ -2084,6 +2085,52 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
               if (handsInside(w, beat.subjects, gesture)) { values = w; size = 'full'; how = 'gesture'; reaction = null; }
             }
           }
+          // ĐỢT 90 — GÓC NGƯỜI VÁI (`bow90`): người đứng bên (người được chúc) bị mép khung cắt dở — đo NHƯ acting_check (`check_people_framed`:
+          // khung thân thấy 20…80 %, khung dọc thêm mẩu đầu ló 3…97 %), cả lúc máy đã nhích cho đồ đạc. DỜI MÁY ra xa họ (tới 240), nhích gần /
+          // xa chút, tới khi không ai bị cắt dở mà người vái vẫn trọn khung, không lẹm đồ đạc; không được thì GÓC TOÀN như đợt 89 (demo đợt 89:
+          // bà lộ 20 % ở mép trái lúc bé vái).
+          if (beat.bow90 && size !== 'full' && full) {
+            const last = Math.max(at, beat.end - 0.05), when = [], mine = beat.subjects.map(nameOfRig);
+            for (let time = at; time < last; time += 0.2) when.push(+time.toFixed(3));
+            when.push(last);
+            const cut90 = (v) => {
+              const kept = { ...camera }, W = view.clientWidth;
+              let n = 0;
+              trial = { ...v };
+              for (const time of when) {
+                tl.seek(time, false);
+                for (const a of set.actingProbe()) {
+                  const b = a.body, h = a.headBox;
+                  if (!a.person || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
+                  const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), head = h && h.x1 > h.x0 ? (Math.min(h.x1, W) - Math.max(h.x0, 0)) / (h.x1 - h.x0) : 0;
+                  if ((seen >= 0.2 && seen <= 0.8) || (tallView && seen < 0.2 && head > 0.03 && head < 0.97)) n++;
+                }
+              }
+              trial = null; Object.assign(camera, kept); set.update();
+              return n;
+            };
+            const whole = (v) => {
+              const kept = { ...camera };
+              let ok = true;
+              trial = { ...v };
+              for (const time of when) { tl.seek(time, false); set.update(); if (set.framing().some((c) => mine.includes(c.name))) { ok = false; break; } }
+              trial = null; Object.assign(camera, kept); set.update();
+              return ok;
+            };
+            const base = nudge(values, beat.subjects);
+            if (cut90(base)) {
+              let clear = null;
+              search: for (const grow of [1, 0.92, 1.08, 0.85, 1.16]) for (const d of [0, 24, 48, 72, 96, 120, 160, 200, 240]) for (const sign of [1, -1]) {
+                if (grow === 1 && !d) continue;
+                const test = { ...base, x: +(base.x + sign * d).toFixed(1), distance: +(base.distance * grow).toFixed(1) };
+                if (test.distance >= MEDIUM_WIDE * full.distance) continue;
+                if (!cut90(test) && whole(test) && !edgeCut(test).length) { clear = test; break search; }
+              }
+              tries.clear90 = clear ? { x: +(clear.x - base.x).toFixed(1), grow: +(clear.distance / base.distance).toFixed(2) } : false;
+              if (clear) { values = clear; how += '+clear90'; }
+              else { values = full; size = 'full'; how = 'bow90'; reaction = null; }
+            }
+          }
           const nameOf = (rig) => { const actor = actors.find((item) => item.rig === rig); return actor ? actor.host.dataset.name || actor.host.id || '' : ''; };
           set.shotLog.push({ t: +at.toFixed(2), end: +beat.end.toFixed(2), size: beat.size, subjects: beat.subjects.map(nameOf), how,
                              first: full ? +(ratio / full.distance).toFixed(3) : null, ratio: full ? +(values.distance / full.distance).toFixed(3) : null, tries, ...(gesture ? { hands: handsInside(values, beat.subjects, gesture) } : {}),
@@ -2099,7 +2146,8 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           const ends = new Set(edgeCut(a).concat(edgeCut(b)).map((p) => p.name));
           return [0.25, 0.5, 0.75].some((f) => edgeCut({ ...b, ...Object.fromEntries(['x', 'y', 'z', 'distance'].map((key) => [key, +(a[key] + (b[key] - a[key]) * f).toFixed(1)])) }).some((p) => !ends.has(p.name)));
         };
-        const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !glideCut44b(shot.values, values);
+        // Đợt 90: góc VÁI (`bow90`) cắt thẳng sang — lia từ góc nói của cùng người, khung giữa chừng cắt dở người đứng bên.
+        const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !beat.bow90 && !glideCut44b(shot.values, values);
         tl.add(glide ? set.move(values, pan, 'sine.inOut') : set.cut(values), at);
         if (!glide) cuts.push(at);
         // `drift` (giây): máy LÙI CHẬM ra trong lúc ấy — trời chuyển tối, cả căn phòng đổi màu trước mắt người xem.

@@ -344,7 +344,7 @@ def step_code(st, step, where, actor=None):
         hidden = names[actor].get('holdsHidden')
         bag_hands = [k for k, item in holds.items() if (item if isinstance(item, str) else (item or {}).get('kind')) in ('bag', 'lixi')] if isinstance(holds, dict) else ['R']
         bagged = 'bag' in held or 'lixi' in held          # đợt 89: bao lì xì trao như túi thuốc (giveLixi / takeLixi)
-        if care == 'handOverBag' and not names[actor].get('_labelled58') and (not bagged or hidden is True or (isinstance(hidden, list) and all(k in hidden for k in bag_hands))):
+        if care == 'handOverBag' and not names[actor].get('_labelled58') and (not bagged or ('lixi' not in held and (hidden is True or (isinstance(hidden, list) and all(k in hidden for k in bag_hands))))):      # đợt 90: bao lì xì cất sẵn — lấy ra lúc trao
             fail(f'{where}: "handOverBag" needs a medicine bag in hand — give "{actor}" "holds": "bag" (shown, not "holdsHidden")')
         if care == 'takeBag' and (not bagged or not names[actor].get('holdsHidden')):
             fail(f'{where}: "takeBag" needs a put-away medicine bag — give "{actor}" "holds": "bag" and "holdsHidden": true (["handOverBag", "@{actor}"] alone in a turn does it for you)')

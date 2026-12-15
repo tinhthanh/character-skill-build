@@ -2,7 +2,8 @@
 
     ["bowWish", { "times": 2 }]   chắp tay vái — both palms pressed together in front of the chest, a bow (1…3 times), a smile; "bowWish"
                                   alone is two bows. Done standing; things held are put away and taken out again.
-    ["giveLixi", "@be"]           give a red envelope (lì xì) with BOTH HANDS — the giver holds a "lixi" (added for you when they hold nothing),
+    ["giveLixi", "@be"]           give a red envelope (lì xì) with BOTH HANDS — the giver has one put away in each hand (added for you when they
+                                  hold nothing; taken out as the give starts, from the hand near the other person — wave 90),
                                   the other person takes it with both hands in the same turn (added for you, like "handOverBag" / "takeBag",
                                   which these two steps become). ["takeLixi", "@ba"] is the receiver's part, for a "together" turn.
 
@@ -14,11 +15,13 @@ SOLO = ('bowWish',)
 LIXI = {'giveLixi': 'handOverBag', 'takeLixi': 'takeBag'}
 # Nhịp của rig (runtime/person/tet89.js), giây từ đầu bước.
 B0, BOW, DIP = 0.55, 0.9, 0.35
+BOTH = {'R': 'lixi', 'L': 'lixi'}
+lixi = lambda held: held == 'lixi' or held == BOTH
 ASK = {'bowWish': 'Is {who} bowing with both palms pressed together in front of the chest (a New Year greeting)?'}
 
 
 def rewrite(scene):
-    """["giveLixi", "@x"] → ["handOverBag", "@x"], ["takeLixi", "@x"] → ["takeBag", "@x"]; người đưa cầm sẵn bao lì xì, người nhận có một bao
+    """["giveLixi", "@x"] → ["handOverBag", "@x"], ["takeLixi", "@x"] → ["takeBag", "@x"]; người đưa có hai bao cất sẵn (mỗi tay một), người nhận có một bao
     đang cất (nhận vào đó) — nếu họ chưa cầm gì. Chạy sau khi mở combo (tools/scenelib/load.py)."""
     script, cast = scene.get('script'), scene.get('characters')
     if not isinstance(script, list) or not isinstance(cast, list): return
@@ -39,12 +42,26 @@ def rewrite(scene):
                 givers.add(giver); takers.add(taker)
     for name in givers:
         who = people[name]
-        if 'holds' not in who: who['holds'] = 'lixi'
-        elif who.get('holds') != 'lixi' or who.get('holdsHidden'): fail(f'character "{name}": "giveLixi" hands over a red envelope held in hand — "{name}" already holds {js(who["holds"])} (give them "holds": "lixi")')
+        # ĐỢT 90: bao lì xì CẤT SẴN — chỉ lấy ra lúc trao (handOverBag lấy bao đang cất ra), không cầm lộ từ đầu cảnh (demo đợt 89);
+        # MỘT BAO Ở MỖI TAY: trao bằng tay gần người nhận (lần trao sau sang phía bên kia — tay xa vươn chéo qua người không tới).
+        if 'holds' not in who: who['holds'], who['holdsHidden'] = dict(BOTH), True
+        elif not lixi(who.get('holds')): fail(f'character "{name}": "giveLixi" hands over a red envelope held in hand — "{name}" already holds {js(who["holds"])} (give them "holds": "lixi")')
     for name in takers:
         who = people[name]
         if 'holds' not in who: who['holds'], who['holdsHidden'] = 'lixi', True
-        elif who.get('holds') != 'lixi' or not who.get('holdsHidden'): fail(f'character "{name}": "takeLixi" receives a red envelope with both hands — "{name}" already holds {js(who["holds"])}')
+        elif not lixi(who.get('holds')) or not who.get('holdsHidden'): fail(f'character "{name}": "takeLixi" receives a red envelope with both hands — "{name}" already holds {js(who["holds"])}')
+
+
+# ĐỢT 90: người ĐỨNG SÁT BÊN người vái (người được chúc) — vào cùng góc trung (tools/scenelib/views.py `beat_of`); xa hơn thì vái một mình.
+BESIDE_X, BESIDE_Z = 360, 200
+
+
+def beside(names, who):
+    """[tên người gần nhất cách người vái không quá BESIDE_X ngang, BESIDE_Z sâu] — hoặc [] nếu không ai sát bên. Con vật không tính."""
+    at = lambda c: (float(c.get('x') or 0), float(c.get('z') or 0))
+    x, z = at(who)
+    near = sorted((abs(at(c)[0] - x), c['name']) for c in names.values() if c is not who and not c['_pet'] and abs(at(c)[0] - x) <= BESIDE_X and abs(at(c)[1] - z) <= BESIDE_Z)
+    return [near[0][1]] if near else []
 
 
 def solo_code(st, step, where, actor):
