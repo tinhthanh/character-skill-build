@@ -20310,6 +20310,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       return { x: +cam.x.toFixed(1), y: +cam.y.toFixed(1), z: +z.toFixed(1), distance: +cam.distance.toFixed(1), lens, zoom };
     },
     shotLog: [],
+    closeLog: [],      // đợt 97: các nhịp CẬN của người — tỉ lệ so với góc toàn, ở chỗ máy đứng thật
     depthLog: [],                                                                          // các lần dời chiều sâu (`depth`, đợt 33)
     ruleLog: [],                                                                           // luật khung hình đã chạy (đợt 32: con vật ở mép dưới)
     direct(tl, beats, { minShot = 2.5, pan = 1.2 } = {}) {
@@ -20438,6 +20439,11 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           }
         }
         let size = beat.size, reaction = null, how = null, logged95 = null, full95 = null;
+        const close97 = beat.size === 'close' && beat.subjects.length && beat.subjects.every((rig) => typeof rig.seatY === 'function');
+        if (close97) {
+          try { full95 = set.frameOn(beat.subjects, 'full', { lamps: !!beat.lamp, at: times, seek: (time) => { tl.seek(time, false); set.update(); } }); } catch (error) { full95 = null; }
+          if (full95) set.closeLog.push(logged95 = { t: +at.toFixed(2), end: +beat.end.toFixed(2), size: 'close', subjects: beat.subjects.map(nameOfRig), how: 'close', ratio: +(values.distance / full95.distance).toFixed(3) });
+        }
         if (beat.size === 'medium') {
           const seek = (time) => { tl.seek(time, false); set.update(); };
           let full = null;
@@ -20561,12 +20567,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                              ...(reaction ? { then: { t: +reaction.at.toFixed(2), until: +reaction.until.toFixed(2), subjects: reaction.subjects.map(nameOf) } } : {}) });
           if (size === 'full' && shot && !shot.fixed && shot.size === 'full' && same(shot.subjects, beat.subjects)) continue;
         }
-        if (!nudged95.has(values)) values = nudge(values, size === 'full' || !reaction ? beat.subjects : beat.subjects.slice(0, 1), index === 0 && size === 'full', false, how === 'close' && beat.talk95 && !gesture);
+        if (!nudged95.has(values)) values = nudge(values, size === 'full' || !reaction ? beat.subjects : beat.subjects.slice(0, 1), index === 0 && size === 'full', false, (how === 'close' || close97) && beat.talk95 && !gesture);      // đợt 97: cả nhịp cận của câu nói thường
         if (logged95 && full95) {
           if (size !== 'full' && values.distance >= MEDIUM_WIDE * full95.distance) {
             set.ruleLog.push({ rule: 'nudgedWide95', t: +at.toFixed(2), how: logged95.how, ratio: +(values.distance / full95.distance).toFixed(3) });
             values = nudge(full95, beat.subjects); size = 'full'; reaction = null; delete logged95.then;
-            logged95.how = beat.bow90 ? 'bow90' : beat.held93 ? 'held93' : 'furniture95';
+            logged95.how = beat.bow90 ? 'bow90' : beat.held93 ? 'held93' : close97 ? 'furniture97' : 'furniture95';      // đợt 97: góc cận rộng ngang góc toàn
           }
           logged95.final = +(values.distance / full95.distance).toFixed(3);
           logged95.distance = values.distance;

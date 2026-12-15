@@ -153,7 +153,7 @@ def _beat_of(st, entry, first, last):
         plain = all(turn.get('say') and not turn.get('do') and not turn.get('sing') for turn in group)
         if height > width * 1.2 and talker.get('mood') not in STRONG: return dict(span, subjects=[who['name']], size='close' if who['_pet'] else 'medium', speech=True, **({'talk95': True} if plain else {}))
         if company: return dict(span, subjects=[who['name']] + company, size='medium', speech=True)
-        if talker.get('mood') in STRONG or not listener: return dict(span, subjects=[who['name']], size='close' if talker.get('mood') in STRONG else 'medium', speech=True)
+        if talker.get('mood') in STRONG or not listener: return dict(span, subjects=[who['name']], size='close' if talker.get('mood') in STRONG else 'medium', speech=True, **({'talk95': True} if plain else {}))      # đợt 97: cả góc cận nét mặt mạnh
         return dict(span, subjects=[who['name'], listener], size='medium', speech=True)
     if len(group) == 1 and 'lamp' in group[0] and not group[0].get('do') and not group[0].get('say'):
         # Bật / tắt đèn: cả người lẫn cây đèn trong khung (frameOn tự lấy bóng đèn đang sáng vào) — thấy căn phòng đổi sáng.

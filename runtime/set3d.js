@@ -1823,6 +1823,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
      * Góc của từng lần đổi là `frameOn` ở đúng lúc ấy (tua `tl` tới đó để đo). Trả về các thời điểm CẮT (cho phụ đề).
      */
     shotLog: [],
+    closeLog: [],      // đợt 97: các nhịp CẬN của người — tỉ lệ so với góc toàn, ở chỗ máy đứng thật
     depthLog: [],                                                                          // các lần dời chiều sâu (`depth`, đợt 33)
     ruleLog: [],                                                                           // luật khung hình đã chạy (đợt 32: con vật ở mép dưới)
 
@@ -1995,6 +1996,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           }
         }
         let size = beat.size, reaction = null, how = null, logged95 = null, full95 = null;
+        // ĐỢT 97 — NHỊP CẬN của người (nét mặt mạnh: ngượng, lo, khóc…): đo cả góc toàn để ghi sổ (`closeLog`) — demo đợt 96: góc cận của
+        // anh đứng trước TV bị lần nhích cuối lùi ×1,45, ra một hình nhỏ gần như góc toàn, mà không sổ nào ghi.
+        const close97 = beat.size === 'close' && beat.subjects.length && beat.subjects.every((rig) => typeof rig.seatY === 'function');
+        if (close97) {
+          try { full95 = set.frameOn(beat.subjects, 'full', { lamps: !!beat.lamp, at: times, seek: (time) => { tl.seek(time, false); set.update(); } }); } catch (error) { full95 = null; }
+          if (full95) set.closeLog.push(logged95 = { t: +at.toFixed(2), end: +beat.end.toFixed(2), size: 'close', subjects: beat.subjects.map(nameOfRig), how: 'close', ratio: +(values.distance / full95.distance).toFixed(3) });
+        }
         if (beat.size === 'medium') {
           const seek = (time) => { tl.seek(time, false); set.update(); };
           let full = null;
@@ -2156,13 +2164,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // ĐỢT 95: góc cận thay góc trung (3c) nhận đồ đạc sau lưng lẹm mép — chỉ dời ngang; lùi ×1,45 cho trọn cái TV sau lưng bé thì
         // góc cận rộng hơn cả góc toàn (nhật ký ghi 0,83 mà máy thật đứng ở 1,2 góc toàn). Nhật ký ghi cả tỉ lệ SAU khi nhích (`final`).
         // … một lần: góc đã nhích lúc chấm thì thôi (nhích lại ở một lúc khác của dòng thời gian có khi ra khác — góc bác sĩ đợt 43: dời 32 / lùi ×1,08).
-        if (!nudged95.has(values)) values = nudge(values, size === 'full' || !reaction ? beat.subjects : beat.subjects.slice(0, 1), index === 0 && size === 'full', false, how === 'close' && beat.talk95 && !gesture);
+        if (!nudged95.has(values)) values = nudge(values, size === 'full' || !reaction ? beat.subjects : beat.subjects.slice(0, 1), index === 0 && size === 'full', false, (how === 'close' || close97) && beat.talk95 && !gesture);      // đợt 97: cả nhịp cận của câu nói thường
         if (logged95 && full95) {
           // … góc trung mà lần nhích cuối lùi tới ≥ 85 % góc toàn không còn là góc trung (góc ăn bánh: 0,84 → 1,21): góc toàn.
           if (size !== 'full' && values.distance >= MEDIUM_WIDE * full95.distance) {
             set.ruleLog.push({ rule: 'nudgedWide95', t: +at.toFixed(2), how: logged95.how, ratio: +(values.distance / full95.distance).toFixed(3) });
             values = nudge(full95, beat.subjects); size = 'full'; reaction = null; delete logged95.then;
-            logged95.how = beat.bow90 ? 'bow90' : beat.held93 ? 'held93' : 'furniture95';
+            logged95.how = beat.bow90 ? 'bow90' : beat.held93 ? 'held93' : close97 ? 'furniture97' : 'furniture95';      // đợt 97: góc cận rộng ngang góc toàn
           }
           logged95.final = +(values.distance / full95.distance).toFixed(3);
           logged95.distance = values.distance;

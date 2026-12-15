@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**A person's close shot stays close** (wave 97) — found in the wave 96 demo: the boy, standing in front of the TV, said two lines in
+strong moods (embarrassed, worried) meant for close shots; the director's last nudge for furniture at the frame edges backed the camera
+off ×1.45 to keep the TV whole, and he came out small, almost the full shot (distance 666 against ~440 for his other close shots). No
+log kept close shots, so nothing checked them.
+
+- Every close beat of people goes in `set.closeLog` (like `set.shotLog` for medium shots — wave 95) with its ratio to the full shot of
+  the same people, before and after the last nudge (`ratio`, `final`, `distance`); acting_check judges it like a medium shot: narrower
+  than 85 % of the full shot where the camera really stands.
+- A close beat of a plain spoken line (`talk95` — no action, no song, no gesture: no moment is looked at in it) is only moved sideways
+  by the last nudge: the TV behind may be cut at the edge, as in any close shot. A close shot the nudge still widens to ≥ 85 % of the
+  full shot cuts to the full shot (`furniture97`, accepted by acting_check like `furniture95`).
+- CI `close97` (the wave 96 demo script: five close beats, all judged; the boy's two lines in front of the TV now 84 % of the full shot).
+
 **A mood still reads while the person talks** (wave 96) — found in the wave 95 demo: "Anh lại xem TV nữa hả?" said surprised showed a
 plain face (the brows a little up; the eyes and the mouth those of any line).
 
