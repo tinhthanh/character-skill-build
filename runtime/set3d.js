@@ -1926,6 +1926,24 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         trial = null; Object.assign(camera, kept); set.update();
         return count;
       };
+      // ĐỢT 101 — SỐ NGƯỜI BỊ CẮT DỞ trong góc `v` ở các lúc `times`, đo y như acting_check (`check_people_framed`; như `cut90` đợt 90): khung thân
+      // thấy 20…80 %, khung dọc thêm mẩu đầu ló ở mép. `peopleCut44b` đo khung chụp cả người (`shotBox`) — không khớp hẳn.
+      const peopleSeen101 = (v, times) => {
+        const kept = { ...camera }, W = view.clientWidth;
+        let n = 0;
+        trial = { ...v };
+        for (const time of times) {
+          tl.seek(time, false);
+          for (const a of set.actingProbe()) {
+            const b = a.body, h = a.headBox;
+            if (!a.person || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
+            const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
+            if ((seen >= 0.2 && seen <= 0.8) || (tallView && seen < 0.2 && h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) n++;
+          }
+        }
+        trial = null; Object.assign(camera, kept); set.update();
+        return n;
+      };
       // ĐỢT 44 B — GÓC CHỈ CÓ CON VẬT của đạo diễn tự động (nhịp riêng của con vật, nhóm toàn thú, góc chèn phản ứng): cỡ con vật như view
       // đợt 42 C (≥ 35 % khung — trước đây 15–24 %). Chỉ nhận khi phép chiếu thật không lẹm thêm đồ đạc, không cắt thêm người (42 C thử
       // một lần cho mọi góc: bác sĩ lẹm 48 % ở `care35`, TV 52 % ở `portrait`); không thì giữ góc cũ.
@@ -2189,7 +2207,12 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const glideCut44b = (a, b) => {
           if (!a) return false;
           const ends = new Set(edgeCut(a).concat(edgeCut(b)).map((p) => p.name));
-          return [0.25, 0.5, 0.75].some((f) => edgeCut({ ...b, ...Object.fromEntries(['x', 'y', 'z', 'distance'].map((key) => [key, +(a[key] + (b[key] - a[key]) * f).toFixed(1)])) }).some((p) => !ends.has(p.name)));
+          const mid = (f) => ({ ...b, ...Object.fromEntries(['x', 'y', 'z', 'distance'].map((key) => [key, +(a[key] + (b[key] - a[key]) * f).toFixed(1)])) });
+          if ([0.25, 0.5, 0.75].some((f) => edgeCut(mid(f)).some((p) => !ends.has(p.name)))) return true;
+          // ĐỢT 101: … hay NGƯỜI bị cắt dở giữa chừng mà hai đầu không (khung ngang: lia từ góc hai người sang góc cận bé ghê tởm — mẹ lộ 79 %
+          // ở mép trái đúng lúc chấm nét mặt). Đo ở đúng lúc máy đi qua khung ấy (sine.inOut: nửa đường ở nửa thời gian).
+          const ease = (f) => Math.acos(1 - 2 * f) / Math.PI;      // thời điểm (0…1) máy tới f quãng đường của sine.inOut
+          return [0.25, 0.5, 0.75].some((f) => { const time = at + pan * ease(f); return peopleSeen101(mid(f), [time]) > Math.max(peopleSeen101(a, [time]), peopleSeen101(b, [time])); });
         };
         // Đợt 90: góc VÁI (`bow90`) cắt thẳng sang — lia từ góc nói của cùng người, khung giữa chừng cắt dở người đứng bên.
         const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !beat.bow90 && !beat.held93 && !glideCut44b(shot.values, values);      // đợt 93: nhịp cầm đồ trước ngực — cắt thẳng

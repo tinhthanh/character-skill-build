@@ -20393,6 +20393,22 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         trial = null; Object.assign(camera, kept); set.update();
         return count;
       };
+      const peopleSeen101 = (v, times) => {
+        const kept = { ...camera }, W = view.clientWidth;
+        let n = 0;
+        trial = { ...v };
+        for (const time of times) {
+          tl.seek(time, false);
+          for (const a of set.actingProbe()) {
+            const b = a.body, h = a.headBox;
+            if (!a.person || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
+            const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
+            if ((seen >= 0.2 && seen <= 0.8) || (tallView && seen < 0.2 && h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) n++;
+          }
+        }
+        trial = null; Object.assign(camera, kept); set.update();
+        return n;
+      };
       const bigPet44b = (subjects, size, opts, old, times) => {
         if (!subjects.length || subjects.some((rig) => typeof rig.seatY === 'function')) return old;
         let big = null;
@@ -20585,7 +20601,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const glideCut44b = (a, b) => {
           if (!a) return false;
           const ends = new Set(edgeCut(a).concat(edgeCut(b)).map((p) => p.name));
-          return [0.25, 0.5, 0.75].some((f) => edgeCut({ ...b, ...Object.fromEntries(['x', 'y', 'z', 'distance'].map((key) => [key, +(a[key] + (b[key] - a[key]) * f).toFixed(1)])) }).some((p) => !ends.has(p.name)));
+          const mid = (f) => ({ ...b, ...Object.fromEntries(['x', 'y', 'z', 'distance'].map((key) => [key, +(a[key] + (b[key] - a[key]) * f).toFixed(1)])) });
+          if ([0.25, 0.5, 0.75].some((f) => edgeCut(mid(f)).some((p) => !ends.has(p.name)))) return true;
+          const ease = (f) => Math.acos(1 - 2 * f) / Math.PI;      // thời điểm (0…1) máy tới f quãng đường của sine.inOut
+          return [0.25, 0.5, 0.75].some((f) => { const time = at + pan * ease(f); return peopleSeen101(mid(f), [time]) > Math.max(peopleSeen101(a, [time]), peopleSeen101(b, [time])); });
         };
         const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !beat.bow90 && !beat.held93 && !glideCut44b(shot.values, values);      // đợt 93: nhịp cầm đồ trước ngực — cắt thẳng
         tl.add(glide ? set.move(values, pan, 'sine.inOut') : set.cut(values), at);

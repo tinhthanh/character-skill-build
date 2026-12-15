@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**Wave 72's moods get a close shot** (wave 101) — found in the wave 100 demo: the boy's smug line ("Hộp sữa chua đó anh ăn từ hồi
+trưa rồi.") was a medium shot (distance 544); the sparkle by the eye was a dot and the face read as an ordinary smile.
+
+- The auto director frames the speaker alone, close, for the strong moods (`STRONG` in tools/scenelib/views.py). Wave 72's four
+  moods — smug, scared, disgusted, smitten, whose marks are small things on the face — are strong moods now. The smug line of the
+  demo is a close shot at 366, in the landscape frame at 554 (the boy alone, not the two children).
+- A strong mood WITHOUT words ("bé: [ghê tởm]") is a close shot of that person too (it was the full shot), and the camera cuts to it
+  as soon as to a spoken line (`speech`: the shot before is held 1 s, not 2.5 s). Wave 72's text scene: the mother's scared line
+  became a close shot of her held 2.5 s, and the cut to the boy's disgusted face came 0.1 s after its first measured moment.
+- The camera does not GLIDE to the next shot when a person would be half cut midway while neither end cuts them — it cuts straight
+  (`glideCut44b`, which did this for furniture; people are measured like acting_check — `peopleSeen101`). Wave 72's scene: the glide
+  from the two-shot to the boy's disgusted close left the mother 79 % in the frame at the moment his face is measured.
+- CI `moods101`: the wave 100 demo script in a vertical and in a landscape frame — the smug, scared and disgusted lines are each a
+  close shot of the boy alone, and acting_check passes. CI `face72` (both scenes) covers the other two.
+
 **A scared face gets its close shot again** (wave 100) — found in the wave 99 demo: the boy in front of the TV said "Trời ơi, ma...
 ma hả em?" scared, and the camera backed off to his full shot (distance 554, against 382 for his other close shot). Wave 99 had taken
 wave 72's four moods (smug, scared, disgusted, smitten) out of the plain spoken lines (`talk95`), so that the TV behind stayed whole
