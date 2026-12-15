@@ -1366,7 +1366,9 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }
         if (timed) seek(at[0]);
       }
-      let cam = solve(region);
+      // ĐỢT 91: góc trung theo LÕI (`core`) trong khung DỌC — lõi (đầu, thân áo) dùng tới 97 % bề ngang khung: đầu chibi trẻ con rộng ~0,57 chiều
+      // cao người, ở 90 % thì góc trung bé gái một mình rộng 0,86 góc toàn (máy giữ góc toàn — demo đợt 90). Tóc chạm sát mép là được.
+      let cam = solve(region, fill, core && tall && size !== 'full' && shots.some((m) => m.person) ? 0.97 : null);
       // Bàn tay chỉ cần NẰM TRONG khung (92 % bề cao, 94 % bề ngang), không phải chiếm phần khung của người: reo hai tay lên cao
       // mà tính như đầu thì góc trung lùi xa hơn cả góc toàn (123 %). Máy lùi đủ cho cả hai, ngắm giữa vùng có tay.
       if (reach && (reach.x0 < region.x0 || reach.x1 > region.x1 || reach.y1 > region.y1)) {
