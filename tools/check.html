@@ -2791,6 +2791,31 @@ try {
         }
         elder.svg.remove(); kid.svg.remove();
       }
+      // ĐỢT 93 — TRUNG THU: `carryLantern` — đèn ông sao (dụng cụ 104) trong tay khi đã giơ, ngôi sao ngang đầu trở lên, lòng đèn sáng, đèn đung đưa,
+      // cất đèn; `eatMooncake` — bánh (dụng cụ 105) trong tay, đủ vết cắn sau mỗi miếng, cất bánh; sai secs / bites thì báo lỗi; có trong danh sách động tác.
+      {
+        const host = L.createCharacter(spot('left:900px;top:200px;width:300px;height:400px'), { id: 'boy' }).rig; host.render();
+        for (const name of ['carryLantern', 'eatMooncake']) if (!RigSVG.DONG_TAC.includes(name)) hong(name, `"${name}" is not in a person's list of actions`);
+        const tl = L.sequence(host, [['carryLantern', { secs: 2.4 }]]); tl.rig = host;
+        tl.time(0.7); let p = host.moon93Probe();
+        const face = host.el.dau.getBoundingClientRect();
+        if (!(p.lantern && p.star && p.star.y <= face.y + face.height * 0.75)) hong('carryLantern', `a star lantern held up at the height of the head (lantern ${!!p.lantern}, star ${p.star ? p.star.y.toFixed(0) : '—'}, chin ${(face.y + face.height).toFixed(0)})`);
+        if (!(p.glow >= 0.4)) hong('carryLantern', `the candle inside should glow (${p.glow})`);
+        const xs = [1.2, 1.8].map((t) => { tl.time(t); return host.moon93Probe().star.x; });
+        if (!(Math.abs(xs[0] - xs[1]) > 6)) hong('carryLantern', `the lantern should sway (${xs.map((x) => x.toFixed(0)).join(' → ')})`);
+        tl.progress(1); if (Math.round(host.s.gadgetR) || host.moon93Probe().lantern) hong('carryLantern', 'the lantern stays in the hand after');
+        let said = ''; try { L.sequence(host, [['carryLantern', { secs: 9 }]]); } catch (error) { said = error.message; }
+        if (!said.includes('secs is 1.5 to 6 seconds')) hong('carryLantern', `9 s should be refused — got "${said}"`);
+        tl.kill();
+        const et = L.sequence(host, [['eatMooncake', { bites: 3 }]]); et.rig = host;
+        et.time(0.5); p = host.moon93Probe(); if (!(p.cake && p.bites === 0)) hong('eatMooncake', `a whole mooncake in hand at the start (cake ${!!p.cake}, bites ${p.bites})`);
+        for (let i = 0; i < 3; i++) { et.time(0.6 + i * 1.7 + 0.9); p = host.moon93Probe(); if (p.bites !== i + 1) hong('eatMooncake', `${i + 1} bite(s) in the cake after bite ${i + 1} (${p.bites})`); }
+        et.progress(1); if (Math.round(host.s.gadgetR) || host.moon93Probe().cake) hong('eatMooncake', 'the mooncake stays in the hand after');
+        said = ''; try { L.sequence(host, [['eatMooncake', { bites: 4 }]]); } catch (error) { said = error.message; }
+        if (!said.includes('bites is a whole number from 1 to 3')) hong('eatMooncake', `4 bites should be refused — got "${said}"`);
+        et.kill();
+        host.svg.remove();
+      }
       // ĐỢT 87 — TIỆC SINH NHẬT: `blowCandles` — bánh (dụng cụ 102) trong tay, đủ nến cháy lúc đầu, mắt nhắm lúc ước, chu môi lúc thổi, hết nến
       // sau khi thổi, cất bánh; `popConfetti` — ống (dụng cụ 103) giơ lên, giấy màu hiện sau tiếng nổ rồi tắt, cất ống; `wear('partyHat')` vẽ mũ trên
       // đầu người và ba loài; sai số nến / thời gian ước thì báo lỗi; có trong danh sách động tác.

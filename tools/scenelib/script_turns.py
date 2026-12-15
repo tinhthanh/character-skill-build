@@ -156,7 +156,11 @@ def _director_beat(beats, director, emitted, entry, first_turn, names, st):
         # nhịp tự vẽ đồ vật — góc trung của câu nói trước được đo khi chưa cầm gì (pháo giơ cao, TV lẹm mép: demo đợt 87).
         held = [turn for turn in group if isinstance(turn, dict) and turn.get('who') in names and not names[turn['who']]['_pet']
                 and any((step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None) in HANDHELD88 for step in (turn.get('do') or []))]
-        if held and beat.get('subjects') and not beat.get('fixed') and beat.get('size') == 'medium': beat['drawn80'] = True
+        if held and beat.get('subjects') and not beat.get('fixed') and beat.get('size') == 'medium':
+            beat['drawn80'] = True
+            # ĐỢT 93: CẮT thẳng sang góc ấy, không lia từ góc của câu nói trước — giữa lúc lia, khung chưa tới chỗ mới thì mép khung cắt món
+            # đồ (đèn ông sao chìa ngang đầu lẹm mép phải nửa giây đầu).
+            beat['held93'] = True
         # SAU ĐỢT 53 — BẾ CON VẬT LÊN (`carry`, `weigh`, cho vào lồng / túi): đổi góc sau 1 s như nhịp có người đi. Giữ góc trung của câu nói
         # trước đủ 2,5 s thì lúc cúi xuống bế, con vật dưới sàn ở ngoài khung (acting_check: "the pet stays in the frame" 0 %). Không phải
         # `pickUp` ("@con vật" ở đó là món đồ cạnh nó — `tidyUp`), không phải lượt đầu cảnh (góc toàn mở đầu đã có con vật, cắt sau 1 s thì

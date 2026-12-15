@@ -2091,7 +2091,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           // khung thân thấy 20…80 %, khung dọc thêm mẩu đầu ló 3…97 %), cả lúc máy đã nhích cho đồ đạc. DỜI MÁY ra xa họ (tới 240), nhích gần /
           // xa chút, tới khi không ai bị cắt dở mà người vái vẫn trọn khung, không lẹm đồ đạc; không được thì GÓC TOÀN như đợt 89 (demo đợt 89:
           // bà lộ 20 % ở mép trái lúc bé vái).
-          if (beat.bow90 && size !== 'full' && full) {
+          if ((beat.bow90 || beat.held93) && size !== 'full' && full) {      // đợt 93: cả nhịp cầm đồ trước ngực (đèn ông sao, bánh…)
             const last = Math.max(at, beat.end - 0.05), when = [], mine = beat.subjects.map(nameOfRig);
             for (let time = at; time < last; time += 0.2) when.push(+time.toFixed(3));
             when.push(last);
@@ -2130,7 +2130,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
               }
               tries.clear90 = clear ? { x: +(clear.x - base.x).toFixed(1), grow: +(clear.distance / base.distance).toFixed(2) } : false;
               if (clear) { values = clear; how += '+clear90'; }
-              else { values = full; size = 'full'; how = 'bow90'; reaction = null; }
+              else { values = full; size = 'full'; how = beat.bow90 ? 'bow90' : 'held93'; reaction = null; }
             }
           }
           const nameOf = (rig) => { const actor = actors.find((item) => item.rig === rig); return actor ? actor.host.dataset.name || actor.host.id || '' : ''; };
@@ -2149,7 +2149,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           return [0.25, 0.5, 0.75].some((f) => edgeCut({ ...b, ...Object.fromEntries(['x', 'y', 'z', 'distance'].map((key) => [key, +(a[key] + (b[key] - a[key]) * f).toFixed(1)])) }).some((p) => !ends.has(p.name)));
         };
         // Đợt 90: góc VÁI (`bow90`) cắt thẳng sang — lia từ góc nói của cùng người, khung giữa chừng cắt dở người đứng bên.
-        const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !beat.bow90 && !glideCut44b(shot.values, values);
+        const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !beat.bow90 && !beat.held93 && !glideCut44b(shot.values, values);      // đợt 93: nhịp cầm đồ trước ngực — cắt thẳng
         tl.add(glide ? set.move(values, pan, 'sine.inOut') : set.cut(values), at);
         if (!glide) cuts.push(at);
         // `drift` (giây): máy LÙI CHẬM ra trong lúc ấy — trời chuyển tối, cả căn phòng đổi màu trước mắt người xem.
@@ -2466,6 +2466,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.physio73Probe !== 'function' || !out[name]) continue;
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c73 = Object.fromEntries(Object.entries(rig.physio73Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      // đợt 93: Trung thu — đèn ông sao, bánh trung thu (`rig.moon93Probe()` của người — như đợt 89).
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.moon93Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c93 = Object.fromEntries(Object.entries(rig.moon93Probe()).map(([key, v]) => [key, one(v)]));
       }
       // đợt 89: chúc Tết, lì xì (`rig.tet89Probe()` của người — như đợt 87).
       for (const actor of actors) {

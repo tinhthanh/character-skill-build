@@ -200,6 +200,9 @@ clips for every voice file.
    (back on four after), a dog / rabbit bounces on all fours, music notes around the head; same beat times as a person's, so
    `{"together": [{"who": "be", "do": [["dance","happy",2]]}, {"who": "Muop", "do": [["dance","happy",2]]}]}` keeps them in step; combo
    `["danceWithPet", "@Muop"]` ("be → Muop: nhảy cùng mèo"); script "Muop: [nhảy múa]" / "[quẩy]" (a pet's "[nhảy]" is still a jump).
+   MID-AUTUMN (đợt 93): `["carryLantern", { "secs": 3 }]` — a person (standing) holds up a red star lantern on a stick beside the head,
+   glowing, swaying (1.5…6 s); `["eatMooncake", { "bites": 2 }]` — a mooncake brought to the mouth, a bite (a notch), chewing (1…3 bites).
+   Combo `"midAutumn"` (lantern, mooncake, cheer); script "[rước đèn]", "[ăn bánh trung thu]", "[trung thu]".
    TẾT (đợt 89): `["bowWish", { "times": 2 }]` — a person (standing) presses the palms together at the chest and bows (1…3 times);
    `["giveLixi", "@be"]` — a red envelope (item `"lixi"`) handed over with both hands, the child takes it with both hands and pockets it (the
    envelopes are added for you, put away until the give — đợt 90; an elder can give again, to children on both sides). Combo

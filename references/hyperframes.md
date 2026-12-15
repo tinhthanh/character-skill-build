@@ -266,6 +266,8 @@ A pet DANCES with the person's step too (wave 84): `[cat, ['dance', 'happy', 2, 
 Tết (wave 89): `[be, ['bowWish', { times: 2 }]]`; a red envelope `items: { R: 'lixi' }` is given with
 `{ together: [[ba, ['handOverBag', be]], [be, ['takeBag', ba]]] }` (the child has `items: { R: 'lixi' }, itemsHidden: true`).
 
+Mid-Autumn (wave 93): `[me, ['carryLantern', { secs: 3 }]]`, `[me, ['eatMooncake', { bites: 2 }]]`.
+
 A birthday (wave 87): `[me, ['blowCandles', { candles: 3 }]]`, `[me, 'popConfetti']`; `rig.wear('partyHat')` puts a cone hat on a
 person or a pet.
 

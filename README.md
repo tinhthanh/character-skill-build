@@ -61,6 +61,9 @@ What a definition can say, beyond face, hair and colours:
   and jump on, and three new drawn props — a banana tree, a water jar, a haystack.
 - **Yard chores** — scoop water from the clay jar with a coconut-shell ladle and drink (`scoopWater`), scatter grain for the chicks
   (`scatterGrain`), carry two buckets on a shoulder pole (`carryYoke`); combo `yardChores`.
+- **Mid-Autumn (Trung thu)** — `["carryLantern", { "secs": 3 }]`: a red star lantern on a bamboo stick held up beside the head, a
+  candle glowing inside, swaying; `["eatMooncake", { "bites": 2 }]`: a mooncake brought to the mouth, a bite (a notch in the cake), chewing
+  (wave 93); combo `midAutumn`; script "bé: [rước đèn]", "anh: [ăn bánh trung thu]", "bé: [trung thu]".
 - **Tết** — `["bowWish", { "times": 2 }]`: palms pressed together in front of the chest, a bow; `["giveLixi", "@be"]`: a red envelope
   (lì xì, item `lixi`) given with both hands, the child takes it with both hands and pockets it (wave 89); combo `tetGreeting`; script
   "bé: [chúc Tết]", "bà → bé: lì xì", "bé → bà: mừng tuổi".

@@ -648,8 +648,8 @@ def check_shots(folder, log):
                             'note': f'no medium shot holds both hands (it would be {shot["first"] * 100:.0f} % as wide as the full shot); the full shot with the hands is {shot["ratio"] * 100:.0f} %'})
             continue
         # ĐỢT 90: góc VÁI CHÚC TẾT — góc trung nào cũng cắt dở người đứng bên (dời máy tới 240, nhích gần / xa): máy giữ góc toàn như đợt 89.
-        if shot.get('how') == 'bow90':
-            results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s — full shot kept for the bow', 'ok': True,
+        if shot.get('how') in ('bow90', 'held93'):      # đợt 93: cả nhịp cầm đồ trước ngực
+            results.append({'scene': folder, 'what': f'medium shot of {who} at {shot["t"]:g} s — full shot kept for the ' + ('bow' if shot['how'] == 'bow90' else 'thing held'), 'ok': True,
                             'note': f'every medium shot cuts the person standing beside (it would be {shot["first"] * 100:.0f} % as wide as the full shot)'})
             continue
         if shot.get('how') == 'full':
@@ -3111,6 +3111,7 @@ def check_one_scene(folder):
     tool_times += [t for c in checks if c.get('kind') == 'sing85' for key in SING85_KEYS for t in c.get(key) or []]      # đợt 85
     tool_times += [t for c in checks if c.get('kind') == 'music86' for key in MUSIC86_KEYS for t in c.get(key) or []]      # đợt 86
     tool_times += [t for c in checks if c.get('kind') == 'party87' for key in PARTY87_KEYS for t in c.get(key) or []]      # đợt 87
+    tool_times += [t for c in checks if c.get('kind') == 'moon93' for key in MOON93_KEYS for t in c.get(key) or []]      # đợt 93
     tool_times += [t for c in checks if c.get('kind') == 'tet89' for key in TET89_KEYS for t in c.get(key) or []]      # đợt 89
     tool_times += [t for c in checks if c.get('kind') == 'react69' for key in REACT69_KEYS for t in c.get(key) or []]      # đợt 69
     tool_times += [t for c in checks if c.get('kind') == 'face72' for key in FACE72_KEYS for t in c.get(key) or []]      # đợt 72
@@ -3192,6 +3193,9 @@ def check_one_scene(folder):
             continue
         if c['kind'] == 'tet89':          # đợt 89
             results.extend(check_tet89(folder, c, shots, scales))
+            continue
+        if c['kind'] == 'moon93':        # đợt 93
+            results.extend(check_moon93(folder, c, shots, scales))
             continue
         if c['kind'] == 'party87':        # đợt 87
             results.extend(check_party87(folder, c, shots, scales))
@@ -5139,6 +5143,60 @@ def check_tet89(folder, c, shots, scales):
     after = [me(t) for t in c['after']]
     row('lets the hands go afterwards', bool(after) and all((m.get('clasp') or 0) <= 0.01 and (m.get('bow') or 0) <= 0.01 for m in after),
         ', '.join(f'clasped {m.get("clasp") or 0:.2f}, bowing {m.get("bow") or 0:.2f}' for m in after))
+    return out
+
+
+# ĐỢT 93 — TRUNG THU (`moon93`, set3d `careProbe` → `c93` của người). Rước đèn: ngôi sao ở trên vai, ngang đầu (đỉnh đầu … cằm); lòng đèn sáng;
+# đèn đung đưa — tâm ngôi sao ở hai đầu nhịp cách nhau ≥ 3 % chiều cao người; rồi hạ đèn. Ăn bánh: bánh cầm trước ngực, dưới mặt; lúc cắn mép trên
+# bánh ngay ở miệng; sau mỗi miếng đủ số vết cắn; miệng nhóp nhép (mở / khép xen kẽ); rồi cất bánh.
+MOON93_KEYS = ('up', 'sway', 'hold', 'mouth', 'bitten', 'chew', 'after')
+MOON93_SWAY, MOON93_MOUTH, MOON93_CHEW = 0.03, 0.08, 0.12
+
+
+def check_moon93(folder, c, shots, scales):
+    """ĐỢT 93: rước đèn ông sao, ăn bánh trung thu."""
+    who_n, name = c['who'], c['name']
+    care = lambda t: scales.get(('care', float(t))) or {}
+    me = lambda t: (care(t).get(who_n) or {}).get('c93') or {}
+    tall = lambda t: (care(t).get(who_n) or {}).get('tall') or next((a.get('tall') for a in shots.get(float(t), []) if a['name'] == who_n), None) or 0
+    out = []
+
+    def row(text, ok, note): out.append({'scene': folder, 'what': f'{who_n} {name} — {text}', 'ok': bool(ok), 'note': note})
+
+    def shown(times, test, label, want=True):
+        got = [bool(test(t)) for t in times]
+        row(label, bool(times) and all(g == want for g in got), f'{sum(got)} of {len(times)} moments show it' + ('' if want else ' (want none)'))
+
+    if name == 'carryLantern':
+        def up(t):
+            m = me(t); star, face = m.get('star'), m.get('face')
+            return bool(m.get('lantern') and star and face and star['y'] <= face['y'] + face['h'] * 0.25)          # ngôi sao trên nửa dưới mặt — ngang đầu trở lên
+        shown(c['up'], up, 'holds a star lantern up at the height of the head')
+        row('the lantern is big and whole in the frame', *held88_row(folder, c['up'], lambda t: me(t).get('lantern'), *frame_size(folder)))
+        shown(c['up'], lambda t: (me(t).get('glow') or 0) >= 0.4, 'a candle glows inside it')
+        xs = [(me(t).get('star') or {}).get('x') for t in c['sway']]
+        h = max((tall(t) for t in c['sway']), default=0)
+        swing = [abs(a - b) / h for a, b in zip(xs, xs[1:]) if a is not None and b is not None] if h else []
+        row('the lantern sways from side to side', len(swing) == len(xs) - 1 and swing and min(swing) >= MOON93_SWAY,
+            f'the star moves {", ".join(f"{v * 100:.1f} %" for v in swing)} of height between the ends of each swing (least {MOON93_SWAY * 100:g} %)')
+        shown(c['up'], lambda t: (me(t).get('look') or 0) <= -0.5, 'the eyes look up at it')
+        shown(c['after'], lambda t: me(t).get('lantern'), 'puts the lantern down afterwards', want=False)
+    else:
+        n = int(c.get('bites') or 2)
+        def held(t):
+            m = me(t); cake, face = m.get('cake'), m.get('face')
+            return bool(cake and face and cake['y'] > face['y'])
+        shown(c['hold'], held, 'holds a mooncake below the face')
+        row('the mooncake is big and whole in the frame', *held88_row(folder, c['hold'], lambda t: me(t).get('cake'), *frame_size(folder)))
+        def at_mouth(t):
+            m, h = me(t), tall(t); top, mouth = m.get('cakeTop'), m.get('mouth')
+            return bool(top and mouth and h and math.hypot(top['x'] - mouth['x'], top['y'] - mouth['y']) <= MOON93_MOUTH * h and (m.get('open') or 0) >= 0.3)
+        shown(c['mouth'], at_mouth, 'brings it to the open mouth')
+        bites = [me(t).get('bites') or 0 for t in c['bitten']]
+        row(f'takes {n} bite{"s" if n > 1 else ""} — the cake gets a notch each time', bites == list(range(1, n + 1)), f'bites seen in the cake: {bites} (want {list(range(1, n + 1))})')
+        opens = [me(t).get('open') or 0 for t in c['chew']]
+        row('chews — the mouth opens and shuts', len(opens) >= 2 and max(opens) - min(opens) >= MOON93_CHEW, f'mouth {", ".join(f"{v:.2f}" for v in opens)} (want a change ≥ {MOON93_CHEW:g})')
+        shown(c['after'], lambda t: me(t).get('cake'), 'puts the mooncake away afterwards', want=False)
     return out
 
 

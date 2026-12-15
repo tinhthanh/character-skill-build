@@ -945,6 +945,7 @@ const NGHI = Object.freeze({
   milk61L: 0, milk61R: 0, drip61L: 0, drip61R: 0, petDrip61: 0, petSuck61: 0,
   rice68: 0, eaten68: 0, stove68: 0, steam68: 0, toss68: 0, dust68: 0, dustX68: 0, slide68: 0, puff68: 0, wind68: 0, plant68: 0, perk68: 0, pour68: 0, flow68: 0, line68: 0, hung68: 0,
   bow89: 0, bows89: 0, clasp89: 0,      // ĐỢT 89 (runtime/person/tet89.js): chắp tay vái chúc Tết
+  lantern93: 0, glow93: 0, mooncake93: 0, bitten93: 0,      // ĐỢT 93 (runtime/person/moon93.js): đèn ông sao, nến lập loè; bánh trung thu, số vết cắn
   cake87: 0, candles87: 3, blown87: 0, flick87: 0, smoke87: 0, puff87: 0, confetti87: 0, pop87: 0, popAim87: -90,      // ĐỢT 87 (runtime/person/party87.js): bánh kem, nến, khói, hơi thổi; giấy màu, chớp
   guitar86: 0, strum86: 0, twang86: 0,      // ĐỢT 86 (runtime/person/music86.js): đang đàn guitar, số nhát gẩy, vệt dây rung
   sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
@@ -10501,6 +10502,132 @@ const __default = (RigSVG) => mix(RigSVG, class {
 });
 return { lixi89, default: __default };
 })();
+__m['runtime/person/moon93.js'] = (function () {
+const { HONG, mix } = __m['runtime/person/shared.js'];
+const LANTERN_K93 = 1.8;                           // đèn vẽ to bấy nhiêu lần (quanh lòng bàn tay)
+const STICK93 = 58;                                // cán tre: từ lòng bàn tay tới đáy ngôi sao (đơn vị dụng cụ)
+const STAR_R93 = 28, STAR_IN93 = 12.5;                // ngôi sao năm cánh: bán kính ngoài / trong
+const STAR_C93 = 10 + STICK93 + STAR_R93 * 0.8;    // tâm ngôi sao trên trục cán (+y: chĩa theo cán — lên trời khi giơ)
+const CAKE_K93 = 1.7;                             // bánh trung thu
+const CAKE_R93 = 15, CAKE_C93 = -12;               // bán kính bánh, tâm bánh (đứng thẳng: −y lên trên — trên lòng bàn tay)
+const BITE_R93 = 6.5;                              // vết cắn: hình tròn khuyết ở mép trên
+const BITES93 = [[4, CAKE_C93 - CAKE_R93 - 1.5], [-5, CAKE_C93 - CAKE_R93 - 0.5], [11, CAKE_C93 - CAKE_R93 + 3.5]];
+const star = (r, rIn) => Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? rIn : r; return `${(q * Math.cos(a)).toFixed(2)} ${(STAR_C93 + q * Math.sin(a)).toFixed(2)}`; });
+const cakePath93 = (n) => 'M ' + Array.from({ length: 72 }, (_, i) => {
+  const a = i * Math.PI / 36;
+  let x = CAKE_R93 * Math.cos(a), y = CAKE_C93 + CAKE_R93 * Math.sin(a);
+  for (const [bx, by] of BITES93.slice(0, n)) {
+    const d = Math.hypot(x - bx, y - by);
+    if (d < BITE_R93) { const k = BITE_R93 / Math.max(d, 0.01), cx = 0, cy = CAKE_C93, tx = bx + (x - bx) * k, ty = by + (y - by) * k; x = Math.hypot(tx - cx, ty - cy) < CAKE_R93 ? tx : x; y = Math.hypot(tx - cx, ty - cy) < CAKE_R93 ? ty : y; }
+  }
+  return `${x.toFixed(2)} ${y.toFixed(2)}`;
+}).join(' L ') + ' Z';
+const CAKE_PATHS93 = [0, 1, 2, 3].map(cakePath93);
+const LANTERN93 = `<g data-gadget="104" data-lantern93="1"><g transform="translate(0 10) scale(${LANTERN_K93}) translate(0 -10)">
+    <path d="M 0 6 L 0 ${10 + STICK93 + 2}" stroke="#a5793d" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M 0 6 L 0 ${10 + STICK93 + 2}" stroke="#d9b26a" stroke-width="1" stroke-linecap="round"/>
+    <polygon points="${star(STAR_R93 + 1.6, STAR_IN93 + 0.8).join(' ')}" fill="#ffd23f" stroke="#8c1f1f" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="${star(STAR_R93, STAR_IN93).join(' ')}" fill="#e2342f" stroke="#ffd23f" stroke-width="1" stroke-linejoin="round"/>
+    <circle data-glow93="1" cx="0" cy="${STAR_C93}" r="7" fill="#fff3a0"/>
+    <circle cx="0" cy="${STAR_C93}" r="2.6" fill="#ffffff"/>
+    ${[234, 306].map((deg) => { const a = deg * Math.PI / 180, x = STAR_R93 * Math.cos(a), y = STAR_C93 + STAR_R93 * Math.sin(a); return `<path d="M ${x.toFixed(2)} ${y.toFixed(2)} l 0 -9" stroke="#ffd23f" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x.toFixed(2)}" cy="${(y - 10).toFixed(2)}" r="1.8" fill="#e2342f"/>`; }).join('')}
+  </g></g>`;
+const MOONCAKE93 = `<g data-gadget="105" data-mooncake93="1"><g transform="translate(0 10) scale(${CAKE_K93}) translate(0 -10)">
+    <path data-cake93="1" d="${CAKE_PATHS93[0]}" fill="#d9952f" stroke="#7a4a14" stroke-width="1.3" stroke-linejoin="round"/>
+    <circle cx="0" cy="${CAKE_C93}" r="${CAKE_R93 * 0.62}" fill="none" stroke="#a8661c" stroke-width="1.2"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4, r = CAKE_R93 * 0.62; return `<path d="M ${(r * 0.45 * Math.cos(a)).toFixed(2)} ${(CAKE_C93 + r * 0.45 * Math.sin(a)).toFixed(2)} L ${(r * 0.85 * Math.cos(a)).toFixed(2)} ${(CAKE_C93 + r * 0.85 * Math.sin(a)).toFixed(2)}" stroke="#a8661c" stroke-width="1"/>`; }).join('')}
+    <circle cx="0" cy="${CAKE_C93}" r="2.2" fill="#a8661c"/>
+  </g></g>`;
+const __default = (RigSVG) => mix(RigSVG, class {
+  carryLantern({ secs = 3 } = {}) {
+    if (!(typeof secs === 'number' && secs >= 1.5 && secs <= 6)) throw new Error(`[character] carryLantern({ secs }): secs is 1.5 to 6 seconds — got ${JSON.stringify(secs)}`);
+    this._stand57('carryLantern');
+    const t = this.tl(), s = this.s, N = this.NGHI, c = this.nv.coThan || 1, keep = this._free68(t), was = s.huong;
+    const geo = this._poseGeo({ huong: 0 }), k = 'R', m = geo.R.x < geo.L.x ? -1 : 1, sy = this._shoulderY();
+    const palm = { x: geo[k].x + m * 46 * c, y: sy - 28 * c }, a = this._tipTo57(k, palm, geo, 10), th = -90 + m * 28;
+    const spin = (k === 'L' ? -1 : 1) * (((th - a.dir + 540) % 360) - 180);
+    this._stage(t, [k]);
+    if (Math.abs(s.huong) > 0.02) t.to(s, { huong: 0, duration: 0.25, ease: 'sine.inOut' }, 0);
+    t.set(s, { ['tay' + k]: 'nam' }, 0.05);
+    t.to(s, { ['carry' + k]: 0, ['bat' + k]: a.bat, ['cang' + k]: a.cang, cuoi: 1, nhinX: m * 0.6, nhinY: -1.6, duration: 0.45, ease: 'power2.out' }, 0);
+    t.set(s, { ['gadget' + k]: 104, ['gadgetTurn' + k]: spin, lantern93: 1 }, 0.42);
+    const S0 = 0.6, SWING = 0.6, n = Math.max(2, Math.round(secs / SWING));
+    t.fromTo(s, { glow93: 0 }, { glow93: (S0 + n * SWING) * 6, duration: S0 + n * SWING, ease: 'none', immediateRender: false }, 0);
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? -1 : 1;
+      t.to(s, { ['gadgetTurn' + k]: spin + side * 9 * (k === 'L' ? -1 : 1), than: N.than + side * 2, duration: SWING, ease: 'sine.inOut' }, S0 + i * SWING);
+    }
+    const E = S0 + n * SWING;
+    t.set(s, { ['gadget' + k]: 0, ['gadgetTurn' + k]: 0, lantern93: 0 }, E);
+    t.to(s, { ['bat' + k]: N['bat' + k], ['cang' + k]: N['cang' + k], aimL: 0, aimR: 0, than: N.than, nhinX: 0, nhinY: 0, duration: 0.35, ease: 'power2.inOut' }, E);
+    t.set(s, { ['tay' + k]: 'mo' }, E + 0.35);
+    for (const side of Object.keys(keep)) t.to(s, { [side]: 1, duration: 0.15 }, E + 0.4);
+    this._khep(t, 0.35, E + 0.4, { ...keep, huong: was });
+    return t;
+  }
+  eatMooncake({ bites = 2 } = {}) {
+    if (!(Number.isInteger(bites) && bites >= 1 && bites <= 3)) throw new Error(`[character] eatMooncake({ bites }): bites is a whole number from 1 to 3 — got ${JSON.stringify(bites)}`);
+    this._stand57('eatMooncake');
+    const t = this.tl(), s = this.s, N = this.NGHI, c = this.nv.coThan || 1, keep = this._free68(t), was = s.huong;
+    const geo = this._poseGeo({ huong: 0 }), k = 'R', sy = this._shoulderY();
+    const u = this._handUnit57(k), lift = (10 - (CAKE_C93 - CAKE_R93)) * CAKE_K93 * u * 1.3;
+    const upright = (p) => { const a = this._tipTo57(k, p, geo, 10); return { bat: a.bat, cang: a.cang, spin: (k === 'L' ? -1 : 1) * (((90 - a.dir + 540) % 360) - 180) }; };
+    const chest = upright({ x: HONG.x + (geo.R.x < geo.L.x ? -1 : 1) * 10 * c, y: Math.max(sy + 34 * c, geo.mouth.y + lift + 26 * c) });
+    const mouth = upright({ x: geo.mouth.x, y: geo.mouth.y + lift - 4 * c });
+    this._stage(t, [k]);
+    if (Math.abs(s.huong) > 0.02) t.to(s, { huong: 0, duration: 0.25, ease: 'sine.inOut' }, 0);
+    t.set(s, { ['gadget' + k]: 105, ['tay' + k]: 'mo', bitten93: 0 }, 0.05);
+    t.to(s, { mooncake93: 1, ['carry' + k]: 0, ['bat' + k]: chest.bat, ['cang' + k]: chest.cang, ['gadgetTurn' + k]: chest.spin, cuoi: 1, nhinX: 0, nhinY: 1.2, duration: 0.4, ease: 'power2.out' }, 0);
+    const B0 = 0.6, BITE = 1.7;
+    for (let i = 0; i < bites; i++) {
+      const b = B0 + i * BITE;
+      t.to(s, { ['bat' + k]: mouth.bat, ['cang' + k]: mouth.cang, ['gadgetTurn' + k]: mouth.spin, mieng: 0.55, nhinY: 0.6, duration: 0.3, ease: 'power2.out' }, b);
+      t.to(s, { mieng: 0, duration: 0.08, ease: 'power2.in' }, b + 0.38);
+      t.set(s, { bitten93: i + 1 }, b + 0.42);
+      t.to(s, { ['bat' + k]: chest.bat, ['cang' + k]: chest.cang, ['gadgetTurn' + k]: chest.spin, nhinY: 0, duration: 0.3, ease: 'power2.inOut' }, b + 0.5);
+      for (let j = 0; j < 3; j++) t.to(s, { mieng: 0.22, duration: 0.12, ease: 'sine.out' }, b + 0.6 + j * 0.3).to(s, { mieng: 0.02, duration: 0.12, ease: 'sine.in' }, b + 0.75 + j * 0.3);
+      t.to(s, { matY: 0.6, cuoi: 1, duration: 0.15 }, b + 0.6).to(s, { matY: 0, duration: 0.2 }, b + 1.45);       // ngon — cười híp mắt
+    }
+    const E = B0 + bites * BITE;
+    t.to(s, { ['bat' + k]: N['bat' + k], ['cang' + k]: N['cang' + k], ['gadgetTurn' + k]: 0, aimL: 0, aimR: 0, nhinY: 0, mieng: 0, mooncake93: 0, duration: 0.35, ease: 'power2.inOut' }, E);
+    t.set(s, { ['gadget' + k]: 0, bitten93: 0 }, E + 0.35);
+    for (const side of Object.keys(keep)) t.to(s, { [side]: 1, duration: 0.15 }, E + 0.4);
+    this._khep(t, 0.35, E + 0.4, { ...keep, huong: was });
+    return t;
+  }
+  _drawMoon93() {
+    const e = this.el, s = this.s;
+    for (const side of ['L', 'R']) {
+      const box = e['gadget' + side], kind = Math.round(s['gadget' + side]);
+      if (!box || (kind !== 104 && kind !== 105)) continue;
+      let tool = box.querySelector(kind === 104 ? '[data-lantern93]' : '[data-mooncake93]');
+      if (!tool) { box.insertAdjacentHTML('beforeend', kind === 104 ? LANTERN93 : MOONCAKE93); tool = box.lastElementChild; }
+      tool.style.display = '';
+      if (kind === 104) {
+        const fl = +s.glow93 || 0, glow = tool.querySelector('[data-glow93]');
+        glow.setAttribute('opacity', (0.75 + 0.25 * Math.sin(fl * 7.3) * Math.sin(fl * 3.1 + 1)).toFixed(2));
+        glow.setAttribute('r', (6.5 + 1.2 * Math.sin(fl * 5.7)).toFixed(2));
+      } else {
+        const n = Math.max(0, Math.min(3, Math.round(+s.bitten93 || 0)));
+        tool.querySelector('[data-cake93]').setAttribute('d', CAKE_PATHS93[n]);
+      }
+    }
+  }
+  moon93Probe() {
+    const e = this.el, s = this.s, r3 = (x) => +(+x || 0).toFixed(3), on = (el) => (el && el.style.display !== 'none' ? el : null);
+    const find = (kind, sel) => { for (const side of ['L', 'R']) if (Math.round(s['gadget' + side]) === kind && e['gadget' + side]) return e['gadget' + side].querySelector(sel); return null; };
+    const lantern = on(find(104, '[data-lantern93]')), cake = on(find(105, '[data-mooncake93]'));
+    const at = (el, x, y) => { const m = el && el.getScreenCTM && el.getScreenCTM(); if (!m) return null; const q = new DOMPoint(x, y).matrixTransform(m); return { x: q.x, y: q.y, px: true }; };
+    const glow = lantern ? lantern.querySelector('[data-glow93]') : null;
+    return { lantern, star: lantern ? at(lantern, 0, 10 + (STAR_C93 - 10) * LANTERN_K93) : null, glow: glow ? r3(glow.getAttribute('opacity')) : 0,
+             cake, cakeTop: cake ? at(cake, 0, 10 + (CAKE_C93 - CAKE_R93 - 10) * CAKE_K93) : null, bites: cake ? Math.round(+s.bitten93 || 0) : 0,
+             palmR: at(e.coTayR, 0, 10), palmL: at(e.coTayL, 0, 10), mouth: e.mieng || null, face: e.dau || null, open: r3(s.mieng), look: r3(s.nhinY), squint: r3(s.matY) };
+  }
+}, {
+  lists: { DONG_TAC: ['carryLantern', 'eatMooncake'] },      // đợt 93 — Trung thu
+});
+return { default: __default };
+})();
 __m['runtime/person/sing85.js'] = (function () {
 const { clamp, mix, nhieu } = __m['runtime/person/shared.js'];
 const NOTES85 = [{ dx: -78, color: '#ff5fa2', k: 1.15 }, { dx: 70, color: '#3fa9f5', k: 1 }, { dx: -40, color: '#ffbf1f', k: 0.9 }];
@@ -12124,6 +12251,7 @@ const yard79 = __m['runtime/person/yard79.js'].default;
 const music86 = __m['runtime/person/music86.js'].default;
 const party87 = __m['runtime/person/party87.js'].default;
 const tet89 = __m['runtime/person/tet89.js'].default;
+const moon93 = __m['runtime/person/moon93.js'].default;
 const sing85 = __m['runtime/person/sing85.js'].default;
 const react69 = __m['runtime/person/react69.js'].default;
 const face72 = __m['runtime/person/face72.js'].default;
@@ -13132,7 +13260,7 @@ class RigSVG {
     this._drawDesk58();                       // đợt 58: ống nghe, vé số, nhãn; mã QR trên điện thoại, nhãn trên túi thuốc; điện thoại bàn, cây lấy số
     this._drawSurgery59();                    // đợt 59: tông đơ, kẹp bông i-ốt, lọ thuốc, xi lanh rút thuốc, mặt nạ oxy — hình dựng lần đầu dùng
     this._drawRecovery60();                   // đợt 60: cái chăn gấp trong tay — hình dựng lần đầu dùng
-    this._drawHome68(); this._drawYard79(); this._drawMusic86(); this._drawParty87(); this._drawReact69(); this._drawSing85(); this._drawClinic71(); this._drawFace72(); this._drawPhysio73();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
+    this._drawHome68(); this._drawYard79(); this._drawMusic86(); this._drawParty87(); this._drawMoon93(); this._drawReact69(); this._drawSing85(); this._drawClinic71(); this._drawFace72(); this._drawPhysio73();                       // đợt 68: đũa, chén, xẻng chiên, chổi, quạt, bình tưới, áo; bếp, đống rác, chậu cây, dây phơi
     this._drawWard61();                       // đợt 61: túi dịch, bình sữa, giọt sữa trên cổ tay — hình dựng lần đầu dùng
     this._drawClinic55();                     // đợt 55: ống tiêm lấy máu, xi lanh cho uống, tuýp nhỏ gáy, rọ mõm, ống nhỏ giọt, vạch khay test — hình dựng lần đầu dùng
     this._drawDeskTools();                     // đợt 39 A: dòng nước rót, mức nước trong cốc, tờ tiền đang đếm, khăn gấp, dấu đỏ trên thẻ, tick "ting"
@@ -13555,7 +13683,7 @@ class RigSVG {
   }
 }
 for (const install of [basic, counter, presenter, motion, gestures, care, treatment, lookCarry, pairs, floor, stance, speech, cage, grooming,
-                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77, yard79, sing85, music86, party87, tet89]) install(RigSVG);
+                       exam, leashWalk, shop, feeding, phone, cuddle52, desk54, clinic55, spa56, home57, desk58, surgery59, recovery60, ward61, home68, react69, clinic71, face72, physio73, xray77, yard79, sing85, music86, party87, tet89, moon93]) install(RigSVG);
 return { RigSVG, veKhuonMat, beRongTaiY, veChanMay };
 })();
 __m['runtime/pet/poses.js'] = (function () {
@@ -20369,7 +20497,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               if (handsInside(w, beat.subjects, gesture)) { values = w; size = 'full'; how = 'gesture'; reaction = null; }
             }
           }
-          if (beat.bow90 && size !== 'full' && full) {
+          if ((beat.bow90 || beat.held93) && size !== 'full' && full) {      // đợt 93: cả nhịp cầm đồ trước ngực (đèn ông sao, bánh…)
             const last = Math.max(at, beat.end - 0.05), when = [], mine = beat.subjects.map(nameOfRig);
             for (let time = at; time < last; time += 0.2) when.push(+time.toFixed(3));
             when.push(last);
@@ -20408,7 +20536,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               }
               tries.clear90 = clear ? { x: +(clear.x - base.x).toFixed(1), grow: +(clear.distance / base.distance).toFixed(2) } : false;
               if (clear) { values = clear; how += '+clear90'; }
-              else { values = full; size = 'full'; how = 'bow90'; reaction = null; }
+              else { values = full; size = 'full'; how = beat.bow90 ? 'bow90' : 'held93'; reaction = null; }
             }
           }
           const nameOf = (rig) => { const actor = actors.find((item) => item.rig === rig); return actor ? actor.host.dataset.name || actor.host.id || '' : ''; };
@@ -20423,7 +20551,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           const ends = new Set(edgeCut(a).concat(edgeCut(b)).map((p) => p.name));
           return [0.25, 0.5, 0.75].some((f) => edgeCut({ ...b, ...Object.fromEntries(['x', 'y', 'z', 'distance'].map((key) => [key, +(a[key] + (b[key] - a[key]) * f).toFixed(1)])) }).some((p) => !ends.has(p.name)));
         };
-        const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !beat.bow90 && !glideCut44b(shot.values, values);
+        const glide = shot && !shot.fixed && same(shot.subjects, beat.subjects) && !beat.floor44b && !beat.bow90 && !beat.held93 && !glideCut44b(shot.values, values);      // đợt 93: nhịp cầm đồ trước ngực — cắt thẳng
         tl.add(glide ? set.move(values, pan, 'sine.inOut') : set.cut(values), at);
         if (!glide) cuts.push(at);
         if (beat.drift) tl.add(set.move({ distance: +(values.distance * 1.14).toFixed(1) }, Math.max(0.5, Math.min(beat.drift, beat.end - at)), 'sine.inOut'), at + 0.05);
@@ -20667,6 +20795,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.physio73Probe !== 'function' || !out[name]) continue;
         const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
         out[name].c73 = Object.fromEntries(Object.entries(rig.physio73Probe()).map(([key, v]) => [key, one(v)]));
+      }
+      for (const actor of actors) {
+        const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
+        if (!rig || !rig.el || actor.host.style.display === 'none' || typeof rig.moon93Probe !== 'function' || !out[name]) continue;
+        const one = (v) => (v && v.getBoundingClientRect ? (v.style && v.style.display === 'none' ? null : centre(v)) : v && v.px ? { x: (v.x - box.left) * sx, y: (v.y - box.top) * sy } : v);
+        out[name].c93 = Object.fromEntries(Object.entries(rig.moon93Probe()).map(([key, v]) => [key, one(v)]));
       }
       for (const actor of actors) {
         const rig = actor.rig, name = actor.host.dataset.name || actor.host.id || '';
@@ -21545,6 +21679,12 @@ const COMBOS = {
     "about": "a birthday party: pops a party popper (confetti), then blows out the candles on a birthday cake after a wish, then a happy cheer (đợt 87; \"wears\": \"partyHat\" for the hat)",
     "steps": ["popConfetti", ["blowCandles", { "candles": 3 }], "cheer"],
     "vi": ["tiệc sinh nhật", "mừng sinh nhật", "sinh nhật vui vẻ", "đón sinh nhật", "tổ chức sinh nhật"]
+  },
+  "midAutumn": {
+    "params": [],
+    "about": "the Mid-Autumn festival (Trung thu): holds up a glowing star lantern that sways, then eats a mooncake, a happy cheer (đợt 93)",
+    "steps": [["carryLantern", { "secs": 3 }], ["eatMooncake", { "bites": 2 }], "cheer"],
+    "vi": ["trung thu", "vui trung thu", "tết trung thu", "đón trung thu", "chơi trung thu", "phá cỗ trung thu"]
   },
   "tetGreeting": {
     "params": ["elder"],
