@@ -2184,7 +2184,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
   _talkInto(t, text, dur, at, mood) {
     const s = this.s, tone = this._tone(mood), soAm = this._soAm(text, dur), nhip = dur / soAm, talk = gsap.timeline();
     t.to(s, { ...tone.start, duration: 0.2 }, at);
-    this._khauHinh(talk, soAm, nhip, tone.corner);
+    this._khauHinh(talk, soAm, nhip, tone.corner, tone.mouth);
     t.add(talk, at);
     t.to(s, { mieng: 0, duration: 0.15 }, at + dur);
   }
@@ -5805,25 +5805,29 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return Math.max(4, n);
   }
   _tone(mood, brows = 0.5, smile = 0.5) {
-    if (!mood) return { start: { mayL: brows, mayR: brows, cuoi: smile }, corner: (value) => value, eyes: 0 };
+    if (!mood) return { start: { mayL: brows, mayR: brows, cuoi: smile }, corner: (value) => value, eyes: 0, pose: {}, mouth: (h) => h };
     const face = RigSVG.EXPRESSIONS[mood];
     if (!face) throw new Error(`[character] no mood "${mood}" (available: ${Object.keys(RigSVG.EXPRESSIONS).join(', ')})`);
     const corner = (value) => face.cuoi * 0.9 + (value - 0.45) * 0.22;
-    const eyes = (face.matY || 0) * 0.35;
-    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72'].filter((k) => face[k]).map((k) => [k, face[k]]));
-    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks }, corner, eyes };
+    const lid = face.matY || 0, eyes = lid < 0 ? lid : lid * ((face.cuoi || 0) > 0.3 ? 0.35 : 0.75);
+    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi'].filter((k) => face[k]).map((k) => [k, face[k]]));
+    const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));
+    const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
+    const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, 0.28), chum: Math.max(h.chum, face.chum * 0.85) }) : (h) => h;
+    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth };
   }
-  _khauHinh(t, soAm, nhip, corner = (value) => value) {
+  _khauHinh(t, soAm, nhip, corner = (value) => value, mouth = (h) => h) {
     const s = this.s;
     let truoc = -1;
     for (let i = 0; i < soAm; i++) {
       let k;
       do { k = Math.floor(ngauNhien() * KHAU.length); } while (k === truoc && KHAU.length > 1);
       truoc = k;
-      const h = KHAU[k], a = i * nhip, giam = i % 5 === 4 ? 0.35 : 1;   // cuối nhịp thì hụt hơi
+      const h = mouth(KHAU[k]), a = i * nhip, giam = i % 5 === 4 ? 0.35 : 1;   // cuối nhịp thì hụt hơi
+      const shut = mouth({ mieng: h.mieng * giam * 0.16, chum: h.chum * 0.5, cuoi: h.cuoi });      // đợt 96: giữa hai tiếng vẫn giữ dáng miệng của nét mặt
       t.to(s, { mieng: h.mieng * giam * nhieu(0.82, 1.08), chum: h.chum, cuoi: corner(h.cuoi),
                 duration: nhip * 0.45, ease: 'power1.out' }, a)
-       .to(s, { mieng: h.mieng * giam * 0.16, chum: h.chum * 0.5,
+       .to(s, { mieng: shut.mieng, chum: shut.chum,
                 duration: nhip * 0.55, ease: 'power1.in' }, a + nhip * 0.45);
     }
     return t;
@@ -5836,9 +5840,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (toListener) this._stage(t, [arm], 0.1); else this._openUp(t);
     const soAm = this._soAm(text, dur), nhip = dur / soAm;
     t.set(s, { ['tay' + arm]: 'mo' }, 0);
-    t.to(s, { ...tone.start, nhinX: 0.8, duration: 0.2 }, 0);
+    t.to(s, { ...tone.start, nhinX: tone.pose.nhinX ?? 0.8, duration: 0.2 }, 0);
     this.blinkTo = tone.eyes;
-    this._khauHinh(t, soAm, nhip, tone.corner);
+    this._khauHinh(t, soAm, nhip, tone.corner, tone.mouth);
     t.to(s, { dau: -3, dauY: 2, duration: dur * 0.35, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.1);
     const beat = toListener ? [[36, 12], [40, 22]] : [[26, 48], [30, 60]];      // tay phía người nghe: chéo xuống về phía họ, như cử chỉ một tay của `explain`
     const reach = Math.abs(beat[0][1] - this._restArm(arm)[1]) > 90 ? 0.5 : 0.35;
@@ -5957,9 +5961,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const t = this.tl(), s = this.s, tone = this._tone(mood, 0.45, 0.5);
     this._stageSpeech(t, hand);
     const soAm = this._soAm(text, dur), nhip = dur / soAm;
-    t.to(s, { ...tone.start, nhinX: 0.8, duration: 0.35, ease: 'power2.out' }, 0);
+    t.to(s, { ...tone.start, nhinX: tone.pose.nhinX ?? 0.8, duration: 0.35, ease: 'power2.out' }, 0);
     this.blinkTo = tone.eyes;
-    this._khauHinh(t, soAm, nhip, tone.corner);
+    this._khauHinh(t, soAm, nhip, tone.corner, tone.mouth);
     const moc = [];
     for (let i = 1; i < soAm && i * nhip <= dur - 0.5; i++) moc.push(i * nhip);
     const stress = [];
@@ -5979,10 +5983,11 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const D = dur || (cue && cue.metadata && cue.metadata.duration)
                   || (ds.length ? ds[ds.length - 1].end : 2);
     if (!ds.length) return this.explain(null, D);
-    t.to(s, { ...tone.start, nhinX: 0.6, duration: 0.3, ease: 'power2.out' }, 0);
+    t.to(s, { ...tone.start, nhinX: tone.pose.nhinX ?? 0.6, duration: 0.3, ease: 'power2.out' }, 0);
     this._troi(t, 'tho', 0, 1, D, 0.9, 2.2);
-    this._troi(t, 'dau', -3.4, 3.4, D, 1.0, 2.6);
-    this._troi(t, 'dauX', -4, 4, D, 0.9, 2.4);
+    const P = tone.pose;      // đợt 96: đảo quanh dáng đầu của nét mặt
+    this._troi(t, 'dau', (P.dau || 0) - 3.4, (P.dau || 0) + 3.4, D, 1.0, 2.6);
+    this._troi(t, 'dauX', (P.dauX || 0) - 4, (P.dauX || 0) + 4, D, 0.9, 2.4);
     const x0 = s.x;
     let atC = nhieu(0.2, 0.9), ben = ngauNhien() < 0.5 ? 1 : -1;
     while (atC < D) {
@@ -5996,12 +6001,12 @@ const __default = (RigSVG) => mix(RigSVG, class {
       atC += doi + nhieu(0.9, 3.2);
     }
     for (let m = nhieu(0.5, 1.0); m < D - 0.3; m += nhieu(1.1, 2.0)) {
-      t.to(s, { nhinX: nhieu(-0.9, 1.4), nhinY: nhieu(-0.7, 0.5),
-                duration: 0.12, ease: 'power2.out' }, m);
+      t.to(s, P.nhinX != null || P.nhinY != null ? { nhinX: (P.nhinX || 0) + nhieu(-0.4, 0.4), nhinY: (P.nhinY || 0) + nhieu(-0.3, 0.3), duration: 0.12, ease: 'power2.out' }
+                                                : { nhinX: nhieu(-0.9, 1.4), nhinY: nhieu(-0.7, 0.5), duration: 0.12, ease: 'power2.out' }, m);
     }
     const VAO = 0.06, LEAD = 0.06;
     for (const c of ds) {
-      const h = RHUBARB[c.value] || RHUBARB.X;
+      const h = tone.mouth(RHUBARB[c.value] || RHUBARB.X);      // đợt 96: dáng miệng của nét mặt
       t.to(s, { mieng: h.mieng, chum: h.chum, cuoi: tone.corner(h.cuoi),
                 duration: Math.min(VAO, Math.max(0.02, (c.end - c.start) * 0.6)),
                 ease: 'power1.out' }, Math.max(0, c.start - LEAD));
@@ -11041,7 +11046,8 @@ const __default = (RigSVG) => {
       const part = (i) => { const g = L && L.children[i]; return g && g.style.display !== 'none' ? g : null; };
       const palm = (k) => { const el = e['coTay' + k]; if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, 10).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
       return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
-               fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY) };
+               fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY),
+               tilt: r3(s.dau - this.NGHI.dau), lookX: r3(s.nhinX), lookY: r3(s.nhinY), round: r3(s.chum), open: r3(s.mieng), tears: r3(s.khoc), blush: r3(s.doMa), sweat: r3(s.moHoi) };
     }
   }, { lists: { DONG_TAC: ['cough'] } });
 };

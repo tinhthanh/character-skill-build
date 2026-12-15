@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**A mood still reads while the person talks** (wave 96) — found in the wave 95 demo: "Anh lại xem TV nữa hả?" said surprised showed a
+plain face (the brows a little up; the eyes and the mouth those of any line).
+
+- A spoken line's mood (`_tone` in runtime/person/speech.js — `speak`, `explain`, `speakCues`, the counter call) kept only the brows,
+  the mouth corners and a third of the eyelids. Now also:
+  - wide-open eyes are kept whole (surprised, scared); drooping lids at three quarters for moods that do not smile (tired, sleepy,
+    crying, sad) — a third is kept only for smiling moods, where half-shut eyes while talking read as a smirk;
+  - the head tilt and the gaze of the mood (thinking: tilted, eyes up and aside; confused: tilted the other way; sad / tired: eyes
+    down; embarrassed: a glance away) — the talking head and the eye darts now move around them instead of wiping them;
+  - tears (crying), the blush and the sweat drop (embarrassed) stay through the line;
+  - a surprised face keeps its round open mouth between syllables; lip shapes only open it further.
+- `face72Probe()` (`c72` of `set.careProbe()`) also reports `tilt`, `lookX`, `lookY`, `round`, `open`, `tears`, `blush`, `sweat`.
+- CI `moods96`: the same line said in each of the 16 moods, the face measured at four moments of each line.
+
 **The shot log tells where the camera really is; a child in front of the TV gets a close-up** (wave 95) — found after the wave 94 demo.
 
 - After a medium shot is chosen the camera is nudged once more for furniture at the frame edges, and that nudge can move it back ×1.45.
