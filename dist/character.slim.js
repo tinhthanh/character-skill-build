@@ -5816,10 +5816,10 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, 0.28), chum: Math.max(h.chum, face.chum * 0.85) }) : (h) => h;
     return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth, stare: lid < 0 };
   }
-  _khauHinh(t, soAm, nhip, corner = (value) => value, mouth = (h) => h) {
+  _khauHinh(t, soAm, nhip, corner = (value) => value, mouth = (h) => h, from = 0) {      // `from`: bỏ các âm đầu (đợt 104: tiếng cười "ha ha")
     const s = this.s;
     let truoc = -1;
-    for (let i = 0; i < soAm; i++) {
+    for (let i = from; i < soAm; i++) {
       let k;
       do { k = Math.floor(ngauNhien() * KHAU.length); } while (k === truoc && KHAU.length > 1);
       truoc = k;
@@ -5962,19 +5962,42 @@ const __default = (RigSVG) => mix(RigSVG, class {
     }
     return t;
   }
+  _laughHead(text, mood) {
+    if (!text || !['laughing', 'happy'].includes(mood)) return 0;
+    let n = 0;
+    for (const word of String(text).split(/\s+/)) {
+      const w = word.toLowerCase().replace(/[^\p{L}]/gu, '');
+      if (!/^(?:khà|khì|ha|há|hà|hi|hí|hì|he|hé|hè|hê|hô|hố|hồ|ho)+$/u.test(w)) break;
+      n += w.match(/khà|khì|ha|há|hà|hi|hí|hì|he|hé|hè|hê|hô|hố|hồ|ho/gu).length;          // "hahaha" — ba tiếng
+      if (/[,.!?…]$/.test(word)) break;
+    }
+    return n >= 2 ? Math.min(n, 4) : 0;          // một tiếng thì không phải cười ("Hà Nội đẹp quá!")
+  }
+  _laughBurst(t, n, nhip) {
+    const s = this.s, N = this.NGHI;
+    t.to(s, { cuoi: 1, mieng: 1, chum: 0, matY: 0.92, mayL: 0.85, mayR: 0.85, doMa: 0.7, dauY: (N.dauY || 0) - 5, vai: (N.vai || 0) - 5, duration: 0.18, ease: 'back.out(1.6)' }, 0);
+    for (let i = 0; i < n; i++) {
+      const a = i * nhip;
+      t.to(s, { mieng: 1, vai: (N.vai || 0) - 6, duration: nhip * 0.4, ease: 'sine.out' }, a)
+       .to(s, { mieng: 0.55, vai: (N.vai || 0) - 1, duration: nhip * 0.6, ease: 'sine.in' }, a + nhip * 0.4);
+    }
+    return n * nhip;
+  }
   explain(text = null, dur = 2.4, { mood = null, hand = null, linger = 0 } = {}) {
     const t = this.tl(), s = this.s, tone = this._tone(mood, 0.45, 0.5);
     this._stageSpeech(t, hand);
     const soAm = this._soAm(text, dur), nhip = dur / soAm;
-    t.to(s, { ...tone.start, nhinX: tone.pose.nhinX ?? 0.8, duration: 0.35, ease: 'power2.out' }, 0);
+    const laughN = Math.min(this._laughHead(text, mood), soAm - 1);
+    const L = laughN ? this._laughBurst(t, laughN, nhip) : 0;
+    t.to(s, { ...tone.start, nhinX: tone.pose.nhinX ?? 0.8, ...(L ? { mieng: 0, doMa: Math.max(tone.start.doMa || 0, 0.4), dauY: this.NGHI.dauY || 0, vai: this.NGHI.vai || 0 } : {}), duration: L ? 0.25 : 0.35, ease: 'power2.out' }, L);
     this.blinkTo = tone.eyes;
-    this._khauHinh(t, soAm, nhip, tone.corner, tone.mouth);
+    this._khauHinh(t, soAm, nhip, tone.corner, tone.mouth, laughN);
     const moc = [];
-    for (let i = 1; i < soAm && i * nhip <= dur - 0.5; i++) moc.push(i * nhip);
+    for (let i = 1; i < soAm && i * nhip <= dur - 0.5; i++) if (i * nhip >= L + 0.15) moc.push(i * nhip);      // đợt 104: tay không vung lúc đang cười
     const stress = [];
     for (let i = 1; i < soAm; i += 3) stress.push(i * nhip);
     this._cuChi(t, moc, dur, stress, hand);
-    if (dur > 1.2 && !tone.stare) this._chop(t, dur * nhieu(0.4, 0.65));
+    if (dur - L > 1.2 && !tone.stare) this._chop(t, L + (dur - L) * nhieu(0.4, 0.65));
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.15 }, dur);
     this._khep(t, 0.5, dur + 0.05, mood ? this._linger(t, tone, linger, dur + 0.55) : {});

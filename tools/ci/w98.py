@@ -40,6 +40,7 @@ def face98(work, problems, part):
     if len(closes) < 4: problems.append(f'words98: {len(closes)} close shots, want 4 — {got["close"]}')      # đợt 103: câu lo lắng — góc cận thứ ba liền nhau — là góc trung
     for shot in closes:
         if shot.get('final', 1) > CLOSE98: problems.append(f'words98: the close shot of {shot["subjects"]} at {shot["t"]} s is {shot.get("final", 1) * 100:.0f} % of the full shot (at most {CLOSE98 * 100:g} %)')
-    mediums = [s.get('final', s.get('ratio')) for s in got['medium'] if s.get('how') not in ('full', 'held93', 'bow90', 'gesture', 'furniture95')]
+    # Đợt 104: góc cận 3c thay góc trung (`how: close` trong shotLog — người đứng trước TV) là một góc CẬN, không đem so như góc trung.
+    mediums = [s.get('final', s.get('ratio')) for s in got['medium'] if s.get('how') not in ('full', 'held93', 'bow90', 'gesture', 'furniture95', 'close')]
     if closes and mediums and max(s.get('final', 1) for s in closes) >= min(mediums) - 0.05:
         problems.append(f'words98: the close shots ({[s.get("final") for s in closes]}) are not clearly tighter than the medium shots ({mediums})')

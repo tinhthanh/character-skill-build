@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+**A line that starts laughing laughs** (wave 104) — found in the wave 101 demo: "Ha ha, vậy là nó ghét anh rồi!" said laughing came out
+as a mild smile. A talking face keeps only a part of its mood (the eyes squeezed 35 %), so the laughter never showed.
+
+- `explain` (runtime/person/speech.js) handles a line in the laughing or happy mood that starts with two or more laughter syllables
+  ("Ha ha", "Hi hi", "Hì hì hì", "Hahaha", "Khà khà", "Hô hô" — `_laughHead`). Those syllables are played as laughter
+  (`_laughBurst`, like `laugh()`):
+  - the eyes squeezed shut;
+  - the mouth wide open and closing on each "ha";
+  - the head back, the shoulders bouncing, the cheeks red.
+  
+  The rest of the line is spoken with the laughing face as before; no hand beats fall in the laughter. A single such syllable is
+  not laughter ("Hà Nội đẹp quá!").
+- CI `laugh104`: a girl says "Ha ha, …" laughing, "Hì hì hì, …" happy, the same words without the laughter, and "Hà Nội đẹp quá!".
+  The face is measured every 0.1 s: eyes shut, mouth opening and closing and red cheeks through the laughter only, ordinary
+  talking after it, no squeezed eyes in the other two lines.
+- CI `face98` no longer counts a medium beat framed as a close shot because of the TV behind (`how: close` in the shot log) as a
+  medium shot. It is a close shot; the boy's worried line, made a medium shot by wave 103, is one. The comparison of close and
+  medium shots was within 0.05 by it alone.
+
 **No three close shots in a row** (wave 103) — found in the wave 101 demo: six lines, each in a strong mood, made six close shots in a
 row. The faces read, but the video never breathed.
 
