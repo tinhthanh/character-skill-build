@@ -5814,7 +5814,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106'].filter((k) => face[k]).map((k) => [k, face[k]]));
     const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));
     const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
-    const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, ROUND106), chum: Math.max(h.chum, face.chum) }) : (h) => h;      // đợt 106: tròn trọn mức của nét mặt (0,85 thì miệng bè ra như cười)
+    const mouth = round ? (h) => ({ ...h, mieng: ROUND106 + (1 - ROUND106) * clamp(h.mieng, 0, 1), chum: Math.max(h.chum, face.chum) }) : (h) => h;      // đợt 106: tròn trọn mức của nét mặt (0,85 thì miệng bè ra như cười)
     return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth, stare: lid < 0 };
   }
   _khauHinh(t, soAm, nhip, corner = (value) => value, mouth = (h) => h, from = 0) {      // `from`: bỏ các âm đầu (đợt 104: tiếng cười "ha ha")
@@ -5826,7 +5826,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
       truoc = k;
       const h = mouth(KHAU[k]), a = i * nhip, giam = i % 5 === 4 ? 0.35 : 1;   // cuối nhịp thì hụt hơi
       const shut = mouth({ mieng: h.mieng * giam * 0.16, chum: h.chum * 0.5, cuoi: h.cuoi });      // đợt 96: giữa hai tiếng vẫn giữ dáng miệng của nét mặt
-      t.to(s, { mieng: h.mieng * giam * nhieu(0.82, 1.08), chum: h.chum, cuoi: corner(h.cuoi),
+      t.to(s, { mieng: Math.max(shut.mieng, h.mieng * giam * nhieu(0.82, 1.08)), chum: h.chum, cuoi: corner(h.cuoi),
                 duration: nhip * 0.45, ease: 'power1.out' }, a)
        .to(s, { mieng: shut.mieng, chum: shut.chum,
                 duration: nhip * 0.55, ease: 'power1.in' }, a + nhip * 0.45);
