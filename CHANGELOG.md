@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**No three close shots in a row** (wave 103) — found in the wave 101 demo: six lines, each in a strong mood, made six close shots in a
+row. The faces read, but the video never breathed.
+
+- The auto director (tools/scenelib/views.py `beat_of`) frames a strong-mood line close. Now, when the two beats before it are both
+  close shots of one person talking, a strong-mood line is a medium shot instead (`rest103`). Two exceptions keep the close shot:
+  wave 72's four moods (smug, scared, disgusted, smitten), whose small marks on the face only read close, and pets.
+- The wave 101 demo now runs close, close, medium (the girl's surprised line: the whole girl, wide eyes, open mouth, open arms),
+  close, close, close. The last three stay close because the last line is scared.
+- CI `close97` and `face98` expect four close beats instead of five: in their quarrel scripts the third close in a row (crying,
+  worried) is now the medium shot.
+- CI `rest103`: a quarrel in a vertical frame (angry, crying, surprised, worried). The surprised line is a medium shot and the
+  worried one is close again. With the third line scared it stays close, and the worried line after it becomes the medium shot.
+
 **The last line's mood stays to the end** (wave 102) — found in the wave 101 demo: "Chết rồi, nó đang chạy vô nhà mình kìa!" said
 scared closed the video; its caption stayed on screen almost 2 s more while the boy's face went back to a mild smile, as if nothing
 had happened.

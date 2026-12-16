@@ -42,8 +42,9 @@ def close97(work, problems, part):
     rows = [line for line in acted.stdout.splitlines() if '✓' in line and ' close shot of ' in line]
     shots = page_eval(folder, PROBE)
     if not isinstance(shots, list): problems.append(f'words97: could not probe the scene — {shots}'); return
-    # Ngượng, ngượng, khóc, lo lắng, ngạc nhiên: năm câu nét mặt mạnh — năm nhịp cận, cả năm được chấm.
-    if len(shots) < 5: problems.append(f'words97: {len(shots)} close beats logged, want 5 — {shots}')
+    # Ngượng, ngượng, khóc, lo lắng, ngạc nhiên: năm câu nét mặt mạnh — năm nhịp cận, cả năm được chấm. Đợt 103: câu khóc là góc cận thứ ba
+    # liền nhau (ngạc nhiên, ngượng, khóc) — thành góc trung: bốn nhịp cận.
+    if len(shots) < 4: problems.append(f'words97: {len(shots)} close beats logged, want 4 — {shots}')
     if len(rows) < len(shots): problems.append(f'words97: acting_check judged {len(rows)} close shots of {len(shots)}')
     for shot in shots:
         if 'final' not in shot: problems.append(f'words97: the close shot at {shot["t"]} s has no ratio after the last nudge — {shot}'); continue
