@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**The rest stays a rest** (wave 109) — found in the wave 104 demo, "Ủa, sao em ra nhanh vậy?". Wave 103 makes a strong-mood line a
+medium shot when the two beats before it are close shots of one person talking (`rest103`). In a vertical frame with the speaker in front
+of the TV, that medium shot cuts the TV. The director's fallback (3c), "one person: shoot the close shot", then turned the rest straight
+back into the third close shot in a row (four in a row in that demo).
+
+- `rest103` now reaches the director (tools/scenelib/timeline.py), and (3c) skips it in runtime/set3d.js.
+- The shot falls to the full shot of the speaker instead, logged `how: 'rest109'`. tools/acting_check.py accepts it ("full shot for the
+  rest after two close shots").
+- CI `rest109` runs the wave 104 demo script. It checks three things: the surprised line is not shot close, no three beats in a row are
+  close, and acting_check passes. On the old director it fails.
+
 **A round mouth is an O** (wave 108) — found in the wave 107 frames: the surprised mouth stayed open and kept talking, but it was drawn as
 a half moon. The upper lip was flat, the bottom curved, and a band of teeth ran across the top. That reads "talking", not "O".
 

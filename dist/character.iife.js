@@ -28538,13 +28538,15 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 else if (tallView && loose && (got = (() => { const w = nudge(loose, beat.subjects, false, true), r = usable(w); tries.shift = { ratio: r.ratio, cut: r.cut, whole: r.whole }; return r.ok ? w : null; })())) { values = got; how = 'shift'; }
                 // (3c) … vẫn lẹm: MỘT người thì quay GÓC CẬN (mặt, vai) — đồ đạc sau lưng lẹm mép ở góc cận là thường, và nó vẫn là một
                 // góc khác hẳn góc toàn (không phải "cắt sang khung gần như cũ").
-                else if (tallView && beat.subjects.length === 1 && person0_64(beat.subjects[0]) && (got = (() => {
+                // ĐỢT 109: … trừ nhịp NGHỈ của đợt 103 (`rest103` — câu thứ ba liền sau hai góc cận): nó thành góc trung chính để KHÔNG cận lần thứ
+                // ba; góc cận ở đây trả nó về đúng chỗ đợt 103 bỏ đi (demo đợt 104: "Ủa, sao em ra nhanh vậy?" — bốn góc cận liền). Góc toàn (4).
+                else if (tallView && !beat.rest103 && beat.subjects.length === 1 && person0_64(beat.subjects[0]) && (got = (() => {
                   let near = null;
                   try { near = set.frameOn(beat.subjects, 'close', { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek, hands: gesture, ...(beat.talk95 && !gesture ? { core: true, fill: CLOSE95.fill } : {}) }); } catch (error) { return null; }      // đợt 95: đầu chibi choán cả bề ngang
                   const r = { ratio: +(near.distance / full.distance).toFixed(3) }; tries.close = r;
                   return near.distance < MEDIUM_WIDE * full.distance ? near : null;
                 })())) { values = got; size = 'close'; how = 'close'; }
-                else { values = full; size = 'full'; how = tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
+                else { values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
           }

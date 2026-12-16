@@ -671,6 +671,11 @@ def check_shots(folder, log):
             results.append({'scene': folder, 'what': f'{kind} shot of {who} at {shot["t"]:g} s — full shot kept for the furniture', 'ok': True,
                             'note': f'the {kind} shot ({shot.get("first", shot["ratio"]) * 100:.0f} % as wide as the full shot) cuts the TV or furniture in use; framed whole it is ≥ {MEDIUM_WIDE * 100:g} %'})
             continue
+        # ĐỢT 109: nhịp NGHỈ của đợt 103 (câu thứ ba sau hai góc cận) mà góc trung lẹm đồ đạc — góc toàn, không quay về góc cận (3c).
+        if shot.get('how') == 'rest109':
+            results.append({'scene': folder, 'what': f'{kind} shot of {who} at {shot["t"]:g} s — full shot for the rest after two close shots', 'ok': True,
+                            'note': 'the medium shot cuts the TV or furniture, and a close shot would be the third in a row'})
+            continue
         if shot.get('how') == 'full':
             tried = '; '.join(f'{name} {t["ratio"] * 100:.0f} %' + (f' cutting {", ".join(t["cut"])}' if t.get('cut') else '') + ('' if t.get('whole', True) else ', a pet cut')
                               for name, t in (shot.get('tries') or {}).items() if isinstance(t, dict) and 'ratio' in t)
