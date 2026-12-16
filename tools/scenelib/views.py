@@ -11,7 +11,9 @@ from . import tet89          # đợt 90: vái chúc Tết — góc trung
 from . import moon93          # đợt 93: đèn ông sao, bánh trung thu — đồ cầm trước ngực
 
 # Moods strong enough for the auto director to frame the speaker alone, close (beat_of).
-STRONG = ('angry', 'crying', 'surprised', 'worried', 'sad', 'laughing', 'embarrassed')
+# Đợt 101: cả bốn nét mặt đợt 72 (tự đắc, sợ, ghê tởm, mê mẩn — dấu hiệu nhỏ trên mặt: cái lấp lánh cạnh mắt, vạch xanh trên trán, quầng
+# xanh quanh miệng, mắt trái tim) — ở góc trung (demo đợt 100: câu tự đắc của anh, máy cách 544) cái lấp lánh chỉ là một chấm, mặt đọc như cười thường.
+STRONG = ('angry', 'crying', 'surprised', 'worried', 'sad', 'laughing', 'embarrassed', 'smug', 'scared', 'disgusted', 'smitten')
 
 
 def plane_of(st, person):
@@ -163,6 +165,9 @@ def _beat_of(st, entry, first, last):
     if len(group) == 1:
         turn, who = group[0], names[group[0]['who']]
         if who['_pet']: return dict(span, subjects=[who['name']], size='close')
+        # ĐỢT 101: NÉT MẶT MẠNH KHÔNG LỜI ("bé: [ghê tởm]") — góc CẬN riêng người ấy, đổi góc kịp như câu có lời (`speech`: góc trước chỉ giữ 1 s).
+        # Trước đây: góc toàn, cắt sang chỉ sau khi góc cận câu trước (mẹ sợ) giữ đủ 2,5 s — trễ khoảnh khắc chấm mặt đầu tiên.
+        if not turn.get('do') and not turn.get('say') and not turn.get('sing') and turn.get('mood') in STRONG: return dict(span, subjects=[who['name']], size='close', speech=True)
         targets = [step[1][1:] for step in turn.get('do', []) if isinstance(step, list) and len(step) > 1 and isinstance(step[1], str) and step[1].startswith('@') and step[1][1:] in names]
         # Đợt 56: chụp ảnh tự sướng CÙNG ai (`["takeSelfie", 1.6, { "with": "@cho" }]`) — góc trung cả hai (góc toàn: người và con vật chỉ là hình nhỏ).
         selfie = [step[2]['with'][1:] for step in turn.get('do', []) if isinstance(step, list) and len(step) > 2 and step[0] == 'takeSelfie' and isinstance(step[2], dict)
