@@ -25862,6 +25862,11 @@ function createLighting(S) {
       // BÓNG GÓC (ambient occlusion): chân tường giáp sàn và hai mép tường tối lại; dải sàn sát tường sau cũng vậy.
       if (f.kind === 'wall') f.glowEl.dataset.ao = 'linear-gradient(to top, rgba(0,0,0,.2), rgba(0,0,0,0) 24%), linear-gradient(to right, rgba(0,0,0,.1), rgba(0,0,0,0) 7%, rgba(0,0,0,0) 93%, rgba(0,0,0,.1))';
       if (f.kind === 'floor' && f.back) f.glowEl.dataset.ao = 'linear-gradient(to bottom, rgba(0,0,0,.16), rgba(0,0,0,0) 80px)';
+      // TẤM CÓ HÌNH TRONG SUỐT (tranh của characters/sets: dây đèn ông sao, dây cờ, câu đối — ảnh SVG phủ cả tấm, không viền): lớp tối /
+      // sáng chỉ phủ chỗ có hình. Phủ cả khung chữ nhật thì phần trong suốt thành một ô tối đè lên tường vốn đã tối (sân Trung thu ban đêm).
+      const look = getComputedStyle(f.element);
+      if (f.kind === 'panel' && !edge && /url\(/.test(look.backgroundImage)) f.cut = look.backgroundImage;
+      if (f.cut) Object.assign(f.glowEl.style, { maskImage: f.cut, webkitMaskImage: f.cut, maskSize: 'cover', webkitMaskSize: 'cover', maskPosition: 'center', webkitMaskPosition: 'center', maskRepeat: 'no-repeat', webkitMaskRepeat: 'no-repeat' });
     }
     const facing = Math.max(0, dot(f.n, S.lighting.key.map((c) => -c)));
     const darkness = 1 - (1 - mood.dark) * (1 - mood.keyShade * (1 - facing));
@@ -25880,7 +25885,12 @@ function createLighting(S) {
     f.shadeEl.style.background = night ? 'linear-gradient(rgba(6,12,38,.9), rgba(18,30,70,.82))' : darkness > 0.004 ? `rgba(${mood.shade},${darkness.toFixed(3)})` : 'none';
     // Khung cửa (viền) lúc đêm: tối như tường quanh nó, kính thì xanh thẫm.
     f.shadeEl.style.boxShadow = night && f.edge ? `inset 0 0 0 ${f.edge}px rgba(${mood.shade},${Math.min(0.85, darkness + 0.15).toFixed(3)})` : 'none';
-    const masks = mask.length && !night ? mask.join(', ') : 'none';
+    const holes = mask.length && !night ? mask : [], masks = holes.length || f.cut ? [...holes, ...(f.cut ? [f.cut] : [])].join(', ') : 'none';
+    if (f.cut) {                                                                                  // hình của tấm là lớp mặt nạ cuối (như background: cover, giữa)
+      const each = (last, other) => [...holes.map(() => other), last].join(', ');
+      Object.assign(f.shadeEl.style, { maskSize: each('cover', 'auto'), webkitMaskSize: each('cover', 'auto'), maskPosition: each('center', '0 0'), webkitMaskPosition: each('center', '0 0'),
+        maskRepeat: each('no-repeat', 'repeat'), webkitMaskRepeat: each('no-repeat', 'repeat') });
+    }
     // Ô cửa ban ngày / chiều LOÁ ra tường quanh nó (ống kính không chứa nổi khoảng trời sáng).
     if (f.window) { const fade = sunFade(); f.element.style.boxShadow = fade > 0.05 ? `0 0 70px 14px rgba(${mood.name === 'evening' ? mood.sunColor : '255,252,240'},${(0.5 * fade).toFixed(3)})` : 'none'; }                       // kính đêm: đèn trong phòng không làm trời sáng ra
     f.shadeEl.style.maskImage = masks; f.shadeEl.style.webkitMaskImage = masks;
