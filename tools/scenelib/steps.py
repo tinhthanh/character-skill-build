@@ -407,6 +407,16 @@ def step_code(st, step, where, actor=None):
     return '[' + ', '.join(parts) + ']'
 
 
+LINGER102 = 0.6          # giây nét mặt của câu cuối đọng lại sau câu (runtime/person/speech.js `_linger`)
+
+
+def lingers102(st, turn, who):
+    """ĐỢT 102: câu CHỐT — lượt cuối của kịch bản là câu nói có nét mặt của một người (không động tác, không đi ra): nét mặt đọng lại sau câu
+    (demo đợt 101: "Chết rồi, nó đang chạy vô nhà mình kìa!" sợ hãi — phụ đề còn trên màn hình gần 2 s mà anh đã cười mỉm như không có gì)."""
+    return (turn is getattr(st, 'last102', None) and bool(turn.get('mood')) and 'say' in turn and not who['_pet']
+            and not turn.get('do') and not turn.get('exit') and not turn.get('sing'))
+
+
 def turn_code(st, turn, where):
     base, height, hiders, marks_on, names = st.take('base', 'height', 'hiders', 'marks_on', 'names')
     narrators, scene, stage_set, voices, width = st.take('narrators', 'scene', 'stage_set', 'voices', 'width')
@@ -442,11 +452,12 @@ def turn_code(st, turn, where):
         else:
             if mood not in MOODS: fail(f'{where}: "mood" must be one of {", ".join(MOODS)} — got {js(mood)}')
             if 'say' not in turn: steps.append(f"['express', {js(mood)}, 0.9]")
-            face72.note_mood(st, turn, who)          # đợt 72: tự đắc, sợ, ghê tởm, mê mẩn — đo dấu hiệu
+            face72.note_mood(st, turn, who, lingers102(st, turn, who))          # đợt 72: tự đắc, sợ, ghê tởm, mê mẩn — đo dấu hiệu (đợt 102: câu chốt không nhả)
     # Tuỳ chọn của bước NÓI: nét mặt giữ suốt câu, và — ở bố cục người dẫn khung ngang — tay diễn là tay phía BẢNG
     # NỘI DUNG (bảng nằm bên kia khung hình so với người dẫn). Không thì người dẫn mở tay ra ngoài, quay lưng với nội dung.
     options = []
     if mood and 'say' in turn and not who['_pet']: options.append(f'mood: {js(mood)}')
+    if lingers102(st, turn, who): options.append(f'linger: {LINGER102:g}')          # đợt 102: câu chốt — nét mặt đọng lại tới hết video
     if scene.get('layout') == 'presenter' and width >= height and not who['_pet']: options.append(f"hand: {js('L' if float(who['x']) > width / 2 else 'R')}")
     elif not who['_pet'] and who['name'] in hiders and hiders[who['name']] in names:
         pet = names[hiders[who['name']]]

@@ -30,6 +30,8 @@ def write_turns(st):
     gear_ops, holding, lamp_ops, layout, names, popups = st.take('gear_ops', 'holding', 'lamp_ops', 'layout', 'names', 'popups')
     power_ops, reach_notes, script, shows, sky_ops, speakers = st.take('power_ops', 'reach_notes', 'script', 'shows', 'sky_ops', 'speakers')
     stage_set, toasts, turns, views = st.take('stage_set', 'toasts', 'turns', 'views')
+    # ĐỢT 102: lượt CUỐI của kịch bản (một lượt riêng) — câu nói có nét mặt thì nét mặt đọng lại tới hết video (`linger`, steps.py).
+    st.last102 = script[-1] if script and isinstance(script[-1], dict) and 'together' not in script[-1] else None
     for index, entry in enumerate(script):
         where = f'script[{index}]'
         _return_to_view(emitted, entry, views, where)

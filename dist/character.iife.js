@@ -8319,7 +8319,18 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
-  speak(text = null, dur = 2, { mood = null } = {}) {
+  /**
+   * ĐỢT 102 — NÉT MẶT ĐỌNG LẠI sau câu (`linger` giây): hết câu thì tay hạ, miệng khép như thường, còn NÉT MẶT (lông mày, mắt, khoé miệng,
+   * dấu hiệu — vạch sợ, mồ hôi, mắt tim…) giữ nguyên và không nhả — câu CHỐT của cảnh (demo đợt 101: "…nhà mình kìa!" sợ hãi, rồi gần 2 s
+   * cuối video anh cười mỉm như không có gì). Trả về các kênh `_khep` phải giữ ({} khi không đọng).
+   */
+  _linger(t, tone, linger, at) {
+    if (!(linger > 0)) return {};
+    t.to({}, { duration: linger }, at);          // bước dài thêm từng ấy: nét mặt giữ tới hết
+    return { ...tone.start };
+  }
+
+  speak(text = null, dur = 2, { mood = null, linger = 0 } = {}) {
     const t = this.tl(), s = this.s, tone = this._tone(mood);
     // Đang quay về phía ai đó: nói bằng tay Ở PHÍA NGƯỜI NGHE, giữ nguyên dáng 3/4 (kênh `aim`)
     // — nhân vật đan tay mở tay gần ra thì bàn tay đưa về phía sau lưng; nhân vật buông tay nâng tay gần lên bụng thì
@@ -8347,7 +8358,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (dur > 1.2 && !tone.stare) this._chop(t, dur * 0.55);
     this.blinkTo = 0;
     t.to(s, { mieng: 0, duration: 0.15 }, dur);
-    this._khep(t, 0.5, dur + 0.05);
+    this._khep(t, 0.5, dur + 0.05, mood ? this._linger(t, tone, linger, dur + 0.55) : {});
     return t;
   }
 
@@ -8554,7 +8565,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
    *     cùng làm mọi nhịp là quay lại đúng dáng bù nhìn.
    *   • Nhịp cách 4 âm, không phải mỗi âm — và đủ dài để nâng rồi lắng cho hết.
    */
-  explain(text = null, dur = 2.4, { mood = null, hand = null } = {}) {
+  explain(text = null, dur = 2.4, { mood = null, hand = null, linger = 0 } = {}) {
     const t = this.tl(), s = this.s, tone = this._tone(mood, 0.45, 0.5);
     this._stageSpeech(t, hand);
     const soAm = this._soAm(text, dur), nhip = dur / soAm;
@@ -8581,7 +8592,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (dur > 1.2 && !tone.stare) this._chop(t, dur * nhieu(0.4, 0.65));
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.15 }, dur);
-    this._khep(t, 0.5, dur + 0.05);
+    this._khep(t, 0.5, dur + 0.05, mood ? this._linger(t, tone, linger, dur + 0.55) : {});
     return t;
   }
 
@@ -8607,7 +8618,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
    *    vào mệnh đề mới. Chia đều thì tay rơi vào giữa từ — đó chính là cái
    *    "cứng đơ": tay vẫn động nhưng động lệch chỗ nên não đọc ra máy móc.
    */
-  speakCues(cue, dur = null, { cuChi = true, mood = null, hand = null } = {}) {      // `{ text }` trong tham số thứ ba là LỜI cho `captions()`; rig không dùng tới
+  speakCues(cue, dur = null, { cuChi = true, mood = null, hand = null, linger = 0 } = {}) {      // `{ text }` trong tham số thứ ba là LỜI cho `captions()`; rig không dùng tới
     const t = this.tl(), s = this.s, tone = this._tone(mood, 0.4, 0.45);
     this.blinkTo = tone.eyes;
     this._stageSpeech(t, hand);
@@ -8717,7 +8728,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (!tone.stare) for (let b = nhieu(0.6, 1.2); b < D - 0.4; b += nhieu(1.8, 3.4)) this._chop(t, b);
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.18 }, D);
-    this._khep(t, 0.5, D + 0.05, { x: x0 });       // `#khep` không đụng `x`; trả về đúng chỗ đứng lúc bắt đầu
+    this._khep(t, 0.5, D + 0.05, { x: x0, ...(mood ? this._linger(t, tone, linger, D + 0.55) : {}) });       // `#khep` không đụng `x`; trả về đúng chỗ đứng lúc bắt đầu
     return t;
   }
 

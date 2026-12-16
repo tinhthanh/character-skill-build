@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**The last line's mood stays to the end** (wave 102) — found in the wave 101 demo: "Chết rồi, nó đang chạy vô nhà mình kìa!" said
+scared closed the video; its caption stayed on screen almost 2 s more while the boy's face went back to a mild smile, as if nothing
+had happened.
+
+- A spoken line with a mood lets its face go when the words end. The talking steps (`explain`, `speak`, `speakCues`) take
+  `linger` (seconds): the arms come down and the mouth shuts as usual, but the face — brows, eyes, mouth corners and the marks (blue
+  lines, sweat drop, heart eyes, tears…) — stays and is not let go; the step runs that much longer.
+- The scene's last turn, when it is a person's line with a mood (no action, no exit), lingers 0.6 s (`LINGER102`, tools/scenelib/
+  steps.py): the face holds through the end of the video, which is 0.4 s longer. acting_check (`face72`) does not look for that
+  face gone afterwards.
+- CI `linger102`: the wave 101 demo script — the scared face holds from the end of the last line to the end of the video, the
+  disgusted line before it still lets go; the same script ending on a line without a mood does not linger.
+
 **Wave 72's moods get a close shot** (wave 101) — found in the wave 100 demo: the boy's smug line ("Hộp sữa chua đó anh ăn từ hồi
 trưa rồi.") was a medium shot (distance 544); the sparkle by the eye was a dot and the face read as an ordinary smile.
 
