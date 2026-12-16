@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**The round mouth of surprise keeps talking** (wave 107) — found in wave 106's own frames of "Ủa, sao em ra nhanh vậy? Không tính, chơi
+lại!" said surprised:
+
+- Every fifth syllable is a short breath (×0.35), and that factor was applied after the round mouth's floor. So the surprised mouth fell
+  to 0.21 open mid-line — a slit, every five syllables. The breath syllable now stays at least as open as the mouth between syllables
+  (runtime/person/speech.js `_khauHinh`).
+- The floor was a `max`, so every mouth shape opening less than 0.6 became 0.6, and the mouth stood still for about 1.5 s mid-line. The
+  round mouth now maps each shape onto [0.6, 1] (0 → 0.6, 1 → 1), so it keeps moving with the syllables (`_tone().mouth`).
+- CI `round107`: a long surprised line sampled every 0.05 s never drops below 0.58 open and never stands still for 0.8 s; a plain line
+  after it still closes its mouth.
+
 **A surprised face shows it** (wave 106) — found in the wave 104 demo: "Ủa, sao em ra nhanh vậy? Không tính, chơi lại!" said surprised had
 the brows up and the eyes a little wide, but between syllables the mouth fell to 0.28 open — a thin line, the face of any plain line.
 

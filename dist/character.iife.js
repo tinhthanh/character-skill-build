@@ -8298,7 +8298,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
     // ĐỢT 96 — DÁNG MIỆNG: nét mặt há miệng tròn (ngạc nhiên `chum` 0,6) giữ miệng chữ O giữa các tiếng — khẩu hình chỉ mở thêm.
     const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
     // ĐỢT 106: … đáy 0,6 (0,28 — cả 0,45 — vẽ ra một đường kẻ mỏng — demo đợt 104 "Ủa, sao em ra nhanh vậy?" ngạc nhiên mà miệng khép như nói thường).
-    const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, ROUND106), chum: Math.max(h.chum, face.chum) }) : (h) => h;      // đợt 106: tròn trọn mức của nét mặt (0,85 thì miệng bè ra như cười)
+    // ĐỢT 107: … và khẩu hình NHÉP TRÊN đáy ấy (0 → 0,6, 1 → 1) — chặn đáy bằng `max` thì mọi khẩu hình hé dưới 0,6 thành một: demo đợt 106
+    // miệng đứng im ở 0,6 gần 1,5 s giữa câu, không nhép.
+    const mouth = round ? (h) => ({ ...h, mieng: ROUND106 + (1 - ROUND106) * clamp(h.mieng, 0, 1), chum: Math.max(h.chum, face.chum) }) : (h) => h;      // đợt 106: tròn trọn mức của nét mặt (0,85 thì miệng bè ra như cười)
     // ĐỢT 99 — MẮT TRỢN (nét mặt mở mắt to hơn thường: ngạc nhiên, sợ): không chớp suốt câu — như `express` (đợt trước đã không chớp
     // với những nét ấy). Demo đợt 98: cái chớp rơi giữa câu ngạc nhiên, khung hình ấy anh lim dim.
     return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth, stare: lid < 0 };
@@ -8313,7 +8315,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
       truoc = k;
       const h = mouth(KHAU[k]), a = i * nhip, giam = i % 5 === 4 ? 0.35 : 1;   // cuối nhịp thì hụt hơi
       const shut = mouth({ mieng: h.mieng * giam * 0.16, chum: h.chum * 0.5, cuoi: h.cuoi });      // đợt 96: giữa hai tiếng vẫn giữ dáng miệng của nét mặt
-      t.to(s, { mieng: h.mieng * giam * nhieu(0.82, 1.08), chum: h.chum, cuoi: corner(h.cuoi),
+      // ĐỢT 107: tiếng HỤT HƠI cũng không khép dưới đáy của dáng miệng (`shut.mieng` — miệng chữ O ngạc nhiên 0,6): bản trước nhân 0,35 SAU khi
+      // đã đặt đáy, nên cứ tiếng thứ năm miệng ngạc nhiên lại sụp còn 0,21 — demo đợt 106 "…nhanh vậy? Không tính…" giữa câu miệng thành khe.
+      t.to(s, { mieng: Math.max(shut.mieng, h.mieng * giam * nhieu(0.82, 1.08)), chum: h.chum, cuoi: corner(h.cuoi),
                 duration: nhip * 0.45, ease: 'power1.out' }, a)
        .to(s, { mieng: shut.mieng, chum: shut.chum,
                 duration: nhip * 0.55, ease: 'power1.in' }, a + nhip * 0.45);
