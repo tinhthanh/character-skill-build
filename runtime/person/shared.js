@@ -166,7 +166,7 @@ const NGHI = Object.freeze({
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
   petXray77: 0, petXflash77: 0,      // đợt 77: con vật nằm nghiêng duỗi chân cho chụp X-quang (0…1); chớp lúc chụp
   petLaser73: 0, laserT73: 0, petRelax73: 0,      // đợt 73: đốm laser trên vai con vật (0…1) và nhịp sáng; dấu dễ chịu khi xoa bóp
-  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
+  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0, gian105: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
   petWound71: 0, petDirt71: 0, petStitch71: 0, petStitchN71: 0, petTartar71: 0, swab71: 0,      // đợt 71: vết thương / vết bẩn, mũi chỉ còn / tổng, cao răng (con vật đọc); gạc ngả màu      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
 });
 

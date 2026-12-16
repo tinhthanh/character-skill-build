@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**An angry face shows it** (wave 105) — found in the wave 104 demo: "Anh ăn gian! Thua thì phải chịu chứ!" said angry showed the brows a
+little down and the mouth flat; the anger did not read while talking. The angry face had no mark at all, unlike wave 72's four moods.
+
+- `angry` gets a comic mark (channel `gian105`, runtime/person/face72.js):
+  - a red anger vein — four separate arcs bowing to the centre, the "💢" sign — at the corner of the forehead;
+  - a red forehead just above the brows.
+- Like the wave 72 marks, it is held through a spoken line (`_tone`) and shows with `express('angry')`. `set.careProbe()`'s `c72` has
+  `anger`, `vein` and `brows`.
+- CI `angry105`: a girl says a line angry, one happy, makes an angry face without words, then says a plain line. The vein and the
+  drawn-down brows show through both angry turns, never in the others.
+
 **A line that starts laughing laughs** (wave 104) — found in the wave 101 demo: "Ha ha, vậy là nó ghét anh rồi!" said laughing came out
 as a mild smile. A talking face keeps only a part of its mood (the eyes squeezed 35 %), so the laughter never showed.
 
