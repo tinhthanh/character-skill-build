@@ -6,7 +6,7 @@ medium shot: cutting from a plain line to a strong-mood line, the camera did not
 ears and spiky hair may leave the frame at the sides) and lets the region (shoulders to above the head) fill 55 % of the frame's height
 (`FACE98`). Landscape close shots, close shots of a person with a pet, pets alone: as before.
 
-One part: the wave 97 demo script (two children quarrelling over the TV — strong moods, five close beats): each close shot is at most
+One part: the wave 97 demo script (two children quarrelling over the TV — strong moods, four close beats since wave 103): each close shot is at most
 72 % of the full shot, clearly tighter than the medium shots of the same scene."""
 from .common import *
 
@@ -37,7 +37,7 @@ def face98(work, problems, part):
     got = page_eval(folder, '({ close: window.__set.closeLog || [], medium: window.__set.shotLog || [] })')
     if not isinstance(got, dict): problems.append(f'words98: could not probe the scene — {got}'); return
     closes = [s for s in got['close'] if s.get('how') == 'close']
-    if len(closes) < 5: problems.append(f'words98: {len(closes)} close shots, want 5 — {got["close"]}')
+    if len(closes) < 4: problems.append(f'words98: {len(closes)} close shots, want 4 — {got["close"]}')      # đợt 103: câu lo lắng — góc cận thứ ba liền nhau — là góc trung
     for shot in closes:
         if shot.get('final', 1) > CLOSE98: problems.append(f'words98: the close shot of {shot["subjects"]} at {shot["t"]} s is {shot.get("final", 1) * 100:.0f} % of the full shot (at most {CLOSE98 * 100:g} %)')
     mediums = [s.get('final', s.get('ratio')) for s in got['medium'] if s.get('how') not in ('full', 'held93', 'bow90', 'gesture', 'furniture95')]

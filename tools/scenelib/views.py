@@ -9,6 +9,7 @@ from . import phone51          # đợt 51
 from . import music86, party87          # đợt 88: đồ cầm trước ngực
 from . import tet89          # đợt 90: vái chúc Tết — góc trung
 from . import moon93          # đợt 93: đèn ông sao, bánh trung thu — đồ cầm trước ngực
+from . import face72          # đợt 103: bốn nét mặt có dấu hiệu nhỏ — vẫn cận
 
 # Moods strong enough for the auto director to frame the speaker alone, close (beat_of).
 # Đợt 101: cả bốn nét mặt đợt 72 (tự đắc, sợ, ghê tởm, mê mẩn — dấu hiệu nhỏ trên mặt: cái lấp lánh cạnh mắt, vạch xanh trên trán, quầng
@@ -116,6 +117,15 @@ def beat_of(st, entry, first, last):
     name = lambda step: step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None
     if beat.get('subjects') and any(name(step) in NOCUT90 for turn in group if isinstance(turn, dict) for step in (turn.get('do') or [])):
         beat['nocut90'] = True
+    # ĐỢT 103 — KHÔNG BA GÓC CẬN LIỀN NHAU: hai nhịp trước đều là góc cận một người đang nói (nét mặt mạnh) thì câu nét mặt mạnh này là góc
+    # TRUNG — cận nối cận suốt video (demo đợt 101: sáu câu, sáu góc cận) đều đều, không có lúc nào thở. Trừ bốn nét mặt đợt 72 (có khoảnh
+    # khắc chấm dấu hiệu nhỏ trên mặt — cận mới thấy) và con vật (góc trung của nó là một hình nhỏ giữa sàn).
+    talker = next((turn for turn in group if isinstance(turn, dict) and turn.get('say')), None)
+    if beat.get('size') == 'close' and beat.get('speech') and len(beat.get('subjects') or []) == 1 and talker and talker.get('mood') in STRONG \
+            and talker.get('mood') not in face72.MOODS and not st.names[talker['who']]['_pet'] and len(group) == 1:
+        recent = [b for b in st.beats if not b.get('fixed')][-2:]
+        if len(recent) == 2 and all(b.get('size') == 'close' and b.get('speech') and len(b.get('subjects') or []) == 1 for b in recent):
+            beat['size'], beat['rest103'] = 'medium', True
     return beat
 
 
