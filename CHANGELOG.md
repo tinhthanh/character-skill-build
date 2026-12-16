@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A surprised face shows it** (wave 106) — found in the wave 104 demo: "Ủa, sao em ra nhanh vậy? Không tính, chơi lại!" said surprised had
+the brows up and the eyes a little wide, but between syllables the mouth fell to 0.28 open — a thin line, the face of any plain line.
+
+- `surprised` gets a comic mark (channel `soc106`, runtime/person/face72.js): six short dark "shock" strokes fanning out around the top
+  of the head, three on each side. Held through a surprised spoken line (`_tone`) and shown by `express('surprised')`.
+  `careProbe().c72` has `surprise` and `shock`.
+- The round mouth of surprise (runtime/person/speech.js, wave 96) no longer closes below 0.6 between syllables (`ROUND106`; 0.28 and
+  even 0.45 draw a thin slit), and it is rounded to the face's full `chum` (at 85 % the mouth spread out like a grin).
+- CI `surprised106`: a surprised line / a happy line / a surprised face without words / a plain line — the shock strokes and the round
+  open mouth only in the two surprised turns.
+
 **An angry face shows it** (wave 105) — found in the wave 104 demo: "Anh ăn gian! Thua thì phải chịu chứ!" said angry showed the brows a
 little down and the mouth flat; the anger did not read while talking. The angry face had no mark at all, unlike wave 72's four moods.
 

@@ -2,6 +2,7 @@
 // Methods of `RigSVG`, installed by runtime/rig-svg.js: `this` is the rig, `RigSVG` its class.
 
 import { RHUBARB, KHAU, clamp, nhieu, pha, tron, ngauNhien, mix } from './shared.js';
+const ROUND106 = 0.6;           // đợt 106: miệng chữ O của nét mặt há miệng (ngạc nhiên) không khép dưới mức này lúc nói
 
 export default (RigSVG) => mix(RigSVG, class {
   // Số âm tiết: ĐẾM CỤM NGUYÊN ÂM của từng tiếng, sau khi bỏ dấu. Bản trước
@@ -48,13 +49,14 @@ export default (RigSVG) => mix(RigSVG, class {
     // 3/4 — 35 % thì lúc nói chúng thành một gương mặt bình thường (demo đợt 95: "Anh lại xem TV nữa hả?" ngạc nhiên mà mắt không to).
     const lid = face.matY || 0, eyes = lid < 0 ? lid : lid * ((face.cuoi || 0) > 0.3 ? 0.35 : 0.75);
     // Đợt 72: dấu hiệu của nét mặt (mắt tim, vạch sợ, mặt xanh, sao lấp lánh) giữ suốt câu. Đợt 96: cả nước mắt, má đỏ, giọt mồ hôi.
-    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105'].filter((k) => face[k]).map((k) => [k, face[k]]));
+    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106'].filter((k) => face[k]).map((k) => [k, face[k]]));
     // ĐỢT 96 — DÁNG ĐẦU và HƯỚNG NHÌN của nét mặt (suy nghĩ: đầu nghiêng, mắt liếc lên; bối rối: đầu nghiêng; ngượng: liếc đi) là
     // TÂM của lớp đảo đầu / đảo mắt lúc nói (`speakCues`), không bị nó xoá. `dauY` / `than` / `vai` để cử chỉ tay giữ như cũ.
     const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));
     // ĐỢT 96 — DÁNG MIỆNG: nét mặt há miệng tròn (ngạc nhiên `chum` 0,6) giữ miệng chữ O giữa các tiếng — khẩu hình chỉ mở thêm.
     const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
-    const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, 0.28), chum: Math.max(h.chum, face.chum * 0.85) }) : (h) => h;
+    // ĐỢT 106: … đáy 0,6 (0,28 — cả 0,45 — vẽ ra một đường kẻ mỏng — demo đợt 104 "Ủa, sao em ra nhanh vậy?" ngạc nhiên mà miệng khép như nói thường).
+    const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, ROUND106), chum: Math.max(h.chum, face.chum) }) : (h) => h;      // đợt 106: tròn trọn mức của nét mặt (0,85 thì miệng bè ra như cười)
     // ĐỢT 99 — MẮT TRỢN (nét mặt mở mắt to hơn thường: ngạc nhiên, sợ): không chớp suốt câu — như `express` (đợt trước đã không chớp
     // với những nét ấy). Demo đợt 98: cái chớp rơi giữa câu ngạc nhiên, khung hình ấy anh lim dim.
     return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth, stare: lid < 0 };

@@ -953,7 +953,7 @@ const NGHI = Object.freeze({
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
   petXray77: 0, petXflash77: 0,      // đợt 77: con vật nằm nghiêng duỗi chân cho chụp X-quang (0…1); chớp lúc chụp
   petLaser73: 0, laserT73: 0, petRelax73: 0,      // đợt 73: đốm laser trên vai con vật (0…1) và nhịp sáng; dấu dễ chịu khi xoa bóp
-  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0, gian105: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
+  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0, gian105: 0, soc106: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
   petWound71: 0, petDirt71: 0, petStitch71: 0, petStitchN71: 0, petTartar71: 0, swab71: 0,      // đợt 71: vết thương / vết bẩn, mũi chỉ còn / tổng, cao răng (con vật đọc); gạc ngả màu      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
 });
 const MAU_MAC_DINH = {
@@ -5794,6 +5794,7 @@ return { default: __default };
 })();
 __m['runtime/person/speech.js'] = (function () {
 const { RHUBARB, KHAU, clamp, nhieu, pha, tron, ngauNhien, mix } = __m['runtime/person/shared.js'];
+const ROUND106 = 0.6;           // đợt 106: miệng chữ O của nét mặt há miệng (ngạc nhiên) không khép dưới mức này lúc nói
 const __default = (RigSVG) => mix(RigSVG, class {
   _soAm(text, dur) {
     if (!text) return Math.max(4, Math.round(dur / 0.14));
@@ -5810,10 +5811,10 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (!face) throw new Error(`[character] no mood "${mood}" (available: ${Object.keys(RigSVG.EXPRESSIONS).join(', ')})`);
     const corner = (value) => face.cuoi * 0.9 + (value - 0.45) * 0.22;
     const lid = face.matY || 0, eyes = lid < 0 ? lid : lid * ((face.cuoi || 0) > 0.3 ? 0.35 : 0.75);
-    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105'].filter((k) => face[k]).map((k) => [k, face[k]]));
+    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106'].filter((k) => face[k]).map((k) => [k, face[k]]));
     const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));
     const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
-    const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, 0.28), chum: Math.max(h.chum, face.chum * 0.85) }) : (h) => h;
+    const mouth = round ? (h) => ({ ...h, mieng: Math.max(h.mieng, ROUND106), chum: Math.max(h.chum, face.chum) }) : (h) => h;      // đợt 106: tròn trọn mức của nét mặt (0,85 thì miệng bè ra như cười)
     return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes, ...marks, ...pose }, corner, eyes, pose, mouth, stare: lid < 0 };
   }
   _khauHinh(t, soAm, nhip, corner = (value) => value, mouth = (h) => h, from = 0) {      // `from`: bỏ các âm đầu (đợt 104: tiếng cười "ha ha")
@@ -10953,6 +10954,7 @@ __m['runtime/person/face72.js'] = (function () {
 const { FOLD_POSE, CLAP_POSE, STOP_POSE, PONDER_POSE, clamp, mix } = __m['runtime/person/shared.js'];
 const COUGH72 = 0.55;            // giây một tiếng ho
 const HEARTS72 = 3;              // số tim nhỏ bay lên
+const SHOCK106 = [-78, -56, -34, 34, 56, 78];      // đợt 106: góc (độ, 0 = thẳng lên) của các vạch giật mình quanh đầu
 const heart = (r) => `M 0 ${(r * 0.9).toFixed(2)} C ${(-r * 1.6).toFixed(2)} ${(-r * 0.2).toFixed(2)} ${(-r * 0.7).toFixed(2)} ${(-r * 1.3).toFixed(2)} 0 ${(-r * 0.45).toFixed(2)} `
   + `C ${(r * 0.7).toFixed(2)} ${(-r * 1.3).toFixed(2)} ${(r * 1.6).toFixed(2)} ${(-r * 0.2).toFixed(2)} 0 ${(r * 0.9).toFixed(2)} Z`;
 const sparkle = (r) => `M 0 ${-r} Q ${r * 0.15} ${-r * 0.15} ${r} 0 Q ${r * 0.15} ${r * 0.15} 0 ${r} Q ${-r * 0.15} ${r * 0.15} ${-r} 0 Q ${-r * 0.15} ${-r * 0.15} 0 ${-r} Z`;
@@ -10970,10 +10972,11 @@ const FACES72 = {
 const __default = (RigSVG) => {
   Object.assign(RigSVG.EXPRESSIONS, FACES72);
   if (RigSVG.EXPRESSIONS.angry) RigSVG.EXPRESSIONS.angry = { ...RigSVG.EXPRESSIONS.angry, gian105: 1 };
+  if (RigSVG.EXPRESSIONS.surprised) RigSVG.EXPRESSIONS.surprised = { ...RigSVG.EXPRESSIONS.surprised, soc106: 1 };
   return mix(RigSVG, class {
     _drawFace72() {
       const e = this.el, s = this.s, f = (v) => v.toFixed(2), on = (k) => clamp(+s[k] || 0, 0, 1);
-      const want = ['tim72', 'so72', 'gom72', 'loe72', 'ho72', 'gian105'].some((k) => on(k) > 0.001);
+      const want = ['tim72', 'so72', 'gom72', 'loe72', 'ho72', 'gian105', 'soc106'].some((k) => on(k) > 0.001);
       let layer = e.face72;
       const host = e.moHoi && e.moHoi.parentNode;
       if (!layer && want && host) {
@@ -10985,13 +10988,14 @@ const __default = (RigSVG) => {
           <g data-sparkle72="1" fill="#fff59d" stroke="#f9a825" stroke-width="1.2"><path d="${sparkle(8)}"/><path d="${sparkle(4)}"/></g>
           <g data-cough72="1" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2">${puff(7)}</g>
           <g data-anger105="1"><ellipse fill="#e53935" opacity=".22"/><path d="${vein(12)}" fill="none" stroke="#e53935" stroke-width="3.4" stroke-linecap="round"/></g>
+          <g data-shock106="1" stroke="#37474f" stroke-width="3" stroke-linecap="round" fill="none">${'<path/>'.repeat(SHOCK106.length)}</g>
         </g>`);
         layer = e.face72 = host.lastElementChild;
       }
       if (!layer) return;
       if (!want) { if (layer.style.display !== 'none') layer.style.display = 'none'; return; }
       layer.style.display = '';
-      const [gloom, green, hearts, spark, cough, anger] = layer.children;
+      const [gloom, green, hearts, spark, cough, anger, shock] = layer.children;
       const show = (el, v) => { el.style.display = v > 0.001 ? '' : 'none'; if (v > 0.001) el.setAttribute('opacity', f(v)); return v > 0.001; };
       const eyeL = this._at72(e.matL, host), eyeR = this._at72(e.matR, host), mouth = this._at72(e.mieng, host);
       const m = s.huong < -0.05 ? -1 : s.huong > 0.05 ? 1 : 0, beat = +s.beatT72 || 0;
@@ -11025,6 +11029,13 @@ const __default = (RigSVG) => {
         flush.setAttribute('cx', f(cx)); flush.setAttribute('cy', f(Math.min(eyeL.y, eyeR.y) - 20)); flush.setAttribute('rx', f(w * 0.62 + 6)); flush.setAttribute('ry', f(w * 0.2 + 4));      // trán đỏ ngay trên chân mày
         const side = eyeR.x > eyeL.x ? eyeR : eyeL, out = Math.sign(side.x - cx) || 1, pulse = 1 + 0.14 * Math.abs(Math.sin((beat || +s.t105 || 0) * Math.PI * 2));
         mark.setAttribute('transform', `translate(${f(side.x + out * 10)} ${f(Math.min(eyeL.y, eyeR.y) - 40)}) scale(${f(on('gian105') * pulse)})`);
+      }
+      if (shock && show(shock, on('soc106')) && eyeL && eyeR) {
+        const cx = (eyeL.x + eyeR.x) / 2, cy = Math.min(eyeL.y, eyeR.y) - 14, w = Math.abs(eyeR.x - eyeL.x), r0 = w * 0.9 + 38, k = on('soc106');
+        [...shock.children].forEach((p, i) => {
+          const a = (SHOCK106[i] - 90) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), r1 = r0 + (i % 3 === 1 ? 16 : 12) * k;
+          p.setAttribute('d', `M ${f(cx + c * r0)} ${f(cy + sn * r0)} L ${f(cx + c * r1)} ${f(cy + sn * r1)}`);
+        });
       }
       const h = on('ho72');
       cough.style.display = h > 0.001 && h < 0.999 && mouth ? '' : 'none';
@@ -11085,7 +11096,7 @@ const __default = (RigSVG) => {
       const e = this.el, s = this.s, L = e.face72 && e.face72.style.display !== 'none' ? e.face72 : null, r3 = (x) => +(+x || 0).toFixed(3);
       const part = (i) => { const g = L && L.children[i]; return g && g.style.display !== 'none' ? g : null; };
       const palm = (k) => { const el = e['coTay' + k]; if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, 10).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
-      return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
+      return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), shock: part(6), surprise: r3(s.soc106), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
                fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY),
                tilt: r3(s.dau - this.NGHI.dau), lookX: r3(s.nhinX), lookY: r3(s.nhinY), round: r3(s.chum), open: r3(s.mieng), tears: r3(s.khoc), blush: r3(s.doMa), sweat: r3(s.moHoi) };
     }
