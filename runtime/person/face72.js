@@ -20,7 +20,9 @@ import { FOLD_POSE, CLAP_POSE, STOP_POSE, PONDER_POSE, clamp, mix } from './shar
 
 const COUGH72 = 0.55;            // giây một tiếng ho
 const HEARTS72 = 3;              // số tim nhỏ bay lên
-const SHOCK106 = [-78, -56, -34, 34, 56, 78];      // đợt 106: góc (độ, 0 = thẳng lên) của các vạch giật mình quanh đầu
+// Đợt 106: góc (độ, 0 = thẳng lên) của các vạch giật mình quanh đầu. ĐỢT 110: gom lên đỉnh đầu (±78° thì vạch ngoài cùng nằm NGANG ngoài
+// hai bên đầu — góc toàn thân khung dọc dời máy cho TV, vạch trái ló ra ngoài mép khung; demo đợt 109).
+const SHOCK106 = [-58, -42, -26, 26, 42, 58];
 const heart = (r) => `M 0 ${(r * 0.9).toFixed(2)} C ${(-r * 1.6).toFixed(2)} ${(-r * 0.2).toFixed(2)} ${(-r * 0.7).toFixed(2)} ${(-r * 1.3).toFixed(2)} 0 ${(-r * 0.45).toFixed(2)} `
   + `C ${(r * 0.7).toFixed(2)} ${(-r * 1.3).toFixed(2)} ${(r * 1.6).toFixed(2)} ${(-r * 0.2).toFixed(2)} 0 ${(r * 0.9).toFixed(2)} Z`;
 const sparkle = (r) => `M 0 ${-r} Q ${r * 0.15} ${-r * 0.15} ${r} 0 Q ${r * 0.15} ${r * 0.15} 0 ${r} Q ${-r * 0.15} ${r * 0.15} ${-r} 0 Q ${-r * 0.15} ${-r * 0.15} 0 ${-r} Z`;

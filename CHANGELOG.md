@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**The rest is the room** (wave 110) — found in the wave 109 demo: "Ủa, sao em ra nhanh vậy?" got its rest shot, but the speaker's own
+full shot was nudged for the TV until his body was 4 px from the left edge. As his head moved while talking, the shock strokes of surprise
+(wave 106) stuck out past the edge.
+
+- In a vertical frame the rest beat (`rest103`, wave 109) is now the full shot of everybody in the room, like the opening shot
+  (runtime/set3d.js, still `how: 'rest109'`). The speaker sits away from the edges, and the listener's reaction is seen. Without a
+  second person it is the speaker's full shot, as in wave 109.
+- The shock strokes (runtime/person/face72.js) are gathered towards the top of the head: ±26…58° instead of ±34…78°, so the outer ones no
+  longer lie level with the sides of the head.
+- CI `room110` runs the wave 104 demo script. Every 0.2 s through the surprised line it checks that both people are in the frame and that
+  no head (with its marks) is cut by the left or right edge. On the old code it fails.
+
 **The rest stays a rest** (wave 109) — found in the wave 104 demo, "Ủa, sao em ra nhanh vậy?". Wave 103 makes a strong-mood line a
 medium shot when the two beats before it are close shots of one person talking (`rest103`). In a vertical frame with the speaker in front
 of the TV, that medium shot cuts the TV. The director's fallback (3c), "one person: shoot the close shot", then turned the rest straight

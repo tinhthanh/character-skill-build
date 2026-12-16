@@ -15128,7 +15128,9 @@ const { FOLD_POSE, CLAP_POSE, STOP_POSE, PONDER_POSE, clamp, mix } = __m['runtim
 
 const COUGH72 = 0.55;            // giây một tiếng ho
 const HEARTS72 = 3;              // số tim nhỏ bay lên
-const SHOCK106 = [-78, -56, -34, 34, 56, 78];      // đợt 106: góc (độ, 0 = thẳng lên) của các vạch giật mình quanh đầu
+// Đợt 106: góc (độ, 0 = thẳng lên) của các vạch giật mình quanh đầu. ĐỢT 110: gom lên đỉnh đầu (±78° thì vạch ngoài cùng nằm NGANG ngoài
+// hai bên đầu — góc toàn thân khung dọc dời máy cho TV, vạch trái ló ra ngoài mép khung; demo đợt 109).
+const SHOCK106 = [-58, -42, -26, 26, 42, 58];
 const heart = (r) => `M 0 ${(r * 0.9).toFixed(2)} C ${(-r * 1.6).toFixed(2)} ${(-r * 0.2).toFixed(2)} ${(-r * 0.7).toFixed(2)} ${(-r * 1.3).toFixed(2)} 0 ${(-r * 0.45).toFixed(2)} `
   + `C ${(r * 0.7).toFixed(2)} ${(-r * 1.3).toFixed(2)} ${(r * 1.6).toFixed(2)} ${(-r * 0.2).toFixed(2)} 0 ${(r * 0.9).toFixed(2)} Z`;
 const sparkle = (r) => `M 0 ${-r} Q ${r * 0.15} ${-r * 0.15} ${r} 0 Q ${r * 0.15} ${r * 0.15} 0 ${r} Q ${-r * 0.15} ${r * 0.15} ${-r} 0 Q ${-r * 0.15} ${-r * 0.15} 0 ${-r} Z`;
@@ -28546,6 +28548,14 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   const r = { ratio: +(near.distance / full.distance).toFixed(3) }; tries.close = r;
                   return near.distance < MEDIUM_WIDE * full.distance ? near : null;
                 })())) { values = got; size = 'close'; how = 'close'; }
+                // ĐỢT 110: nhịp NGHỈ (đợt 109) là GÓC TOÀN CẢNH — mọi người đang có mặt, như khung mở cảnh. Góc toàn thân riêng người nói bị nhích
+                // né TV tới sát mép (thân cách mép trái 4 px): đầu lắc lúc nói là dấu hiệu trên đầu (vạch giật mình) ló ra ngoài khung (demo đợt 109).
+                else if (beat.rest103 && tallView && (got = (() => {
+                  seek((at + beat.end) / 2);
+                  const here = actors.filter((a) => a.rig && a.host.style.display !== 'none' && (!a.rig.el || !a.rig.el.goc || a.host.contains(a.rig.el.goc))).map((a) => a.rig);
+                  if (here.length < 2) return null;
+                  try { return set.frameOn(here, 'full', { lamps: !!beat.lamp, at: times, seek }); } catch (error) { return null; }
+                })())) { values = got; size = 'full'; how = 'rest109'; }
                 else { values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
