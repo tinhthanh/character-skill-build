@@ -28,11 +28,13 @@ ASK = {'smug': 'Does {who} look smug — eyes half closed, one eyebrow up, chin 
 COUGH_C0, COUGH = 0.45, 0.55
 
 
-def note_mood(st, turn, who):
-    """Lượt của NGƯỜI có "mood" là một nét của đợt này: ghi một phép đo (moments.json → acting_check `face72`)."""
+def note_mood(st, turn, who, lingers=False):
+    """Lượt của NGƯỜI có "mood" là một nét của đợt này: ghi một phép đo (moments.json → acting_check `face72`). `lingers` (đợt 102): câu chốt
+    — nét mặt đọng lại tới hết video, không đo lúc "đã nhả"."""
     mood = turn.get('mood')
     if mood in MOODS and not who['_pet']:
-        st.gear_ops.append({'turn': st.emitted[0], 'kind': 'face72', 'name': mood, 'who': who['name'], 'target': None, 'spoken': 'say' in turn or 'audio' in turn})
+        st.gear_ops.append({'turn': st.emitted[0], 'kind': 'face72', 'name': mood, 'who': who['name'], 'target': None, 'spoken': 'say' in turn or 'audio' in turn,
+                            **({'lingers': True} if lingers else {})})
 
 
 def solo_code(st, step, where, actor):
@@ -66,5 +68,5 @@ def plan(op, t0, duration):
         a, b = 0.45, max(0.5, duration - 0.55)          # khép (0,4 s) bắt đầu ở cuối bước
         check = {'mark': [r(a), r((a + b) / 2), r(b)]}
         times = [r(a), r((a + b) / 2), r(b)]
-    check['after'] = [end]
+    check['after'] = [] if op.get('lingers') else [end]          # đợt 102: câu chốt — nét mặt không nhả
     return {'times': times, 'ask': [ASK[name].format(who=who)], 'check': dict(check, kind='face72', name=name, who=who, target=None, times=times, sign=MARK.get(name), spoken=op.get('spoken', False))}

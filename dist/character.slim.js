@@ -5832,7 +5832,12 @@ const __default = (RigSVG) => mix(RigSVG, class {
     }
     return t;
   }
-  speak(text = null, dur = 2, { mood = null } = {}) {
+  _linger(t, tone, linger, at) {
+    if (!(linger > 0)) return {};
+    t.to({}, { duration: linger }, at);          // bước dài thêm từng ấy: nét mặt giữ tới hết
+    return { ...tone.start };
+  }
+  speak(text = null, dur = 2, { mood = null, linger = 0 } = {}) {
     const t = this.tl(), s = this.s, tone = this._tone(mood);
     const listener = s.huong > 0.1 ? 'R' : s.huong < -0.1 ? 'L' : null;
     const toListener = RigSVG.SCREEN_AIM && listener && this._freeHand() === listener;
@@ -5851,7 +5856,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (dur > 1.2 && !tone.stare) this._chop(t, dur * 0.55);
     this.blinkTo = 0;
     t.to(s, { mieng: 0, duration: 0.15 }, dur);
-    this._khep(t, 0.5, dur + 0.05);
+    this._khep(t, 0.5, dur + 0.05, mood ? this._linger(t, tone, linger, dur + 0.55) : {});
     return t;
   }
   _troi(t, khoa, min, max, D, nganNhat = 0.7, daiNhat = 2.0) {
@@ -5957,7 +5962,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     }
     return t;
   }
-  explain(text = null, dur = 2.4, { mood = null, hand = null } = {}) {
+  explain(text = null, dur = 2.4, { mood = null, hand = null, linger = 0 } = {}) {
     const t = this.tl(), s = this.s, tone = this._tone(mood, 0.45, 0.5);
     this._stageSpeech(t, hand);
     const soAm = this._soAm(text, dur), nhip = dur / soAm;
@@ -5972,10 +5977,10 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (dur > 1.2 && !tone.stare) this._chop(t, dur * nhieu(0.4, 0.65));
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.15 }, dur);
-    this._khep(t, 0.5, dur + 0.05);
+    this._khep(t, 0.5, dur + 0.05, mood ? this._linger(t, tone, linger, dur + 0.55) : {});
     return t;
   }
-  speakCues(cue, dur = null, { cuChi = true, mood = null, hand = null } = {}) {      // `{ text }` trong tham số thứ ba là LỜI cho `captions()`; rig không dùng tới
+  speakCues(cue, dur = null, { cuChi = true, mood = null, hand = null, linger = 0 } = {}) {      // `{ text }` trong tham số thứ ba là LỜI cho `captions()`; rig không dùng tới
     const t = this.tl(), s = this.s, tone = this._tone(mood, 0.4, 0.45);
     this.blinkTo = tone.eyes;
     this._stageSpeech(t, hand);
@@ -6027,7 +6032,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (!tone.stare) for (let b = nhieu(0.6, 1.2); b < D - 0.4; b += nhieu(1.8, 3.4)) this._chop(t, b);
     this.blinkTo = 0;
     t.to(s, { mieng: 0, chum: 0, duration: 0.18 }, D);
-    this._khep(t, 0.5, D + 0.05, { x: x0 });       // `#khep` không đụng `x`; trả về đúng chỗ đứng lúc bắt đầu
+    this._khep(t, 0.5, D + 0.05, { x: x0, ...(mood ? this._linger(t, tone, linger, D + 0.55) : {}) });       // `#khep` không đụng `x`; trả về đúng chỗ đứng lúc bắt đầu
     return t;
   }
   worry() {
