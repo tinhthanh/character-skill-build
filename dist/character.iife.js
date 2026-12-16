@@ -15291,6 +15291,15 @@ const __default = (RigSVG) => {
       return t;
     }
 
+    // Đợt 108: DÁNG MIỆNG đo trên hình vẽ — `oval` = cao / rộng của khoang miệng; `corners` = khoé miệng nằm ở đâu trên chiều cao khoang
+    // (0 = ngang mép trên: nửa vầng trăng "D" úp, môi trên phẳng; 0,5 = giữa: chữ O). Khép miệng thì null.
+    _mouth108() {
+      const e = this.el; let m = null;
+      try { m = e.mieng && e.mieng.getBBox(); } catch (error) { m = null; }
+      if (!m || !(m.width > 0) || !(m.height > 0.5)) return { oval: null, corners: null };
+      return { oval: +(m.height / m.width).toFixed(3), corners: +(-m.y / m.height).toFixed(3) };      // khoé ở y = 0 trong hệ của khoang
+    }
+
     /** Số đo cho tools/acting_check.py (đợt 72, `set.careProbe` → `c72`): các dấu hiệu, mặt, miệng, nắm tay; các mức. */
     face72Probe() {
       const e = this.el, s = this.s, L = e.face72 && e.face72.style.display !== 'none' ? e.face72 : null, r3 = (x) => +(+x || 0).toFixed(3);
@@ -15299,7 +15308,7 @@ const __default = (RigSVG) => {
       return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), shock: part(6), surprise: r3(s.soc106), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
                fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY),
                // đợt 96: nét mặt LÚC NÓI — đầu nghiêng, hướng nhìn, miệng tròn / mở, nước mắt, má đỏ, mồ hôi
-               tilt: r3(s.dau - this.NGHI.dau), lookX: r3(s.nhinX), lookY: r3(s.nhinY), round: r3(s.chum), open: r3(s.mieng), tears: r3(s.khoc), blush: r3(s.doMa), sweat: r3(s.moHoi) };
+               tilt: r3(s.dau - this.NGHI.dau), ...this._mouth108(), lookX: r3(s.nhinX), lookY: r3(s.nhinY), round: r3(s.chum), open: r3(s.mieng), tears: r3(s.khoc), blush: r3(s.doMa), sweat: r3(s.moHoi) };
     }
   }, { lists: { DONG_TAC: ['cough'] } });
 };
@@ -18639,7 +18648,9 @@ class RigSVG {
     const mo = clamp(s.mieng, 0, 1) * 10.1 * (1 + 0.55 * chum);
     const w = (11 + clamp(s.mieng, 0, 1) * 2) * R * (1 - 0.55 * chum);
     const vong = s.cuoi * 3.5 * R;          // đỉnh nét cười
-    const nhac = mo * 0.26;                 // môi trên nhấc lên khi hé
+    // Môi trên nhấc lên khi hé. ĐỢT 108: môi CHÚM (miệng chữ O — ngạc nhiên, âm "ô/u") nhấc môi trên lên thành vòm, không thì môi trên phẳng,
+    // đáy cong — miệng là nửa vầng trăng có hàm răng, đọc ra "đang nói", không ra chữ O (demo đợt 107).
+    const nhac = mo * (0.26 + 0.34 * chum);
     const dinhTren = vong - nhac, dinhDuoi = dinhTren + mo;
 
     // Nét môi trên là parabol — đó là đường cười. Nhưng ĐÁY khoang phải là
@@ -18660,7 +18671,7 @@ class RigSVG {
     // Dải răng là một THẤU KÍNH: hai cung cùng xuất phát từ (±w, d0), nên nó
     // dày nhất ở giữa và thon về hai khoé. Dải dày đều thì hai đầu bị clipPath
     // cắt cụt, ra hình chữ nhật bo góc — nhìn ra cái nẹp, không ra hàm răng.
-    const day = Math.min(mo * 0.55, 4.2);
+    const day = Math.min(mo * 0.55, 4.2) * (1 - 0.75 * chum);      // đợt 108: môi chúm che bớt răng
     e.rang.setAttribute('opacity', day > 0.25 ? 1 : 0);
     if (day > 0.25) {
       const d0 = 0.15;

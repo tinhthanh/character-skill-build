@@ -1796,7 +1796,9 @@ export class RigSVG {
     const mo = clamp(s.mieng, 0, 1) * 10.1 * (1 + 0.55 * chum);
     const w = (11 + clamp(s.mieng, 0, 1) * 2) * R * (1 - 0.55 * chum);
     const vong = s.cuoi * 3.5 * R;          // đỉnh nét cười
-    const nhac = mo * 0.26;                 // môi trên nhấc lên khi hé
+    // Môi trên nhấc lên khi hé. ĐỢT 108: môi CHÚM (miệng chữ O — ngạc nhiên, âm "ô/u") nhấc môi trên lên thành vòm, không thì môi trên phẳng,
+    // đáy cong — miệng là nửa vầng trăng có hàm răng, đọc ra "đang nói", không ra chữ O (demo đợt 107).
+    const nhac = mo * (0.26 + 0.34 * chum);
     const dinhTren = vong - nhac, dinhDuoi = dinhTren + mo;
 
     // Nét môi trên là parabol — đó là đường cười. Nhưng ĐÁY khoang phải là
@@ -1817,7 +1819,7 @@ export class RigSVG {
     // Dải răng là một THẤU KÍNH: hai cung cùng xuất phát từ (±w, d0), nên nó
     // dày nhất ở giữa và thon về hai khoé. Dải dày đều thì hai đầu bị clipPath
     // cắt cụt, ra hình chữ nhật bo góc — nhìn ra cái nẹp, không ra hàm răng.
-    const day = Math.min(mo * 0.55, 4.2);
+    const day = Math.min(mo * 0.55, 4.2) * (1 - 0.75 * chum);      // đợt 108: môi chúm che bớt răng
     e.rang.setAttribute('opacity', day > 0.25 ? 1 : 0);
     if (day > 0.25) {
       const d0 = 0.15;

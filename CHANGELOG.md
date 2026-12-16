@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**A round mouth is an O** (wave 108) — found in the wave 107 frames: the surprised mouth stayed open and kept talking, but it was drawn as
+a half moon. The upper lip was flat, the bottom curved, and a band of teeth ran across the top. That reads "talking", not "O".
+
+- runtime/rig-svg.js: pursed lips (`chum`) now lift the upper lip into an arch, `nhac` = mo·(0.26 + 0.34·chum). The corners of the round
+  mouth of surprise (and of the "ô/u" mouth shape) now sit near the middle of the opening.
+- Pursed lips cover most of the teeth: the teeth band is now × (1 − 0.75·chum).
+- A mouth without `chum` is drawn exactly as before.
+- `careProbe().c72` gets `oval` (height / width of the opening) and `corners` (where the mouth corners sit on its height: 0 is a "D"
+  lying down, 0.5 is an "O").
+- CI `oval108`: in a surprised line the open mouth's corners are always ≥ 0.38 down the opening (the old drawing gave 0.23); in a happy
+  line they are unchanged.
+
 **The round mouth of surprise keeps talking** (wave 107) — found in wave 106's own frames of "Ủa, sao em ra nhanh vậy? Không tính, chơi
 lại!" said surprised:
 
