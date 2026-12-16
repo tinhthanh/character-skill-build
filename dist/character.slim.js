@@ -20589,13 +20589,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   }
                 }
                 else if (tallView && loose && (got = (() => { const w = nudge(loose, beat.subjects, false, true), r = usable(w); tries.shift = { ratio: r.ratio, cut: r.cut, whole: r.whole }; return r.ok ? w : null; })())) { values = got; how = 'shift'; }
-                else if (tallView && beat.subjects.length === 1 && person0_64(beat.subjects[0]) && (got = (() => {
+                else if (tallView && !beat.rest103 && beat.subjects.length === 1 && person0_64(beat.subjects[0]) && (got = (() => {
                   let near = null;
                   try { near = set.frameOn(beat.subjects, 'close', { lamps: !!beat.lamp, tight: !!beat.mid, at: times, seek, hands: gesture, ...(beat.talk95 && !gesture ? { core: true, fill: CLOSE95.fill } : {}) }); } catch (error) { return null; }      // đợt 95: đầu chibi choán cả bề ngang
                   const r = { ratio: +(near.distance / full.distance).toFixed(3) }; tries.close = r;
                   return near.distance < MEDIUM_WIDE * full.distance ? near : null;
                 })())) { values = got; size = 'close'; how = 'close'; }
-                else { values = full; size = 'full'; how = tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
+                else { values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
           }
