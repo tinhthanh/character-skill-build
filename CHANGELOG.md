@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**The rest moves in** (wave 111) — found in the wave 110 demo: the rest shot of "Ủa, sao em ra nhanh vậy?" became the whole room with
+both people. It was well framed, but the speaker's face was small, his round surprised mouth hard to read, and the shot stood still for
+four seconds.
+
+- runtime/set3d.js: through a rest beat (`how: 'rest109'`) the camera now moves in slowly towards the speaker. It goes as close as it can
+  while everybody stays whole in the frame (head with its marks, body; 3 % margin) and no more furniture is cut.
+- The shot log gets `push111` (end distance / start distance). In the demo it is 0.82, and the speaker's face grows by about 20 %.
+- CI `push111` runs the wave 104 demo script. Through the surprised line it checks that the speaker's face grows by ≥ 12 %, that both
+  people stay inside the frame, and that acting_check passes. On the old code it fails.
+
 **The rest is the room** (wave 110) — found in the wave 109 demo: "Ủa, sao em ra nhanh vậy?" got its rest shot, but the speaker's own
 full shot was nudged for the TV until his body was 4 px from the left edge. As his head moved while talking, the shock strokes of surprise
 (wave 106) stuck out past the edge.

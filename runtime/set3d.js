@@ -2235,6 +2235,38 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (!glide) cuts.push(at);
         // `drift` (giây): máy LÙI CHẬM ra trong lúc ấy — trời chuyển tối, cả căn phòng đổi màu trước mắt người xem.
         if (beat.drift) tl.add(set.move({ distance: +(values.distance * 1.14).toFixed(1) }, Math.max(0.5, Math.min(beat.drift, beat.end - at)), 'sine.inOut'), at + 0.05);
+        // ĐỢT 111 — NHỊP NGHỈ TIẾN VÀO người nói: góc toàn cảnh của nhịp nghỉ (đợt 110) cho mặt người nói nhỏ — miệng chữ O ngạc nhiên không đọc
+        // ra (demo đợt 110). Suốt câu máy tiến chậm tới gần người nói nhất có thể mà MỌI NGƯỜI vẫn trọn khung (đầu cả dấu hiệu, thân) và không lẹm
+        // thêm đồ đạc — người nghe vẫn thấy, mặt người nói to dần.
+        if (logged95 && logged95.how === 'rest109' && beat.subjects.length === 1 && beat.end - at > 1.6) {
+          const W = view.clientWidth, speaker = actors.find((a) => a.rig === beat.subjects[0]), late = [Math.max(at, beat.end - 0.7), Math.max(at, beat.end - 0.15)];
+          const inside = (v) => {
+            const kept = { ...camera };
+            let ok = true;
+            trial = { ...v };
+            for (const time of late) {
+              tl.seek(time, false);
+              for (const a of set.actingProbe()) {
+                if (!a.person || !a.body || !a.headBox) continue;
+                const x0 = Math.min(a.body.x0, a.headBox.x0), x1 = Math.max(a.body.x1, a.headBox.x1);
+                if (x0 < W * 0.03 || x1 > W * 0.97) { ok = false; break; }
+              }
+              if (!ok) break;
+            }
+            trial = null; Object.assign(camera, kept); set.update();
+            return ok;
+          };
+          const before = new Set(edgeCut(values).map((p) => p.name));
+          let push = null;
+          search: for (const k of [0.7, 0.76, 0.82, 0.88]) for (const shift of [0.45, 0.25, 0]) {
+            const test = { ...values, distance: +(values.distance * k).toFixed(1), x: +(values.x + ((speaker ? speaker.where : values.x) - values.x) * shift).toFixed(1) };
+            if (inside(test) && edgeCut(test).every((p) => before.has(p.name))) { push = test; break search; }
+          }
+          if (push) {
+            tl.add(set.move(push, Math.max(1, beat.end - at - 0.3), 'sine.inOut'), at + 0.15);
+            logged95.push111 = +(push.distance / values.distance).toFixed(2);
+          }
+        }
         shot = { subjects: beat.subjects, size, at, values };
         if (reaction) { tl.add(set.cut(reaction.values), reaction.at); cuts.push(reaction.at); shot = { subjects: reaction.subjects, size: 'medium', at: reaction.at, insert: true, until: reaction.until, values: reaction.values }; }
       }
