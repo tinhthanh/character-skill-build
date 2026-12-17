@@ -2127,6 +2127,14 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   const r = { ratio: +(near.distance / full.distance).toFixed(3) }; tries.close = r;
                   return near.distance < MEDIUM_WIDE * full.distance ? near : null;
                 })())) { values = got; size = 'close'; how = 'close'; }
+                // ĐỢT 110: nhịp NGHỈ (đợt 109) là GÓC TOÀN CẢNH — mọi người đang có mặt, như khung mở cảnh. Góc toàn thân riêng người nói bị nhích
+                // né TV tới sát mép (thân cách mép trái 4 px): đầu lắc lúc nói là dấu hiệu trên đầu (vạch giật mình) ló ra ngoài khung (demo đợt 109).
+                else if (beat.rest103 && tallView && (got = (() => {
+                  seek((at + beat.end) / 2);
+                  const here = actors.filter((a) => a.rig && a.host.style.display !== 'none' && (!a.rig.el || !a.rig.el.goc || a.host.contains(a.rig.el.goc))).map((a) => a.rig);
+                  if (here.length < 2) return null;
+                  try { return set.frameOn(here, 'full', { lamps: !!beat.lamp, at: times, seek }); } catch (error) { return null; }
+                })())) { values = got; size = 'full'; how = 'rest109'; }
                 else { values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
