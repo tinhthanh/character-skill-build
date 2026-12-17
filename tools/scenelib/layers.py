@@ -6,6 +6,8 @@ from .assets import PRESETS, _svg, copy_asset, image_size
 from .camera import YAW_LIMIT
 from .schema import FLOOR_KINDS, PROP_KEYS, SCREEN_KINDS
 from .sets import ROOM_DEFAULTS
+
+WALL112 = 2.5        # đợt 112: tường trong nhà ở khung dọc cao gấp chừng ấy (máy dọc không nhìn vượt mép trên tường)
 from .util import PERSON, fail, html_text, js, known
 
 
@@ -111,9 +113,14 @@ def build_layers(st):
         # Sàn kéo dài thêm 1500 đơn vị về phía máy quay (ra ngoài mép trước của phòng): ở cảnh toàn, nhất là khung dọc, máy
         # quay lùi xa và nhìn thấy cả khoảng trước phòng — không có sàn ở đó là một dải trống dưới đáy khung.
         setup.append(f"    set.floor({{ x: [{-half:g}, {half:g}], z: [{back:g}, {front + 1500:g}], style: {js('background:' + floor)} }});")
-        setup.append(f"    set.wall({{ from: [{-half:g}, {back:g}], to: [{half:g}, {back:g}], height: {room['height']:g}, style: {js('background:' + room['wall'])} }});")
-        setup.append(f"    set.wall({{ from: [{-half:g}, {front:g}], to: [{-half:g}, {back:g}], height: {room['height']:g}, style: {js('background:' + room['sideWall'])} }});")
-        setup.append(f"    set.wall({{ from: [{half:g}, {back:g}], to: [{half:g}, {front:g}], height: {room['height']:g}, style: {js('background:' + room['sideWall'])} }});")
+        # ĐỢT 112: khung DỌC trong NHÀ — tường cao gấp 2,5. Tường 700 thì máy dọc nhìn vượt mép trên của nó: 1/3 trên khung là một dải trời
+        # xanh trống giữa phòng khách (demo đợt 111). Ngoài trời (tường là cảnh có vạch chân trời — công viên, phố, sân: `skyline` hay màu có
+        # mốc %) giữ nguyên: trời ở trên là đúng. Máy, ánh sáng, toàn cảnh vẫn tính theo `room['height']`.
+        indoor = not room.get('skyline') and '%' not in str(room.get('wall', '')) + str(room.get('sideWall', ''))
+        wall_h = room['height'] * WALL112 if portrait and indoor else room['height']
+        setup.append(f"    set.wall({{ from: [{-half:g}, {back:g}], to: [{half:g}, {back:g}], height: {wall_h:g}, style: {js('background:' + room['wall'])} }});")
+        setup.append(f"    set.wall({{ from: [{-half:g}, {front:g}], to: [{-half:g}, {back:g}], height: {wall_h:g}, style: {js('background:' + room['sideWall'])} }});")
+        setup.append(f"    set.wall({{ from: [{half:g}, {back:g}], to: [{half:g}, {front:g}], height: {wall_h:g}, style: {js('background:' + room['sideWall'])} }});")
         windows = []                                        # ô cửa trên tường sau — hắt nắng (set.light)
         for item in stage_set.get('panels', []):
             side = item.get('wall', 'back')

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**A room has no sky** (wave 112) — found in the wave 111 demo: in the vertical frame the top third of every wide shot of the living room
+was an empty band of pale blue. The camera looked over the top of the 700-unit wall.
+
+- tools/scenelib/layers.py: in a vertical frame the walls of an indoor set are now 2.5 times as tall (`WALL112`). At 2 times a thin band
+  still showed in the opening shot.
+- Outdoor sets keep their height: their wall is a painted backdrop with a horizon (`skyline`, or colour stops in %: park, street, yard),
+  so the sky above them is right.
+- The camera, the light and the wide shot are still placed from the room's own height.
+- CI `wall112`:
+  - living room, vertical: the top corners of the frame show the wall, never the sky, through the whole video (30 of 50 samples were
+    sky before);
+  - park, vertical: the sky is still there;
+  - living room, landscape: the walls are not raised.
+
 **The rest moves in** (wave 111) — found in the wave 110 demo: the rest shot of "Ủa, sao em ra nhanh vậy?" became the whole room with
 both people. It was well framed, but the speaker's face was small, his round surprised mouth hard to read, and the shot stood still for
 four seconds.
