@@ -20677,6 +20677,42 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             values = nudge(full95, beat.subjects); size = 'full'; reaction = null; delete logged95.then;
             logged95.how = beat.bow90 ? 'bow90' : beat.held93 ? 'held93' : close97 ? 'furniture97' : 'furniture95';      // đợt 97: góc cận rộng ngang góc toàn
           }
+          if (size !== 'full' && !beat.bow90 && !beat.held93) {
+            const last = Math.max(at, beat.end - 0.05), when = [], mine = beat.subjects.map(nameOfRig), W = view.clientWidth;
+            for (let time = at; time < last; time += 0.4) when.push(+time.toFixed(3));
+            when.push(last);
+            const others114 = (v) => {
+              const kept = { ...camera };
+              let n = 0, whole = true;
+              trial = { ...v };
+              for (const time of when) {
+                tl.seek(time, false); set.update();
+                if (set.framing().some((c) => mine.includes(c.name))) whole = false;
+                for (const a of set.actingProbe()) {
+                  const b = a.body, h = a.headBox;
+                  if (!a.person || mine.includes(a.name) || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
+                  const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
+                  if ((seen > 0.02 && seen < 0.97) || (h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) n++;
+                }
+              }
+              trial = null; Object.assign(camera, kept); set.update();
+              return { n, whole };
+            };
+            const now = others114(values);
+            if (now.n) {
+              const before = new Set(edgeCut(values).map((p) => p.name));
+              let clear = null;
+              search: for (const grow of [1, 0.94, 1.06, 0.88, 1.12]) for (const d of [0, 24, 48, 72, 96, 120, 160, 200, 240]) for (const sign of [1, -1]) {
+                if (grow === 1 && !d) continue;
+                const test = { ...values, x: +(values.x + sign * d).toFixed(1), distance: +(values.distance * grow).toFixed(1) };
+                if (test.distance >= MEDIUM_WIDE * full95.distance) continue;
+                const got = others114(test);
+                if (!got.n && got.whole && edgeCut(test).every((p) => before.has(p.name))) { clear = test; break search; }
+              }
+              set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false });
+              if (clear) { values = clear; logged95.others114 = true; }
+            }
+          }
           logged95.final = +(values.distance / full95.distance).toFixed(3);
           logged95.distance = values.distance;
         }

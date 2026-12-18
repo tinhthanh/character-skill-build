@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**Nobody peeks in at the edge** (wave 114) — found in a park demo, vertical. Grandpa's last line, "Không sao đâu, có ông ở đây mà.", was a
+medium shot with 18 % of the girl's head at the left edge for the whole line. `frameOn` had pushed her out, then the last nudge for
+furniture (lamp post, bench) pulled her back in. acting_check missed it: it checks people only at the moments of actions, and a plain line
+has none.
+
+- runtime/set3d.js `direct`: after the last nudge, every close and medium beat is now measured through the whole beat (every 0.4 s) for
+  other people at the frame edge.
+- Each other person must be either wholly out of the frame or wholly in it, body and head. Acting_check's 20…80 % rule is not enough: a
+  person pushed "in enough" can still have a slice of head cut.
+- If someone is cut, the camera is moved sideways, in or out (as `clear90`) until nobody is. The subjects must stay whole and no more
+  furniture may be cut. The search is logged in `ruleLog` as `others114`.
+- In the demo the last line becomes a clean two-shot.
+- CI `others114` runs the park demo. Through the last line, every 0.2 s, it checks that the girl is wholly out or wholly in, and that
+  acting_check passes. On the old code it fails (body 20 %, head 18 % seen).
+
 **A close shot keeps the face's mark** (wave 113) — found in a night demo made to check wave 112: "Ủa, thiệt hả? Để anh ra xem thử!" was
 said surprised and framed close. The shock strokes around the top of the head (wave 106) were cut by both edges of the frame, up to 86 px
 past the left edge. (The night itself was fine: the raised walls darken towards the top.)
