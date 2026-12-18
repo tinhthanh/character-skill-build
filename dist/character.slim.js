@@ -19959,6 +19959,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const extras = [actor.rig.el && actor.rig.el.boxF, ...(actor.rig.svg ? actor.rig.svg.querySelectorAll(':scope > [data-in-frame]') : []), ...held88].filter((el) => el && el.style.display !== 'none').map((el) => el.getBoundingClientRect()).filter((b) => b.width);
         const r = extras.reduce(join, drawnRect(part));
         const things = extras.length ? extras.reduce(join) : null;
+        const marksEl = actor.rig.el && actor.rig.el.face72, mk = marksEl && marksEl.style.display !== 'none' && host.contains(marksEl) ? marksEl.getBoundingClientRect() : null;
         if (mark) mark.style.display = shown || '';
         floats.forEach((el, i) => { el.style.display = floatShown[i]; });
         if (hidden) host.style.display = 'none';
@@ -19975,12 +19976,19 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const cb = typeof actor.rig._cuddleBottom52 === 'function' ? actor.rig._cuddleBottom52() : -Infinity, ctm52 = Number.isFinite(cb) && actor.rig.svg.getScreenCTM();
         const petBase = ctm52 ? toY(new DOMPoint(0, cb).matrixTransform(ctm52).y) : null;
         const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom), ...(held88.length ? { held88: true } : {}) } : null;
-        return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, face, upper, core, rig: actor.rig, petBase, props,
+        const marks = mk && mk.width > 0 && mk.height > 0 ? { x0: toX(mk.left), x1: toX(mk.right), top: toY(mk.top) } : null;
+        return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, face, upper, core, rig: actor.rig, petBase, props, marks,
                  lying: !!(actor.rig.s && actor.rig.s.lie42e > 0.5) };          // đợt 42 E: người NẰM — khung lấy cả thân nằm (xem `regionOf`)
       };
       const FILL = { person: { close: 0.55, medium: 0.86, full: 0.84 }, pet: { close: 0.45, medium: 0.32, full: 0.22 } };
       const mixedClose = wanted.some((actor) => actor.rig && typeof actor.rig.seatY === 'function') && wanted.some((actor) => actor.rig && typeof actor.rig.seatY !== 'function');
       const regionOf = (m) => {
+        const r = regionOf0(m);
+        if (!m.person || !m.marks || size === 'full' || m.lying) return r;
+        const pad = 0.04 * (m.marks.x1 - m.marks.x0), h = m.top - m.base;
+        return { ...r, x0: Math.min(r.x0, m.marks.x0 - pad), x1: Math.max(r.x1, m.marks.x1 + pad), y1: Math.max(r.y1, m.marks.top + 0.03 * h) };
+      };
+      const regionOf0 = (m) => {
         const h = m.top - m.base;
         if (!m.person && size === 'close' && mixedClose && m.head) { const w = m.head.x1 - m.head.x0, hh = m.head.top - m.head.base; return { x0: m.head.x0 - 0.35 * w, x1: m.head.x1 + 0.35 * w, y0: m.head.base - 0.45 * hh, y1: m.head.top + 0.3 * hh }; }
         if (!m.person) { const w = m.x1 - m.x0, h = m.top - m.base, padX42c = tall && !share && size !== 'full' && !shots.some((q) => q.person) ? 0.015 : 0.1; return { x0: m.x0 - padX42c * w, x1: m.x1 + padX42c * w, y0: m.base, y1: m.top + 0.35 * h }; }
@@ -19998,7 +20006,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         return { x0: across.x0, x1: across.x1, y0: y, y1: m.top + (size === 'close' ? 0.08 * h : 0) };
       };
       const spread = (a, b) => (a && b ? { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1) } : a || b);
-      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), face: a.face && b.face ? { ...spread(a.face, b.face), top: Math.max(a.face.top, b.face.top), base: Math.min(a.face.base, b.face.base) } : a.face || b.face, props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base), ...(a.props.held88 || b.props.held88 ? { held88: true } : {}) } : a.props || b.props, lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
+      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), face: a.face && b.face ? { ...spread(a.face, b.face), top: Math.max(a.face.top, b.face.top), base: Math.min(a.face.base, b.face.base) } : a.face || b.face, props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base), ...(a.props.held88 || b.props.held88 ? { held88: true } : {}) } : a.props || b.props, lying: !!(a.lying || b.lying), marks: a.marks && b.marks ? { ...spread(a.marks, b.marks), top: Math.max(a.marks.top, b.marks.top) } : a.marks || b.marks, petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
       const otherActors = (avoid || actors.filter((actor) => !wanted.includes(actor) && actor.rig).map((actor) => actor.rig)).map((rig) => actors.find((actor) => actor.rig === rig)).filter(Boolean);
       const mergeHead = (a, b) => (a && b ? merge(a, b) : a || b);
       const mergeOther = (a, b) => (a && b ? { ...merge(a, b), head: mergeHead(a.head, b.head) } : a || b);
