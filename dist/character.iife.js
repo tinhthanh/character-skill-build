@@ -27669,6 +27669,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // ĐỢT 80: ĐỒ VẬT NGƯỜI TỰ VẼ (bếp, chậu cây, dây phơi, lu nước, thùng gánh, gà con, máy in, khay cát … — lớp `data-in-frame` ở gốc SVG):
         // góc trung của người lấy cả chúng (bề ngang và đáy), không thì khung "từ thắt lưng" cắt mất chính cái việc đang làm (demo đợt 79).
         const things = extras.length ? extras.reduce(join) : null;
+        // ĐỢT 113: DẤU HIỆU TRÊN MẶT (lớp `data-face72` — vạch giật mình quanh đỉnh đầu, gân giận, vạch sợ…; tim bay đang ẩn): góc cận / trung
+        // lấy trọn nó. Góc cận theo khuôn mặt / phần trên thân cắt mất vạch giật mình ở hai mép và mép trên (demo đợt 112: "Ủa, thiệt hả?").
+        const marksEl = actor.rig.el && actor.rig.el.face72, mk = marksEl && marksEl.style.display !== 'none' && host.contains(marksEl) ? marksEl.getBoundingClientRect() : null;
         if (mark) mark.style.display = shown || '';
         floats.forEach((el, i) => { el.style.display = floatShown[i]; });
         if (hidden) host.style.display = 'none';
@@ -27695,13 +27698,21 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const cb = typeof actor.rig._cuddleBottom52 === 'function' ? actor.rig._cuddleBottom52() : -Infinity, ctm52 = Number.isFinite(cb) && actor.rig.svg.getScreenCTM();
         const petBase = ctm52 ? toY(new DOMPoint(0, cb).matrixTransform(ctm52).y) : null;
         const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom), ...(held88.length ? { held88: true } : {}) } : null;
-        return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, face, upper, core, rig: actor.rig, petBase, props,
+        const marks = mk && mk.width > 0 && mk.height > 0 ? { x0: toX(mk.left), x1: toX(mk.right), top: toY(mk.top) } : null;
+        return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, face, upper, core, rig: actor.rig, petBase, props, marks,
                  lying: !!(actor.rig.s && actor.rig.s.lie42e > 0.5) };          // đợt 42 E: người NẰM — khung lấy cả thân nằm (xem `regionOf`)
       };
       // Vùng cần lấy của từng chủ thể theo cỡ cảnh; phần khung hình (theo chiều cao) mà vùng ấy chiếm.
       const FILL = { person: { close: 0.55, medium: 0.86, full: 0.84 }, pet: { close: 0.45, medium: 0.32, full: 0.22 } };
       const mixedClose = wanted.some((actor) => actor.rig && typeof actor.rig.seatY === 'function') && wanted.some((actor) => actor.rig && typeof actor.rig.seatY !== 'function');
+      // Đợt 113: vùng của góc cận / trung một NGƯỜI có cả dấu hiệu trên mặt (chừa 4 % bề ngang dấu hiệu mỗi bên, 3 % chiều cao người phía trên).
       const regionOf = (m) => {
+        const r = regionOf0(m);
+        if (!m.person || !m.marks || size === 'full' || m.lying) return r;
+        const pad = 0.04 * (m.marks.x1 - m.marks.x0), h = m.top - m.base;
+        return { ...r, x0: Math.min(r.x0, m.marks.x0 - pad), x1: Math.max(r.x1, m.marks.x1 + pad), y1: Math.max(r.y1, m.marks.top + 0.03 * h) };
+      };
+      const regionOf0 = (m) => {
         const h = m.top - m.base;
         // Con vật: chừa chỗ cho DẤU CẢM XÚC trên đầu (! ? zzz) — không thì dấu ló ra ngoài mép khung (phim dọc đợt 15).
         // Góc CẬN có cả người lẫn con vật (đợt 35, lượt ba — cho thuốc, đọc nhiệt kế): lấy ĐẦU con vật (chừa quanh nó), không lấy cả
@@ -27732,7 +27743,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       };
       // `at: [t0, t1, …]` + `seek(t)`: đo ở từng lúc rồi gộp — khung chứa mọi chỗ chủ thể đứng trong khoảng ấy.
       const spread = (a, b) => (a && b ? { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1) } : a || b);
-      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), face: a.face && b.face ? { ...spread(a.face, b.face), top: Math.max(a.face.top, b.face.top), base: Math.min(a.face.base, b.face.base) } : a.face || b.face, props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base), ...(a.props.held88 || b.props.held88 ? { held88: true } : {}) } : a.props || b.props, lying: !!(a.lying || b.lying), petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
+      const merge = (a, b) => (a && b ? { ...a, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), top: Math.max(a.top, b.top), base: Math.min(a.base, b.base), upper: spread(a.upper, b.upper), core: spread(a.core, b.core), face: a.face && b.face ? { ...spread(a.face, b.face), top: Math.max(a.face.top, b.face.top), base: Math.min(a.face.base, b.face.base) } : a.face || b.face, props: a.props && b.props ? { ...spread(a.props, b.props), base: Math.min(a.props.base, b.props.base), ...(a.props.held88 || b.props.held88 ? { held88: true } : {}) } : a.props || b.props, lying: !!(a.lying || b.lying), marks: a.marks && b.marks ? { ...spread(a.marks, b.marks), top: Math.max(a.marks.top, b.marks.top) } : a.marks || b.marks, petBase: a.petBase == null ? b.petBase : b.petBase == null ? a.petBase : Math.min(a.petBase, b.petBase) } : a || b);
       // Người KHÁC cũng đo qua các mốc: bác sĩ bước tới khám rồi lùi về ngay trong nhịp — đo ở đầu / cuối nhịp thì không thấy
       // lúc họ đứng sát con vật (đợt 18: góc cận con mèo vẫn lẹm nửa mặt bác sĩ).
       const otherActors = (avoid || actors.filter((actor) => !wanted.includes(actor) && actor.rig).map((actor) => actor.rig)).map((rig) => actors.find((actor) => actor.rig === rig)).filter(Boolean);

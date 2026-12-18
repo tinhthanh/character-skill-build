@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A close shot keeps the face's mark** (wave 113) — found in a night demo made to check wave 112: "Ủa, thiệt hả? Để anh ra xem thử!" was
+said surprised and framed close. The shock strokes around the top of the head (wave 106) were cut by both edges of the frame, up to 86 px
+past the left edge. (The night itself was fine: the raised walls darken towards the top.)
+
+- runtime/set3d.js `frameOn`: the measure of a person now includes the marks layer on the face (`data-face72`: shock strokes, anger vein,
+  fear lines…). The floating hearts stay out, as in wave 101.
+- A close or medium region of one person is widened to hold those marks: a 4 % pad each side, and 3 % of the body above.
+- A face without marks is framed as before. The surprised close is about 20 % looser than before.
+- CI `marks113` runs that night scene. Every 0.4 s through the surprised close it checks that the shock strokes are inside the frame. It
+  also checks that the scared close of the girl keeps its size and that acting_check passes. On the old code it fails.
+
 **A room has no sky** (wave 112) — found in the wave 111 demo: in the vertical frame the top third of every wide shot of the living room
 was an empty band of pale blue. The camera looked over the top of the 700-unit wall.
 
