@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**An O is round** (wave 115). After waves 106–108 the round mouth of surprise stayed open, kept talking and was arched into an O. But it was
+still a wide oval lying down: height / width 0.44 at the median, the mouth of someone saying "e".
+
+- runtime/rig-svg.js `_drawMouth`: pursed lips (`chum`) now narrow the mouth more, width × (1 − 0.8·chum) instead of (1 − 0.55·chum).
+- They also open it deeper, opening × (1 + 0.9·chum) instead of (1 + 0.55·chum).
+- The median goes from 0.44 to 0.66. The "u/ô" mouth shape of plain speech gets the same small round mouth.
+- A mouth without `chum` is drawn exactly as before.
+- CI `o115` uses wave 108's scene. It checks that the surprised line's open mouth is ≥ 0.6 tall for its width at the median, and that
+  the happy line's smile is unchanged (≤ 0.35). On the old drawing it fails (0.44).
+
 **Nobody peeks in at the edge** (wave 114) — found in a park demo, vertical. Grandpa's last line, "Không sao đâu, có ông ở đây mà.", was a
 medium shot with 18 % of the girl's head at the left edge for the whole line. `frameOn` had pushed her out, then the last nudge for
 furniture (lamp post, bench) pulled her back in. acting_check missed it: it checks people only at the moments of actions, and a plain line
