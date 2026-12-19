@@ -13503,8 +13503,8 @@ class RigSVG {
     if (!e.momG) return;
     e.momG.setAttribute('transform', `translate(0 ${this.nv.miengY})`);
     const chum = clamp(s.chum || 0, 0, 1);
-    const mo = clamp(s.mieng, 0, 1) * 10.1 * (1 + 0.55 * chum);
-    const w = (11 + clamp(s.mieng, 0, 1) * 2) * R * (1 - 0.55 * chum);
+    const mo = clamp(s.mieng, 0, 1) * 10.1 * (1 + 0.9 * chum);
+    const w = (11 + clamp(s.mieng, 0, 1) * 2) * R * (1 - 0.8 * chum);
     const vong = s.cuoi * 3.5 * R;          // đỉnh nét cười
     const nhac = mo * (0.26 + 0.34 * chum);
     const dinhTren = vong - nhac, dinhDuoi = dinhTren + mo;
