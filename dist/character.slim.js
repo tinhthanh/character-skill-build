@@ -814,8 +814,8 @@ function teddy119(c, { color = '#a8743f', light = '#e6c79e', grip = true } = {})
           <ellipse cx="-8.5" cy="18.4" rx="1.9" ry="1.4" fill="${dark}"/>
           <path d="M -8.5 19.8 v 1.6 M -10.4 22.2 q 1.9 1.4 3.8 0" stroke="${dark}" stroke-width=".8" stroke-linecap="round" fill="none"/>
           <circle cx="-12.4" cy="13.6" r="1.5" fill="${dark}"/><circle cx="-4.6" cy="13.6" r="1.5" fill="${dark}"/>
-          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${line}" stroke-width="7.4" stroke-linecap="round" fill="none"/>
-          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${color}" stroke-width="5.4" stroke-linecap="round" fill="none"/>
+          <g data-paw123="1"><path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${line}" stroke-width="7.4" stroke-linecap="round" fill="none"/>
+          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${color}" stroke-width="5.4" stroke-linecap="round" fill="none"/></g>
         </g>${grip ? gripFingers(c, { reach: 13, from: -9 }) : ''}`;
 }
 function card(c, { color = '#2f6fd0', grip = true } = {}) {
@@ -967,6 +967,7 @@ const NGHI = Object.freeze({
   bow89: 0, bows89: 0, clasp89: 0,      // ĐỢT 89 (runtime/person/tet89.js): chắp tay vái chúc Tết
   lantern93: 0, glow93: 0, mooncake93: 0, bitten93: 0,      // ĐỢT 93 (runtime/person/moon93.js): đèn ông sao, nến lập loè; bánh trung thu, số vết cắn
   cake87: 0, candles87: 3, blown87: 0, flick87: 0, smoke87: 0, puff87: 0, confetti87: 0, pop87: 0, popAim87: -90,      // ĐỢT 87 (runtime/person/party87.js): bánh kem, nến, khói, hơi thổi; giấy màu, chớp
+  hug123: 0,                                // ĐỢT 123: ôm gấu bông vào ngực (0…1 — runtime/person/pairs.js `takeBag` bật, giữ qua các động tác sau)
   guitar86: 0, strum86: 0, twang86: 0,      // ĐỢT 86 (runtime/person/music86.js): đang đàn guitar, số nhát gẩy, vệt dây rung
   sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
   jar79: 0, full79: 0, ripple79: 0, sip79: 0, yard79: 0, fly79: 0, grain79: 0, chick79: 0, peck79: 0, yoke79: 0, sway79: 0,
@@ -5124,6 +5125,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (!k) throw new Error('[character] handOverBag: this character is not holding a medicine bag — createCharacter(host, { id, items: { R: "bag" } })');
     const t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
     if (fresh) t.to(s, { ['item' + fresh]: 1, duration: 0.15 }, 0);
+    if (s.hug123 > 0) t.to(s, { hug123: 0, duration: 0.3, ease: 'power2.inOut' }, 0);          // đợt 123: đang ôm gấu thì buông ra để đưa
     const spot = RigSVG._bagSpot(this, pair.other, pair, true), mine = this._poseGeo({ huong: dir * RigSVG.BAG_TURN, lean: dir * 3 });
     const hold = this._palmTo(k, spot.handle, mine, true), out = this._palmTo(k, { x: spot.handle.x - dir * 14, y: spot.handle.y + 6 }, mine, true), under = this._palmTo(o, spot.giverBase, mine, true);
     const head = this._lookAngles(spot.otherFace, { huong: dir * RigSVG.BAG_TURN, up: RigSVG.PAIR_UP });
@@ -5134,7 +5136,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.to(s, { ['item' + k]: 0, duration: 0.06 }, RigSVG.BAG_AT);                  // túi sang tay người kia (cùng chỗ trên màn hình)
     t.set(s, { ['tay' + k]: 'mo' }, RigSVG.BAG_AT + 0.05);
     t.to(s, { dauY: 6, cuoi: 1, duration: 0.2, ease: 'power2.out' }, RigSVG.BAG_AT + 0.45).to(s, { dauY: 0, duration: 0.25, ease: 'power2.inOut' }, RigSVG.BAG_AT + 0.65);
-    this._khep(t, 0.5, RigSVG.BAG_AT + 0.35, { ['item' + k]: 0, itemZoomL: 1, itemZoomR: 1 });
+    this._khep(t, 0.5, RigSVG.BAG_AT + 0.35, { ['item' + k]: 0, itemZoomL: 1, itemZoomR: 1, hug123: 0 });
     return t;
   }
   takeBag(giver) {
@@ -5158,7 +5160,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.set(s, { bagGiver44a: slot, bagMatch44a: 1 }, RigSVG.BAG_AT);
     t.to(s, { bagMatch44a: 0, duration: 0.33, ease: 'sine.inOut' }, RigSVG.BAG_AT + 0.02);
     t.to(s, { dauY: 7, cuoi: 1, mieng: 0.15, duration: 0.2, ease: 'power2.out' }, RigSVG.BAG_AT + 0.85).to(s, { dauY: 0, mieng: 0, duration: 0.25, ease: 'power2.inOut' }, RigSVG.BAG_AT + 1.05);
-    this._khep(t, 0.6, RigSVG.BAG_AT + 0.35, { ['item' + k]: 1, itemZoomL: 1, itemZoomR: 1 });
+    this._khep(t, 0.6, RigSVG.BAG_AT + 0.35, { ['item' + k]: 1, itemZoomL: 1, itemZoomR: 1, ...(this._isTeddy123(k) ? { hug123: 1 } : {}) });
     if (this._isLixi89(k)) t.to(s, { ['item' + k]: 0, duration: 0.2 }, RigSVG.BAG_AT + 1.05);
     return t;
   }
@@ -5180,6 +5182,10 @@ const __default = (RigSVG) => mix(RigSVG, class {
   _isLixi89(side) {
     const item = this.el && this.el['item' + side];
     return !!(item && item.querySelector && item.querySelector('[data-lixi89]'));
+  }
+  _isTeddy123(side) {
+    const item = this.el && this.el['item' + side];
+    return !!(item && item.querySelector && item.querySelector('[data-teddy119]'));
   }
   _isBag(side) {
     const item = this.el && this.el['item' + side];
@@ -5303,6 +5309,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
   }
 }, {
   lists: { EXCHANGE: ['pullToy'] },      // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
+  keep: ['hug123'],                      // đợt 123: đã ôm gấu bông thì nói, gật, cảm ơn xong vẫn ôm
 });
 return { default: __default };
 })();
@@ -13014,7 +13021,8 @@ class RigSVG {
     if (!xa) {
       const diem = (b) => Math.abs(s['bat' + b]) + Math.abs(s['cang' + b]);
       const strum86 = s.guitar86 >= 0.5 ? (Math.round(s.gadgetR) === 101 ? e.batL : Math.round(s.gadgetL) === 101 ? e.batR : null) : null;
-      const tren = strum86 || (diem('L') > diem('R') + 8 ? e.batL : e.batR), duoi = tren === e.batL ? e.batR : e.batL;
+      const hug123 = this._hug123(), under123 = hug123 && hug123.w >= 0.5 ? e['bat' + hug123.o] : null;          // đợt 123: tay đỡ đè lên con gấu
+      const tren = strum86 || under123 || (diem('L') > diem('R') + 8 ? e.batL : e.batR), duoi = tren === e.batL ? e.batR : e.batL;
       if (duoi.compareDocumentPosition(tren) & Node.DOCUMENT_POSITION_PRECEDING) e.tren.appendChild(tren);
     }
     const farHug = ah > 0.3 ? xa : null;
@@ -13174,6 +13182,13 @@ class RigSVG {
     e.itemR.setAttribute('opacity', clamp(s.itemR, 0, 1));
     Object.assign(f, { nhacY });
   }
+  static HUG123 = { hold: [20, -132], under: [10, -100], lift: 34, up: 1 };          // `lift`: con gấu nhấc lên (đơn vị bàn tay)
+  _hug123() {
+    const s = this.s, w0 = Math.max(0, Math.min(1, +s.hug123 || 0));
+    if (!w0 || typeof this._isTeddy123 !== 'function') return null;
+    const k = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.02 && this._isTeddy123(side));
+    return k ? { k, o: k === 'R' ? 'L' : 'R', w: w0 * Math.max(0, Math.min(1, s['item' + k])) } : null;
+  }
   _poseArms(f) {
     const s = this.s, e = this.el;
     const { h, ah, dauH, ride, xa, atRest, clasp, carryFront, front, sg, nhacY } = f;
@@ -13189,7 +13204,13 @@ class RigSVG {
     const farFolded = xa && !(this.holds[xa] && s['item' + xa] > 0.5) && this._restArm(xa)[1] <= -45;
     const hangNear = near && !farFolded && !(this.holds[near] && s['item' + near] > 0.5) && restNearArm[1] <= -45
       ? clamp((ah - 0.1) / 0.15, 0, 1) * clamp(1 - (Math.max(Math.abs(s['bat' + near] - restNearArm[0]), Math.abs(s['cang' + near] - restNearArm[1])) - 10) / 50, 0, 1) : 0;
-    const armAngle = (side, key) => s[key + side] + (side === near && hangNear ? ((key === 'bat' ? NGHI.batL : NGHI.cangL) - s[key + side]) * hangNear : 0);
+    const armAngle0 = (side, key) => s[key + side] + (side === near && hangNear ? ((key === 'bat' ? NGHI.batL : NGHI.cangL) - s[key + side]) * hangNear : 0);
+    const hug = this._hug123(), armAngle = (side, key) => {
+      const base = armAngle0(side, key);
+      if (!hug) return base;
+      const goal = RigSVG.HUG123[side === hug.k ? 'hold' : 'under'][key === 'bat' ? 0 : 1];
+      return base + (goal - base) * hug.w;
+    };
     const tL = tayTheoSau(armAngle('L', 'bat'), armAngle('L', 'cang'), s.vungL), tR = tayTheoSau(armAngle('R', 'bat'), armAngle('R', 'cang'), s.vungR);
     const psi = ah * 90 * RAD, cF = Math.cos(psi), sF = Math.sin(psi) * sg;
     const tayNghieng = (cang, v) => {
@@ -13359,9 +13380,12 @@ class RigSVG {
       const tilt = s['itemTilt' + side] + CALL_POSE[2] * phone;
       const itemTurn = upright + (side === 'L' ? 1 : -1) * tilt;
       const zoom = Math.max(0.05, s['itemZoom' + side] + (CALL_POSE[3] - 1) * phone);
+      const hugged = this._hug123(), hugLift = hugged && hugged.k === side ? RigSVG.HUG123.lift * hugged.w : 0;
+      const paw123 = e['item' + side].querySelector('[data-paw123]');
+      if (paw123) paw123.style.display = hugged && hugged.k === side && hugged.w >= 0.5 ? 'none' : '';
       const lift = e['item' + side].querySelector('[data-syringe]') ? 0 : tilt * 0.6;
       const match = this._bagMatch(side, zoom);
-      e['item' + side].setAttribute('transform', (match ? `translate(${match.dx.toFixed(2)} ${match.dy.toFixed(2)}) ` : '') + `rotate(${itemTurn.toFixed(2)} 0 10) translate(0 ${(-lift).toFixed(2)})`
+      e['item' + side].setAttribute('transform', (match ? `translate(${match.dx.toFixed(2)} ${match.dy.toFixed(2)}) ` : '') + `rotate(${itemTurn.toFixed(2)} 0 10) translate(${(hugLift * RigSVG.HUG123.up).toFixed(2)} ${(-lift).toFixed(2)})`
         + ((match ? match.zoom : zoom) !== 1 ? ` translate(0 10) scale(${(match ? match.zoom : zoom).toFixed(3)}) translate(0 -10)` : ''));
       const back = s['itemBack' + side] >= 0.5 || phone >= 0.5;
       const plunger = e['item' + side].querySelector('[data-plunger]');
@@ -20847,6 +20871,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           eye: !person && e.matL ? rect(drawnRect(e.matL)) : null, nose: !person && e.nose ? rect(drawnRect(e.nose)) : null,
           gpaw: !person && e.gPaw && e.gPaw.style.display !== 'none' ? rect(drawnRect(e.gBan)) : null,
           headBox: person && e.dau ? rect(drawnRect(e.dau)) : null,                    // khung đầu người (mặt người bế — liếm mặt)
+          hug: person && typeof rig._hug123 === 'function' && rig._hug123() ? +rig._hug123().w.toFixed(2) : 0,           // đợt 123: đang ôm gấu bông (0…1)
           core: person && e.dau && e.than ? (() => { const r = [e.dau, e.than].map((el) => rect(drawnRect(el, true))).filter((q) => q.x1 > q.x0); return r.length ? { x0: Math.min(...r.map((q) => q.x0)), y0: Math.min(...r.map((q) => q.y0)), x1: Math.max(...r.map((q) => q.x1)), y1: Math.max(...r.map((q) => q.y1)) } : null; })() : null,
           gaze: person && rig.s && e.khuon ? (() => { const r = rect(drawnRect(e.khuon)); return { yaw: +Math.max(-1, Math.min(1, (rig.s.huong || 0) + (rig.s.headTurn || 0))).toFixed(3), pitch: +(rig.s.headPitch || 0).toFixed(3),
             tilt: +(rig.s.headTilt || 0).toFixed(2), x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, h: r.y1 - r.y0, pitchDeg: (rig.constructor && rig.constructor.LOOK_PITCH_DEG) || 32 }; })() : null,

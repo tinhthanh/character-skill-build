@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**A teddy bear given back is hugged** (wave 123). In wave 119's street demo (vertical), the girl gets her lost bear back and says
+"Dạ, con cảm ơn chú!" with the bear hanging from one hand by its raised paw at her hip, over her skirt: the way a medicine bag is carried.
+
+- runtime/person/pairs.js `takeBag`: a received teddy bear (`data-teddy119`) is hugged. Channel `hug123` (0…1) is kept through the actions
+  that follow (`KEEP`); `handOverBag` lets go of a hug before giving.
+- runtime/rig-svg.js: while hugging, the holding arm brings the bear to the middle of the chest and the other arm goes across under it,
+  drawn over the bear (`RigSVG.HUG123`); speech gestures give way to the hug. The bear is lifted in the hand so the hand holds it round the
+  belly, and its raised paw (runtime/parts.js `data-paw123`) is hidden.
+- `actingProbe()` reports `hug`. In the demo the middle of the bear moves from 60 % of the way from chin to feet to 20 %; acting_check 17/17.
+- CI `hug123` (vertical and landscape): through the girl's last line she hugs the bear and it is at her chest; the man, who shows the bear
+  while he asks, does not hug it.
+
 **Hidden parts are not measured** (wave 122). In wave 119's street demo (vertical), in the girl's last line "Dạ, con cảm ơn chú!", wave 114's
 rule `others114` reported the man "cut" at the frame edge ten times while nothing of him showed, and refused every camera move. In his own
 line a fix had only been accepted by luck.

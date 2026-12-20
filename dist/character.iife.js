@@ -1096,6 +1096,7 @@ function bag(c, { color = '#fbfaf7', band = '#1f8a70', cross = '#ffffff', grip =
  * ĐỢT 119 — GẤU BÔNG: con gấu nâu cầm bằng MỘT CHÂN TRƯỚC giơ lên — đầu, thân, chân treo dưới bàn tay (như thân túi thuốc). Mang
  * `data-bag` để `handOverBag` / `takeBag` trao nó bằng hai tay, không nhảy lúc sang tay (như bao lì xì); `data-teddy119` để đo.
  * Câu chuyện xoay quanh một con gấu ("Có phải con gấu nâu này không bé?") mà cảnh không có con gấu nào (demo đợt 118).
+ * Đợt 123: `data-paw123` — cái chân giơ lên nắm tay; ôm vào ngực (`hug123`) thì ẩn nó, con gấu nhấc lên cho bàn tay ôm ngang bụng.
  */
 function teddy119(c, { color = '#a8743f', light = '#e6c79e', grip = true } = {}) {
   const line = lineOf(c), dark = '#3b2a1e';
@@ -1113,8 +1114,8 @@ function teddy119(c, { color = '#a8743f', light = '#e6c79e', grip = true } = {})
           <ellipse cx="-8.5" cy="18.4" rx="1.9" ry="1.4" fill="${dark}"/>
           <path d="M -8.5 19.8 v 1.6 M -10.4 22.2 q 1.9 1.4 3.8 0" stroke="${dark}" stroke-width=".8" stroke-linecap="round" fill="none"/>
           <circle cx="-12.4" cy="13.6" r="1.5" fill="${dark}"/><circle cx="-4.6" cy="13.6" r="1.5" fill="${dark}"/>
-          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${line}" stroke-width="7.4" stroke-linecap="round" fill="none"/>
-          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${color}" stroke-width="5.4" stroke-linecap="round" fill="none"/>
+          <g data-paw123="1"><path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${line}" stroke-width="7.4" stroke-linecap="round" fill="none"/>
+          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${color}" stroke-width="5.4" stroke-linecap="round" fill="none"/></g>
         </g>${grip ? gripFingers(c, { reach: 13, from: -9 }) : ''}`;
 }
 
@@ -1374,6 +1375,7 @@ const NGHI = Object.freeze({
   bow89: 0, bows89: 0, clasp89: 0,      // ĐỢT 89 (runtime/person/tet89.js): chắp tay vái chúc Tết
   lantern93: 0, glow93: 0, mooncake93: 0, bitten93: 0,      // ĐỢT 93 (runtime/person/moon93.js): đèn ông sao, nến lập loè; bánh trung thu, số vết cắn
   cake87: 0, candles87: 3, blown87: 0, flick87: 0, smoke87: 0, puff87: 0, confetti87: 0, pop87: 0, popAim87: -90,      // ĐỢT 87 (runtime/person/party87.js): bánh kem, nến, khói, hơi thổi; giấy màu, chớp
+  hug123: 0,                                // ĐỢT 123: ôm gấu bông vào ngực (0…1 — runtime/person/pairs.js `takeBag` bật, giữ qua các động tác sau)
   guitar86: 0, strum86: 0, twang86: 0,      // ĐỢT 86 (runtime/person/music86.js): đang đàn guitar, số nhát gẩy, vệt dây rung
   sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
   jar79: 0, full79: 0, ripple79: 0, sip79: 0, yard79: 0, fly79: 0, grain79: 0, chick79: 0, peck79: 0, yoke79: 0, sway79: 0,
@@ -7297,6 +7299,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (!k) throw new Error('[character] handOverBag: this character is not holding a medicine bag — createCharacter(host, { id, items: { R: "bag" } })');
     const t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
     if (fresh) t.to(s, { ['item' + fresh]: 1, duration: 0.15 }, 0);
+    if (s.hug123 > 0) t.to(s, { hug123: 0, duration: 0.3, ease: 'power2.inOut' }, 0);          // đợt 123: đang ôm gấu thì buông ra để đưa
     const spot = RigSVG._bagSpot(this, pair.other, pair, true), mine = this._poseGeo({ huong: dir * RigSVG.BAG_TURN, lean: dir * 3 });
     const hold = this._palmTo(k, spot.handle, mine, true), out = this._palmTo(k, { x: spot.handle.x - dir * 14, y: spot.handle.y + 6 }, mine, true), under = this._palmTo(o, spot.giverBase, mine, true);
     const head = this._lookAngles(spot.otherFace, { huong: dir * RigSVG.BAG_TURN, up: RigSVG.PAIR_UP });
@@ -7307,7 +7310,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.to(s, { ['item' + k]: 0, duration: 0.06 }, RigSVG.BAG_AT);                  // túi sang tay người kia (cùng chỗ trên màn hình)
     t.set(s, { ['tay' + k]: 'mo' }, RigSVG.BAG_AT + 0.05);
     t.to(s, { dauY: 6, cuoi: 1, duration: 0.2, ease: 'power2.out' }, RigSVG.BAG_AT + 0.45).to(s, { dauY: 0, duration: 0.25, ease: 'power2.inOut' }, RigSVG.BAG_AT + 0.65);
-    this._khep(t, 0.5, RigSVG.BAG_AT + 0.35, { ['item' + k]: 0, itemZoomL: 1, itemZoomR: 1 });
+    this._khep(t, 0.5, RigSVG.BAG_AT + 0.35, { ['item' + k]: 0, itemZoomL: 1, itemZoomR: 1, hug123: 0 });
     return t;
   }
 
@@ -7341,7 +7344,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.to(s, { bagMatch44a: 0, duration: 0.33, ease: 'sine.inOut' }, RigSVG.BAG_AT + 0.02);
     // Ôm túi về dáng cầm, cười, gật cảm ơn.
     t.to(s, { dauY: 7, cuoi: 1, mieng: 0.15, duration: 0.2, ease: 'power2.out' }, RigSVG.BAG_AT + 0.85).to(s, { dauY: 0, mieng: 0, duration: 0.25, ease: 'power2.inOut' }, RigSVG.BAG_AT + 1.05);
-    this._khep(t, 0.6, RigSVG.BAG_AT + 0.35, { ['item' + k]: 1, itemZoomL: 1, itemZoomR: 1 });
+    // ĐỢT 123: GẤU BÔNG nhận lại thì ÔM vào ngực trong lúc về dáng cầm (và ôm luôn qua những câu sau — `hug123` ở `KEEP`), không xách
+    // lủng lẳng một tay ngang váy như túi thuốc (demo đường phố đợt 119: "Dạ, con cảm ơn chú!" với con gấu treo ngang hông).
+    this._khep(t, 0.6, RigSVG.BAG_AT + 0.35, { ['item' + k]: 1, itemZoomL: 1, itemZoomR: 1, ...(this._isTeddy123(k) ? { hug123: 1 } : {}) });
     // ĐỢT 89: BAO LÌ XÌ nhận xong thì cất vào túi áo — tay rảnh để vái cảm ơn, và nhận được bao sau.
     if (this._isLixi89(k)) t.to(s, { ['item' + k]: 0, duration: 0.2 }, RigSVG.BAG_AT + 1.05);
     return t;
@@ -7374,6 +7379,11 @@ const __default = (RigSVG) => mix(RigSVG, class {
   _isLixi89(side) {
     const item = this.el && this.el['item' + side];
     return !!(item && item.querySelector && item.querySelector('[data-lixi89]'));
+  }
+
+  _isTeddy123(side) {
+    const item = this.el && this.el['item' + side];
+    return !!(item && item.querySelector && item.querySelector('[data-teddy119]'));
   }
 
   _isBag(side) {
@@ -7543,6 +7553,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
 
 }, {
   lists: { EXCHANGE: ['pullToy'] },      // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
+  keep: ['hug123'],                      // đợt 123: đã ôm gấu bông thì nói, gật, cảm ơn xong vẫn ôm
 });
 
 return { default: __default };
@@ -17831,7 +17842,8 @@ class RigSVG {
       const diem = (b) => Math.abs(s['bat' + b]) + Math.abs(s['cang' + b]);
       // Đợt 86: đang ôm đàn guitar — tay GẨY (tay không giữ cần đàn) luôn nằm trên, đè lên thân đàn.
       const strum86 = s.guitar86 >= 0.5 ? (Math.round(s.gadgetR) === 101 ? e.batL : Math.round(s.gadgetL) === 101 ? e.batR : null) : null;
-      const tren = strum86 || (diem('L') > diem('R') + 8 ? e.batL : e.batR), duoi = tren === e.batL ? e.batR : e.batL;
+      const hug123 = this._hug123(), under123 = hug123 && hug123.w >= 0.5 ? e['bat' + hug123.o] : null;          // đợt 123: tay đỡ đè lên con gấu
+      const tren = strum86 || under123 || (diem('L') > diem('R') + 8 ? e.batL : e.batR), duoi = tren === e.batL ? e.batR : e.batL;
       if (duoi.compareDocumentPosition(tren) & Node.DOCUMENT_POSITION_PRECEDING) e.tren.appendChild(tren);
     }
     // Lớp phụ kiện vắt vai luôn nằm TRÊN hai tay (vòng lặp trên vừa `appendChild`
@@ -18085,6 +18097,18 @@ class RigSVG {
   }
 
   /** Góc của hai cánh tay: đánh tay theo chiều sâu, pha dáng nhìn nghiêng, vai nhấc theo tay (chốt vai, đệm vai), aim, khuỷu không thẳng đuột, tay xa đan / khép, ov, điện thoại, bế, cầm lái, ngồi bệt; nắp vai, cẳng tay (một bước của `apDung`) */
+  // ĐỢT 123: dáng ÔM GẤU BÔNG — [bắp tay, cẳng tay] (độ, như `bat` / `cang`) của tay cầm (`hold`: con gấu lên giữa ngực) và tay kia
+  // (`under`: vòng ngang dưới con gấu), và con gấu nhấc lên bao nhiêu trong tay (`lift`).
+  static HUG123 = { hold: [20, -132], under: [10, -100], lift: 34, up: 1 };          // `lift`: con gấu nhấc lên (đơn vị bàn tay)
+
+  /** Đang ôm gấu bông: `{ k, o, w }` — tay cầm, tay kia, mức ôm (0…1, theo `hug123` và con gấu còn hiện trong tay) — hoặc null. */
+  _hug123() {
+    const s = this.s, w0 = Math.max(0, Math.min(1, +s.hug123 || 0));
+    if (!w0 || typeof this._isTeddy123 !== 'function') return null;
+    const k = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.02 && this._isTeddy123(side));
+    return k ? { k, o: k === 'R' ? 'L' : 'R', w: w0 * Math.max(0, Math.min(1, s['item' + k])) } : null;
+  }
+
   _poseArms(f) {
     const s = this.s, e = this.el;
     const { h, ah, dauH, ride, xa, atRest, clasp, carryFront, front, sg, nhacY } = f;
@@ -18110,7 +18134,15 @@ class RigSVG {
       // Nhả DẦN trong 10°…60° lệch khỏi dáng nghỉ (không phải 10…20°): bước đi bắt đầu từ dáng nghỉ, cánh tay rời nó từ
       // từ — nhả gắt thì ở những khung đầu của bước đi cánh tay bật từ dáng buông về nửa dáng khoanh, gập ngang bụng.
       ? clamp((ah - 0.1) / 0.15, 0, 1) * clamp(1 - (Math.max(Math.abs(s['bat' + near] - restNearArm[0]), Math.abs(s['cang' + near] - restNearArm[1])) - 10) / 50, 0, 1) : 0;
-    const armAngle = (side, key) => s[key + side] + (side === near && hangNear ? ((key === 'bat' ? NGHI.batL : NGHI.cangL) - s[key + side]) * hangNear : 0);
+    const armAngle0 = (side, key) => s[key + side] + (side === near && hangNear ? ((key === 'bat' ? NGHI.batL : NGHI.cangL) - s[key + side]) * hangNear : 0);
+    // ĐỢT 123 — ÔM GẤU BÔNG (`hug123`): tay cầm đưa con gấu lên giữa ngực, tay kia vòng ngang dưới nó (vẽ đè lên con gấu — xem `_poseArms`
+    // phần xếp lớp); cử chỉ lúc nói bị dáng ôm lấn theo mức `hug123`.
+    const hug = this._hug123(), armAngle = (side, key) => {
+      const base = armAngle0(side, key);
+      if (!hug) return base;
+      const goal = RigSVG.HUG123[side === hug.k ? 'hold' : 'under'][key === 'bat' ? 0 : 1];
+      return base + (goal - base) * hug.w;
+    };
     const tL = tayTheoSau(armAngle('L', 'bat'), armAngle('L', 'cang'), s.vungL), tR = tayTheoSau(armAngle('R', 'bat'), armAngle('R', 'cang'), s.vungR);
     // Nhịp vai–cánh tay: cánh tay tự giơ được tới ~45°, cao hơn là bờ vai phải
     // nhấc theo (người thật: xương bả vai xoay). Chốt vai và đệm vai cùng xoay
@@ -18385,9 +18417,13 @@ class RigSVG {
       const zoom = Math.max(0.05, s['itemZoom' + side] + (CALL_POSE[3] - 1) * phone);
       // Chỉ CỐC mới được nhấc lên khi nghiêng (cho miệng cốc tới môi). Ống tiêm nghiêng mũi kim mà bị nhấc thì nó rời hẳn
       // khỏi bàn tay, lơ lửng cạnh nắm tay.
+      // ĐỢT 123: đang ÔM gấu bông — con gấu nhấc lên cho bàn tay ôm ngang bụng nó (không treo dưới tay bằng một chân), giấu cái chân giơ lên.
+      const hugged = this._hug123(), hugLift = hugged && hugged.k === side ? RigSVG.HUG123.lift * hugged.w : 0;
+      const paw123 = e['item' + side].querySelector('[data-paw123]');
+      if (paw123) paw123.style.display = hugged && hugged.k === side && hugged.w >= 0.5 ? 'none' : '';
       const lift = e['item' + side].querySelector('[data-syringe]') ? 0 : tilt * 0.6;
       const match = this._bagMatch(side, zoom);
-      e['item' + side].setAttribute('transform', (match ? `translate(${match.dx.toFixed(2)} ${match.dy.toFixed(2)}) ` : '') + `rotate(${itemTurn.toFixed(2)} 0 10) translate(0 ${(-lift).toFixed(2)})`
+      e['item' + side].setAttribute('transform', (match ? `translate(${match.dx.toFixed(2)} ${match.dy.toFixed(2)}) ` : '') + `rotate(${itemTurn.toFixed(2)} 0 10) translate(${(hugLift * RigSVG.HUG123.up).toFixed(2)} ${(-lift).toFixed(2)})`
         + ((match ? match.zoom : zoom) !== 1 ? ` translate(0 10) scale(${(match ? match.zoom : zoom).toFixed(3)}) translate(0 -10)` : ''));
       // Mặt LƯNG của món đồ (`data-back`) hiện theo `itemBack`, mặt trước (`data-front`) ẩn đi tương ứng — đổi hẳn ở nửa
       // chừng, không hoà mờ (hai mặt chồng mờ lên nhau là một vệt xám).
@@ -28877,6 +28913,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           eye: !person && e.matL ? rect(drawnRect(e.matL)) : null, nose: !person && e.nose ? rect(drawnRect(e.nose)) : null,
           gpaw: !person && e.gPaw && e.gPaw.style.display !== 'none' ? rect(drawnRect(e.gBan)) : null,
           headBox: person && e.dau ? rect(drawnRect(e.dau)) : null,                    // khung đầu người (mặt người bế — liếm mặt)
+          hug: person && typeof rig._hug123 === 'function' && rig._hug123() ? +rig._hug123().w.toFixed(2) : 0,           // đợt 123: đang ôm gấu bông (0…1)
           // ĐỢT 122: khung HÌNH VẼ đầu + thân người trên màn hình (như `framing()`) — `body` là khung chụp (0,55 × cao), rộng hơn người vẽ:
           // người đã ra hẳn khỏi khung vẫn "thấy 21 %" (demo đường phố đợt 119, câu cuối của bé: không gì ló ở mép mà `others114` báo cắt).
           core: person && e.dau && e.than ? (() => { const r = [e.dau, e.than].map((el) => rect(drawnRect(el, true))).filter((q) => q.x1 > q.x0); return r.length ? { x0: Math.min(...r.map((q) => q.x0)), y0: Math.min(...r.map((q) => q.y0)), x1: Math.max(...r.map((q) => q.x1)), y1: Math.max(...r.map((q) => q.y1)) } : null; })() : null,

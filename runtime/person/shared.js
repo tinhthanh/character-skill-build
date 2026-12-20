@@ -160,6 +160,7 @@ const NGHI = Object.freeze({
   bow89: 0, bows89: 0, clasp89: 0,      // ĐỢT 89 (runtime/person/tet89.js): chắp tay vái chúc Tết
   lantern93: 0, glow93: 0, mooncake93: 0, bitten93: 0,      // ĐỢT 93 (runtime/person/moon93.js): đèn ông sao, nến lập loè; bánh trung thu, số vết cắn
   cake87: 0, candles87: 3, blown87: 0, flick87: 0, smoke87: 0, puff87: 0, confetti87: 0, pop87: 0, popAim87: -90,      // ĐỢT 87 (runtime/person/party87.js): bánh kem, nến, khói, hơi thổi; giấy màu, chớp
+  hug123: 0,                                // ĐỢT 123: ôm gấu bông vào ngực (0…1 — runtime/person/pairs.js `takeBag` bật, giữ qua các động tác sau)
   guitar86: 0, strum86: 0, twang86: 0,      // ĐỢT 86 (runtime/person/music86.js): đang đàn guitar, số nhát gẩy, vệt dây rung
   sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
   jar79: 0, full79: 0, ripple79: 0, sip79: 0, yard79: 0, fly79: 0, grain79: 0, chick79: 0, peck79: 0, yoke79: 0, sway79: 0,

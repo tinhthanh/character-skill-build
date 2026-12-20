@@ -948,7 +948,8 @@ export class RigSVG {
       const diem = (b) => Math.abs(s['bat' + b]) + Math.abs(s['cang' + b]);
       // Đợt 86: đang ôm đàn guitar — tay GẨY (tay không giữ cần đàn) luôn nằm trên, đè lên thân đàn.
       const strum86 = s.guitar86 >= 0.5 ? (Math.round(s.gadgetR) === 101 ? e.batL : Math.round(s.gadgetL) === 101 ? e.batR : null) : null;
-      const tren = strum86 || (diem('L') > diem('R') + 8 ? e.batL : e.batR), duoi = tren === e.batL ? e.batR : e.batL;
+      const hug123 = this._hug123(), under123 = hug123 && hug123.w >= 0.5 ? e['bat' + hug123.o] : null;          // đợt 123: tay đỡ đè lên con gấu
+      const tren = strum86 || under123 || (diem('L') > diem('R') + 8 ? e.batL : e.batR), duoi = tren === e.batL ? e.batR : e.batL;
       if (duoi.compareDocumentPosition(tren) & Node.DOCUMENT_POSITION_PRECEDING) e.tren.appendChild(tren);
     }
     // Lớp phụ kiện vắt vai luôn nằm TRÊN hai tay (vòng lặp trên vừa `appendChild`
@@ -1202,6 +1203,18 @@ export class RigSVG {
   }
 
   /** Góc của hai cánh tay: đánh tay theo chiều sâu, pha dáng nhìn nghiêng, vai nhấc theo tay (chốt vai, đệm vai), aim, khuỷu không thẳng đuột, tay xa đan / khép, ov, điện thoại, bế, cầm lái, ngồi bệt; nắp vai, cẳng tay (một bước của `apDung`) */
+  // ĐỢT 123: dáng ÔM GẤU BÔNG — [bắp tay, cẳng tay] (độ, như `bat` / `cang`) của tay cầm (`hold`: con gấu lên giữa ngực) và tay kia
+  // (`under`: vòng ngang dưới con gấu), và con gấu nhấc lên bao nhiêu trong tay (`lift`).
+  static HUG123 = { hold: [20, -132], under: [10, -100], lift: 34, up: 1 };          // `lift`: con gấu nhấc lên (đơn vị bàn tay)
+
+  /** Đang ôm gấu bông: `{ k, o, w }` — tay cầm, tay kia, mức ôm (0…1, theo `hug123` và con gấu còn hiện trong tay) — hoặc null. */
+  _hug123() {
+    const s = this.s, w0 = Math.max(0, Math.min(1, +s.hug123 || 0));
+    if (!w0 || typeof this._isTeddy123 !== 'function') return null;
+    const k = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.02 && this._isTeddy123(side));
+    return k ? { k, o: k === 'R' ? 'L' : 'R', w: w0 * Math.max(0, Math.min(1, s['item' + k])) } : null;
+  }
+
   _poseArms(f) {
     const s = this.s, e = this.el;
     const { h, ah, dauH, ride, xa, atRest, clasp, carryFront, front, sg, nhacY } = f;
@@ -1227,7 +1240,15 @@ export class RigSVG {
       // Nhả DẦN trong 10°…60° lệch khỏi dáng nghỉ (không phải 10…20°): bước đi bắt đầu từ dáng nghỉ, cánh tay rời nó từ
       // từ — nhả gắt thì ở những khung đầu của bước đi cánh tay bật từ dáng buông về nửa dáng khoanh, gập ngang bụng.
       ? clamp((ah - 0.1) / 0.15, 0, 1) * clamp(1 - (Math.max(Math.abs(s['bat' + near] - restNearArm[0]), Math.abs(s['cang' + near] - restNearArm[1])) - 10) / 50, 0, 1) : 0;
-    const armAngle = (side, key) => s[key + side] + (side === near && hangNear ? ((key === 'bat' ? NGHI.batL : NGHI.cangL) - s[key + side]) * hangNear : 0);
+    const armAngle0 = (side, key) => s[key + side] + (side === near && hangNear ? ((key === 'bat' ? NGHI.batL : NGHI.cangL) - s[key + side]) * hangNear : 0);
+    // ĐỢT 123 — ÔM GẤU BÔNG (`hug123`): tay cầm đưa con gấu lên giữa ngực, tay kia vòng ngang dưới nó (vẽ đè lên con gấu — xem `_poseArms`
+    // phần xếp lớp); cử chỉ lúc nói bị dáng ôm lấn theo mức `hug123`.
+    const hug = this._hug123(), armAngle = (side, key) => {
+      const base = armAngle0(side, key);
+      if (!hug) return base;
+      const goal = RigSVG.HUG123[side === hug.k ? 'hold' : 'under'][key === 'bat' ? 0 : 1];
+      return base + (goal - base) * hug.w;
+    };
     const tL = tayTheoSau(armAngle('L', 'bat'), armAngle('L', 'cang'), s.vungL), tR = tayTheoSau(armAngle('R', 'bat'), armAngle('R', 'cang'), s.vungR);
     // Nhịp vai–cánh tay: cánh tay tự giơ được tới ~45°, cao hơn là bờ vai phải
     // nhấc theo (người thật: xương bả vai xoay). Chốt vai và đệm vai cùng xoay
@@ -1502,9 +1523,13 @@ export class RigSVG {
       const zoom = Math.max(0.05, s['itemZoom' + side] + (CALL_POSE[3] - 1) * phone);
       // Chỉ CỐC mới được nhấc lên khi nghiêng (cho miệng cốc tới môi). Ống tiêm nghiêng mũi kim mà bị nhấc thì nó rời hẳn
       // khỏi bàn tay, lơ lửng cạnh nắm tay.
+      // ĐỢT 123: đang ÔM gấu bông — con gấu nhấc lên cho bàn tay ôm ngang bụng nó (không treo dưới tay bằng một chân), giấu cái chân giơ lên.
+      const hugged = this._hug123(), hugLift = hugged && hugged.k === side ? RigSVG.HUG123.lift * hugged.w : 0;
+      const paw123 = e['item' + side].querySelector('[data-paw123]');
+      if (paw123) paw123.style.display = hugged && hugged.k === side && hugged.w >= 0.5 ? 'none' : '';
       const lift = e['item' + side].querySelector('[data-syringe]') ? 0 : tilt * 0.6;
       const match = this._bagMatch(side, zoom);
-      e['item' + side].setAttribute('transform', (match ? `translate(${match.dx.toFixed(2)} ${match.dy.toFixed(2)}) ` : '') + `rotate(${itemTurn.toFixed(2)} 0 10) translate(0 ${(-lift).toFixed(2)})`
+      e['item' + side].setAttribute('transform', (match ? `translate(${match.dx.toFixed(2)} ${match.dy.toFixed(2)}) ` : '') + `rotate(${itemTurn.toFixed(2)} 0 10) translate(${(hugLift * RigSVG.HUG123.up).toFixed(2)} ${(-lift).toFixed(2)})`
         + ((match ? match.zoom : zoom) !== 1 ? ` translate(0 10) scale(${(match ? match.zoom : zoom).toFixed(3)}) translate(0 -10)` : ''));
       // Mặt LƯNG của món đồ (`data-back`) hiện theo `itemBack`, mặt trước (`data-front`) ẩn đi tương ứng — đổi hẳn ở nửa
       // chừng, không hoà mờ (hai mặt chồng mờ lên nhau là một vệt xám).
