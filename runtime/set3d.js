@@ -2241,6 +2241,18 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
             values = nudge(full95, beat.subjects); size = 'full'; reaction = null; delete logged95.then;
             logged95.how = beat.bow90 ? 'bow90' : beat.held93 ? 'held93' : close97 ? 'furniture97' : 'furniture95';      // đợt 97: góc cận rộng ngang góc toàn
           }
+          // ĐỢT 125 — ĐỒ ĐẠC QUAN TRỌNG VẪN LẸM sau lần nhích cuối (TV, sofa có người ngồi): không chỗ đặt góc trung nào giữ trọn / đẩy hẳn nó ra
+          // mà chủ thể còn trọn — demo phòng khách khung dọc: bé đứng ngay trước TV vuốt mèo cạnh sofa bà ngồi; đẩy TV ra thì cắt bé, lấy trọn TV
+          // thì cắt sofa và con mèo, góc trung để TV lộ 11…20 % ở mép phải suốt nhịp. Góc toàn (đã nhích) lẹm ít món hơn thì dùng nó.
+          // Góc CẬN (3c, `close97`) thì thôi: đồ đạc sau lưng được lẹm như mọi góc cận (đợt 95 / 100).
+          else if (size !== 'full' && !beat.bow90 && !beat.held93 && logged95.how !== 'close' && !close97) {
+            const left = edgeCut(values);
+            if (left.length) {
+              const wide = nudge(full95, beat.subjects), after = edgeCut(wide);
+              set.ruleLog.push({ rule: 'furniture125', t: +at.toFixed(2), cut: left.map((p) => `${p.name} ${Math.round(p.shown * 100)} %`), wide: after.map((p) => `${p.name} ${Math.round(p.shown * 100)} %`), used: after.length < left.length });
+              if (after.length < left.length) { values = wide; size = 'full'; reaction = null; delete logged95.then; logged95.how = 'furniture125'; }
+            }
+          }
           // ĐỢT 114 — NGƯỜI KHÁC LẸM MÉP sau lần nhích cuối: `frameOn` đẩy họ ra khỏi khung, rồi lần nhích cho đồ đạc (cột đèn, ghế đá) kéo họ lấn
           // lại — một mẩu đầu ló ở mép suốt câu (demo công viên đợt 114: 18 % đầu bé ở mép trái góc trung của ông). Đo NHƯ acting_check (thân
           // thấy 20…80 %; khung dọc thêm mẩu đầu 3…97 %) qua cả nhịp; có thì dời / nhích máy (như `clear90`) tới khi hết, chủ thể vẫn trọn.

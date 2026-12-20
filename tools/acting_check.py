@@ -671,6 +671,11 @@ def check_shots(folder, log):
             results.append({'scene': folder, 'what': f'{kind} shot of {who} at {shot["t"]:g} s — full shot kept for the furniture', 'ok': True,
                             'note': f'the {kind} shot ({shot.get("first", shot["ratio"]) * 100:.0f} % as wide as the full shot) cuts the TV or furniture in use; framed whole it is ≥ {MEDIUM_WIDE * 100:g} %'})
             continue
+        # ĐỢT 125: không chỗ đặt góc trung nào giữ trọn / đẩy hẳn món đồ quan trọng (TV, sofa có người ngồi) ra mà chủ thể còn trọn — góc toàn.
+        if shot.get('how') == 'furniture125':
+            results.append({'scene': folder, 'what': f'{kind} shot of {who} at {shot["t"]:g} s — full shot: no medium shot clears the furniture', 'ok': True,
+                            'note': f'every medium shot ({shot.get("first", shot["ratio"]) * 100:.0f} % as wide as the full shot, moved and widened) leaves the TV or furniture in use cut at the edge, or cuts the subject'})
+            continue
         # ĐỢT 109: nhịp NGHỈ của đợt 103 (câu thứ ba sau hai góc cận) mà góc trung lẹm đồ đạc — góc toàn, không quay về góc cận (3c).
         if shot.get('how') == 'rest109':
             results.append({'scene': folder, 'what': f'{kind} shot of {who} at {shot["t"]:g} s — full shot for the rest after two close shots', 'ok': True,
