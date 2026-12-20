@@ -1996,6 +1996,19 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         set.ruleLog.push({ rule: 'bigPet44b', size, ok, zoom: +(big.distance / old.distance).toFixed(2), cut: after.map((p) => `${p.name} ${Math.round(p.shown * 100)} %`), people });
         return ok ? big : old;
       };
+      // ĐỢT 129: góc đang có được dựng cho một nhịp TRẢI RỘNG (bé ném bóng, con chó chạy ra xa rồi chạy về: góc trung lùi tới ×2) — nhịp sau
+      // cùng chủ thể, cùng cỡ nhưng đứng yên một chỗ (`mid`: bé quỳ vuốt ve con chó) không giữ góc ấy khi khung của chính nó chặt hơn hẳn
+      // (< `TIGHT129` lần): hai người bé tí giữa công viên suốt lúc vuốt ve. Khung của nhịp đo theo LÕI (đầu, áo): hộp cả thân người quỳ ngả
+      // người phình ra (mỗi lớp xoay lồng nhau lấy lại hộp thẳng trục — thân 592 px mà nét vẽ 342 px). Ghi sổ `ruleLog` (`loose129`).
+      const TIGHT129 = 0.7;
+      const loose129 = (held, beat, gesture) => {
+        if (!held.values || beat.size !== 'medium' || !beat.mid) return false;
+        let own = null;
+        try { own = set.frameOn(beat.subjects, beat.size, { lamps: !!beat.lamp, tight: true, core: true, at: [(beat.time + beat.end) / 2], seek: (time) => { tl.seek(time, false); set.update(); }, hands: gesture }); } catch (error) { own = null; }
+        const used = !!own && own.distance < TIGHT129 * held.values.distance;
+        set.ruleLog.push({ rule: 'loose129', t: +beat.time.toFixed(2), held: +held.values.distance.toFixed(1), own: own ? +own.distance.toFixed(1) : null, used });
+        return used;
+      };
       let shot = null;
       for (const [index, beat] of beats.entries()) {
         if (beat.fixed) { shot = { fixed: true, at: beat.time }; continue; }
@@ -2006,7 +2019,8 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // Đợt 52 A: … trừ khi ở nhịp này góc ấy cắt nhiều người hơn lúc nó được dựng (người bế con mèo đi tới cái lồng ra khỏi khung) — dựng lại.
         // ĐỢT 80 (`drawn80`): nhịp có việc tự vẽ đồ vật — góc đang có được đo khi chưa có đồ vật: đo lại (xuống dưới: giữ nếu gần như cũ).
         if (shot && !shot.fixed && !beat.drawn80 && shot.size === beat.size && same(shot.subjects, beat.subjects) && (!gesture || !shot.values || handsInside(shot.values, beat.subjects, gesture))
-            && !(shot.values && peopleCut44b(shot.values, [beat.time, (beat.time + beat.end) / 2, Math.max(beat.time, beat.end - 0.05)]) > peopleCut44b(shot.values, [shot.at]))) continue;
+            && !(shot.values && peopleCut44b(shot.values, [beat.time, (beat.time + beat.end) / 2, Math.max(beat.time, beat.end - 0.05)]) > peopleCut44b(shot.values, [shot.at]))
+            && !loose129(shot, beat, gesture)) continue;
         // Nhịp CÓ LỜI được ưu tiên: người đang nói phải lên hình — góc trước chỉ cần giữ 1 s (không thì câu của cậu bé
         // hiện chữ trên cảnh cận con mèo, cảnh thử đợt 14).
         let at = beat.time;

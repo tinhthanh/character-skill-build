@@ -20605,13 +20605,23 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         set.ruleLog.push({ rule: 'bigPet44b', size, ok, zoom: +(big.distance / old.distance).toFixed(2), cut: after.map((p) => `${p.name} ${Math.round(p.shown * 100)} %`), people });
         return ok ? big : old;
       };
+      const TIGHT129 = 0.7;
+      const loose129 = (held, beat, gesture) => {
+        if (!held.values || beat.size !== 'medium' || !beat.mid) return false;
+        let own = null;
+        try { own = set.frameOn(beat.subjects, beat.size, { lamps: !!beat.lamp, tight: true, core: true, at: [(beat.time + beat.end) / 2], seek: (time) => { tl.seek(time, false); set.update(); }, hands: gesture }); } catch (error) { own = null; }
+        const used = !!own && own.distance < TIGHT129 * held.values.distance;
+        set.ruleLog.push({ rule: 'loose129', t: +beat.time.toFixed(2), held: +held.values.distance.toFixed(1), own: own ? +own.distance.toFixed(1) : null, used });
+        return used;
+      };
       let shot = null;
       for (const [index, beat] of beats.entries()) {
         if (beat.fixed) { shot = { fixed: true, at: beat.time }; continue; }
         if (shot && shot.insert && shot.until && beat.time < shot.until - 0.05 && beat.subjects.every((rig) => shot.subjects.includes(rig))) continue;
         const gesture = beat.size !== 'full' && Array.isArray(beat.hands) && beat.hands.length ? beat.hands : null;
         if (shot && !shot.fixed && !beat.drawn80 && shot.size === beat.size && same(shot.subjects, beat.subjects) && (!gesture || !shot.values || handsInside(shot.values, beat.subjects, gesture))
-            && !(shot.values && peopleCut44b(shot.values, [beat.time, (beat.time + beat.end) / 2, Math.max(beat.time, beat.end - 0.05)]) > peopleCut44b(shot.values, [shot.at]))) continue;
+            && !(shot.values && peopleCut44b(shot.values, [beat.time, (beat.time + beat.end) / 2, Math.max(beat.time, beat.end - 0.05)]) > peopleCut44b(shot.values, [shot.at]))
+            && !loose129(shot, beat, gesture)) continue;
         let at = beat.time;
         const hold = beat.speech || beat.move || beat.floor44b || (shot && shot.insert) ? Math.min(minShot, 1.0) : minShot;
         if (shot && at - shot.at < hold) at = shot.at + hold;
