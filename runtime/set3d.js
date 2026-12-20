@@ -2257,11 +2257,17 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 // ĐỢT 121: chủ thể bị cắt ở mép DƯỚI là chính góc trung (từ thắt lưng lên) — chỉ mép trái / phải / trên mới là "không trọn". Tính cả
                 // mép dưới thì không góc sửa nào của góc trung được nhận: demo đợt 119, cả ba lần `others114` đều `fixed: false` — 18 % đầu bé ló ở
                 // mép trái suốt câu "Không có gì, lần sau giữ kỹ nha bé." của chú (máy dời 48, tiến ×0,88 là hết).
-                if (set.framing().some((c) => mine.includes(c.name) && c.edge !== 'bottom')) whole = false;
-                for (const a of set.actingProbe()) {
-                  const b = a.body, h = a.headBox;
+                // ĐỢT 122: và chỉ khi ĐẦU chủ thể không nằm trọn trong khung — tay người nói vung ra ngoài mép là chuyện thường của góc trung (chú múa
+                // tay trong câu của mình: thân rộng 1300 px trên khung dọc 1080). Trước đây chủ thể "trọn" chỉ nhờ mép dưới tình cờ tràn nhiều nhất.
+                const probe = set.actingProbe(), headIn = (name) => probe.some((a) => a.name === name && a.headBox && a.headBox.x0 >= -2 && a.headBox.x1 <= W + 2 && a.headBox.y0 >= -2);
+                if (set.framing().some((c) => mine.includes(c.name) && c.edge !== 'bottom' && !headIn(c.name))) whole = false;
+                for (const a of probe) {
+                  const b = a.body, h = a.headBox, c = a.core;
                   if (!a.person || mine.includes(a.name) || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
-                  const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
+                  // ĐỢT 122: khung chụp `body` rộng hơn người vẽ — nó lẹm mép mà KHÔNG phần nào của hình vẽ (đầu + thân, bỏ đồ cầm tay đã ẩn) ở trong
+                  // khung thì chẳng có gì ló ra: không đếm (demo đường phố đợt 119, câu cuối của bé: 10 "lẹm" không ai thấy, không góc sửa nào được nhận).
+                  const drawn = !c || c.x1 <= c.x0 || Math.min(c.x1, W) - Math.max(c.x0, 0) > 0.02 * (c.x1 - c.x0);
+                  const seen = drawn ? (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0) : 0, px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
                   // Hoặc ra HẲN, hoặc vào TRỌN: dời máy cho mẩu đầu ra thì có khi người ấy vào gần trọn mà vẫn cụt 15 % đầu ở mép — qua luật 20…80 %
                   // của acting_check mà vẫn là một cái đầu cụt.
                   if ((seen > 0.02 && seen < 0.97) || (h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) n++;
@@ -2415,6 +2421,9 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           eye: !person && e.matL ? rect(drawnRect(e.matL)) : null, nose: !person && e.nose ? rect(drawnRect(e.nose)) : null,
           gpaw: !person && e.gPaw && e.gPaw.style.display !== 'none' ? rect(drawnRect(e.gBan)) : null,
           headBox: person && e.dau ? rect(drawnRect(e.dau)) : null,                    // khung đầu người (mặt người bế — liếm mặt)
+          // ĐỢT 122: khung HÌNH VẼ đầu + thân người trên màn hình (như `framing()`) — `body` là khung chụp (0,55 × cao), rộng hơn người vẽ:
+          // người đã ra hẳn khỏi khung vẫn "thấy 21 %" (demo đường phố đợt 119, câu cuối của bé: không gì ló ở mép mà `others114` báo cắt).
+          core: person && e.dau && e.than ? (() => { const r = [e.dau, e.than].map((el) => rect(drawnRect(el, true))).filter((q) => q.x1 > q.x0); return r.length ? { x0: Math.min(...r.map((q) => q.x0)), y0: Math.min(...r.map((q) => q.y0)), x1: Math.max(...r.map((q) => q.x1)), y1: Math.max(...r.map((q) => q.y1)) } : null; })() : null,
           // HƯỚNG ĐẦU (đợt 36, `lookAt`): quay (đơn vị `huong`, thân + đầu — đã gồm phần bù góc máy), cúi (`headPitch`), nghiêng; tâm và chiều
           // cao KHUÔN MẶT trên màn hình — tools/acting_check.py dựng tia nhìn từ đó.
           gaze: person && rig.s && e.khuon ? (() => { const r = rect(drawnRect(e.khuon)); return { yaw: +Math.max(-1, Math.min(1, (rig.s.huong || 0) + (rig.s.headTurn || 0))).toFixed(3), pitch: +(rig.s.headPitch || 0).toFixed(3),
@@ -2844,7 +2853,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const rig = actor.rig, parts = rig.el ? [rig.el.dau, rig.el.than].filter(Boolean) : [];
         if (!parts.length || !rig.svg || !actor.host.contains(rig.svg)) continue;          // đang được bế: nằm trong tay người khác
         const origin = view.getBoundingClientRect(), scale = origin.width / (W || 1) || 1;
-        const rects = parts.map(drawnRect).filter((r) => r.width > 0);
+        const rects = parts.map((el) => drawnRect(el, true)).filter((r) => r.width > 0);          // đợt 122: bỏ đồ cầm tay đang ẩn
         if (!rects.length) continue;
         const x0 = (Math.min(...rects.map((r) => r.left)) - origin.left) / scale, x1 = (Math.max(...rects.map((r) => r.right)) - origin.left) / scale;
         const y0 = (Math.min(...rects.map((r) => r.top)) - origin.top) / scale, y1 = (Math.max(...rects.map((r) => r.bottom)) - origin.top) / scale;
@@ -2910,8 +2919,11 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
     return px > -3 && shown < 0.97;
   }
 
-  function drawnRect(element) {
-    const covers = [...element.querySelectorAll('svg svg [data-shade], svg svg [data-bounce]')].map((el) => [el, el.style.display]);
+  // ĐỢT 122: `faded` — bỏ cả những phần ĐANG ẨN bằng độ mờ (đồ cầm tay đã cất / đã đưa đi: `itemL` / `itemR` opacity 0); getBoundingClientRect
+  // vẫn tính chúng (chú đưa gấu bông cho bé xong, con gấu "vô hình" còn trong tay làm thân chú rộng thêm 150 px). Chỉ khung `core` của
+  // actingProbe dùng — `framing()` và các phép đo khác giữ như cũ.
+  function drawnRect(element, faded = false) {
+    const covers = [...element.querySelectorAll('svg svg [data-shade], svg svg [data-bounce]'), ...(faded ? [...element.querySelectorAll('[opacity]')].filter((el) => parseFloat(el.getAttribute('opacity')) < 0.02) : [])].map((el) => [el, el.style.display]);
     covers.forEach(([el]) => { el.style.display = 'none'; });
     const r = element.getBoundingClientRect();
     covers.forEach(([el, display]) => { el.style.display = display; });

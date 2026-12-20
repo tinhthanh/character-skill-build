@@ -535,7 +535,9 @@ does not linger over the next shot.
 the frame for 2 s or more — a close-up that slices the person beside the speaker. Widen the view to
 take them in, or move it so they are fully out. A person cut at the knees by the bottom edge is a
 normal medium shot and is not reported; a pet cut there is. Pet expressions read only in a close
-view on the pet.
+view on the pet. Parts hidden by opacity — a hand item put away or given away, the spare hand shapes —
+are not measured (wave 122); `set.actingProbe()` gives each person's drawn head + torso as `core`, next
+to the looser shot box `body`.
 
 **The camera stays near eye level.** The characters are drawn at eye level and stand upright;
 from higher up they read as cards standing on the floor. So `pitch` is limited to −8…15° and
