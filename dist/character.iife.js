@@ -1093,6 +1093,32 @@ function bag(c, { color = '#fbfaf7', band = '#1f8a70', cross = '#ffffff', grip =
 }
 
 /**
+ * ĐỢT 119 — GẤU BÔNG: con gấu nâu cầm bằng MỘT CHÂN TRƯỚC giơ lên — đầu, thân, chân treo dưới bàn tay (như thân túi thuốc). Mang
+ * `data-bag` để `handOverBag` / `takeBag` trao nó bằng hai tay, không nhảy lúc sang tay (như bao lì xì); `data-teddy119` để đo.
+ * Câu chuyện xoay quanh một con gấu ("Có phải con gấu nâu này không bé?") mà cảnh không có con gấu nào (demo đợt 118).
+ */
+function teddy119(c, { color = '#a8743f', light = '#e6c79e', grip = true } = {}) {
+  const line = lineOf(c), dark = '#3b2a1e';
+  return `
+        <g data-bag="1" data-teddy119="1" transform="translate(0 10) rotate(90) scale(1.3)">
+          <ellipse cx="-14" cy="34" rx="3.6" ry="6.4" transform="rotate(18 -14 34)" fill="${color}" stroke="${line}" stroke-width="1"/>
+          <ellipse cx="-12" cy="50" rx="4.8" ry="3.8" fill="${color}" stroke="${line}" stroke-width="1"/>
+          <ellipse cx="-2" cy="50" rx="4.8" ry="3.8" fill="${color}" stroke="${line}" stroke-width="1"/>
+          <ellipse cx="-7" cy="38" rx="10.5" ry="12" fill="${color}" stroke="${line}" stroke-width="1.1"/>
+          <ellipse cx="-7" cy="39.5" rx="6" ry="7" fill="${light}"/>
+          <circle cx="-16.5" cy="6.5" r="4.6" fill="${color}" stroke="${line}" stroke-width="1"/><circle cx="-16.5" cy="6.5" r="2.2" fill="${light}"/>
+          <circle cx="-0.5" cy="6.5" r="4.6" fill="${color}" stroke="${line}" stroke-width="1"/><circle cx="-0.5" cy="6.5" r="2.2" fill="${light}"/>
+          <circle cx="-8.5" cy="16" r="10.5" fill="${color}" stroke="${line}" stroke-width="1.1"/>
+          <ellipse cx="-8.5" cy="20" rx="5" ry="3.8" fill="${light}"/>
+          <ellipse cx="-8.5" cy="18.4" rx="1.9" ry="1.4" fill="${dark}"/>
+          <path d="M -8.5 19.8 v 1.6 M -10.4 22.2 q 1.9 1.4 3.8 0" stroke="${dark}" stroke-width=".8" stroke-linecap="round" fill="none"/>
+          <circle cx="-12.4" cy="13.6" r="1.5" fill="${dark}"/><circle cx="-4.6" cy="13.6" r="1.5" fill="${dark}"/>
+          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${line}" stroke-width="7.4" stroke-linecap="round" fill="none"/>
+          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${color}" stroke-width="5.4" stroke-linecap="round" fill="none"/>
+        </g>${grip ? gripFingers(c, { reach: 13, from: -9 }) : ''}`;
+}
+
+/**
  * ĐỢT 39 A — THẺ NGÂN HÀNG (`payByCard`): thẻ nhựa xanh có chip vàng, cầm dọc mép dưới (ngón cái ở mặt trước). `data-card` để rig
  * nhận ra. Hệ toạ độ như điện thoại.
  */
@@ -1181,7 +1207,7 @@ function carrier50c(c, { color = '#5bb5a2', width, height, door = 'right', grip 
         <g data-carrier-item50c=""><g data-carrier50c="1" data-w="${g.w}" data-h="${g.h}" data-door="${g.door}"><g data-carrier-back50c="">${carrierBackSvg50c(g, { dark })}</g><g data-carrier-slot50c=""></g><g data-carrier-front50c="">${carrierFrontSvg50c(g, { color, dark })}</g></g>${grip ? gripFingers(c, { reach: 13, from: -7 }) : ''}</g>`;
 }
 
-return { roundGlasses, shortBeard, moustache, wrinkles, apronBib, cup, clipboard, phone, syringe, leash, pills, bag, card, stampcard, banknote, cash, toyShape42e, bowlShape42e, toy42e, bowl42e, carrier50c };
+return { roundGlasses, shortBeard, moustache, wrinkles, apronBib, cup, clipboard, phone, syringe, leash, pills, bag, teddy119, card, stampcard, banknote, cash, toyShape42e, bowlShape42e, toy42e, bowl42e, carrier50c };
 })();
 
 /* ───── runtime/person/shared.js ───── */
@@ -31238,6 +31264,7 @@ const { toy42e, bowl42e } = __m['runtime/parts.js'];
 const { foodBag50b, treatBox50b, can50b } = __m['runtime/shop-items.js'];
 // đợt 50 C
 const { carrier50c } = __m['runtime/parts.js'];
+const { teddy119 } = __m['runtime/parts.js'];
 // đợt 54: món đồ của quầy lễ tân — máy tính bảng, tờ hoá đơn, sổ tiêm phòng
 const { DESK54_ITEMS } = __m['runtime/desk54-items.js'];
 const { testKit55 } = __m['runtime/person/clinic55.js'];
@@ -31478,14 +31505,15 @@ Object.assign(ITEMS, { foodBag: foodBag50b, treatBox: treatBox50b, can: can50b }
 Object.assign(ITEMS, { carrier: carrier50c }); Object.assign(kit.parts, { carrier: carrier50c });       // đợt 50 C: `items: { L: 'carrier' }` — lồng vận chuyển xách ở quai
 Object.assign(ITEMS, DESK54_ITEMS); Object.assign(kit.parts, DESK54_ITEMS);       // đợt 54: `items: { L: 'tablet' }` / { kind: 'tablet', screen: 'calendar' }, 'receipt', 'vaccineCard'
 Object.assign(ITEMS, { testKit: testKit55 }); Object.assign(kit.parts, { testKit: testKit55 });
-Object.assign(ITEMS, { lixi: lixi89 }); Object.assign(kit.parts, { lixi: lixi89 });       // đợt 89: `items: { R: 'lixi' }` — bao lì xì (trao bằng handOverBag / takeBag)
+Object.assign(ITEMS, { lixi: lixi89 }); Object.assign(kit.parts, { lixi: lixi89 });
+Object.assign(ITEMS, { teddy: teddy119 }); Object.assign(kit.parts, { teddy: teddy119 });       // đợt 119: `items: { R: 'teddy' }` — gấu bông (trao bằng handOverBag / takeBag)       // đợt 89: `items: { R: 'lixi' }` — bao lì xì (trao bằng handOverBag / takeBag)
 Object.assign(ITEMS, { mic: mic85 }); Object.assign(kit.parts, { mic: mic85 });       // đợt 85: `items: { R: 'mic' }` — micro cầm tay (`sing` đưa lên miệng)       // đợt 55: `items: { R: 'testKit' }` — khay test nhanh (`rapidTest`)
 
 /**
  * Dựng một nhân vật NGƯỜI vào `host`.
  *   id           id nhân vật ('vet' mặc định); `list()` liệt kê
  *   config       object bộ số. Bỏ trống → dùng bộ số đã nướng vào bản dựng (nếu có); `null` → không dùng
- *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | 'lixi' (đợt 89) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
+ *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | 'lixi' (đợt 89) | 'teddy' (đợt 119) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
  *   itemsHidden  true (hoặc ['R']) — món đồ có sẵn nhưng đang cất: để `take()` nhận nó, hay `showItem()` lấy ra
  */
 function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [] } = {}) {

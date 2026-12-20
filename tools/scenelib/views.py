@@ -168,6 +168,15 @@ def _beat_of(st, entry, first, last):
         if height > width * 1.2 and talker.get('mood') not in STRONG: return dict(span, subjects=[who['name']], size='close' if who['_pet'] else 'medium', speech=True, **({'talk95': True} if plain else {}))
         if company: return dict(span, subjects=[who['name']] + company, size='medium', speech=True)
         if talker.get('mood') in STRONG or not listener: return dict(span, subjects=[who['name']], size='close' if talker.get('mood') in STRONG else 'medium', speech=True, **({'talk95': True} if plain else {}))      # đợt 97: cả góc cận nét mặt mạnh
+        # ĐỢT 119: có người ĐỨNG GIỮA người nói và người nghe (người đưa gấu bông bước tới cạnh bé, rồi đáp lời mẹ ở phía bên kia bé) — góc trung
+        # hai người phải lấy cả người đứng giữa, rộng ngang góc toàn (khung ngang đợt 119): góc trung riêng người nói. Chỉ NGƯỜI: con vật trong
+        # lồng xách tay giữ chỗ đứng cũ (`x`) khi người xách đã đi (arrive50c).
+        try:
+            x0, x1 = sorted((float(who['x']), float(names[listener]['x'])))
+            between = [n for n, c in names.items() if n not in (who['name'], listener) and not c.get('_pet') and 'x' in c and x0 + 40 < float(c['x']) < x1 - 40]
+        except (KeyError, TypeError, ValueError):
+            between = []
+        if between: return dict(span, subjects=[who['name']], size='medium', speech=True, between119=True)
         return dict(span, subjects=[who['name'], listener], size='medium', speech=True)
     if len(group) == 1 and 'lamp' in group[0] and not group[0].get('do') and not group[0].get('say'):
         # Bật / tắt đèn: cả người lẫn cây đèn trong khung (frameOn tự lấy bóng đèn đang sáng vào) — thấy căn phòng đổi sáng.

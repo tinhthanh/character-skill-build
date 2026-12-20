@@ -173,4 +173,18 @@ def _director_beat(beats, director, emitted, entry, first_turn, names, st):
         if lifts and beat.get('subjects') and not beat.get('fixed') and first_turn > 0: beat['move'] = True
         leash49c.beat(beat, entry, names)          # đợt 49 C: góc toàn người dắt + con vật, đổi góc sớm
         feed50c.beat(beat, entry, names)          # đợt 50 C: góc toàn người + con vật + bát / lồng
+        # ĐỢT 119 — BƯỚC TỚI rồi TRAO: lượt mở đầu bằng bước lại gần một người (`walk_into_reach` tự chèn) rồi làm việc với họ (đưa gấu bông, đưa
+        # túi). Một nhịp cho cả hai thì góc trung phải chứa cả chỗ người kia đứng lúc đầu — rộng bằng góc toàn, và `direct` lùi về khung MỘT
+        # người: người nhận (đang đỡ con gấu) bị mép trái cắt nửa (demo đợt 119: "chú → bé: đưa gấu bông").
+        #   • khung NGANG: tách — lúc bước tới là góc TOÀN hai người, lúc trao là nhịp như cũ (góc trung hai người), đo từ lúc tới;
+        #   • khung DỌC: hai người đứng cạnh nhau ở góc trung rộng ngang góc toàn — cả lượt là góc TOÀN hai người (thấy trọn tay trao, món đồ).
+        walk119 = first_turn if beat.get('subjects') and len(beat['subjects']) > 1 and not beat.get('fixed') and beat.get('size') in ('medium', 'close') and emitted[0] - 1 > first_turn \
+            and first_turn < len(st.turns) and isinstance(st.turns[first_turn], tuple) and (m119 := re.match(r'\s*// (\S+) steps closer to (\S+) for ', st.turns[first_turn][0] or '')) \
+            and m119.group(2) in names and not names[m119.group(2)]['_pet'] else None          # chỉ bước tới NGƯỜI (như `walked`): tới con vật giữ như cũ (clinic40)
+        if walk119 is not None and st.height > st.width * 1.2:
+            beat = dict(beat, size='full', pair119=True)
+            beat.pop('mid', None)
+        elif walk119 is not None:
+            beats.append({'first': walk119, 'last': walk119, 'subjects': list(beat['subjects']), 'size': 'full', 'move': True})
+            beat = dict(beat, first=walk119 + 1)
         beats.append(beat)

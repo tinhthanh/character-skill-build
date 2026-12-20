@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+**The thing the story is about is seen** (wave 119). In a street demo a girl lost her teddy bear and a man asks "Có phải con gấu nâu này
+không bé?", but there was no bear anywhere: no item for it and no way to hand one over.
+
+- runtime/parts.js `teddy119`: a teddy bear hand item `teddy` (`items: { R: 'teddy' }`), held by one raised paw and hanging under the hand.
+  It carries `data-bag`, so `handOverBag` / `takeBag` pass it with both hands without a jump, like wave 89's red envelope.
+- tools/scenelib/teddy119.py: `["giveTeddy", "@x"]` becomes `handOverBag`. The giver holds the bear IN VIEW from the start (they found it and
+  show it while they ask); the receiver has one put away, takes it with both hands and keeps holding it. `["takeTeddy", "@x"]` is the
+  receiver's half.
+- tools/script.py: `chú → bé: đưa gấu bông` (đưa / trả / tặng / cho … gấu bông / con gấu / thú bông), and the character option `cầm gấu bông`.
+- tools/scenelib/script_turns.py: an entry that opens with the inserted walk to a person ("steps closer to") and then works with them was one
+  beat. Its medium shot had to hold where the other person stood at the start, as wide as the full shot, and `direct` fell back to framing ONE
+  person: the girl holding out her hands for the bear was half cut at the left edge. In a vertical frame the whole entry is now a full
+  two-shot; in landscape the walk is a full shot and the hand-over keeps its own beat, measured from the arrival. Only a walk to a PERSON
+  (like the older `walked` rule): stepping up to a pet is framed as before.
+- tools/scenelib/views.py: when someone stands BETWEEN the speaker and the listener (the man walked over to the girl, then answers the mother
+  on her other side), a line is a single medium shot of the speaker. The two-shot would have to take in the person between and was as wide as
+  the full shot. Only people count as standing between: a pet in a carried carrier keeps its old `x` after the carrier walks off.
+- CI `teddy119`, two parts: the street demo (vertical) — acting_check passes, the man shows the bear through his question, after the
+  hand-over only the girl has it, and both are wholly in frame through the walk and the hand-over. The same script in landscape — acting_check
+  passes and the hand-over is a medium two-shot.
+
 **Worry looks worried** (wave 118). In wave 114's park demo the girl's worried line ("Con sợ diều rơi xuống cây mất ông ơi.") read unimpressed /
 sulky: her brows were simply raised and tilted 8°, the same as when she was surprised.
 
