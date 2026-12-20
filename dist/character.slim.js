@@ -13120,8 +13120,8 @@ class RigSVG {
     e.ongR.setAttribute('transform', `translate(0 ${DAI.dui * daiDui})${shinFix} rotate(${legOng('R') + splay - sitFold})`);      // co ngược TRƯỚC rồi mới xoay: xoay trước thì phép co làm ống chân xiên đi
     if (e.skirt) {
       const K = this.nv.skirt, thigh = DAI.dui * daiDui, halfLeg = 13 * dayChan, flare = K.flare ?? 4;
-      const reach = (K.length ?? 1) * thigh;                     // gấu cách hông bao xa, đo dọc theo chân
-      const along = (side, offset) => {
+      const reachAll = (K.length ?? 1) * thigh;                  // gấu cách hông bao xa, đo dọc theo chân
+      const along = (side, offset, reach = reachAll) => {
         const hipX = (side === 'L' ? -1 : 1) * (cachChan * (1 - ah * 0.7) + ah * 3) + legShift;
         const a = (legDui(side) + (side === 'L' ? 1 : -1) * (s['nhac' + side] * 6 + splay) + sitFold) * RAD;
         const squash = (1 - s['nhac' + side] * 0.42) * thighSeen;                // đùi rút ngắn khi nhấc gối / khi ngồi
@@ -13143,6 +13143,20 @@ class RigSVG {
         top = [-waistTop, waistTop];
       }
       const sag = Math.max(L[1], R[1]) + 3.5;
+      if (K.kind !== 'apron' && sideSit >= 0.5) {
+        const dir = Math.sign(sitFold) < 0 ? 1 : -1;                                  // đầu gối ở phía nào (màn hình của nhóm chân)
+        const edge = halfLeg + flare, onKnee = Math.min(reachAll, thigh);
+        const kneeTops = ['L', 'R'].flatMap((side) => [along(side, -edge, onKnee), along(side, edge, onKnee)]);
+        const kneeTop = kneeTops.reduce((a, b) => (b[1] < a[1] - 0.5 || (Math.abs(b[1] - a[1]) <= 0.5 && b[0] * dir > a[0] * dir) ? b : a));
+        const hems = ['L', 'R'].flatMap((side) => [along(side, -edge), along(side, edge), along(side, 0)]);
+        const outer = Math.max(...[...kneeTops, ...hems].map((p) => p[0] * dir)) * dir + dir * 3;
+        const hemY = Math.max(...hems.map((p) => p[1])) + 3;
+        const back = dir > 0 ? top[0] : top[1], front = dir > 0 ? top[1] : top[0];
+        e.skirt.setAttribute('d', `M ${back.toFixed(2)} -4 L ${front.toFixed(2)} -4 Q ${((front + kneeTop[0]) / 2).toFixed(2)} ${(kneeTop[1] - 3).toFixed(2)} ${kneeTop[0].toFixed(2)} ${(kneeTop[1] - 1).toFixed(2)}`
+          + ` Q ${outer.toFixed(2)} ${(kneeTop[1] + 1).toFixed(2)} ${outer.toFixed(2)} ${(kneeTop[1] + 10).toFixed(2)} L ${(outer + dir).toFixed(2)} ${hemY.toFixed(2)}`
+          + ` Q ${((outer + back) / 2).toFixed(2)} ${(hemY + 2).toFixed(2)} ${back.toFixed(2)} ${(hemY - 2).toFixed(2)} Z`);
+        return;
+      }
       e.skirt.setAttribute('d', `M ${top[0].toFixed(2)} -4 L ${top[1].toFixed(2)} -4 L ${R[0].toFixed(2)} ${R[1].toFixed(2)} Q ${((L[0] + R[0]) / 2).toFixed(2)} ${sag.toFixed(2)} ${L[0].toFixed(2)} ${L[1].toFixed(2)} Z`);
     }
   }
@@ -20888,6 +20902,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           eye: !person && e.matL ? rect(drawnRect(e.matL)) : null, nose: !person && e.nose ? rect(drawnRect(e.nose)) : null,
           gpaw: !person && e.gPaw && e.gPaw.style.display !== 'none' ? rect(drawnRect(e.gBan)) : null,
           headBox: person && e.dau ? rect(drawnRect(e.dau)) : null,                    // khung đầu người (mặt người bế — liếm mặt)
+          skirt: person && e.skirt && e.chanL && e.ongL && e.skirt.getAttribute('d') ? (() => { try { const inv = e.skirt.getScreenCTM().inverse(); let n = 0, k = 0;
+            for (const side of ['L', 'R']) { const hip = new DOMPoint(0, 0).matrixTransform(e['chan' + side].getScreenCTM()), knee = new DOMPoint(0, 0).matrixTransform(e['ong' + side].getScreenCTM());
+              for (const f of [0.15, 0.35, 0.55, 0.75, 0.9]) { k++; if (e.skirt.isPointInFill(new DOMPoint(hip.x + (knee.x - hip.x) * f, hip.y + (knee.y - hip.y) * f).matrixTransform(inv))) n++; } }
+            return +(n / k).toFixed(2); } catch (error) { return null; } })() : null,
           hug: person && typeof rig._hug123 === 'function' && rig._hug123() ? +rig._hug123().w.toFixed(2) : 0,           // đợt 123: đang ôm gấu bông (0…1)
           core: person && e.dau && e.than ? (() => { const r = [e.dau, e.than].map((el) => rect(drawnRect(el, true))).filter((q) => q.x1 > q.x0); return r.length ? { x0: Math.min(...r.map((q) => q.x0)), y0: Math.min(...r.map((q) => q.y0)), x1: Math.max(...r.map((q) => q.x1)), y1: Math.max(...r.map((q) => q.y1)) } : null; })() : null,
           gaze: person && rig.s && e.khuon ? (() => { const r = rect(drawnRect(e.khuon)); return { yaw: +Math.max(-1, Math.min(1, (rig.s.huong || 0) + (rig.s.headTurn || 0))).toFixed(3), pitch: +(rig.s.headPitch || 0).toFixed(3),

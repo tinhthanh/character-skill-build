@@ -18001,10 +18001,10 @@ class RigSVG {
     // ── VÁY / TẠP DỀ: một tứ giác từ eo xuống gấu, hai góc gấu BÁM theo hai đùi.
     if (e.skirt) {
       const K = this.nv.skirt, thigh = DAI.dui * daiDui, halfLeg = 13 * dayChan, flare = K.flare ?? 4;
-      const reach = (K.length ?? 1) * thigh;                     // gấu cách hông bao xa, đo dọc theo chân
+      const reachAll = (K.length ?? 1) * thigh;                  // gấu cách hông bao xa, đo dọc theo chân
       // Điểm trên chân `side` ở cách hông `reach`, lệch ngang `offset` so với trục chân — trong
       // hệ toạ độ nhóm chân. Quá gối thì đi tiếp theo hướng ống chân.
-      const along = (side, offset) => {
+      const along = (side, offset, reach = reachAll) => {
         const hipX = (side === 'L' ? -1 : 1) * (cachChan * (1 - ah * 0.7) + ah * 3) + legShift;
         const a = (legDui(side) + (side === 'L' ? 1 : -1) * (s['nhac' + side] * 6 + splay) + sitFold) * RAD;
         const squash = (1 - s['nhac' + side] * 0.42) * thighSeen;                // đùi rút ngắn khi nhấc gối / khi ngồi
@@ -18028,6 +18028,24 @@ class RigSVG {
         top = [-waistTop, waistTop];
       }
       const sag = Math.max(L[1], R[1]) + 3.5;
+      // ĐỢT 126 — NGỒI QUAY 3/4 (`sideSit`): hai đùi cùng gập nằm ngang về một phía, nên hai góc gấu (mỗi góc một bên mép một đùi) lệch hẳn
+      // nhau — tứ giác eo → gấu thành một lưỡi dao chéo từ eo xuống đầu gối (bà ngồi sofa: "đùi như tấm ván"). Váy phủ LÊN đùi: từ eo theo
+      // mặt trên đùi tới đầu gối, RỦ xuống ở đầu gối, rồi về dưới đùi tới chỗ ngồi.
+      if (K.kind !== 'apron' && sideSit >= 0.5) {
+        const dir = Math.sign(sitFold) < 0 ? 1 : -1;                                  // đầu gối ở phía nào (màn hình của nhóm chân)
+        const edge = halfLeg + flare, onKnee = Math.min(reachAll, thigh);
+        // Mặt TRÊN đùi tới đầu gối (của cả hai đùi, lấy điểm cao nhất ở xa nhất), rồi gấu (váy dài quá gối thì xuống theo ống chân).
+        const kneeTops = ['L', 'R'].flatMap((side) => [along(side, -edge, onKnee), along(side, edge, onKnee)]);
+        const kneeTop = kneeTops.reduce((a, b) => (b[1] < a[1] - 0.5 || (Math.abs(b[1] - a[1]) <= 0.5 && b[0] * dir > a[0] * dir) ? b : a));
+        const hems = ['L', 'R'].flatMap((side) => [along(side, -edge), along(side, edge), along(side, 0)]);
+        const outer = Math.max(...[...kneeTops, ...hems].map((p) => p[0] * dir)) * dir + dir * 3;
+        const hemY = Math.max(...hems.map((p) => p[1])) + 3;
+        const back = dir > 0 ? top[0] : top[1], front = dir > 0 ? top[1] : top[0];
+        e.skirt.setAttribute('d', `M ${back.toFixed(2)} -4 L ${front.toFixed(2)} -4 Q ${((front + kneeTop[0]) / 2).toFixed(2)} ${(kneeTop[1] - 3).toFixed(2)} ${kneeTop[0].toFixed(2)} ${(kneeTop[1] - 1).toFixed(2)}`
+          + ` Q ${outer.toFixed(2)} ${(kneeTop[1] + 1).toFixed(2)} ${outer.toFixed(2)} ${(kneeTop[1] + 10).toFixed(2)} L ${(outer + dir).toFixed(2)} ${hemY.toFixed(2)}`
+          + ` Q ${((outer + back) / 2).toFixed(2)} ${(hemY + 2).toFixed(2)} ${back.toFixed(2)} ${(hemY - 2).toFixed(2)} Z`);
+        return;
+      }
       e.skirt.setAttribute('d', `M ${top[0].toFixed(2)} -4 L ${top[1].toFixed(2)} -4 L ${R[0].toFixed(2)} ${R[1].toFixed(2)} Q ${((L[0] + R[0]) / 2).toFixed(2)} ${sag.toFixed(2)} ${L[0].toFixed(2)} ${L[1].toFixed(2)} Z`);
     }
   }
@@ -28939,6 +28957,11 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           eye: !person && e.matL ? rect(drawnRect(e.matL)) : null, nose: !person && e.nose ? rect(drawnRect(e.nose)) : null,
           gpaw: !person && e.gPaw && e.gPaw.style.display !== 'none' ? rect(drawnRect(e.gBan)) : null,
           headBox: person && e.dau ? rect(drawnRect(e.dau)) : null,                    // khung đầu người (mặt người bế — liếm mặt)
+          // ĐỢT 126: VÁY PHỦ ĐÙI — phần các điểm trên trục hai đùi (hông → gối, 15…90 %) nằm trong hình váy (null: không mặc váy / tạp dề).
+          skirt: person && e.skirt && e.chanL && e.ongL && e.skirt.getAttribute('d') ? (() => { try { const inv = e.skirt.getScreenCTM().inverse(); let n = 0, k = 0;
+            for (const side of ['L', 'R']) { const hip = new DOMPoint(0, 0).matrixTransform(e['chan' + side].getScreenCTM()), knee = new DOMPoint(0, 0).matrixTransform(e['ong' + side].getScreenCTM());
+              for (const f of [0.15, 0.35, 0.55, 0.75, 0.9]) { k++; if (e.skirt.isPointInFill(new DOMPoint(hip.x + (knee.x - hip.x) * f, hip.y + (knee.y - hip.y) * f).matrixTransform(inv))) n++; } }
+            return +(n / k).toFixed(2); } catch (error) { return null; } })() : null,
           hug: person && typeof rig._hug123 === 'function' && rig._hug123() ? +rig._hug123().w.toFixed(2) : 0,           // đợt 123: đang ôm gấu bông (0…1)
           // ĐỢT 122: khung HÌNH VẼ đầu + thân người trên màn hình (như `framing()`) — `body` là khung chụp (0,55 × cao), rộng hơn người vẽ:
           // người đã ra hẳn khỏi khung vẫn "thấy 21 %" (demo đường phố đợt 119, câu cuối của bé: không gì ló ở mép mà `others114` báo cắt).
