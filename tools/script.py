@@ -42,6 +42,8 @@ Một tệp kịch bản:
                                        "Muop (vui, hát): Meo meo…"; combo "bé → Muop: hát cùng mèo" (song ca)
     tên: [hành động, hành động]        thú: [sợ] — một cảm xúc; [sợ, run] — giữ nét mặt sợ trong lúc run
                                        TẾT (đợt 89): "bé: [chúc Tết]" — chắp tay vái; "bà → bé: lì xì" — trao bao lì xì bằng hai tay;
+                                       GẤU BÔNG (đợt 119): "chú → bé: đưa gấu bông" — người đưa cầm con gấu (hiện) từ đầu, người nhận đỡ
+                                       bằng hai tay rồi giữ; dòng nhân vật "bé (girl, cầm gấu bông)" — chỉ cầm;
                                        combo "bé → bà: mừng tuổi" (vái, nhận lì xì, vái cảm ơn)
                                        SINH NHẬT (đợt 87): "bé: [thổi nến]" — bưng bánh kem, ước, thổi tắt nến; "[bắn pháo giấy]";
                                        dòng nhân vật "bé (girl, mũ sinh nhật)" / "Muop (cat, mũ sinh nhật)"; combo "[tiệc sinh nhật]"
@@ -442,6 +444,11 @@ ACTIONS.update({word: 'carryLantern' for word in ('rước đèn', 'cầm đèn 
 ACTIONS.update({word: 'eatMooncake' for word in ('ăn bánh trung thu', 'ăn bánh nướng', 'ăn bánh dẻo', 'cắn bánh trung thu', 'ăn bánh trung thu ngon')})      # đợt 93
 ACTIONS.update({word: 'bowWish' for word in ('chúc tết', 'chúc tết ông bà', 'vái', 'vái chào', 'chắp tay vái', 'chắp tay chúc tết', 'khoanh tay chúc tết', 'chúc mừng năm mới')})
 TARGETED.update({word: ('giveLixi', None) for word in ('lì xì', 'mừng tuổi cho', 'cho lì xì', 'đưa lì xì', 'phát lì xì', 'tặng lì xì')})
+# ĐỢT 119 — GẤU BÔNG: "chú → bé: đưa gấu bông" (người đưa cầm con gấu trong tay từ đầu — họ tìm thấy nó, giơ cho xem lúc hỏi; người nhận đỡ bằng
+# hai tay rồi ôm giữ). Dòng nhân vật "bé (girl, cầm gấu bông)" — chỉ cầm.
+TEDDY_WORDS119 = ('gấu bông', 'con gấu', 'gấu', 'con gấu bông', 'thú bông')
+TARGETED.update({f'{verb} {thing}': ('giveTeddy', None) for verb in ('đưa', 'trả', 'tặng', 'cho', 'trả lại') for thing in TEDDY_WORDS119})
+HOLD_TEDDY119 = {f'cầm {thing}' for thing in TEDDY_WORDS119} | {f'ôm {thing}' for thing in TEDDY_WORDS119}
 HAT_WORDS87 = ('đội mũ sinh nhật', 'mũ sinh nhật', 'mũ tiệc', 'đội mũ tiệc', 'nón sinh nhật')
 # ĐỢT 86 — ĐÀN: người "[đàn guitar]" (ôm đàn gẩy theo nhịp), thú (mèo, chó, thỏ) "[đàn piano]" (cây đàn đồ chơi dưới sàn, hai chân trước bấm phím).
 # "[đàn]" / "[chơi đàn]" / "[đánh đàn]": người là guitar, thú là piano.
@@ -612,8 +619,9 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             elif low in WEAR_WORDS_56 and pet: entry.setdefault('wears', []).append(WEAR_WORDS_56[low])      # đợt 56: nơ, khăn cổ, yếm, áo (và rọ mõm)
             elif low.startswith('giọng '): entry['voice'] = option.split(' ', 1)[1].strip()
             elif low in ('trong chậu', 'trong chậu tắm') and pet: entry['inTub'] = True          # đợt 42 F
+            elif low in HOLD_TEDDY119 and not pet: entry['holds'] = 'teddy'                           # đợt 119: cầm gấu bông
             elif low in BUILD_WORDS_52B and pet: entry['build'] = BUILD_WORDS_52B[low]               # đợt 52 B: dáng tròn (chibi)
-            else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, mũ sinh nhật, đeo nơ, khăn cổ, đeo yếm, mặc áo, rọ mõm, dáng tròn, giọng …)')
+            else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, cầm gấu bông, mũ sinh nhật, đeo nơ, khăn cổ, đeo yếm, mặc áo, rọ mõm, dáng tròn, giọng …)')
         if 'on' in entry:
             x, z, width, depth = boxes[entry['on']]
             entry['x'], entry['z'] = x + width / 2, z - depth / 2
