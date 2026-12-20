@@ -20722,7 +20722,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               trial = { ...v };
               for (const time of when) {
                 tl.seek(time, false); set.update();
-                if (set.framing().some((c) => mine.includes(c.name))) whole = false;
+                if (set.framing().some((c) => mine.includes(c.name) && c.edge !== 'bottom')) whole = false;
                 for (const a of set.actingProbe()) {
                   const b = a.body, h = a.headBox;
                   if (!a.person || mine.includes(a.name) || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
