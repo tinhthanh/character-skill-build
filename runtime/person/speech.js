@@ -49,7 +49,7 @@ export default (RigSVG) => mix(RigSVG, class {
     // 3/4 — 35 % thì lúc nói chúng thành một gương mặt bình thường (demo đợt 95: "Anh lại xem TV nữa hả?" ngạc nhiên mà mắt không to).
     const lid = face.matY || 0, eyes = lid < 0 ? lid : lid * ((face.cuoi || 0) > 0.3 ? 0.35 : 0.75);
     // Đợt 72: dấu hiệu của nét mặt (mắt tim, vạch sợ, mặt xanh, sao lấp lánh) giữ suốt câu. Đợt 96: cả nước mắt, má đỏ, giọt mồ hôi.
-    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106'].filter((k) => face[k]).map((k) => [k, face[k]]));
+    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106', 'nhau118'].filter((k) => face[k]).map((k) => [k, face[k]]));
     // ĐỢT 96 — DÁNG ĐẦU và HƯỚNG NHÌN của nét mặt (suy nghĩ: đầu nghiêng, mắt liếc lên; bối rối: đầu nghiêng; ngượng: liếc đi) là
     // TÂM của lớp đảo đầu / đảo mắt lúc nói (`speakCues`), không bị nó xoá. `dauY` / `than` / `vai` để cử chỉ tay giữ như cũ.
     const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));

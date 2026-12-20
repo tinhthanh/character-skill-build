@@ -48,6 +48,9 @@ export default (RigSVG) => {
   if (RigSVG.EXPRESSIONS.angry) RigSVG.EXPRESSIONS.angry = { ...RigSVG.EXPRESSIONS.angry, gian105: 1 };
   // Đợt 106: NGẠC NHIÊN có dấu hiệu — vạch giật mình quanh đầu.
   if (RigSVG.EXPRESSIONS.surprised) RigSVG.EXPRESSIONS.surprised = { ...RigSVG.EXPRESSIONS.surprised, soc106: 1 };
+  // ĐỢT 118: lo lắng — mày nhíu đầu trong nhướn (`nhau118`, rig-svg.js) và giọt mồ hôi ở thái dương; buồn, khóc — mày nhíu vừa.
+  for (const [mood, extra] of [['worried', { nhau118: 1, moHoi: 0.8 }], ['sad', { nhau118: 0.7 }], ['crying', { nhau118: 0.8 }]])
+    if (RigSVG.EXPRESSIONS[mood]) RigSVG.EXPRESSIONS[mood] = { ...RigSVG.EXPRESSIONS[mood], ...extra };
   return mix(RigSVG, class {
     // ── VẼ (gọi trong `_drawHeldItems`): lớp dấu hiệu trên đầu, dựng lần đầu một kênh khác 0.
     _drawFace72() {
@@ -199,7 +202,7 @@ export default (RigSVG) => {
       const e = this.el, s = this.s, L = e.face72 && e.face72.style.display !== 'none' ? e.face72 : null, r3 = (x) => +(+x || 0).toFixed(3);
       const part = (i) => { const g = L && L.children[i]; return g && g.style.display !== 'none' ? g : null; };
       const palm = (k) => { const el = e['coTay' + k]; if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, 10).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
-      return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), shock: part(6), surprise: r3(s.soc106), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
+      return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), shock: part(6), surprise: r3(s.soc106), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), knit: r3(+s.nhau118 || 0), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
                fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY),
                // đợt 96: nét mặt LÚC NÓI — đầu nghiêng, hướng nhìn, miệng tròn / mở, nước mắt, má đỏ, mồ hôi
                tilt: r3(s.dau - this.NGHI.dau), ...this._mouth108(), lookX: r3(s.nhinX), lookY: r3(s.nhinY), round: r3(s.chum), open: r3(s.mieng), tears: r3(s.khoc), blush: r3(s.doMa), sweat: r3(s.moHoi) };

@@ -1354,7 +1354,7 @@ const NGHI = Object.freeze({
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
   petXray77: 0, petXflash77: 0,      // đợt 77: con vật nằm nghiêng duỗi chân cho chụp X-quang (0…1); chớp lúc chụp
   petLaser73: 0, laserT73: 0, petRelax73: 0,      // đợt 73: đốm laser trên vai con vật (0…1) và nhịp sáng; dấu dễ chịu khi xoa bóp
-  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0, gian105: 0, soc106: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
+  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0, gian105: 0, soc106: 0, nhau118: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh · đợt 118: mày nhíu, đầu trong nhướn (lo, buồn)
   petWound71: 0, petDirt71: 0, petStitch71: 0, petStitchN71: 0, petTartar71: 0, swab71: 0,      // đợt 71: vết thương / vết bẩn, mũi chỉ còn / tổng, cao răng (con vật đọc); gạc ngả màu      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
 });
 
@@ -8291,7 +8291,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     // 3/4 — 35 % thì lúc nói chúng thành một gương mặt bình thường (demo đợt 95: "Anh lại xem TV nữa hả?" ngạc nhiên mà mắt không to).
     const lid = face.matY || 0, eyes = lid < 0 ? lid : lid * ((face.cuoi || 0) > 0.3 ? 0.35 : 0.75);
     // Đợt 72: dấu hiệu của nét mặt (mắt tim, vạch sợ, mặt xanh, sao lấp lánh) giữ suốt câu. Đợt 96: cả nước mắt, má đỏ, giọt mồ hôi.
-    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106'].filter((k) => face[k]).map((k) => [k, face[k]]));
+    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106', 'nhau118'].filter((k) => face[k]).map((k) => [k, face[k]]));
     // ĐỢT 96 — DÁNG ĐẦU và HƯỚNG NHÌN của nét mặt (suy nghĩ: đầu nghiêng, mắt liếc lên; bối rối: đầu nghiêng; ngượng: liếc đi) là
     // TÂM của lớp đảo đầu / đảo mắt lúc nói (`speakCues`), không bị nó xoá. `dauY` / `than` / `vai` để cử chỉ tay giữ như cũ.
     const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));
@@ -15156,6 +15156,9 @@ const __default = (RigSVG) => {
   if (RigSVG.EXPRESSIONS.angry) RigSVG.EXPRESSIONS.angry = { ...RigSVG.EXPRESSIONS.angry, gian105: 1 };
   // Đợt 106: NGẠC NHIÊN có dấu hiệu — vạch giật mình quanh đầu.
   if (RigSVG.EXPRESSIONS.surprised) RigSVG.EXPRESSIONS.surprised = { ...RigSVG.EXPRESSIONS.surprised, soc106: 1 };
+  // ĐỢT 118: lo lắng — mày nhíu đầu trong nhướn (`nhau118`, rig-svg.js) và giọt mồ hôi ở thái dương; buồn, khóc — mày nhíu vừa.
+  for (const [mood, extra] of [['worried', { nhau118: 1, moHoi: 0.8 }], ['sad', { nhau118: 0.7 }], ['crying', { nhau118: 0.8 }]])
+    if (RigSVG.EXPRESSIONS[mood]) RigSVG.EXPRESSIONS[mood] = { ...RigSVG.EXPRESSIONS[mood], ...extra };
   return mix(RigSVG, class {
     // ── VẼ (gọi trong `_drawHeldItems`): lớp dấu hiệu trên đầu, dựng lần đầu một kênh khác 0.
     _drawFace72() {
@@ -15307,7 +15310,7 @@ const __default = (RigSVG) => {
       const e = this.el, s = this.s, L = e.face72 && e.face72.style.display !== 'none' ? e.face72 : null, r3 = (x) => +(+x || 0).toFixed(3);
       const part = (i) => { const g = L && L.children[i]; return g && g.style.display !== 'none' ? g : null; };
       const palm = (k) => { const el = e['coTay' + k]; if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, 10).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
-      return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), shock: part(6), surprise: r3(s.soc106), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
+      return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), shock: part(6), surprise: r3(s.soc106), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), knit: r3(+s.nhau118 || 0), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
                fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY),
                // đợt 96: nét mặt LÚC NÓI — đầu nghiêng, hướng nhìn, miệng tròn / mở, nước mắt, má đỏ, mồ hôi
                tilt: r3(s.dau - this.NGHI.dau), ...this._mouth108(), lookX: r3(s.nhinX), lookY: r3(s.nhinY), round: r3(s.chum), open: r3(s.mieng), tears: r3(s.khoc), blush: r3(s.doMa), sweat: r3(s.moHoi) };
@@ -18501,8 +18504,12 @@ class RigSVG {
     // thì rơi về `matX` như cũ. Trên mặt thật hai mày thường cách nhau rộng hơn
     // hai con ngươi một chút, và đó là thứ đổi được nét mặt rõ nhất sau `xech`.
     const mx = this.nv.mayX ?? this.nv.matX;
-    e.mayL.setAttribute('transform', `translate(${-mx} ${this.nv.mayY - s.mayL * 5}) scale(${1 - Math.max(0, -hd) * 0.28} 1) rotate(${-s.mayL * 8})`);
-    e.mayR.setAttribute('transform', `translate(${mx} ${this.nv.mayY - s.mayR * 5}) scale(${1 - Math.max(0, hd) * 0.28} 1) rotate(${s.mayR * 8})`);
+    // ĐỢT 118 — MÀY NHÍU (`nhau118`, lo / buồn / khóc): đầu TRONG của hai mày nhướn lên rõ (thêm tới 16°) và hai mày xích vào nhau — `may` một
+    // mình vừa nâng vừa nghiêng 8°, nên lo (0,95), buồn (0,75) và ngạc nhiên (1) ra cùng một đôi mày nhướn tròn: mặt "lo lắng" đọc ra
+    // dửng dưng / ngán (demo đợt 117: "Con sợ diều rơi xuống cây mất ông ơi."). Mày nhíu cũng nâng ÍT hơn (nhíu lại, không trố lên).
+    const nh = clamp(+s.nhau118 || 0, 0, 1), inL = mx - nh * 1.8, liftL = s.mayL * 5 * (1 - 0.35 * nh), liftR = s.mayR * 5 * (1 - 0.35 * nh);
+    e.mayL.setAttribute('transform', `translate(${-inL} ${this.nv.mayY - liftL}) scale(${1 - Math.max(0, -hd) * 0.28} 1) rotate(${-(s.mayL * 8 + nh * 16)})`);
+    e.mayR.setAttribute('transform', `translate(${inL} ${this.nv.mayY - liftR}) scale(${1 - Math.max(0, hd) * 0.28} 1) rotate(${s.mayR * 8 + nh * 16})`);
   }
 
   /**

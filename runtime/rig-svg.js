@@ -1647,8 +1647,12 @@ export class RigSVG {
     // thì rơi về `matX` như cũ. Trên mặt thật hai mày thường cách nhau rộng hơn
     // hai con ngươi một chút, và đó là thứ đổi được nét mặt rõ nhất sau `xech`.
     const mx = this.nv.mayX ?? this.nv.matX;
-    e.mayL.setAttribute('transform', `translate(${-mx} ${this.nv.mayY - s.mayL * 5}) scale(${1 - Math.max(0, -hd) * 0.28} 1) rotate(${-s.mayL * 8})`);
-    e.mayR.setAttribute('transform', `translate(${mx} ${this.nv.mayY - s.mayR * 5}) scale(${1 - Math.max(0, hd) * 0.28} 1) rotate(${s.mayR * 8})`);
+    // ĐỢT 118 — MÀY NHÍU (`nhau118`, lo / buồn / khóc): đầu TRONG của hai mày nhướn lên rõ (thêm tới 16°) và hai mày xích vào nhau — `may` một
+    // mình vừa nâng vừa nghiêng 8°, nên lo (0,95), buồn (0,75) và ngạc nhiên (1) ra cùng một đôi mày nhướn tròn: mặt "lo lắng" đọc ra
+    // dửng dưng / ngán (demo đợt 117: "Con sợ diều rơi xuống cây mất ông ơi."). Mày nhíu cũng nâng ÍT hơn (nhíu lại, không trố lên).
+    const nh = clamp(+s.nhau118 || 0, 0, 1), inL = mx - nh * 1.8, liftL = s.mayL * 5 * (1 - 0.35 * nh), liftR = s.mayR * 5 * (1 - 0.35 * nh);
+    e.mayL.setAttribute('transform', `translate(${-inL} ${this.nv.mayY - liftL}) scale(${1 - Math.max(0, -hd) * 0.28} 1) rotate(${-(s.mayL * 8 + nh * 16)})`);
+    e.mayR.setAttribute('transform', `translate(${inL} ${this.nv.mayY - liftR}) scale(${1 - Math.max(0, hd) * 0.28} 1) rotate(${s.mayR * 8 + nh * 16})`);
   }
 
   /**

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**Worry looks worried** (wave 118). In wave 114's park demo the girl's worried line ("Con sợ diều rơi xuống cây mất ông ơi.") read unimpressed /
+sulky: her brows were simply raised and tilted 8°, the same as when she was surprised.
+
+- runtime/rig-svg.js: a new brow channel `nhau118` (0…1) tilts the INNER ends of both brows up by up to 16° more, pulls them together and
+  lifts them less. `may` alone raises and tilts 8°, so worried (0.95), sad (0.75) and surprised (1) all drew the same round raised brows.
+- runtime/person/face72.js: worried gets `nhau118` 1 and the sweat drop at the temple (`moHoi` 0.8); sad gets 0.7, crying 0.8. Surprised,
+  angry and the rest are unchanged.
+- runtime/person/speech.js `_tone` keeps `nhau118` through a line, like the other marks; `face72Probe()` reports it as `knit`.
+- CI `knit118`: in the park demo, the worried girl's brow is drawn rotated ≥ 20° (23.6° at the median, was 7.6°) with the sweat drop; her
+  surprised brow stays at 8°.
+
 **No lamp post grows out of a head** (wave 117). In wave 114's park demo (vertical) the park's lamp post stood right behind the girl: in her
 close shots, the closing two-shot and even the opening, its pole rose from the top of her head. Wave 115 found no camera move that clears it.
 
