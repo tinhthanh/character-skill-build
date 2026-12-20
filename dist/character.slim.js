@@ -953,7 +953,7 @@ const NGHI = Object.freeze({
   stars69: 0, spin69: 0, steam69: 0, steamT69: 0, puff69: 0, spray69: 0,
   petXray77: 0, petXflash77: 0,      // đợt 77: con vật nằm nghiêng duỗi chân cho chụp X-quang (0…1); chớp lúc chụp
   petLaser73: 0, laserT73: 0, petRelax73: 0,      // đợt 73: đốm laser trên vai con vật (0…1) và nhịp sáng; dấu dễ chịu khi xoa bóp
-  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0, gian105: 0, soc106: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh
+  tim72: 0, so72: 0, gom72: 0, loe72: 0, ho72: 0, beatT72: 0, gian105: 0, soc106: 0, nhau118: 0,      // đợt 72: mắt tim, vạch sợ, mặt xanh ghê tởm, sao tự đắc, hơi ho (0…1); nhịp tim / lấp lánh · đợt 118: mày nhíu, đầu trong nhướn (lo, buồn)
   petWound71: 0, petDirt71: 0, petStitch71: 0, petStitchN71: 0, petTartar71: 0, swab71: 0,      // đợt 71: vết thương / vết bẩn, mũi chỉ còn / tổng, cao răng (con vật đọc); gạc ngả màu      // đợt 69: vòng sao quanh đầu (hiện, vòng quay), khói giận (hiện, pha), làn hơi thở dài, tia hắt hơi (0…1 tiến trình)
 });
 const MAU_MAC_DINH = {
@@ -5811,7 +5811,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (!face) throw new Error(`[character] no mood "${mood}" (available: ${Object.keys(RigSVG.EXPRESSIONS).join(', ')})`);
     const corner = (value) => face.cuoi * 0.9 + (value - 0.45) * 0.22;
     const lid = face.matY || 0, eyes = lid < 0 ? lid : lid * ((face.cuoi || 0) > 0.3 ? 0.35 : 0.75);
-    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106'].filter((k) => face[k]).map((k) => [k, face[k]]));
+    const marks = Object.fromEntries(['tim72', 'so72', 'gom72', 'loe72', 'khoc', 'doMa', 'moHoi', 'gian105', 'soc106', 'nhau118'].filter((k) => face[k]).map((k) => [k, face[k]]));
     const pose = Object.fromEntries(['dau', 'dauX', 'nhinX', 'nhinY'].filter((k) => face[k]).map((k) => [k, face[k] * 0.85]));
     const round = (face.chum || 0) >= 0.4 && (face.mieng || 0) >= 0.5;
     const mouth = round ? (h) => ({ ...h, mieng: ROUND106 + (1 - ROUND106) * clamp(h.mieng, 0, 1), chum: Math.max(h.chum, face.chum) }) : (h) => h;      // đợt 106: tròn trọn mức của nét mặt (0,85 thì miệng bè ra như cười)
@@ -10973,6 +10973,8 @@ const __default = (RigSVG) => {
   Object.assign(RigSVG.EXPRESSIONS, FACES72);
   if (RigSVG.EXPRESSIONS.angry) RigSVG.EXPRESSIONS.angry = { ...RigSVG.EXPRESSIONS.angry, gian105: 1 };
   if (RigSVG.EXPRESSIONS.surprised) RigSVG.EXPRESSIONS.surprised = { ...RigSVG.EXPRESSIONS.surprised, soc106: 1 };
+  for (const [mood, extra] of [['worried', { nhau118: 1, moHoi: 0.8 }], ['sad', { nhau118: 0.7 }], ['crying', { nhau118: 0.8 }]])
+    if (RigSVG.EXPRESSIONS[mood]) RigSVG.EXPRESSIONS[mood] = { ...RigSVG.EXPRESSIONS[mood], ...extra };
   return mix(RigSVG, class {
     _drawFace72() {
       const e = this.el, s = this.s, f = (v) => v.toFixed(2), on = (k) => clamp(+s[k] || 0, 0, 1);
@@ -11102,7 +11104,7 @@ const __default = (RigSVG) => {
       const e = this.el, s = this.s, L = e.face72 && e.face72.style.display !== 'none' ? e.face72 : null, r3 = (x) => +(+x || 0).toFixed(3);
       const part = (i) => { const g = L && L.children[i]; return g && g.style.display !== 'none' ? g : null; };
       const palm = (k) => { const el = e['coTay' + k]; if (!el || !el.getScreenCTM || !el.getScreenCTM()) return null; const q = new DOMPoint(0, 10).matrixTransform(el.getScreenCTM()); return { x: q.x, y: q.y, px: true }; };
-      return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), shock: part(6), surprise: r3(s.soc106), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
+      return { gloom: part(0), green: part(1), hearts: part(2), sparkle: part(3), cough: part(4), vein: part(5), shock: part(6), surprise: r3(s.soc106), anger: r3(s.gian105), brows: r3((+s.mayL + +s.mayR) / 2), knit: r3(+s.nhau118 || 0), face: e.dau || null, mouth: e.mieng || null, palmL: palm('L'), palmR: palm('R'),
                fear: r3(s.so72), disgust: r3(s.gom72), love: r3(s.tim72), smug: r3(s.loe72), puff: r3(s.ho72), headY: r3(s.dauY), shut: r3(s.matY),
                tilt: r3(s.dau - this.NGHI.dau), ...this._mouth108(), lookX: r3(s.nhinX), lookY: r3(s.nhinY), round: r3(s.chum), open: r3(s.mieng), tears: r3(s.khoc), blush: r3(s.doMa), sweat: r3(s.moHoi) };
     }
@@ -13419,8 +13421,9 @@ class RigSVG {
     e.nguoiL.setAttribute('transform', `translate(${s.nhinX + hd * 1.2} ${s.nhinY})`);   // mắt nhìn theo hướng đi
     e.nguoiR.setAttribute('transform', `translate(${s.nhinX + hd * 1.2} ${s.nhinY})`);
     const mx = this.nv.mayX ?? this.nv.matX;
-    e.mayL.setAttribute('transform', `translate(${-mx} ${this.nv.mayY - s.mayL * 5}) scale(${1 - Math.max(0, -hd) * 0.28} 1) rotate(${-s.mayL * 8})`);
-    e.mayR.setAttribute('transform', `translate(${mx} ${this.nv.mayY - s.mayR * 5}) scale(${1 - Math.max(0, hd) * 0.28} 1) rotate(${s.mayR * 8})`);
+    const nh = clamp(+s.nhau118 || 0, 0, 1), inL = mx - nh * 1.8, liftL = s.mayL * 5 * (1 - 0.35 * nh), liftR = s.mayR * 5 * (1 - 0.35 * nh);
+    e.mayL.setAttribute('transform', `translate(${-inL} ${this.nv.mayY - liftL}) scale(${1 - Math.max(0, -hd) * 0.28} 1) rotate(${-(s.mayL * 8 + nh * 16)})`);
+    e.mayR.setAttribute('transform', `translate(${inL} ${this.nv.mayY - liftR}) scale(${1 - Math.max(0, hd) * 0.28} 1) rotate(${s.mayR * 8 + nh * 16})`);
   }
   mark(kind = null) {
     if (kind !== null && !MARKS.includes(kind)) throw new Error(`[character] no mark "${kind}" (available: ${MARKS.join(', ')})`);
