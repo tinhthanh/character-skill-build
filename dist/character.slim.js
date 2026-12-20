@@ -19962,8 +19962,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const marksEl = actor.rig.el && actor.rig.el.face72, mk = marksEl && marksEl.style.display !== 'none' && host.contains(marksEl) ? marksEl.getBoundingClientRect() : null;
         if (mark) mark.style.display = shown || '';
         floats.forEach((el, i) => { el.style.display = floatShown[i]; });
-        if (hidden) host.style.display = 'none';
-        if (!r.width || !at.scale) return null;
+        if (!r.width || !at.scale) { if (hidden) host.style.display = 'none'; return null; }
         const sx = W / box.width, sy = H / box.height, toX = (px) => actor.where + ((px - box.left) * sx - at.x) / at.scale, toY = (py) => actor.spot.y + (at.y - (py - box.top) * sy) / at.scale;
         const headEl = actor.rig.el && actor.rig.el.dau, h = headEl ? headEl.getBoundingClientRect() : null;
         const head = h && h.width ? { x0: toX(h.left), x1: toX(h.right), top: toY(h.top), base: toY(h.bottom) } : null;
@@ -19977,6 +19976,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const petBase = ctm52 ? toY(new DOMPoint(0, cb).matrixTransform(ctm52).y) : null;
         const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom), ...(held88.length ? { held88: true } : {}) } : null;
         const marks = mk && mk.width > 0 && mk.height > 0 ? { x0: toX(mk.left), x1: toX(mk.right), top: toY(mk.top) } : null;
+        if (hidden) host.style.display = 'none';
         return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, face, upper, core, rig: actor.rig, petBase, props, marks,
                  lying: !!(actor.rig.s && actor.rig.s.lie42e > 0.5) };          // đợt 42 E: người NẰM — khung lấy cả thân nằm (xem `regionOf`)
       };

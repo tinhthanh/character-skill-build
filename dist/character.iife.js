@@ -27676,8 +27676,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const marksEl = actor.rig.el && actor.rig.el.face72, mk = marksEl && marksEl.style.display !== 'none' && host.contains(marksEl) ? marksEl.getBoundingClientRect() : null;
         if (mark) mark.style.display = shown || '';
         floats.forEach((el, i) => { el.style.display = floatShown[i]; });
-        if (hidden) host.style.display = 'none';
-        if (!r.width || !at.scale) return null;
+        // ĐỢT 116: host đang ẩn (người ngoài khung của GÓC TRƯỚC) chỉ ẩn lại SAU khi đo xong đầu, khuôn mặt, phần trên thân, lõi — ẩn lại ngay ở đây
+        // thì các phần ấy đo ra 0 (null): khung của một nhịp tuỳ vào chuyện người ấy có lọt khung góc trước hay không (demo công viên đợt 114: góc
+        // trung lõi của ông 0,44 hay 0,87 góc toàn — và thành góc toàn — chỉ vì góc cận của bé ở nhịp trước dời đi 360 đơn vị).
+        if (!r.width || !at.scale) { if (hidden) host.style.display = 'none'; return null; }
         const sx = W / box.width, sy = H / box.height, toX = (px) => actor.where + ((px - box.left) * sx - at.x) / at.scale, toY = (py) => actor.spot.y + (at.y - (py - box.top) * sy) / at.scale;
         // ĐẦU (người): góc cận né theo đầu — mặt người bên cạnh ra hẳn khỏi khung, cánh tay đang khám / cho thuốc thì được lấn vào.
         const headEl = actor.rig.el && actor.rig.el.dau, h = headEl ? headEl.getBoundingClientRect() : null;
@@ -27701,6 +27703,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const petBase = ctm52 ? toY(new DOMPoint(0, cb).matrixTransform(ctm52).y) : null;
         const props = things ? { x0: toX(things.left), x1: toX(things.right), base: toY(things.bottom), ...(held88.length ? { held88: true } : {}) } : null;
         const marks = mk && mk.width > 0 && mk.height > 0 ? { x0: toX(mk.left), x1: toX(mk.right), top: toY(mk.top) } : null;
+        if (hidden) host.style.display = 'none';
         return { x0: toX(r.left), x1: toX(r.right), top: toY(r.top), base: toY(r.bottom), z: actor.spot.z, person: !!(actor.rig && typeof actor.rig.seatY === 'function'), head, face, upper, core, rig: actor.rig, petBase, props, marks,
                  lying: !!(actor.rig.s && actor.rig.s.lie42e > 0.5) };          // đợt 42 E: người NẰM — khung lấy cả thân nằm (xem `regionOf`)
       };

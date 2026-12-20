@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A shot doesn't depend on the shot before it** (wave 116). While trying a fix in wave 115, moving the girl's close shot by 360 units turned the
+NEXT beat, grandpa's medium shot in the park demo, into a full shot that acting_check failed.
+
+- runtime/set3d.js `frameOn` → `measure`: a person outside the frame of the camera of the moment (the previous shot) has their host hidden.
+  `measure` showed it to measure, but hid it again BEFORE the head, face, upper body and core were measured, so those came out empty.
+- The result: grandpa's core medium took his whole width with both arms (0.87 of the full shot instead of 0.44), and the close shot by the
+  face backed out to distance 1642 instead of 304 — only because he was not in the previous shot.
+- The host is now hidden again only after everything is measured. A subject already in view is framed exactly as before.
+- CI `alone116`: in wave 114's park demo, grandpa is framed four ways (medium, core medium, close by the face, full) with his host shown and
+  hidden after the seek; each pair is the same.
+
 **An O is round** (wave 115). After waves 106–108 the round mouth of surprise stayed open, kept talking and was arched into an O. But it was
 still a wide oval lying down: height / width 0.44 at the median, the mouth of someone saying "e".
 
