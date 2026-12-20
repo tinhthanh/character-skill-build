@@ -546,7 +546,7 @@ export default (RigSVG) => mix(RigSVG, class {
     // Ném bằng tay phía hướng ném; tay ấy đang cầm đồ thì tay kia.
     const k = this._holdsFree(dir > 0 ? 'R' : 'L');
     if (this.holds[k] && s['item' + k] > 0.5) return this._headGesture(t, 2, -5);
-    this.thrown = { dir, distance, x0: s.x + VAI[k].x + dir * 10, y0: VAI[k].y - 40, apex: 110 };
+    this.thrown = { dir, distance, x0: s.x + VAI[k].x + dir * 10, y0: VAI[k].y - 40, apex: 110, pet: pet && typeof pet === 'object' ? pet : null };      // đợt 128: bóng rơi chỗ con chó nhặt
     this._stage(t, [k]);
     t.set(s, { ['tay' + k]: 'nam' }, 0.05);
     // Lấy đà: tay vung ra sau – lên; rồi quăng ra trước, người ngả theo.
@@ -554,6 +554,7 @@ export default (RigSVG) => mix(RigSVG, class {
     t.to(s, { ['bat' + k]: 150, ['cang' + k]: 10, than: N.than - m * 5, duration: 0.18, ease: 'power3.in' }, 0.4);
     t.set(s, { ['tay' + k]: 'xoe' }, 0.55);
     t.fromTo(s, { ball: 0.001 }, { ball: 1, duration: 1.1, ease: 'none', immediateRender: false }, 0.55);
+    t.set(s, { ball: 0 }, 1.66);          // đợt 128: chạm sàn rồi thì thôi — để `_khep` tua 1 → 0 thì quả bóng bay NGƯỢC về tay
     t.to(s, { ['bat' + k]: 95, ['cang' + k]: 0, nhinX: m * 3, nhinY: -0.6, cuoi: 1, duration: 0.3, ease: 'power2.out' }, 0.6);
     this._khep(t, 0.45, 1.7);
     return t;

@@ -7459,7 +7459,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     // Ném bằng tay phía hướng ném; tay ấy đang cầm đồ thì tay kia.
     const k = this._holdsFree(dir > 0 ? 'R' : 'L');
     if (this.holds[k] && s['item' + k] > 0.5) return this._headGesture(t, 2, -5);
-    this.thrown = { dir, distance, x0: s.x + VAI[k].x + dir * 10, y0: VAI[k].y - 40, apex: 110 };
+    this.thrown = { dir, distance, x0: s.x + VAI[k].x + dir * 10, y0: VAI[k].y - 40, apex: 110, pet: pet && typeof pet === 'object' ? pet : null };      // đợt 128: bóng rơi chỗ con chó nhặt
     this._stage(t, [k]);
     t.set(s, { ['tay' + k]: 'nam' }, 0.05);
     // Lấy đà: tay vung ra sau – lên; rồi quăng ra trước, người ngả theo.
@@ -7467,6 +7467,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.to(s, { ['bat' + k]: 150, ['cang' + k]: 10, than: N.than - m * 5, duration: 0.18, ease: 'power3.in' }, 0.4);
     t.set(s, { ['tay' + k]: 'xoe' }, 0.55);
     t.fromTo(s, { ball: 0.001 }, { ball: 1, duration: 1.1, ease: 'none', immediateRender: false }, 0.55);
+    t.set(s, { ball: 0 }, 1.66);          // đợt 128: chạm sàn rồi thì thôi — để `_khep` tua 1 → 0 thì quả bóng bay NGƯỢC về tay
     t.to(s, { ['bat' + k]: 95, ['cang' + k]: 0, nhinX: m * 3, nhinY: -0.6, cuoi: 1, duration: 0.3, ease: 'power2.out' }, 0.6);
     this._khep(t, 0.45, 1.7);
     return t;
@@ -12283,6 +12284,7 @@ const NGHI = Object.freeze({
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
   glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1, home70: 0, face70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
   ballMouth: 0,            // 1 = ngậm quả bóng (`fetch`)
+  ballF128: 0, ballFX128: 0,   // đợt 128: quả bóng (người `throwBall` ném) nằm trên sàn chờ con chó tới nhặt — hiện, chỗ (x trong hệ gốc SVG của con vật)
   // ĐỢT 40 A — đồ chơi trong mõm (`toy`: 0 không, 1 dây thừng, 2 khúc xương — `carryToy`, `tugOfWar`), đồ chơi đã nhả xuống sàn (`toyF`: loại, `toyFA`: độ hiện,
   // `toyFX`: chỗ), tiếng tru (`howl` 0…1, `howlT` pha sóng), đất bới văng ra sau (`dirtA` 0…1, `dirt` pha — mỗi 1 là một lượt cục đất bay hết quãng).
   toy: 0, toyF: 0, toyFA: 0, toyFX: 0, howl: 0, howlT: 0, dirtA: 0, dirt: 0,
@@ -18675,8 +18677,16 @@ class RigSVG {
     if (!e || !e.ball) return;
     const k = s.ball;
     if (!b || k <= 0.001 || k >= 0.999) { e.ball.style.display = 'none'; return; }
-    const x = b.x0 + b.dir * b.distance * k, y = pha(b.y0, 446, k) - 4 * b.apex * k * (1 - k);
-    e.ball.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(k * 540 * b.dir).toFixed(0)})`);
+    // Đợt 128: ném cho con chó thì bóng rơi đúng chỗ nó sẽ ngậm (`fetchSpot128` của rig thú, đo trên màn hình rồi đổi về hệ
+    // gốc của SVG này — con vật là một SVG khác); ở đó con chó vẽ tiếp quả bóng nằm trên sàn tới khi nó tới nhặt.
+    let x1 = b.x0 + b.dir * b.distance, y1 = 446, size = 1;
+    const spot = b.pet && typeof b.pet.fetchSpot128 === 'function' && this.svg.getScreenCTM ? b.pet.fetchSpot128() : null, root = spot && this.svg.getScreenCTM();
+    if (root) {
+      const p = spot.matrixTransform(root.inverse()), petCTM = b.pet.svg.getScreenCTM();
+      x1 = p.x; y1 = p.y; size = petCTM && root.a ? clamp((petCTM.a * (b.pet.s.co || 1)) / root.a * 10 / 11, 0.4, 2.5) : 1;
+    }
+    const x = pha(b.x0, x1, k), y = pha(b.y0, y1, k) - 4 * b.apex * k * (1 - k), r = pha(1, size, k);
+    e.ball.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(k * 540 * b.dir).toFixed(0)}) scale(${r.toFixed(3)})`);
     e.ball.style.display = '';
   }
 
@@ -19660,16 +19670,33 @@ const __default = (RigThu) => mix(RigThu, class {
    * bóng, quay lại chạy về chỗ cũ, đứng vẫy đuôi khoe bóng rồi nhả. Đi cặp với `throwBall` của người: chạy `delay` giây
    * sau khi bắt đầu (đợi bóng bay).
    */
+  // Đợt 128: chỗ quả bóng nằm chờ — `reach`: mõm lúc cúi ngậm ở trước vai chừng ấy (thêm vào `dau.dx`, như `dauX` lúc cúi);
+  // `land`: lúc bóng chạm sàn tính từ đầu `throwBall` (lấy đà 0,55 s + bay 1,1 s) — bóng hiện trên sàn từ đó tới khi được ngậm.
+  static FETCH128 = { reach: 18, land: 1.65 };
+
+  // Đợt 128: chỗ quả bóng rơi (điểm trên sàn trước mõm lúc con chó tới nhặt) TRÊN MÀN HÌNH — người ném đổi về hệ của mình.
+  fetchSpot128() {
+    if (!this.fetch128 || !this.svg || !this.svg.getScreenCTM) return null;
+    const ctm = this.svg.getScreenCTM();
+    return ctm ? new DOMPoint(this.fetch128.x + this.dropX(), DAT - 10 * this.s.co).matrixTransform(ctm) : null;
+  }
+
   fetch(distance = 260, { delay = 0.7 } = {}) {
     const t = this.tl(), s = this.s, x0 = s.x, dir = s.huong < 0 ? -1 : 1, d = Math.max(60, distance);
     let at = this._dung(t, 0);
     t.to(s, { taiL: 0.9, taiR: 0.9, cuoi: 1, mieng: 0.4, luoi: 0.6, nhinX: dir * 2, duration: 0.25 }, at);
     at = Math.max(at, delay);
     const run = this._pace(d);
+    // Đợt 128: quả bóng rơi xuống ĐÚNG chỗ con chó sẽ cúi ngậm (trước mõm nó lúc tới nơi) và nằm đó tới khi nó ngậm. Trước đây
+    // bóng bay theo đơn vị của người ném (`distance` của `throwBall`), con chó chạy theo đơn vị của nó — bóng rơi gần mép khung,
+    // con chó dừng giữa đường rồi tự dưng có bóng trong mõm. Người ném đọc chỗ này (`fetchSpot128`) làm điểm rơi.
+    const spot = x0 + dir * d + 200 + (this.nv.S0.x + this.nv.dau.dx + RigThu.FETCH128.reach - 200) * s.co * dir;
+    this.fetch128 = { x: spot };
     at = this._di(t, at, run.cycles, run.beat, { ra: false, quang: dir * d, x0, A: run.A, cao: run.lift });
+    t.set(s, { ballF128: 1, ballFX128: spot }, Math.min(RigThu.FETCH128.land, at));
     // Cúi ngậm bóng.
     t.to(s, { truocY: 14, dauX: 18, dauY: 34, dau: 14, mieng: 0.6, duration: 0.25, ease: 'power2.in' }, at);
-    t.set(s, { ballMouth: 1 }, at + 0.25);
+    t.set(s, { ballMouth: 1, ballF128: 0 }, at + 0.25);
     t.to(s, { truocY: 0, dauX: 0, dauY: 0, dau: 0, mieng: 0.3, duration: 0.25, ease: 'power2.out' }, at + 0.28);
     at += 0.55;
     t.to(s, { huong: -dir, duration: 0.22, ease: 'power1.inOut' }, at); at += 0.22;
@@ -24066,7 +24093,7 @@ class RigThu {
     const q = (n) => this.svg.querySelector('#' + this.id + '-' + n);
     this.el = Object.fromEntries(['goc', 'bong', 'chanXa', 'chanGan', 'duoi', 'duoiDau', 'than', 'thanE', 'mong', 'nguc', 'gu', 'bung', 'ucSang', 'van', 'co', 'vong', 'the',
       'dau', 'taiL', 'taiR', 'matL', 'matR', 'nguoiL', 'nguoiR', 'dongTuL', 'dongTuR', 'ham', 'luoi', 'luoiNet', 'moi', 'nanh', 'lanhL', 'lanhR', 'nhanL', 'nhanR',
-      'duiN', 'duiX', 'nuoc', 'ballM', 'cone', 'bang', 'bangP', 'bangNet', 'lan', 'carrot', 'carrotBody', 'carrotRidge', 'carrotLeaf', 'trail', 'sua', 'jaw', 'toyM', 'toyMRope', 'toyMBone', 'toyEnd', 'howlG', 'dirtG', 'toyFG', ...['tn', 'tx', 'sn', 'sx'].flatMap((k) => [k, k + 'Ban'])].map((n) => [n, q(n)]));
+      'duiN', 'duiX', 'nuoc', 'ballM', 'ballF128', 'cone', 'bang', 'bangP', 'bangNet', 'lan', 'carrot', 'carrotBody', 'carrotRidge', 'carrotLeaf', 'trail', 'sua', 'jaw', 'toyM', 'toyMRope', 'toyMBone', 'toyEnd', 'howlG', 'dirtG', 'toyFG', ...['tn', 'tx', 'sn', 'sx'].flatMap((k) => [k, k + 'Ban'])].map((n) => [n, q(n)]));
     // Dấu cảm xúc: góc trên, PHÍA SAU đầu (về phía gáy), trên chóp tai. Đợt 36: phía trước (về phía mõm) là phía người đối diện con vật —
     // trái tim nổi đè lên miệng bác sĩ đứng sát bàn khám (Gemini, a.mp4 00:35).
     // ĐỢT 40 B: phần tử của cuộn len, hộp, bàn chân vẽ đè lên mặt, mũi và ria thỏ
@@ -24099,6 +24126,9 @@ class RigThu {
   <g id="${p}-trail" style="display:none">${Array.from({ length: 16 }, (_, n) => `<ellipse rx="7" ry="3.2" fill="#ffffff" stroke="#b9ad9c" stroke-width="1"/>`).join('')}</g>
   <!-- ĐỢT 40 B: hộp các-tông (sitInBox) — mặt trong phía sau vẽ TRƯỚC con vật, mặt trước vẽ SAU (che thân, chỉ đầu và tai thò ra) -->
   <g id="${p}-boxB" style="display:none"><path d="M -58 -80 L 58 -80 L 62 -22 L -62 -22 Z" fill="#9a6c38" stroke="#6e4a22" stroke-width="2" stroke-linejoin="round"/></g>
+  <!-- ĐỢT 128: quả bóng đã rơi xuống sàn, nằm yên chờ con chó chạy tới ngậm (fetch) — ở hệ gốc, không theo con vật chạy. -->
+  <g id="${p}-ballF128" style="display:none"><circle r="10" fill="#d6e84a" stroke="#7d8a1c" stroke-width="1.4"/>
+    <path d="M -9 -3 Q 0 4 9 -3 M -9 4 Q 0 -3 9 4" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".9"/></g>
   <g id="${p}-goc">
     <ellipse id="${p}-bong" cy="${DAT + 1}" ry="7" fill="#000" opacity=".26"/>
     <!-- NHÓM LẬT (lăn ngửa, kênh lan): thân, bốn chân, đuôi — lật dọc quanh sống lưng; đầu, vòng cổ ở ngoài, vẫn ngửa mặt lên. -->
@@ -24278,6 +24308,11 @@ class RigThu {
     const hn = dat('sn', xSau, false), hx = dat('sx', xSau, true);
     e.duiN.setAttribute('transform', `translate(${fx(hn.x + 3)} ${fx(hn.y)})`);
     if (e.ballM) e.ballM.style.display = s.ballMouth >= 0.5 ? '' : 'none';
+    if (e.ballF128) {          // đợt 128: bóng nằm trên sàn chỗ con chó sẽ cúi ngậm
+      const on = s.ballF128 >= 0.5 && s.ballMouth < 0.5 && !away;
+      e.ballF128.style.display = on ? '' : 'none';
+      if (on) e.ballF128.setAttribute('transform', `translate(${fx(s.ballFX128 + this.dropX())} ${fx(DAT - 10 * s.co)}) scale(${fx(s.co)})`);
+    }
     // Giọt nước khi rũ mình: toả ra từ giữa thân theo `nuoc`, hiện rồi tắt theo nửa chu kỳ sin.
     if (e.nuoc) {
       const w = clamp(s.nuoc, 0, 1);

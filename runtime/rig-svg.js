@@ -1780,8 +1780,16 @@ export class RigSVG {
     if (!e || !e.ball) return;
     const k = s.ball;
     if (!b || k <= 0.001 || k >= 0.999) { e.ball.style.display = 'none'; return; }
-    const x = b.x0 + b.dir * b.distance * k, y = pha(b.y0, 446, k) - 4 * b.apex * k * (1 - k);
-    e.ball.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(k * 540 * b.dir).toFixed(0)})`);
+    // Đợt 128: ném cho con chó thì bóng rơi đúng chỗ nó sẽ ngậm (`fetchSpot128` của rig thú, đo trên màn hình rồi đổi về hệ
+    // gốc của SVG này — con vật là một SVG khác); ở đó con chó vẽ tiếp quả bóng nằm trên sàn tới khi nó tới nhặt.
+    let x1 = b.x0 + b.dir * b.distance, y1 = 446, size = 1;
+    const spot = b.pet && typeof b.pet.fetchSpot128 === 'function' && this.svg.getScreenCTM ? b.pet.fetchSpot128() : null, root = spot && this.svg.getScreenCTM();
+    if (root) {
+      const p = spot.matrixTransform(root.inverse()), petCTM = b.pet.svg.getScreenCTM();
+      x1 = p.x; y1 = p.y; size = petCTM && root.a ? clamp((petCTM.a * (b.pet.s.co || 1)) / root.a * 10 / 11, 0.4, 2.5) : 1;
+    }
+    const x = pha(b.x0, x1, k), y = pha(b.y0, y1, k) - 4 * b.apex * k * (1 - k), r = pha(1, size, k);
+    e.ball.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(k * 540 * b.dir).toFixed(0)}) scale(${r.toFixed(3)})`);
     e.ball.style.display = '';
   }
 

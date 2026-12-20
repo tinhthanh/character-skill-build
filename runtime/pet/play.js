@@ -77,16 +77,33 @@ export default (RigThu) => mix(RigThu, class {
    * bóng, quay lại chạy về chỗ cũ, đứng vẫy đuôi khoe bóng rồi nhả. Đi cặp với `throwBall` của người: chạy `delay` giây
    * sau khi bắt đầu (đợi bóng bay).
    */
+  // Đợt 128: chỗ quả bóng nằm chờ — `reach`: mõm lúc cúi ngậm ở trước vai chừng ấy (thêm vào `dau.dx`, như `dauX` lúc cúi);
+  // `land`: lúc bóng chạm sàn tính từ đầu `throwBall` (lấy đà 0,55 s + bay 1,1 s) — bóng hiện trên sàn từ đó tới khi được ngậm.
+  static FETCH128 = { reach: 18, land: 1.65 };
+
+  // Đợt 128: chỗ quả bóng rơi (điểm trên sàn trước mõm lúc con chó tới nhặt) TRÊN MÀN HÌNH — người ném đổi về hệ của mình.
+  fetchSpot128() {
+    if (!this.fetch128 || !this.svg || !this.svg.getScreenCTM) return null;
+    const ctm = this.svg.getScreenCTM();
+    return ctm ? new DOMPoint(this.fetch128.x + this.dropX(), DAT - 10 * this.s.co).matrixTransform(ctm) : null;
+  }
+
   fetch(distance = 260, { delay = 0.7 } = {}) {
     const t = this.tl(), s = this.s, x0 = s.x, dir = s.huong < 0 ? -1 : 1, d = Math.max(60, distance);
     let at = this._dung(t, 0);
     t.to(s, { taiL: 0.9, taiR: 0.9, cuoi: 1, mieng: 0.4, luoi: 0.6, nhinX: dir * 2, duration: 0.25 }, at);
     at = Math.max(at, delay);
     const run = this._pace(d);
+    // Đợt 128: quả bóng rơi xuống ĐÚNG chỗ con chó sẽ cúi ngậm (trước mõm nó lúc tới nơi) và nằm đó tới khi nó ngậm. Trước đây
+    // bóng bay theo đơn vị của người ném (`distance` của `throwBall`), con chó chạy theo đơn vị của nó — bóng rơi gần mép khung,
+    // con chó dừng giữa đường rồi tự dưng có bóng trong mõm. Người ném đọc chỗ này (`fetchSpot128`) làm điểm rơi.
+    const spot = x0 + dir * d + 200 + (this.nv.S0.x + this.nv.dau.dx + RigThu.FETCH128.reach - 200) * s.co * dir;
+    this.fetch128 = { x: spot };
     at = this._di(t, at, run.cycles, run.beat, { ra: false, quang: dir * d, x0, A: run.A, cao: run.lift });
+    t.set(s, { ballF128: 1, ballFX128: spot }, Math.min(RigThu.FETCH128.land, at));
     // Cúi ngậm bóng.
     t.to(s, { truocY: 14, dauX: 18, dauY: 34, dau: 14, mieng: 0.6, duration: 0.25, ease: 'power2.in' }, at);
-    t.set(s, { ballMouth: 1 }, at + 0.25);
+    t.set(s, { ballMouth: 1, ballF128: 0 }, at + 0.25);
     t.to(s, { truocY: 0, dauX: 0, dauY: 0, dau: 0, mieng: 0.3, duration: 0.25, ease: 'power2.out' }, at + 0.28);
     at += 0.55;
     t.to(s, { huong: -dir, duration: 0.22, ease: 'power1.inOut' }, at); at += 0.22;
