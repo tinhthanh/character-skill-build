@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A close shot of a seated person takes the head and chest** (wave 127). In wave 125's living-room demo (vertical), the close shot of the
+grandmother on the sofa ("Ngày nào bà cũng cho nó ăn ba bữa mà.") was pressed against the top of her face. Her head filled the frame, her
+hair went out at the left edge, and the upper half of the frame was wall.
+
+- runtime/set3d.js `frameOn`: the bottom of a close shot was 0.62 of the person's height above their feet. A seated person is shorter while
+  the head stays the same size, so 0.62 fell in the middle of the face: the region's bottom was at 259, above the chin at 211.
+- For a seated person the bottom is now taken from the head: 0.45 of the head height below the chin (`CLOSE127`). Standing people are framed
+  as before.
+- The demo: the close shot goes from 0.28 to 0.44 of the full shot, and her whole head is in the frame; acting_check 41/41.
+- CI `seatclose127`: through the grandmother's close shot her whole head is in the frame, and the shot is wider than 0.35 of the full shot.
+
 **A skirt covers the lap when sitting turned** (wave 126). In wave 125's living-room demo (vertical), the grandmother sits on the sofa
 turned three quarters, and her long skirt was a blade from the waist down to the knee ("thighs like a plank").
 
