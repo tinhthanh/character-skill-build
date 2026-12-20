@@ -2433,6 +2433,11 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           eye: !person && e.matL ? rect(drawnRect(e.matL)) : null, nose: !person && e.nose ? rect(drawnRect(e.nose)) : null,
           gpaw: !person && e.gPaw && e.gPaw.style.display !== 'none' ? rect(drawnRect(e.gBan)) : null,
           headBox: person && e.dau ? rect(drawnRect(e.dau)) : null,                    // khung đầu người (mặt người bế — liếm mặt)
+          // ĐỢT 126: VÁY PHỦ ĐÙI — phần các điểm trên trục hai đùi (hông → gối, 15…90 %) nằm trong hình váy (null: không mặc váy / tạp dề).
+          skirt: person && e.skirt && e.chanL && e.ongL && e.skirt.getAttribute('d') ? (() => { try { const inv = e.skirt.getScreenCTM().inverse(); let n = 0, k = 0;
+            for (const side of ['L', 'R']) { const hip = new DOMPoint(0, 0).matrixTransform(e['chan' + side].getScreenCTM()), knee = new DOMPoint(0, 0).matrixTransform(e['ong' + side].getScreenCTM());
+              for (const f of [0.15, 0.35, 0.55, 0.75, 0.9]) { k++; if (e.skirt.isPointInFill(new DOMPoint(hip.x + (knee.x - hip.x) * f, hip.y + (knee.y - hip.y) * f).matrixTransform(inv))) n++; } }
+            return +(n / k).toFixed(2); } catch (error) { return null; } })() : null,
           hug: person && typeof rig._hug123 === 'function' && rig._hug123() ? +rig._hug123().w.toFixed(2) : 0,           // đợt 123: đang ôm gấu bông (0…1)
           // ĐỢT 122: khung HÌNH VẼ đầu + thân người trên màn hình (như `framing()`) — `body` là khung chụp (0,55 × cao), rộng hơn người vẽ:
           // người đã ra hẳn khỏi khung vẫn "thấy 21 %" (demo đường phố đợt 119, câu cuối của bé: không gì ló ở mép mà `others114` báo cắt).

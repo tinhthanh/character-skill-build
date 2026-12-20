@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**A skirt covers the lap when sitting turned** (wave 126). In wave 125's living-room demo (vertical), the grandmother sits on the sofa
+turned three quarters, and her long skirt was a blade from the waist down to the knee ("thighs like a plank").
+
+- Sitting turned (`sideSit`), both thighs fold level the same way. The skirt's two hem corners, one at the outer edge of each thigh, ended up
+  far apart in height, so the waist-to-hem quad slanted across under the thighs.
+- runtime/rig-svg.js: sitting turned, the skirt now goes from the waist along the top of the thighs to the knee and rounds over it. It falls
+  to the hem (down the shins when it is longer than the thigh) and comes back under the thighs to the seat. Aprons and other poses are drawn
+  as before.
+- `actingProbe()` reports `skirt`: the share of points along both thighs (hip → knee) inside the skirt. In the demo it goes from 0.4 to 1;
+  acting_check 41/41.
+- CI `skirt126`: through the living-room demo the grandmother's skirt covers her thighs.
+
 **A medium shot that cannot clear the TV becomes the full shot** (wave 125). In a living-room demo (vertical), the boy stands right in
 front of the TV, then strokes and picks up the cat beside the sofa where his grandmother sits. The medium shot of boy and cat left 11–20 % of
 the TV at the right edge for the whole beat, and acting_check failed three moments.
