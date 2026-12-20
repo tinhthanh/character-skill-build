@@ -1793,8 +1793,10 @@ export class RigSVG {
     // (bản cũ đặt điểm ĐIỀU KHIỂN chứ không đặt đỉnh, nên "mo = 15·mieng" của
     // nó chỉ mở ra 0.675 chừng ấy. Lần trước tôi đọc thẳng số đó thành độ hé và
     // cái miệng há to hơn bản cũ 65% — nhìn là thấy ngay nhân vật cứ nhe răng.)
-    const mo = clamp(s.mieng, 0, 1) * 10.1 * (1 + 0.55 * chum);
-    const w = (11 + clamp(s.mieng, 0, 1) * 2) * R * (1 - 0.55 * chum);
+    // ĐỢT 115: môi CHÚM khép bề ngang mạnh hơn và mở dọc sâu hơn (0,55 → 0,8 / 0,9): miệng chữ O ngạc nhiên đo cao / rộng chỉ 0,44 — vẫn
+    // là một vệt bầu dục nằm ngang (demo đợt 104–114). Môi không chúm vẽ y như cũ.
+    const mo = clamp(s.mieng, 0, 1) * 10.1 * (1 + 0.9 * chum);
+    const w = (11 + clamp(s.mieng, 0, 1) * 2) * R * (1 - 0.8 * chum);
     const vong = s.cuoi * 3.5 * R;          // đỉnh nét cười
     // Môi trên nhấc lên khi hé. ĐỢT 108: môi CHÚM (miệng chữ O — ngạc nhiên, âm "ô/u") nhấc môi trên lên thành vòm, không thì môi trên phẳng,
     // đáy cong — miệng là nửa vầng trăng có hàm răng, đọc ra "đang nói", không ra chữ O (demo đợt 107).
