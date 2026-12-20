@@ -2254,7 +2254,10 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
               trial = { ...v };
               for (const time of when) {
                 tl.seek(time, false); set.update();
-                if (set.framing().some((c) => mine.includes(c.name))) whole = false;
+                // ĐỢT 121: chủ thể bị cắt ở mép DƯỚI là chính góc trung (từ thắt lưng lên) — chỉ mép trái / phải / trên mới là "không trọn". Tính cả
+                // mép dưới thì không góc sửa nào của góc trung được nhận: demo đợt 119, cả ba lần `others114` đều `fixed: false` — 18 % đầu bé ló ở
+                // mép trái suốt câu "Không có gì, lần sau giữ kỹ nha bé." của chú (máy dời 48, tiến ×0,88 là hết).
+                if (set.framing().some((c) => mine.includes(c.name) && c.edge !== 'bottom')) whole = false;
                 for (const a of set.actingProbe()) {
                   const b = a.body, h = a.headBox;
                   if (!a.person || mine.includes(a.name) || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;

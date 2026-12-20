@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**A medium shot can be fixed for a person at its edge** (wave 121). In wave 119's street demo (vertical), after handing the teddy bear over,
+the man stands right beside the girl. In his line "Không có gì, lần sau giữ kỹ nha bé." 18–21 % of her head sat at the left edge for the
+whole line.
+
+- Wave 114's rule (`others114`) saw it and searched for a camera move that clears her, but refused every one. It wanted the subject "whole",
+  measured with `framing()`, and `framing()` reports the man cut by the BOTTOM edge. That is simply what a medium shot is (waist up).
+- So in a medium shot no fix could ever be accepted: all three `others114` attempts in the demo said `fixed: false`.
+- runtime/set3d.js: only the left, right and top edges count against the subject now. The demo's line is fixed by moving 48 and in to ×0.88;
+  a 3 % sliver of the girl in his first line is fixed by moving 72.
+- CI `edge121`: in the street demo, through the man's line, the girl's head is wholly out or wholly in every 0.2 s, and the rule log says
+  the beat was fixed.
+
 **A wrong character code stops at once, with the line and the code meant** (wave 120). In wave 119's street demo `mẹ (mom)` went through:
 script.py printed "next: …" as if it had worked, the page threw `no character "mom"` in the browser, and acting_check fell over with
 "no moments.json". `chó (dogg)` even built with exit code 0.
