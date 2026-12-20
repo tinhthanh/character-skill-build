@@ -218,6 +218,7 @@ export function bag(c, { color = '#fbfaf7', band = '#1f8a70', cross = '#ffffff',
  * ĐỢT 119 — GẤU BÔNG: con gấu nâu cầm bằng MỘT CHÂN TRƯỚC giơ lên — đầu, thân, chân treo dưới bàn tay (như thân túi thuốc). Mang
  * `data-bag` để `handOverBag` / `takeBag` trao nó bằng hai tay, không nhảy lúc sang tay (như bao lì xì); `data-teddy119` để đo.
  * Câu chuyện xoay quanh một con gấu ("Có phải con gấu nâu này không bé?") mà cảnh không có con gấu nào (demo đợt 118).
+ * Đợt 123: `data-paw123` — cái chân giơ lên nắm tay; ôm vào ngực (`hug123`) thì ẩn nó, con gấu nhấc lên cho bàn tay ôm ngang bụng.
  */
 export function teddy119(c, { color = '#a8743f', light = '#e6c79e', grip = true } = {}) {
   const line = lineOf(c), dark = '#3b2a1e';
@@ -235,8 +236,8 @@ export function teddy119(c, { color = '#a8743f', light = '#e6c79e', grip = true 
           <ellipse cx="-8.5" cy="18.4" rx="1.9" ry="1.4" fill="${dark}"/>
           <path d="M -8.5 19.8 v 1.6 M -10.4 22.2 q 1.9 1.4 3.8 0" stroke="${dark}" stroke-width=".8" stroke-linecap="round" fill="none"/>
           <circle cx="-12.4" cy="13.6" r="1.5" fill="${dark}"/><circle cx="-4.6" cy="13.6" r="1.5" fill="${dark}"/>
-          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${line}" stroke-width="7.4" stroke-linecap="round" fill="none"/>
-          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${color}" stroke-width="5.4" stroke-linecap="round" fill="none"/>
+          <g data-paw123="1"><path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${line}" stroke-width="7.4" stroke-linecap="round" fill="none"/>
+          <path d="M -2.6 28 Q 1.6 14 0.4 -1.5" stroke="${color}" stroke-width="5.4" stroke-linecap="round" fill="none"/></g>
         </g>${grip ? gripFingers(c, { reach: 13, from: -9 }) : ''}`;
 }
 
