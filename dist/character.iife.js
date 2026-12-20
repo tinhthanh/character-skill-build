@@ -18004,13 +18004,15 @@ class RigSVG {
     if (e.skirt) {
       const K = this.nv.skirt, thigh = DAI.dui * daiDui, halfLeg = 13 * dayChan, flare = K.flare ?? 4;
       const reachAll = (K.length ?? 1) * thigh;                  // gấu cách hông bao xa, đo dọc theo chân
+      const kneel130 = clamp(s.kneel || 0, 0, 1);
       // Điểm trên chân `side` ở cách hông `reach`, lệch ngang `offset` so với trục chân — trong
       // hệ toạ độ nhóm chân. Quá gối thì đi tiếp theo hướng ống chân.
       const along = (side, offset, reach = reachAll) => {
         const hipX = (side === 'L' ? -1 : 1) * (cachChan * (1 - ah * 0.7) + ah * 3) + legShift;
         const a = (legDui(side) + (side === 'L' ? 1 : -1) * (s['nhac' + side] * 6 + splay) + sitFold) * RAD;
         const squash = (1 - s['nhac' + side] * 0.42) * thighSeen;                // đùi rút ngắn khi nhấc gối / khi ngồi
-        const onThigh = Math.min(reach, thigh) * squash, past = Math.max(0, reach - thigh);
+        // Quỳ: ống chân rút còn (1 − KNEEL_SHIN) như hình vẽ (`shinFix` — phép co ngược của đùi rồi co thêm) — đợt 130.
+        const onThigh = Math.min(reach, thigh) * squash, past = Math.max(0, reach - thigh) * (1 - KNEEL_SHIN * kneel130);
         const b = a + (legOng(side) - (side === 'L' ? 1 : -1) * splay - sitFold) * RAD;
         return [hipX + offset * Math.cos(a) - onThigh * Math.sin(a) - past * Math.sin(b), offset * Math.sin(a) + onThigh * Math.cos(a) + past * Math.cos(b)];
       };
@@ -18024,6 +18026,15 @@ class RigSVG {
         top = [h * waist * 0.5 - half * 0.92, h * waist * 0.5 + half * 0.92];
       } else {
         L = along('L', -(halfLeg + flare)); R = along('R', halfLeg + flare);
+        // ĐỢT 130 — QUỲ: đùi chĩa về phía người xem (rút còn ~0,29), nên tứ giác eo → gấu theo đùi dẹt thành một dải ngắn rộng ngang hông
+        // ("tấm tam giác chìa ngang" — bé quỳ vuốt con chó, demo công viên đợt 128): váy dừng ở đầu gối, hai ống chân lộ hết bên dưới.
+        // Người quỳ mặc váy: váy phủ đùi, RỦ qua đầu gối xuống gần sàn — gấu đi tiếp dọc ống chân (đã rút) tới `KNEEL130.drop` của nó,
+        // xoè ra ngoài đầu gối một chút (`KNEEL130.spread`) — dáng chuông.
+        if (kneel130 > 0) {
+          const reachK = thigh + DAI.ong * RigSVG.KNEEL130.drop, out = halfLeg + flare + RigSVG.KNEEL130.spread;
+          const kL = along('L', -out, Math.max(reachAll, reachK)), kR = along('R', out, Math.max(reachAll, reachK));
+          L = [pha(L[0], kL[0], kneel130), pha(L[1], kL[1], kneel130)]; R = [pha(R[0], kR[0], kneel130), pha(R[1], kR[1], kneel130)];
+        }
         // Hai chân bắt chéo (đang bước nghiêng): gấu vẫn phải đi từ mép trái sang mép phải.
         if (L[0] > R[0]) [L, R] = [R, L];
         const waistTop = waist * (1 - ah * 0.3);                 // thân nhìn nghiêng hẹp hơn hai chân chụm lại
@@ -18120,6 +18131,7 @@ class RigSVG {
   /** Góc của hai cánh tay: đánh tay theo chiều sâu, pha dáng nhìn nghiêng, vai nhấc theo tay (chốt vai, đệm vai), aim, khuỷu không thẳng đuột, tay xa đan / khép, ov, điện thoại, bế, cầm lái, ngồi bệt; nắp vai, cẳng tay (một bước của `apDung`) */
   // ĐỢT 123: dáng ÔM GẤU BÔNG — [bắp tay, cẳng tay] (độ, như `bat` / `cang`) của tay cầm (`hold`: con gấu lên giữa ngực) và tay kia
   // (`under`: vòng ngang dưới con gấu), và con gấu nhấc lên bao nhiêu trong tay (`lift`).
+  static KNEEL130 = { drop: 0.85, spread: 4 };          // đợt 130 — quỳ: gấu váy xuống tới chừng ấy ống chân (đã rút), xoè ra ngoài đầu gối chừng ấy đơn vị
   static HUG123 = { hold: [20, -132], under: [10, -100], lift: 34, up: 1 };          // `lift`: con gấu nhấc lên (đơn vị bàn tay)
 
   // ĐỢT 124: dáng GIƠ GẤU KHOE — [bắp tay, cẳng tay] của tay cầm: cẳng tay dựng lên, con gấu treo ngang vai.
@@ -28995,7 +29007,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // sau đầu gối người ngồi cạnh nó. `acting_check` đo tay tới những điểm trong hai khung ấy mà không bị người khác che.
         const parts = !person && e.dau ? Object.fromEntries([['head', e.dau], ['back', e.than]].filter(([, el]) => el).map(([key, el]) => [key, rect(drawnRect(el))])
           .filter(([, r]) => r.x1 > r.x0 && r.y1 > r.y0)) : null;
-        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, lift: +actor.spot.y.toFixed(2), room: { x: +(+actor.where).toFixed(1), z: +(+actor.spot.z).toFixed(1) }, sits: !person && rig.s ? +(+rig.s.ngoi || 0).toFixed(2) : null, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
+        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, kneels: !!(person && rig.s && rig.s.kneel > 0.5), ground: at.y, lift: +actor.spot.y.toFixed(2), room: { x: +(+actor.where).toFixed(1), z: +(+actor.spot.z).toFixed(1) }, sits: !person && rig.s ? +(+rig.s.ngoi || 0).toFixed(2) : null, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
           tall: (actor.height || 0) * at.scale, hands, face, body, x: at.x, seat, keySide: actor.keySide || 0, light: actor.lightInfo || null,
           // `lean` (đợt 31): thân người nghiêng bao nhiêu độ so với dáng nghỉ — người ngồi cúi qua đầu gối tới con vật.
           lean: person && rig.NGHI && typeof rig.s.than === 'number' ? +Math.abs(rig.s.than - (rig.NGHI.than || 0)).toFixed(1) : 0,

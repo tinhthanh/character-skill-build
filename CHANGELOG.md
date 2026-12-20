@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A skirt falls over the knees when kneeling** (wave 130). In wave 128's park demo (vertical) the girl kneels twice to stroke the corgi. Her
+skirt was a short flat band sticking out sideways at the hips, like a triangle plate, with both legs bare below it.
+
+- Kneeling, the thighs point at the viewer and are drawn at ~0.29 of their length. The waist-to-hem quad that follows them collapsed into a
+  band ending just past the knees.
+- runtime/rig-svg.js `_drawThighs`: kneeling, the hem goes on down the shortened shins to `KNEEL130.drop` of them and flares
+  `KNEEL130.spread` past the knees. The skirt now falls over the knees almost to the floor.
+- `along` now shortens the shin part as the drawing does (1 − `KNEEL_SHIN` when kneeling).
+- `actingProbe()` reports `kneels`.
+- CI `kneelskirt130` (tools/ci/w130.py).
+
 **A kneeling stroke after a fetch gets its own shot** (wave 129). In wave 128's park demo (vertical), the girl throws the ball and the corgi
 runs out and back. The medium shot of girl and dog widened ×2 to hold the run. Then she kneels to stroke the dog, and the camera stayed on
 that wide shot: two small figures in the middle of the park through the whole stroke.
