@@ -120,6 +120,10 @@ def place_cast(st):
         if not pet: shop50b.give_goods(who, cast, bag_turns, stage_set, person_default)          # đợt 50 B: món hàng đang cất ở tay sẽ lấy hàng / nhận món hàng của khách
         if not pet: desk58.give_items(who, cast, bag_turns)          # đợt 58: điện thoại (cho xem mã QR) / túi thuốc (dán nhãn) đang cất
         if not pet: desk54.give_items(who, cast, bag_turns)          # đợt 54: máy tính bảng / bìa kẹp / tờ hoá đơn / sổ tiêm đang cất ở tay sẽ dùng
+        # ĐỢT 124: `shows` — giơ món đồ đang cầm (gấu bông) lên khoe từ đầu, tới khi trao nó đi.
+        if 'shows' in who:
+            if not isinstance(who['shows'], bool): fail(f'character "{name}": "shows" must be true or false')
+            if who['shows'] and (pet or not who.get('holds') or who.get('holdsHidden') is True): fail(f'character "{name}": "shows" holds up an item in view — give them one: "holds": "teddy"')
         # `holds`: tên món đồ (cầm tay phải) hoặc { "L" | "R": tên }.
         if 'holds' in who or 'holdsHidden' in who:
             if pet: fail(f'character "{name}": a pet cannot hold an item')

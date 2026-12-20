@@ -44,6 +44,8 @@ python3 tools/scene.py scene.json          # → <id>/index.html next to the sce
   (or `"clipboard"`, `"phone"`, or `{ "L": "cup" }` for the left hand) gives a person that item;
   `"holdsHidden": true` keeps it put away, so it can be received mid-scene:
   `{ "together": [ { "who": "barista", "do": [["handOver", "@granny"]] }, { "who": "granny", "do": [["take", "@barista"]] } ] }`.
+  `"shows": true` (wave 124) holds the item up at shoulder height to be seen until it is handed over (`handOverBag`) —
+  whoever gives a teddy bear (`["giveTeddy", "@be"]`) gets it unless `"shows": false`.
   `"holds": { "R": { "kind": "phone", "image": "app.png" } }` puts a picture (the app) on the
   phone's screen. A turn with `"phone": true` says its line ON THE PHONE (phone to the cheek
   before, down after; works with a recorded voice); listening is `"do": [["call", null, 2]]`.

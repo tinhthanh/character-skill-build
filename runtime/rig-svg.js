@@ -1207,6 +1207,17 @@ export class RigSVG {
   // (`under`: vòng ngang dưới con gấu), và con gấu nhấc lên bao nhiêu trong tay (`lift`).
   static HUG123 = { hold: [20, -132], under: [10, -100], lift: 34, up: 1 };          // `lift`: con gấu nhấc lên (đơn vị bàn tay)
 
+  // ĐỢT 124: dáng GIƠ GẤU KHOE — [bắp tay, cẳng tay] của tay cầm: cẳng tay dựng lên, con gấu treo ngang vai.
+  static SHOW124 = [20, 125];
+
+  /** Đang giơ gấu bông khoe: `{ k, w }` — tay cầm, mức giơ (0…1, theo `show124` và con gấu còn hiện trong tay) — hoặc null. */
+  _show124() {
+    const s = this.s, w0 = Math.max(0, Math.min(1, +s.show124 || 0));
+    if (!w0 || typeof this._isTeddy123 !== 'function') return null;
+    const k = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.02 && this._isTeddy123(side));
+    return k ? { k, w: w0 * Math.max(0, Math.min(1, s['item' + k])) } : null;
+  }
+
   /** Đang ôm gấu bông: `{ k, o, w }` — tay cầm, tay kia, mức ôm (0…1, theo `hug123` và con gấu còn hiện trong tay) — hoặc null. */
   _hug123() {
     const s = this.s, w0 = Math.max(0, Math.min(1, +s.hug123 || 0));
@@ -1243,8 +1254,10 @@ export class RigSVG {
     const armAngle0 = (side, key) => s[key + side] + (side === near && hangNear ? ((key === 'bat' ? NGHI.batL : NGHI.cangL) - s[key + side]) * hangNear : 0);
     // ĐỢT 123 — ÔM GẤU BÔNG (`hug123`): tay cầm đưa con gấu lên giữa ngực, tay kia vòng ngang dưới nó (vẽ đè lên con gấu — xem `_poseArms`
     // phần xếp lớp); cử chỉ lúc nói bị dáng ôm lấn theo mức `hug123`.
-    const hug = this._hug123(), armAngle = (side, key) => {
-      const base = armAngle0(side, key);
+    // ĐỢT 124 — GIƠ GẤU KHOE (`show124`): tay cầm giơ con gấu lên ngang vai, phía ngoài ("có phải con gấu nâu này không bé?").
+    const hug = this._hug123(), show = this._show124(), armAngle = (side, key) => {
+      let base = armAngle0(side, key);
+      if (show && side === show.k) base += (RigSVG.SHOW124[key === 'bat' ? 0 : 1] - base) * show.w;
       if (!hug) return base;
       const goal = RigSVG.HUG123[side === hug.k ? 'hold' : 'under'][key === 'bat' ? 0 : 1];
       return base + (goal - base) * hug.w;

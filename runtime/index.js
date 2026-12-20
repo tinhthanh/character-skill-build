@@ -278,7 +278,7 @@ Object.assign(ITEMS, { mic: mic85 }); Object.assign(kit.parts, { mic: mic85 }); 
  *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | 'lixi' (đợt 89) | 'teddy' (đợt 119) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
  *   itemsHidden  true (hoặc ['R']) — món đồ có sẵn nhưng đang cất: để `take()` nhận nó, hay `showItem()` lấy ra
  */
-export function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [] } = {}) {
+export function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [], shows = false } = {}) {
   if (!RigSVG.NHAN_VAT[id]) throw new Error(`[character] no character "${id}" (available: ${Object.keys(RigSVG.NHAN_VAT).join(', ')})`);
   if (config === undefined) config = bakedConfigs[id] || null;
   assertConfig(config, 'person', id);
@@ -297,6 +297,8 @@ export function createCharacter(host, { id = 'vet', config, items = null, itemsH
     rig.setItem(side, draw, { shown: !(itemsHidden === true || (Array.isArray(itemsHidden) && itemsHidden.includes(side))) });
   }
   for (const kind of Array.isArray(wear) ? wear : [wear]) rig.wear(kind);      // phụ kiện đeo sẵn: 'mask', 'gloves', 'cap'
+  // ĐỢT 124: `shows` — người tìm được con gấu GIƠ nó lên khoe từ đầu (tới khi `handOverBag` trao nó đi): "Có phải con gấu nâu này không bé?".
+  if (shows) rig.s.show124 = 1;
   return { rig, id };
 }
 

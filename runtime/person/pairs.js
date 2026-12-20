@@ -387,7 +387,7 @@ export default (RigSVG) => mix(RigSVG, class {
     if (!k) throw new Error('[character] handOverBag: this character is not holding a medicine bag — createCharacter(host, { id, items: { R: "bag" } })');
     const t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
     if (fresh) t.to(s, { ['item' + fresh]: 1, duration: 0.15 }, 0);
-    if (s.hug123 > 0) t.to(s, { hug123: 0, duration: 0.3, ease: 'power2.inOut' }, 0);          // đợt 123: đang ôm gấu thì buông ra để đưa
+    if (s.hug123 > 0 || s.show124 > 0) t.to(s, { hug123: 0, show124: 0, duration: 0.3, ease: 'power2.inOut' }, 0);          // đợt 123: đang ôm gấu thì buông ra để đưa · đợt 124: hạ tay giơ
     const spot = RigSVG._bagSpot(this, pair.other, pair, true), mine = this._poseGeo({ huong: dir * RigSVG.BAG_TURN, lean: dir * 3 });
     const hold = this._palmTo(k, spot.handle, mine, true), out = this._palmTo(k, { x: spot.handle.x - dir * 14, y: spot.handle.y + 6 }, mine, true), under = this._palmTo(o, spot.giverBase, mine, true);
     const head = this._lookAngles(spot.otherFace, { huong: dir * RigSVG.BAG_TURN, up: RigSVG.PAIR_UP });
@@ -398,7 +398,7 @@ export default (RigSVG) => mix(RigSVG, class {
     t.to(s, { ['item' + k]: 0, duration: 0.06 }, RigSVG.BAG_AT);                  // túi sang tay người kia (cùng chỗ trên màn hình)
     t.set(s, { ['tay' + k]: 'mo' }, RigSVG.BAG_AT + 0.05);
     t.to(s, { dauY: 6, cuoi: 1, duration: 0.2, ease: 'power2.out' }, RigSVG.BAG_AT + 0.45).to(s, { dauY: 0, duration: 0.25, ease: 'power2.inOut' }, RigSVG.BAG_AT + 0.65);
-    this._khep(t, 0.5, RigSVG.BAG_AT + 0.35, { ['item' + k]: 0, itemZoomL: 1, itemZoomR: 1, hug123: 0 });
+    this._khep(t, 0.5, RigSVG.BAG_AT + 0.35, { ['item' + k]: 0, itemZoomL: 1, itemZoomR: 1, hug123: 0, show124: 0 });
     return t;
   }
 
@@ -641,5 +641,5 @@ export default (RigSVG) => mix(RigSVG, class {
 
 }, {
   lists: { EXCHANGE: ['pullToy'] },      // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
-  keep: ['hug123'],                      // đợt 123: đã ôm gấu bông thì nói, gật, cảm ơn xong vẫn ôm
+  keep: ['hug123', 'show124'],           // đợt 123: đã ôm gấu bông thì nói, gật, cảm ơn xong vẫn ôm · đợt 124: vẫn giơ gấu khoe
 });

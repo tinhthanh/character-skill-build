@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**The bear is held up to be seen** (wave 124). In wave 119's street demo (vertical), the man asks "Có phải con gấu nâu này không bé?"
+with the bear hanging at his hip, half out of the shot: the thing he asks about was the last thing in the frame.
+
+- runtime/index.js `createCharacter(…, { shows: true })` turns on channel `show124`, kept through actions like `hug123`. The holding arm
+  raises the forearm and the bear hangs at shoulder height on the outer side (`RigSVG.SHOW124`). That is the side of the person who will
+  receive it, because tools/scenelib/cast.py puts the item in that hand. `handOverBag` lowers it to give.
+- tools/scenelib: new character key `"shows"` (true / false). It needs an item held in view, and stops with a clear message otherwise.
+  teddy119.py sets it for whoever gives a teddy bear; `"shows": false` keeps the bear down.
+- The demo: through the question the middle of the bear moves from 68 % of the way from chin to waist to 32 %, wholly in the frame. His
+  medium shot is wider (×0.67 of the full shot) to take the bear in. acting_check 17/17.
+- CI `show124`: in the street demo the bear is held up and in the frame through the man's question, acting_check passes, and `"shows": true`
+  with nothing held stops.
+
 **A teddy bear given back is hugged** (wave 123). In wave 119's street demo (vertical), the girl gets her lost bear back and says
 "Dạ, con cảm ơn chú!" with the bear hanging from one hand by its raised paw at her hip, over her skirt: the way a medicine bag is carried.
 

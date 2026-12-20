@@ -2,7 +2,7 @@
 
 TOP_KEYS = ('id', 'width', 'height', 'seed', 'gap', 'background', 'characters', 'props', 'script', 'camera', 'captions', 'layout', 'music', 'musicVolume', 'set', 'sides', 'intro', 'outro', 'marks', 'sounds', 'hook')
 CARD_KEYS = ('title', 'text', 'cta', 'logo', 'dur', 'color')
-CHARACTER_KEYS = ('narrator', 'name', 'id', 'species', 'x', 'height', 'enter', 'seated', 'faces', 'voice', 'holds', 'holdsHidden', 'z', 'on', 'wears', 'side', 'rides')
+CHARACTER_KEYS = ('narrator', 'name', 'id', 'species', 'x', 'height', 'enter', 'seated', 'faces', 'voice', 'holds', 'holdsHidden', 'shows', 'z', 'on', 'wears', 'side', 'rides')
 CHARACTER_KEYS = CHARACTER_KEYS + ('inTub',)               # đợt 42 F: con vật đứng trong chậu tắm (tự thêm, cỡ vừa nó)
 CHARACTER_KEYS = CHARACTER_KEYS + ('inCarrier',)           # đợt 50 C: con vật ở trong lồng vận chuyển (tên cutout "carrier", hay người đang xách lồng)
 CHARACTER_KEYS = CHARACTER_KEYS + ('inCage',)              # đợt 49 A: con vật ở trong chuồng (tên một cutout "cage") từ đầu cảnh

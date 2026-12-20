@@ -1375,6 +1375,7 @@ const NGHI = Object.freeze({
   bow89: 0, bows89: 0, clasp89: 0,      // ĐỢT 89 (runtime/person/tet89.js): chắp tay vái chúc Tết
   lantern93: 0, glow93: 0, mooncake93: 0, bitten93: 0,      // ĐỢT 93 (runtime/person/moon93.js): đèn ông sao, nến lập loè; bánh trung thu, số vết cắn
   cake87: 0, candles87: 3, blown87: 0, flick87: 0, smoke87: 0, puff87: 0, confetti87: 0, pop87: 0, popAim87: -90,      // ĐỢT 87 (runtime/person/party87.js): bánh kem, nến, khói, hơi thổi; giấy màu, chớp
+  show124: 0,                               // ĐỢT 124: giơ gấu bông khoe (0…1 — `createCharacter(…, { shows: true })` bật từ đầu; `handOverBag` tắt)
   hug123: 0,                                // ĐỢT 123: ôm gấu bông vào ngực (0…1 — runtime/person/pairs.js `takeBag` bật, giữ qua các động tác sau)
   guitar86: 0, strum86: 0, twang86: 0,      // ĐỢT 86 (runtime/person/music86.js): đang đàn guitar, số nhát gẩy, vệt dây rung
   sing85: 0, notes85: 0, notesT85: 0,      // ĐỢT 85 (runtime/person/sing85.js): đang hát, nốt nhạc quanh đầu (độ hiện, pha bay)
@@ -7299,7 +7300,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (!k) throw new Error('[character] handOverBag: this character is not holding a medicine bag — createCharacter(host, { id, items: { R: "bag" } })');
     const t = this.tl(), N = this.NGHI, o = k === 'R' ? 'L' : 'R';
     if (fresh) t.to(s, { ['item' + fresh]: 1, duration: 0.15 }, 0);
-    if (s.hug123 > 0) t.to(s, { hug123: 0, duration: 0.3, ease: 'power2.inOut' }, 0);          // đợt 123: đang ôm gấu thì buông ra để đưa
+    if (s.hug123 > 0 || s.show124 > 0) t.to(s, { hug123: 0, show124: 0, duration: 0.3, ease: 'power2.inOut' }, 0);          // đợt 123: đang ôm gấu thì buông ra để đưa · đợt 124: hạ tay giơ
     const spot = RigSVG._bagSpot(this, pair.other, pair, true), mine = this._poseGeo({ huong: dir * RigSVG.BAG_TURN, lean: dir * 3 });
     const hold = this._palmTo(k, spot.handle, mine, true), out = this._palmTo(k, { x: spot.handle.x - dir * 14, y: spot.handle.y + 6 }, mine, true), under = this._palmTo(o, spot.giverBase, mine, true);
     const head = this._lookAngles(spot.otherFace, { huong: dir * RigSVG.BAG_TURN, up: RigSVG.PAIR_UP });
@@ -7310,7 +7311,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.to(s, { ['item' + k]: 0, duration: 0.06 }, RigSVG.BAG_AT);                  // túi sang tay người kia (cùng chỗ trên màn hình)
     t.set(s, { ['tay' + k]: 'mo' }, RigSVG.BAG_AT + 0.05);
     t.to(s, { dauY: 6, cuoi: 1, duration: 0.2, ease: 'power2.out' }, RigSVG.BAG_AT + 0.45).to(s, { dauY: 0, duration: 0.25, ease: 'power2.inOut' }, RigSVG.BAG_AT + 0.65);
-    this._khep(t, 0.5, RigSVG.BAG_AT + 0.35, { ['item' + k]: 0, itemZoomL: 1, itemZoomR: 1, hug123: 0 });
+    this._khep(t, 0.5, RigSVG.BAG_AT + 0.35, { ['item' + k]: 0, itemZoomL: 1, itemZoomR: 1, hug123: 0, show124: 0 });
     return t;
   }
 
@@ -7553,7 +7554,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
 
 }, {
   lists: { EXCHANGE: ['pullToy'] },      // đợt 40 A — kéo co: cần con chó (`tugOfWar` cùng lúc)
-  keep: ['hug123'],                      // đợt 123: đã ôm gấu bông thì nói, gật, cảm ơn xong vẫn ôm
+  keep: ['hug123', 'show124'],           // đợt 123: đã ôm gấu bông thì nói, gật, cảm ơn xong vẫn ôm · đợt 124: vẫn giơ gấu khoe
 });
 
 return { default: __default };
@@ -18101,6 +18102,17 @@ class RigSVG {
   // (`under`: vòng ngang dưới con gấu), và con gấu nhấc lên bao nhiêu trong tay (`lift`).
   static HUG123 = { hold: [20, -132], under: [10, -100], lift: 34, up: 1 };          // `lift`: con gấu nhấc lên (đơn vị bàn tay)
 
+  // ĐỢT 124: dáng GIƠ GẤU KHOE — [bắp tay, cẳng tay] của tay cầm: cẳng tay dựng lên, con gấu treo ngang vai.
+  static SHOW124 = [20, 125];
+
+  /** Đang giơ gấu bông khoe: `{ k, w }` — tay cầm, mức giơ (0…1, theo `show124` và con gấu còn hiện trong tay) — hoặc null. */
+  _show124() {
+    const s = this.s, w0 = Math.max(0, Math.min(1, +s.show124 || 0));
+    if (!w0 || typeof this._isTeddy123 !== 'function') return null;
+    const k = ['R', 'L'].find((side) => this.holds[side] && s['item' + side] > 0.02 && this._isTeddy123(side));
+    return k ? { k, w: w0 * Math.max(0, Math.min(1, s['item' + k])) } : null;
+  }
+
   /** Đang ôm gấu bông: `{ k, o, w }` — tay cầm, tay kia, mức ôm (0…1, theo `hug123` và con gấu còn hiện trong tay) — hoặc null. */
   _hug123() {
     const s = this.s, w0 = Math.max(0, Math.min(1, +s.hug123 || 0));
@@ -18137,8 +18149,10 @@ class RigSVG {
     const armAngle0 = (side, key) => s[key + side] + (side === near && hangNear ? ((key === 'bat' ? NGHI.batL : NGHI.cangL) - s[key + side]) * hangNear : 0);
     // ĐỢT 123 — ÔM GẤU BÔNG (`hug123`): tay cầm đưa con gấu lên giữa ngực, tay kia vòng ngang dưới nó (vẽ đè lên con gấu — xem `_poseArms`
     // phần xếp lớp); cử chỉ lúc nói bị dáng ôm lấn theo mức `hug123`.
-    const hug = this._hug123(), armAngle = (side, key) => {
-      const base = armAngle0(side, key);
+    // ĐỢT 124 — GIƠ GẤU KHOE (`show124`): tay cầm giơ con gấu lên ngang vai, phía ngoài ("có phải con gấu nâu này không bé?").
+    const hug = this._hug123(), show = this._show124(), armAngle = (side, key) => {
+      let base = armAngle0(side, key);
+      if (show && side === show.k) base += (RigSVG.SHOW124[key === 'bat' ? 0 : 1] - base) * show.w;
       if (!hug) return base;
       const goal = RigSVG.HUG123[side === hug.k ? 'hold' : 'under'][key === 'bat' ? 0 : 1];
       return base + (goal - base) * hug.w;
@@ -31568,7 +31582,7 @@ Object.assign(ITEMS, { mic: mic85 }); Object.assign(kit.parts, { mic: mic85 }); 
  *   items        { L | R: 'cup' | 'clipboard' | 'phone' | 'mic' (đợt 85) | 'lixi' (đợt 89) | 'teddy' (đợt 119) | { kind: 'phone', image } | (p, colours) => svg } — cho nhân vật cầm thêm món đồ ấy
  *   itemsHidden  true (hoặc ['R']) — món đồ có sẵn nhưng đang cất: để `take()` nhận nó, hay `showItem()` lấy ra
  */
-function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [] } = {}) {
+function createCharacter(host, { id = 'vet', config, items = null, itemsHidden = false, wear = [], shows = false } = {}) {
   if (!RigSVG.NHAN_VAT[id]) throw new Error(`[character] no character "${id}" (available: ${Object.keys(RigSVG.NHAN_VAT).join(', ')})`);
   if (config === undefined) config = bakedConfigs[id] || null;
   assertConfig(config, 'person', id);
@@ -31587,6 +31601,8 @@ function createCharacter(host, { id = 'vet', config, items = null, itemsHidden =
     rig.setItem(side, draw, { shown: !(itemsHidden === true || (Array.isArray(itemsHidden) && itemsHidden.includes(side))) });
   }
   for (const kind of Array.isArray(wear) ? wear : [wear]) rig.wear(kind);      // phụ kiện đeo sẵn: 'mask', 'gloves', 'cap'
+  // ĐỢT 124: `shows` — người tìm được con gấu GIƠ nó lên khoe từ đầu (tới khi `handOverBag` trao nó đi): "Có phải con gấu nâu này không bé?".
+  if (shows) rig.s.show124 = 1;
   return { rig, id };
 }
 
