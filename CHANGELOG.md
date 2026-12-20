@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**A wrong character code stops at once, with the line and the code meant** (wave 120). In wave 119's street demo `mẹ (mom)` went through:
+script.py printed "next: …" as if it had worked, the page threw `no character "mom"` in the browser, and acting_check fell over with
+"no moments.json". `chó (dogg)` even built with exit code 0.
+
+- tools/scenelib/people120.py reads the people codes from where the runtime registers them: rig-svg.js `NHAN_VAT`, characters.js `dungDau`,
+  and every file characters/index.js imports. Adding a character file needs no second list.
+- It suggests what was meant: everyday words first ("mom", "mẹ", "dad", "bà" → mother / owner_man / granny), then close spellings among
+  people and pet codes ("gril" → girl, "dogg" → dog).
+- tools/script.py (the cast line) stops with `dòng 2: không có nhân vật mã "mom" (mẹ) — có phải "mother"?` and the list of codes;
+  tools/scenelib/cast.py stops a scene file's unknown `"id"` with `did you mean "mother"?`.
+- CI `codes120`: the three typos each stop, name their line and suggest the right code; a scene file with `"id": "mom"` stops; the codes read
+  from the files are exactly the runtime's `list().people` in a built page; a right script still builds.
+
 **The thing the story is about is seen** (wave 119). In a street demo a girl lost her teddy bear and a man asks "Có phải con gấu nâu này
 không bé?", but there was no bear anywhere: no item for it and no way to hand one over.
 
