@@ -19178,7 +19178,8 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
   let frame = null, room = null;                     // room: bề ngang sàn [xMin, xMax] — ra ngoài là ra khỏi phòng
   const hidden51 = [];
   let depth51 = null;
-  let trial = null;                                  // máy THỬ (đợt 32): `direct` đo đồ đạc ở mép một góc chưa đặt — đè lên máy của timeline
+  const cheats117 = [];                              // đợt 117: đồ dựng dời sang bên từng đoạn giữa hai lần cắt (`cheat117`)
+  let trial = null;                                 // máy THỬ (đợt 32): `direct` đo đồ đạc ở mép một góc chưa đặt — đè lên máy của timeline
   const insertSort46 = (list, compare) => {
     for (let start = 1; start < list.length; start++) {
       const pivot = list[start];
@@ -19674,6 +19675,17 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         actor.step = size && actor.height && actor.rig.s && typeof actor.rig.s.x === 'number' ? actor.rig.s.x + (typeof actor.rig.dropX === 'function' ? actor.rig.dropX() : 0) : 0;
         actor.unit = size && actor.height ? actor.height / size.h : 0;
         actor.where = actor.spot.x + actor.step * actor.unit;
+      }
+      if (cheats117.length) {
+        const time = driven ? driven.time() : 0;
+        for (const c of cheats117) {
+          const span = c.trial === null ? c.spans.find((q) => time >= q.t0 && time < q.t1) : null, dx = c.trial !== null ? c.trial : span ? span.dx : 0;
+          for (const actor of c.actors) actor.where += dx;
+          for (const L of c.lamps) {
+            L.x = L.x0 + dx;
+            if (L.pool && L.poolDx !== dx) { L.poolDx = dx; L.pool.style.transform = (dx ? `translateX(${dx}px) ` : '') + L.poolBase; }
+          }
+        }
       }
       const isPerson = (actor) => !!(actor.rig && typeof actor.rig.seatY === 'function');
       const together = (a, b) => Math.abs(a.spot.z - b.spot.z) < 30 && Math.abs(a.where - b.where) < 220;
@@ -20760,6 +20772,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         shot = { subjects: beat.subjects, size, at, values };
         if (reaction) { tl.add(set.cut(reaction.values), reaction.at); cuts.push(reaction.at); shot = { subjects: reaction.subjects, size: 'medium', at: reaction.at, insert: true, until: reaction.until, values: reaction.values }; }
       }
+      cheat117(tl, cuts);
       tl.seek(0, false); set.update();
       return cuts;
     },
@@ -21209,6 +21222,60 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
     const r = element.getBoundingClientRect();
     covers.forEach(([el, display]) => { el.style.display = display; });
     return r;
+  }
+  function cheat117(tl, cuts) {
+    cheats117.length = 0;
+    set.cheatLog = [];
+    const starts = [...new Set(cuts.map((t) => +(+t).toFixed(3)))].sort((a, b) => a - b), end = tl.duration();
+    if (!starts.length) return;
+    const persons = actors.filter((a) => a.rig && typeof a.rig.seatY === 'function'), nameOf = (a) => a.host.dataset.name || a.host.id || '';
+    const boxOf = (a) => { const f = a.frame; if (!f || a.host.style.display === 'none') return null; const c = a.content || [0, 0, 1, 1]; return { x0: f.left + c[0] * f.w, x1: f.left + c[2] * f.w, y0: f.top + c[1] * f.h, y1: f.top + c[3] * f.h }; };
+    const poles = actors.filter((a) => !a.rig && !a.lamp && a.host.querySelector && a.host.querySelector('svg[data-prop]')).map((pole) => {
+      const lamps = lighting ? lighting.lamps.filter((L) => Math.abs((L.x0 ?? L.x) - pole.spot.x) < 1 && Math.abs(L.z - pole.spot.z) < 6) : [];
+      return { pole, lamps, actors: [pole, ...actors.filter((a) => a.lamp && lamps.includes(a.lamp))], spans: [], trial: null };
+    });
+    if (!poles.length) return;
+    for (const c of poles) for (const L of c.lamps) { L.x0 = L.x0 ?? L.x; if (L.pool && L.poolBase == null) L.poolBase = L.pool.style.transform; }
+    cheats117.push(...poles);
+    const merged = (c) => {
+      const p = boxOf(c.pole), W = view.clientWidth;
+      if (!p || p.x1 < 0 || p.x0 > W || p.x1 - p.x0 > 0.22 * (p.y1 - p.y0)) return 0;
+      let n = 0;
+      for (const a of set.actingProbe()) {
+        const h = a.headBox, who = a.person && h && persons.find((q) => nameOf(q) === a.name);
+        if (!who || who.spot.z - c.pole.spot.z < 150) continue;
+        const hw = h.x1 - h.x0, hh = h.y1 - h.y0;
+        if (!(hw > 0) || h.x1 < 0 || h.x0 > W) continue;
+        if (p.x1 > h.x0 - 0.12 * hw && p.x0 < h.x1 + 0.12 * hw && p.y0 < h.y0 + 0.1 * hh && p.y1 > h.y0 + 0.2 * hh) n++;
+      }
+      return n;
+    };
+    for (let i = 0; i < starts.length; i++) {
+      const t0 = i ? starts[i] : 0, t1 = i + 1 < starts.length ? starts[i + 1] : end, when = [];
+      if (t1 - t0 < 0.1) continue;
+      for (let t = t0 + 0.05; t < t1 - 0.05; t += 0.4) when.push(+t.toFixed(3));
+      when.push(+Math.max(t0, t1 - 0.06).toFixed(3));
+      for (const c of poles) {
+        const test = (dx) => {
+          c.trial = dx;
+          let n = 0;
+          const cut = new Set();
+          for (const t of when) { tl.seek(t, false); set.update(); n += merged(c); for (const q of set.propFraming()) if (!q.minor && !q.front) cut.add(q.name); }
+          c.trial = null;
+          return { n, cut };
+        };
+        const now = test(0);
+        if (!now.n) continue;
+        let fix = null;
+        search: for (const d of [40, 80, 120, 160, 220, 280, 360, 450, 560, 700]) for (const sign of [1, -1]) {
+          const got = test(sign * d);
+          if (!got.n && [...got.cut].every((name) => now.cut.has(name))) { fix = sign * d; break search; }
+        }
+        set.cheatLog.push({ t0, t1: +t1.toFixed(3), name: propKind(c.pole) || 'prop', merged: now.n, dx: fix });
+        if (fix !== null) c.spans.push({ t0: i ? t0 : -Infinity, t1: i + 1 < starts.length ? t1 : Infinity, dx: fix });
+      }
+    }
+    set.update();
   }
   function stand(host, rig, { x, z, y, height, turn, ground, shadow: withShadow }) {
     if (host.parentNode !== view) view.appendChild(host);
