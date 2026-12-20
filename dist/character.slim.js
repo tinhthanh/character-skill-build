@@ -19219,6 +19219,7 @@ const CAMERA_KEYS = ['yaw', 'pitch', 'distance', 'lens', 'x', 'y', 'z', 'zoom', 
 const FURNITURE = ['tv', 'table', 'counter', 'chair', 'stool', 'monitor', 'carrier', 'scale'];
 const MEDIUM_WIDE = 0.85;
 const FACE98 = { pad: 0.06, fill: 0.55 };
+const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy góc cận dưới cằm bao nhiêu chiều cao đầu
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
 const HELD_GADGET88 = 101;
 const CAMERA_LIMITS = Object.freeze({ pitch: [-8, 15], yaw: 60 });
@@ -20080,8 +20081,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           const hw = m.head.x1 - m.head.x0, pets = shots.filter((q) => !q.person), side = pets.length && (pets[0].x0 + pets[0].x1) / 2 > (m.head.x0 + m.head.x1) / 2 ? 1 : -1;
           return { x0: side < 0 ? Math.min(across.x0, m.head.x0 - 1.0 * hw) : across.x0, x1: side > 0 ? Math.max(across.x1, m.head.x1 + 1.0 * hw) : across.x1, y0: m.base + 0.62 * h, y1: m.head.top - 0.22 * (m.head.top - m.head.base) };
         }
-        if (face98 && m.face) { const w = m.face.x1 - m.face.x0; return { x0: m.face.x0 - FACE98.pad * w, x1: m.face.x1 + FACE98.pad * w, y0: m.base + 0.62 * h, y1: m.top + 0.08 * h }; }
-        const y0 = size === 'close' ? m.base + (core && tall ? CLOSE95.chest : 0.62) * h : size === 'medium' ? m.base + 0.45 * h : m.base;
+        const seated127 = m.rig && m.rig.s && m.rig.s.seat > 0.5 && m.head ? m.head.base - CLOSE127.chin * (m.head.top - m.head.base) : null;
+        const closeBase = (share0) => (seated127 != null ? Math.min(m.base + share0 * h, seated127) : m.base + share0 * h);
+        if (face98 && m.face) { const w = m.face.x1 - m.face.x0; return { x0: m.face.x0 - FACE98.pad * w, x1: m.face.x1 + FACE98.pad * w, y0: closeBase(0.62), y1: m.top + 0.08 * h }; }
+        const y0 = size === 'close' ? closeBase(core && tall ? CLOSE95.chest : 0.62) : size === 'medium' ? m.base + 0.45 * h : m.base;
         const y = size === 'medium' && m.petBase != null ? Math.min(y0, Math.max(m.base + 0.37 * h, m.petBase - 0.03 * h)) : y0;      // đợt 52 A: `petBase`
         if (size === 'medium' && m.props && m.props.held88) { const pw = 0.05 * h; return { x0: Math.min(across.x0, m.props.x0 - pw), x1: Math.max(across.x1, m.props.x1 + pw), y0: Math.min(y, m.props.base - pw), y1: m.top }; }
         if (size === 'medium' && m.props) return { x0: Math.min(across.x0, m.props.x0), x1: Math.max(across.x1, m.props.x1), y0: Math.min(y, m.props.base), y1: m.top };      // đợt 80: đồ vật người tự vẽ

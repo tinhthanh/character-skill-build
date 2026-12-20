@@ -37,6 +37,7 @@ const MEDIUM_WIDE = 0.85;
 // góc toàn. Góc cận này lấy LÕI (đầu, thân áo), đầu choán trọn bề ngang khung, vùng vai trở lên chiếm tới 60 % chiều cao: ~82 % góc toàn.
 // ĐỢT 98: góc cận một người khung dọc theo khuôn mặt — chừa hai bên 6 % bề ngang mặt; vùng (vai … trên đỉnh đầu) chiếm 55 % chiều cao.
 const FACE98 = { pad: 0.06, fill: 0.55 };
+const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy góc cận dưới cằm bao nhiêu chiều cao đầu
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
 // Đợt 88: dụng cụ cầm tay từ số này trở lên là ĐỒ CẦM TRƯỚC NGỰC (101 đàn guitar, 102 bánh sinh nhật, 103 pháo giấy) — góc trung lấy trọn.
 const HELD_GADGET88 = 101;
@@ -1328,8 +1329,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }
         // ĐỢT 98 — GÓC CẬN MỘT NGƯỜI, KHUNG DỌC: bề ngang theo KHUÔN MẶT (bím tóc, tai được ra mép khung), chiếm nhiều chiều cao hơn
         // (`FACE98`) — đầu chibi rộng ~0,6 chiều cao người nên góc cận theo cả đầu chỉ ~0,8 góc toàn, gần bằng góc trung (demo đợt 97).
-        if (face98 && m.face) { const w = m.face.x1 - m.face.x0; return { x0: m.face.x0 - FACE98.pad * w, x1: m.face.x1 + FACE98.pad * w, y0: m.base + 0.62 * h, y1: m.top + 0.08 * h }; }
-        const y0 = size === 'close' ? m.base + (core && tall ? CLOSE95.chest : 0.62) * h : size === 'medium' ? m.base + 0.45 * h : m.base;
+        // ĐỢT 127 — NGƯỜI NGỒI: đáy góc cận theo ĐẦU (dưới cằm 0,45 chiều cao đầu — ngang ngực trên), không theo 0,62 chiều cao tính từ bàn
+        // chân: người ngồi thấp đi mà đầu giữ nguyên, 0,62 rơi vào giữa mặt — demo phòng khách: góc cận bà ngồi sofa dí vào nửa trên khuôn mặt,
+        // đầu to tràn khung, tóc ra mép trái, nửa trên khung là tường (đáy vùng 259 trên cằm 211).
+        const seated127 = m.rig && m.rig.s && m.rig.s.seat > 0.5 && m.head ? m.head.base - CLOSE127.chin * (m.head.top - m.head.base) : null;
+        const closeBase = (share0) => (seated127 != null ? Math.min(m.base + share0 * h, seated127) : m.base + share0 * h);
+        if (face98 && m.face) { const w = m.face.x1 - m.face.x0; return { x0: m.face.x0 - FACE98.pad * w, x1: m.face.x1 + FACE98.pad * w, y0: closeBase(0.62), y1: m.top + 0.08 * h }; }
+        const y0 = size === 'close' ? closeBase(core && tall ? CLOSE95.chest : 0.62) : size === 'medium' ? m.base + 0.45 * h : m.base;
         const y = size === 'medium' && m.petBase != null ? Math.min(y0, Math.max(m.base + 0.37 * h, m.petBase - 0.03 * h)) : y0;      // đợt 52 A: `petBase`
         // Đợt 88: đồ cầm trước ngực — chừa thêm dưới đáy và hai bên (đáy cây đàn chạm mép dưới khung).
         if (size === 'medium' && m.props && m.props.held88) { const pw = 0.05 * h; return { x0: Math.min(across.x0, m.props.x0 - pw), x1: Math.max(across.x1, m.props.x1 + pw), y0: Math.min(y, m.props.base - pw), y1: m.top }; }
