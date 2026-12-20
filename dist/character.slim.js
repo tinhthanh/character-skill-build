@@ -20722,11 +20722,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               trial = { ...v };
               for (const time of when) {
                 tl.seek(time, false); set.update();
-                if (set.framing().some((c) => mine.includes(c.name) && c.edge !== 'bottom')) whole = false;
-                for (const a of set.actingProbe()) {
-                  const b = a.body, h = a.headBox;
+                const probe = set.actingProbe(), headIn = (name) => probe.some((a) => a.name === name && a.headBox && a.headBox.x0 >= -2 && a.headBox.x1 <= W + 2 && a.headBox.y0 >= -2);
+                if (set.framing().some((c) => mine.includes(c.name) && c.edge !== 'bottom' && !headIn(c.name))) whole = false;
+                for (const a of probe) {
+                  const b = a.body, h = a.headBox, c = a.core;
                   if (!a.person || mine.includes(a.name) || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
-                  const seen = (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0), px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
+                  const drawn = !c || c.x1 <= c.x0 || Math.min(c.x1, W) - Math.max(c.x0, 0) > 0.02 * (c.x1 - c.x0);
+                  const seen = drawn ? (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0) : 0, px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
                   if ((seen > 0.02 && seen < 0.97) || (h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) n++;
                 }
               }
@@ -20845,6 +20847,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           eye: !person && e.matL ? rect(drawnRect(e.matL)) : null, nose: !person && e.nose ? rect(drawnRect(e.nose)) : null,
           gpaw: !person && e.gPaw && e.gPaw.style.display !== 'none' ? rect(drawnRect(e.gBan)) : null,
           headBox: person && e.dau ? rect(drawnRect(e.dau)) : null,                    // khung đầu người (mặt người bế — liếm mặt)
+          core: person && e.dau && e.than ? (() => { const r = [e.dau, e.than].map((el) => rect(drawnRect(el, true))).filter((q) => q.x1 > q.x0); return r.length ? { x0: Math.min(...r.map((q) => q.x0)), y0: Math.min(...r.map((q) => q.y0)), x1: Math.max(...r.map((q) => q.x1)), y1: Math.max(...r.map((q) => q.y1)) } : null; })() : null,
           gaze: person && rig.s && e.khuon ? (() => { const r = rect(drawnRect(e.khuon)); return { yaw: +Math.max(-1, Math.min(1, (rig.s.huong || 0) + (rig.s.headTurn || 0))).toFixed(3), pitch: +(rig.s.headPitch || 0).toFixed(3),
             tilt: +(rig.s.headTilt || 0).toFixed(2), x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, h: r.y1 - r.y0, pitchDeg: (rig.constructor && rig.constructor.LOOK_PITCH_DEG) || 32 }; })() : null,
           readout: person && e.readout && e.readout.style.display !== 'none' ? rect(drawnRect(e.readout)) : null,          // thẻ số đo đang hiện (số cân, nhiệt độ)
@@ -21193,7 +21196,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const rig = actor.rig, parts = rig.el ? [rig.el.dau, rig.el.than].filter(Boolean) : [];
         if (!parts.length || !rig.svg || !actor.host.contains(rig.svg)) continue;          // đang được bế: nằm trong tay người khác
         const origin = view.getBoundingClientRect(), scale = origin.width / (W || 1) || 1;
-        const rects = parts.map(drawnRect).filter((r) => r.width > 0);
+        const rects = parts.map((el) => drawnRect(el, true)).filter((r) => r.width > 0);          // đợt 122: bỏ đồ cầm tay đang ẩn
         if (!rects.length) continue;
         const x0 = (Math.min(...rects.map((r) => r.left)) - origin.left) / scale, x1 = (Math.max(...rects.map((r) => r.right)) - origin.left) / scale;
         const y0 = (Math.min(...rects.map((r) => r.top)) - origin.top) / scale, y1 = (Math.max(...rects.map((r) => r.bottom)) - origin.top) / scale;
@@ -21239,8 +21242,8 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
     const h0 = (head.left - box.left) * sx, h1 = (head.right - box.left) * sx, px = Math.min(h1, W) - Math.max(h0, 0), shown = px / (h1 - h0);
     return px > -3 && shown < 0.97;
   }
-  function drawnRect(element) {
-    const covers = [...element.querySelectorAll('svg svg [data-shade], svg svg [data-bounce]')].map((el) => [el, el.style.display]);
+  function drawnRect(element, faded = false) {
+    const covers = [...element.querySelectorAll('svg svg [data-shade], svg svg [data-bounce]'), ...(faded ? [...element.querySelectorAll('[opacity]')].filter((el) => parseFloat(el.getAttribute('opacity')) < 0.02) : [])].map((el) => [el, el.style.display]);
     covers.forEach(([el]) => { el.style.display = 'none'; });
     const r = element.getBoundingClientRect();
     covers.forEach(([el, display]) => { el.style.display = display; });

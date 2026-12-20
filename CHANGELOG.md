@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+**Hidden parts are not measured** (wave 122). In wave 119's street demo (vertical), in the girl's last line "Dạ, con cảm ơn chú!", wave 114's
+rule `others114` reported the man "cut" at the frame edge ten times while nothing of him showed, and refused every camera move. In his own
+line a fix had only been accepted by luck.
+
+- A person's drawing keeps parts hidden by opacity: the hand item put away or given away (`itemL` / `itemR`, the teddy bear after the
+  hand-over), seven spare hand shapes (`data-tay`), tears, sweat. getBoundingClientRect counts them all: the man's body measured 150 px
+  wider than drawn, and in a medium shot 1300 px wide on a 1080 px frame, so `framing()` reported him cut by both sides.
+- runtime/set3d.js: `drawnRect(el, true)` leaves hidden parts out. `framing()` uses it, and `actingProbe()` gains `core`, the drawn head +
+  torso box.
+- `others114` does not count a person whose loose shot box (`body`) is at the edge while nothing of their drawing is in the frame. Its
+  subject counts as "whole" while their head is in the frame: a speaker's hand swung past the edge is what a medium shot is. Before, the man
+  was "whole" only because the bottom edge happened to overflow most.
+- The demo: all three `others114` beats are fixed (moves of 24, 48 ×0.94 and −24); acting_check 17/17.
+- CI `hidden122`: in the street demo every `others114` entry is fixed, through the girl's last line nothing of the man is cut by the edge,
+  and his drawn body is no wider than his shot box.
+
 **A medium shot can be fixed for a person at its edge** (wave 121). In wave 119's street demo (vertical), after handing the teddy bear over,
 the man stands right beside the girl. In his line "Không có gì, lần sau giữ kỹ nha bé." 18–21 % of her head sat at the left edge for the
 whole line.
