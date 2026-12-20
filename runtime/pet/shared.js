@@ -59,6 +59,7 @@ const NGHI = Object.freeze({
   nuoc: 0,                 // 0…1 các giọt nước văng ra quanh thân (`shakeOff`)
   glare69: 0, treat70: 0, treatY70: 0, treatR70: 0, plate70: 0, food70: 0, bite70: 0, plateAt70: 0, dir70: 1, home70: 0, face70: 1,              // 0…1 MẮT TRỢN TO (`stare`, đợt 69): cả con mắt và tròng phóng to
   ballMouth: 0,            // 1 = ngậm quả bóng (`fetch`)
+  ballF128: 0, ballFX128: 0,   // đợt 128: quả bóng (người `throwBall` ném) nằm trên sàn chờ con chó tới nhặt — hiện, chỗ (x trong hệ gốc SVG của con vật)
   // ĐỢT 40 A — đồ chơi trong mõm (`toy`: 0 không, 1 dây thừng, 2 khúc xương — `carryToy`, `tugOfWar`), đồ chơi đã nhả xuống sàn (`toyF`: loại, `toyFA`: độ hiện,
   // `toyFX`: chỗ), tiếng tru (`howl` 0…1, `howlT` pha sóng), đất bới văng ra sau (`dirtA` 0…1, `dirt` pha — mỗi 1 là một lượt cục đất bay hết quãng).
   toy: 0, toyF: 0, toyFA: 0, toyFX: 0, howl: 0, howlT: 0, dirtA: 0, dirt: 0,

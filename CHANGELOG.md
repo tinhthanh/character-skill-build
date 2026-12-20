@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**The thrown ball lands where the dog picks it up** (wave 128). In a park demo (vertical) the girl plays fetch with the corgi ("bé → chó:
+chơi ném bóng"). The ball landed near the right edge of the frame and vanished. The dog stopped halfway, bent down at nothing and came back
+with a ball in its mouth. When the girl's arm settled, the ball also flew backwards into her hand.
+
+- `throwBall` drew the ball in the thrower's units (`distance` 420) and `fetch` ran the dog in its own units (260), so the two spots were
+  unrelated.
+- runtime/pet/play.js `fetch`: works out the spot on the floor in front of the dog's mouth where it bends to pick the ball up. A ball lies
+  there (`ballF128`, drawn in the pet's root so it stays put while the dog runs) from the moment the ball lands until the dog takes it.
+  `fetchSpot128()` gives that spot on screen.
+- runtime/rig-svg.js `_drawBall`: thrown at a pet, the ball flies to that spot (converted into the thrower's SVG) and ends at the pet's ball
+  size.
+- runtime/person/pairs.js `throwBall`: the flying ball is cleared as it lands, instead of `_khep` tweening it from 1 back to 0 (which flew it
+  back to the hand).
+- CI `fetch128` (tools/ci/w128.py).
+
 **A close shot of a seated person takes the head and chest** (wave 127). In wave 125's living-room demo (vertical), the close shot of the
 grandmother on the sofa ("Ngày nào bà cũng cho nó ăn ba bữa mà.") was pressed against the top of her face. Her head filled the frame, her
 hair went out at the left edge, and the upper half of the frame was wall.
