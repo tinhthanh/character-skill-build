@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**No lamp post grows out of a head** (wave 117). In wave 114's park demo (vertical) the park's lamp post stood right behind the girl: in her
+close shots, the closing two-shot and even the opening, its pole rose from the top of her head. Wave 115 found no camera move that clears it.
+
+- runtime/set3d.js `cheat117`, the last pass of `direct`: between two cuts, a THIN, TALL prop standing behind a person whose pole rises from
+  the top of their head on screen is moved sideways for that stretch. A film crew "cheats" set dressing between shots; the cut hides the move.
+- It takes the smallest move (40…700 units, either side) that clears every head through the stretch and cuts no more furniture at the frame
+  edge. The opening shot is cheated too, so the place the viewer remembers is a clean one.
+- The prop's lamp moves with it: the light position, the glow and bloom sprites, and the pool of light on the ground.
+- `set.cheatLog`: `[{ t0, t1, name, merged, dx }]`. In the park demo the post moves 220 left in the opening and 280 in four later stretches;
+  acting_check 8/8.
+- CI `pole117`: in the park demo, every 0.2 s from the first line, the lamp's drawn shape (measured in the page) never rises out of a head.
+
 **A shot doesn't depend on the shot before it** (wave 116). While trying a fix in wave 115, moving the girl's close shot by 360 units turned the
 NEXT beat, grandpa's medium shot in the park demo, into a full shot that acting_check failed.
 
