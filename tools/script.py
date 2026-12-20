@@ -251,6 +251,7 @@ TARGETED.update({'đập tay': ('highFive', None), 'high five': ('highFive', Non
 sys.path.insert(0, HERE)
 from scene import COMBOS, expand_combos       # noqa: E402
 from scenelib.schema import CAT_BREEDS, CAT_BREEDS_52B       # noqa: E402
+from scenelib import people120       # noqa: E402  — đợt 120: mã người đã có
 # ĐỢT 38 B — phối hợp và chuẩn bị ở phòng khám: giữ con vật cho người khác làm ("cùng lúc: y tá → chó: giữ | bác sĩ → chó: tiêm"),
 # rửa tay, đeo / tháo găng tay ("bác sĩ: [rửa tay, đeo găng]").
 TARGETED.update({'giữ': ('restrain', None), 'giữ con vật': ('restrain', None), 'giữ chặt': ('restrain', None)})
@@ -603,6 +604,11 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             narrators.append({'name': name, 'narrator': True, **({'voice': voice} if voice else {})})
             narrator_labels.add(name)
             continue
+        # ĐỢT 120: MÃ NGƯỜI SAI ("mẹ (mom)") dừng ngay, chỉ đúng dòng, gợi ý mã gần nhất — trước đây lọt qua, hỏng lúc dựng trang trong trình duyệt.
+        if not pet and people120.people_ids() and who['id'] not in people120.people_ids():
+            near = people120.suggest(who['id'], PET_SPECIES)
+            raise ScriptError(f'{who["where"]}: không có nhân vật mã "{who["id"]}" ({who["label"]})' + (' — có phải ' + ' / '.join(f'"{k}"' for k in near) + '?' if near else '.')
+                              + f' Người: {", ".join(people120.people_ids())}. Thú: dog, cat, corgi, calico, rabbit… (xem đầu tools/script.py)')
         entry = {'name': name, ('species' if pet else 'id'): who['id'], 'z': -560}
         for option in who['options']:
             low = option.lower()

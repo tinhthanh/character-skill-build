@@ -9,6 +9,7 @@ from . import shop50b          # đợt 50 B
 from . import desk54          # đợt 54
 from . import desk58          # đợt 58
 from .schema import PET_BUILDS          # đợt 52 B
+from . import people120          # đợt 120
 
 
 def place_cast(st):
@@ -50,6 +51,10 @@ def place_cast(st):
         if not re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', name): fail(f'character name "{name}" must be a plain identifier (letters, digits, underscore)')
         if bool(who.get('id')) == bool(who.get('species')): fail(f'character "{name}" needs either "id" (a person) or "species" (a pet)')
         pet = bool(who.get('species'))
+        # ĐỢT 120: mã người phải là một nhân vật runtime đã đăng ký — sai thì dừng ở đây, không phải lúc dựng trang trong trình duyệt.
+        if not pet and people120.people_ids() and who['id'] not in people120.people_ids():
+            near = people120.suggest(who['id'])
+            fail(f'character "{name}": no character "{who["id"]}"' + (' — did you mean ' + ' / '.join(f'"{k}"' for k in near) + '?' if near else '') + f' (people: {", ".join(people120.people_ids())})')
         if 'rides' in who:                                   # người cầm lái đứng theo xe (kiểm tra kỹ ở dưới)
             ridden = next((item for item in (stage_set or {}).get('cutouts', []) if isinstance(item, dict) and item.get('name') == who['rides'] and isinstance(item.get('x'), (int, float))), None)
             if ridden: who['x'] = ridden['x']
