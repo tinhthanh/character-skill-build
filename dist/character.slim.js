@@ -20745,6 +20745,14 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             values = nudge(full95, beat.subjects); size = 'full'; reaction = null; delete logged95.then;
             logged95.how = beat.bow90 ? 'bow90' : beat.held93 ? 'held93' : close97 ? 'furniture97' : 'furniture95';      // đợt 97: góc cận rộng ngang góc toàn
           }
+          else if (size !== 'full' && !beat.bow90 && !beat.held93 && logged95.how !== 'close' && !close97) {
+            const left = edgeCut(values);
+            if (left.length) {
+              const wide = nudge(full95, beat.subjects), after = edgeCut(wide);
+              set.ruleLog.push({ rule: 'furniture125', t: +at.toFixed(2), cut: left.map((p) => `${p.name} ${Math.round(p.shown * 100)} %`), wide: after.map((p) => `${p.name} ${Math.round(p.shown * 100)} %`), used: after.length < left.length });
+              if (after.length < left.length) { values = wide; size = 'full'; reaction = null; delete logged95.then; logged95.how = 'furniture125'; }
+            }
+          }
           if (size !== 'full' && !beat.bow90 && !beat.held93) {
             const last = Math.max(at, beat.end - 0.05), when = [], mine = beat.subjects.map(nameOfRig), W = view.clientWidth;
             for (let time = at; time < last; time += 0.4) when.push(+time.toFixed(3));

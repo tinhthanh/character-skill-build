@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**A medium shot that cannot clear the TV becomes the full shot** (wave 125). In a living-room demo (vertical), the boy stands right in
+front of the TV, then strokes and picks up the cat beside the sofa where his grandmother sits. The medium shot of boy and cat left 11–20 % of
+the TV at the right edge for the whole beat, and acting_check failed three moments.
+
+- `nudge` (runtime/set3d.js) tried moving and widening the medium shot. Pushing the TV out cut the boy; taking it in whole cut the sofa (in
+  use) and the cat. It kept the try that freed the sofa and left the TV cut.
+- New rule `furniture125`: after the last nudge, a medium shot that still cuts important furniture (the TV, furniture in use) becomes the
+  full shot (nudged) when that cuts fewer. It is logged in `ruleLog`, and the shot's `how` is `"furniture125"`. Close shots (3c, close97)
+  are left alone: furniture behind a close shot may be cut, as in waves 95 / 100.
+- tools/acting_check.py accepts such a full shot, like `furniture95`.
+- The demo: acting_check 41/41, up from 38/41; the TV is whole through both beats.
+- CI `tv125`: the living-room demo passes acting_check, both boy-and-cat beats are `furniture125`, and the TV is never cut through them.
+
 **The bear is held up to be seen** (wave 124). In wave 119's street demo (vertical), the man asks "Có phải con gấu nâu này không bé?"
 with the bear hanging at his hip, half out of the shot: the thing he asks about was the last thing in the frame.
 
