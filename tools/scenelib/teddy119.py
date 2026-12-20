@@ -1,7 +1,7 @@
 """Wave 119 — a teddy bear changes hands (the object a story is about is SEEN: "Có phải con gấu nâu này không bé?" with no bear anywhere).
 
     ["giveTeddy", "@be"]          hand a teddy bear over with both hands — the giver HOLDS it in view (added for you when they hold nothing: they
-                                  have found it, they show it while they ask), the other person takes it with both hands in the same turn (added
+                                  have found it) and HOLDS IT UP to show it while they ask ("shows": true, wave 124 — "shows": false keeps it down), the other person takes it with both hands in the same turn (added
                                   for you, like "handOverBag" / "takeBag", which these two steps become) and keeps holding it.
                                   ["takeTeddy", "@chu"] is the receiver's part, for a "together" turn.
 
@@ -36,6 +36,7 @@ def rewrite(scene):
         who = people[name]
         if 'holds' not in who: who['holds'] = 'teddy'
         elif who.get('holds') != 'teddy' or who.get('holdsHidden'): fail(f'character "{name}": "giveTeddy" hands over a teddy bear held in view — "{name}" already holds {js(who["holds"])}' + (' (put away)' if who.get('holdsHidden') else ''))
+        who.setdefault('shows', True)          # đợt 124: người tìm được con gấu GIƠ nó lên khoe trong lúc hỏi — không để thõng ngang hông
     for name in takers:
         who = people[name]
         if name in givers: fail(f'character "{name}": gives a teddy bear and receives one in the same scene — one bear goes one way')
