@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**A kneeling stroke after a fetch gets its own shot** (wave 129). In wave 128's park demo (vertical), the girl throws the ball and the corgi
+runs out and back. The medium shot of girl and dog widened ×2 to hold the run. Then she kneels to stroke the dog, and the camera stayed on
+that wide shot: two small figures in the middle of the park through the whole stroke.
+
+- runtime/set3d.js `direct`: a beat with the same subjects and size as the shot on screen kept that shot. A still beat (`mid`) now gets its
+  own shot when its own framing is tighter than `TIGHT129` (0.7) times the held one (rule log `loose129`).
+- That framing is measured by the core (head, shirt). The box of the kneeling girl's leaning torso grows through the nested rotations
+  (592 px for 342 px of drawing), so her plain medium framing is as wide as her full shot.
+- CI `kneel129` (tools/ci/w129.py).
+
 **The thrown ball lands where the dog picks it up** (wave 128). In a park demo (vertical) the girl plays fetch with the corgi ("bé → chó:
 chơi ném bóng"). The ball landed near the right edge of the frame and vanished. The dog stopped halfway, bent down at nothing and came back
 with a ball in its mouth. When the girl's arm settled, the ball also flew backwards into her hand.
