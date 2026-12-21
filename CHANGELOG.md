@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**A yawn while carrying a pet keeps the pet in the arms** (wave 138). In wave 135's country-yard demo (vertical), the girl holds the cat and
+yawns ("bé: [vươn vai]"). acting_check failed: "both arms up over the head — 0 of 2 hands above the line", because her arms hold the cat.
+
+When the person is carrying a pet (`s.om`), `yawnStretch` in `runtime/person/presenter.js` no longer raises the arms. Before, the stretch
+tweens fought the carry pose, and stowing held items made no sense for a pet. Now it only yawns: the person rises, lifts the shoulders,
+tips the head back, opens the mouth wide and shuts the eyes, with the pet still in both arms.
+
+To check this, `actingProbe()` in `runtime/set3d.js` reports `cuddles` (carrying a pet) and `yawn` (how open the mouth is).
+`tools/acting_check.py` then asks "yawns with the pet still in the arms" instead of "both arms up". The vision question
+(`tools/scenelib/lighting.py`) accepts either.
+
+CI `cuddleyawn138` checks that the demo now passes acting_check in full.
+
 **A person walking over to someone at another depth for a pair action steps into their plane** (wave 137). In wave 135's country-yard
 demo (vertical), the girl at z −560 walks over to hug her granny, who sits on the bamboo bed at z −808. They hugged across 250 units of
 depth: the girl's arm reached into the air in front of the granny's hip ("be's L hand 1.5 % outside ba's body").

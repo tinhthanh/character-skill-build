@@ -492,7 +492,7 @@ def light_moments(timings, stage_set, power_ops, sky_ops, lamp_ops, gear_ops, na
                        'Is the phone clearly visible above the head, with a white flash of the camera at the moment of the shot?'] + ([f'Are both {who} and {op["with"]} inside the frame, close together?'] if op.get('with') else [])
             else:
                 H = max(hold, 1.1); marks = [0.8, 0.7 + 0.5 * H, 0.7 + 0.9 * H]
-                ask = [f'Is {who} yawning wide (mouth open, eyes shut) with both arms stretched up over the head?']
+                ask = [f'Is {who} yawning wide (mouth open, eyes shut), stretching with both arms up over the head — or, if {who} is holding an animal, still holding it in both arms?']          # đợt 138: đang bế thì không giơ tay
             times = [round(t0 + m, 2) for m in marks]
             moments.append({'t': times[1], 'what': f'{who} {name}', 'ask': ask + [f'Are {who}\'s hands inside the frame (not cut off by its edge)?'],
                             'check': {'kind': 'talk39', 'name': name, 'who': who, 'times': times, 'size': SHOW_SIZE_GAP.get(op.get('size'), op.get('size')) if name == 'showSize' else None, 'with': op.get('with')}})

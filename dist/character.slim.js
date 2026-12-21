@@ -2450,21 +2450,26 @@ const __default = (RigSVG) => mix(RigSVG, class {
   }
   yawnStretch(hold = 1.3) {
     if (!(Number.isFinite(hold) && hold > 0)) throw new Error(`[character] yawnStretch: hold must be a number of seconds > 0, got ${JSON.stringify(hold)}`);
-    const t = this.tl(), s = this.s, N = this.NGHI, keep = this._stowBoth(t), [upper, fore] = RigSVG.STRETCH_POSE, standing = s.seat < 0.5;
+    const t = this.tl(), s = this.s, N = this.NGHI, [upper, fore] = RigSVG.STRETCH_POSE, standing = s.seat < 0.5;
+    const cuddling = s.om >= 0.5, keep = cuddling ? {} : this._stowBoth(t);
     this._faceFront(t);
-    t.set(s, { tayL: 'nam', tayR: 'nam' }, 0.02);
-    t.to(s, { aimL: 1, aimR: 1, carryL: 0, carryR: 0, duration: 0.25 }, 0);
-    t.to(s, { batL: upper, batR: upper, cangL: fore, cangR: fore, vai: N.vai - 7, tho: 1, ...(standing ? { y: -6 } : {}), duration: 0.55, ease: 'power2.inOut' }, 0);
+    if (!cuddling) {
+      t.set(s, { tayL: 'nam', tayR: 'nam' }, 0.02);
+      t.to(s, { aimL: 1, aimR: 1, carryL: 0, carryR: 0, duration: 0.25 }, 0);
+      t.to(s, { batL: upper, batR: upper, cangL: fore, cangR: fore, duration: 0.55, ease: 'power2.inOut' }, 0);
+    }
+    t.to(s, { vai: N.vai - 7, tho: 1, ...(standing ? { y: -6 } : {}), duration: 0.55, ease: 'power2.inOut' }, 0);
     t.to(s, { mieng: 1, chum: 0.45, cuoi: 0, matY: 1, mayL: 0.55, mayR: 0.55, headPitch: -0.45, dauY: -3, duration: 0.45, ease: 'sine.inOut' }, 0.25);
     const top = 0.7, H = Math.max(hold, 1.1);
-    t.to(s, { batL: upper + 5, batR: upper + 5, cangL: fore - 6, cangR: fore - 6, duration: H * 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, top);      // duỗi thêm, run run
+    if (!cuddling) t.to(s, { batL: upper + 5, batR: upper + 5, cangL: fore - 6, cangR: fore - 6, duration: H * 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, top);      // duỗi thêm, run run
     const down = top + H;
-    t.to(s, { batL: N.batL, batR: N.batR, cangL: N.cangL, cangR: N.cangR, vai: N.vai, tho: 0, y: 0, mieng: 0.08, chum: 0, headPitch: 0, dauY: 0, matY: 0.35, cuoi: 0.2, duration: 0.5, ease: 'power2.inOut' }, down);
+    if (!cuddling) t.to(s, { batL: N.batL, batR: N.batR, cangL: N.cangL, cangR: N.cangR, duration: 0.5, ease: 'power2.inOut' }, down);
+    t.to(s, { vai: N.vai, tho: 0, y: 0, mieng: 0.08, chum: 0, headPitch: 0, dauY: 0, matY: 0.35, cuoi: 0.2, duration: 0.5, ease: 'power2.inOut' }, down);
     t.to(s, { mieng: 0, duration: 0.15 }, down + 0.5);
     [-11, 11, -8, 5].forEach((d, i) => t.to(s, { dauX: d, dau: N.dau - d * 0.45, duration: 0.14, ease: 'sine.inOut' }, down + 0.55 + i * 0.14));
     t.to(s, { dauX: 0, dau: N.dau, matY: 0, duration: 0.18 }, down + 1.11);
     this._chop(t, down + 1.3);
-    this._khep(t, 0.4, down + 1.35, keep);
+    if (!cuddling) this._khep(t, 0.4, down + 1.35, keep);
     return t;
   }
   tapPhone(dur = 1.6, { side = 'auto', zoom = 2, keep = false } = {}) {
@@ -20971,7 +20976,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }) : [];
         const parts = !person && e.dau ? Object.fromEntries([['head', e.dau], ['back', e.than]].filter(([, el]) => el).map(([key, el]) => [key, rect(drawnRect(el))])
           .filter(([, r]) => r.x1 > r.x0 && r.y1 > r.y0)) : null;
-        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, kneels: !!(person && rig.s && rig.s.kneel > 0.5), ground: at.y, lift: +actor.spot.y.toFixed(2), room: { x: +(+actor.where).toFixed(1), z: +(+actor.spot.z).toFixed(1) }, sits: !person && rig.s ? +(+rig.s.ngoi || 0).toFixed(2) : null, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
+        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, kneels: !!(person && rig.s && rig.s.kneel > 0.5), cuddles: !!(person && rig.s && rig.s.om > 0.5), yawn: person && rig.s ? +(+rig.s.mieng || 0).toFixed(2) : null, ground: at.y, lift: +actor.spot.y.toFixed(2), room: { x: +(+actor.where).toFixed(1), z: +(+actor.spot.z).toFixed(1) }, sits: !person && rig.s ? +(+rig.s.ngoi || 0).toFixed(2) : null, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
           tall: (actor.height || 0) * at.scale, hands, face, body, x: at.x, seat, keySide: actor.keySide || 0, light: actor.lightInfo || null,
           lean: person && rig.NGHI && typeof rig.s.than === 'number' ? +Math.abs(rig.s.than - (rig.NGHI.than || 0)).toFixed(1) : 0,
           paws: !person && !carried ? ['tnBan', 'txBan', 'snBan', 'sxBan'].map((key) => e[key]).filter(Boolean).map((el) => rect(drawnRect(el))).filter((r) => r.y1 > r.y0) : [],
