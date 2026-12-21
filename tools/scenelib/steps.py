@@ -395,6 +395,9 @@ def step_code(st, step, where, actor=None):
             if stage_set is not None and actor and step[0] == 'shine': parts.append(f"set.aimAt({actor}, {item[1:]})")
             elif stage_set is not None and actor and step[0] == 'stroke' and other.get('_front') is not None and other['_front'] is names.get(actor): parts.append(f"set.target({actor}, {item[1:]}, 'crown'{at})")
             elif stage_set is not None and actor and step[0] == 'stroke' and other.get('_back') is not None and other['_back'] is names.get(actor): parts.append(f"set.target({actor}, {item[1:]}, 'top'{at})")
+            # XOA ĐẦU MỘT NGƯỜI (đợt 134): nhắm giữa mặt thì bàn tay — người vuốt đứng lớp sau — khuất hẳn sau đầu người kia (mẹ
+            # xoa đầu bé: chỉ thấy cánh tay vòng sau tai). Đặt bàn tay lên mép đỉnh đầu ('crown').
+            elif stage_set is not None and actor and step[0] == 'stroke' and not other.get('_pet'): parts.append(f"set.target({actor}, {item[1:]}, 'crown'{at})")
             elif stage_set is not None and actor and step[0] == 'offerHand': parts.append(f"set.target({actor}, {item[1:]}, 'tongue'{at})")
             elif stage_set is not None and actor and step[0] in ('point', 'stroke', 'examine', 'giveTreat', 'putCone', 'lookAt'): parts.append(f"set.target({actor}, {item[1:]}" + (f", 'head'{at})" if at else ")"))
             elif stage_set is not None and actor and step[0] == 'bandage': parts.append(f"set.target({actor}, {item[1:]}, 'leg'{at})")
