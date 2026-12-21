@@ -280,7 +280,7 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
         # đứng thành gần góc toàn (mặt con mèo 13 % khung).
         # Băng chân / đeo loa (đợt 35, lượt hai): KHÔNG lùi lại — người làm ở lại cạnh con vật nói tiếp; bước lùi giữa góc trung
         # đưa người ra khỏi mép khung (Gemini: bác sĩ lẹm mép trái lúc đi ra, 00:42).
-        if step[0] in ('examine', 'giveTreat'): backs.append((who, -move))
+        if step[0] in ('examine', 'giveTreat'): backs.append((who, -move, step[1][1:]))          # đợt 132: kèm con vật — mục sau lại làm với nó thì thôi lùi
 
 
 def turn_tail_for_temp(emitted, names, turn, turned_back, turns, who):

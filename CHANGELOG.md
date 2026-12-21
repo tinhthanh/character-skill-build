@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**No step back between two jobs on the same pet** (wave 132). In wave 131's clinic demo (vertical) the vet examines the cat, steps back 86,
+then walks 80 straight back to it to clean its ears. That is a wasted walk to and fro, and the step back took her out at the left edge of
+the medium shot at 15.5 s.
+
+- tools/scenelib/script_turns.py `_step_back_after`: after `examine` or `giveTreat` the person steps back to where they stood, so they do
+  not hide the pet for the rest of the scene.
+- When the next script entry has the same person working on the same pet, they now stay where they are. tools/scenelib/approach.py records
+  the pet with the step back.
+- CI `noback132` (tools/ci/w132.py).
+
 **A person standing right beside the subjects is taken in whole, not cut in half** (wave 131). In a clinic demo (vertical) the vet examines
 the cat on the table, then the owner comes over to stroke it. The medium shot of owner and cat cut the vet in half at the left edge through
 the whole stroke, and acting_check failed ("bac_si 55 % (left edge)").
