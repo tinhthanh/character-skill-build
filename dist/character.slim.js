@@ -20854,19 +20854,26 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 const got = others114(test);
                 if (!got.n && got.whole && edgeCut(test).every((p) => before.has(p.name))) { clear = test; break search; }
               }
-              let with131 = null;
+              let with131 = null, wide135 = false;
               if (!clear && now.who.size) {
                 const extra = actors.filter((a) => a.rig && now.who.has(nameOfRig(a.rig))).map((a) => a.rig);
                 try { with131 = extra.length ? set.frameOn([...beat.subjects, ...extra], size === 'close' ? 'medium' : size, { lamps: !!beat.lamp, at: when, seek: (time) => { tl.seek(time, false); set.update(); } }) : null; } catch (error) { with131 = null; }
                 if (with131) with131 = nudge(with131, [...beat.subjects, ...extra]);
                 const got = with131 && others114(with131);
                 if (!got || got.n || !got.whole || !edgeCut(with131).every((p) => before.has(p.name))) with131 = null;
+                if (!with131 && extra.length && size === 'medium') {
+                  let wide = null;
+                  try { wide = set.frameOn([...beat.subjects, ...extra], 'full', { lamps: !!beat.lamp, at: when, seek: (time) => { tl.seek(time, false); set.update(); } }); } catch (error) { wide = null; }
+                  if (wide) wide = nudge(wide, [...beat.subjects, ...extra]);
+                  const all = wide && others114(wide);
+                  if (all && !all.n && all.whole && edgeCut(wide).every((p) => before.has(p.name))) { with131 = wide; wide135 = true; }
+                }
               }
-              set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, who: [...now.who], fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false, ...(clear ? {} : { with131: with131 ? +(with131.distance / full95.distance).toFixed(3) : false }) });
+              set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, who: [...now.who], fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false, ...(clear ? {} : { with131: with131 ? +(with131.distance / full95.distance).toFixed(3) : false, wide135 }) });
               if (clear) { values = clear; logged95.others114 = true; }
               else if (with131) {
                 values = with131; logged95.others114 = true; logged95.with131 = true;
-                if (with131.distance >= MEDIUM_WIDE * full95.distance) { size = 'full'; reaction = null; delete logged95.then; logged95.how = 'others131'; }
+                if (wide135 || with131.distance >= MEDIUM_WIDE * full95.distance) { size = 'full'; reaction = null; delete logged95.then; logged95.how = wide135 ? 'others135' : 'others131'; }
               }
             }
           }

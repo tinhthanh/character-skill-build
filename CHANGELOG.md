@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**When no medium shot clears a person beside the subjects, a full shot takes everyone in** (wave 135). In a new country-yard demo
+(vertical), the granny sits on the bamboo bed while her granddaughter picks up the cat and strokes it right in front of her. Both medium
+shots of girl and cat cut the granny in half at the right edge ("ba 54 % (right edge)", "ba 50 %"), and the lifted cat was cut at the
+bottom ("least 36 % of meo in the frame").
+
+In `runtime/set3d.js` (`direct`, rule `others114`), no move or widening of the medium shot cleared the granny. Wave 131's medium shot of the
+subjects plus the person cut (`with131`) still cut the girl's head at the edge. Now a full shot of the subjects plus the people cut is
+tried next (`wide135` in the rule log). When it clears everyone, the beat becomes that full shot (`how` "others135"), and
+`tools/acting_check.py` accepts it like "others131". This applies to medium beats only, so the speaker keeps their close-up.
+
+CI `yard135` checks that the granny's head is never cut by the frame edge during the girl-and-cat shots. Two faults found in the same demo
+remain open and are not covered here: the hug with the seated granny, and the stretch while carrying the cat.
+
 **A pat on a person's head lands on the head** (wave 134). In wave 133's living-room demo the scene ends with "mẹ → bé: xoa đầu" (the
 mother pats her son's head). Her hand stopped at the boy's ear, 129 px below the top of his head, and hid behind it: all one saw was an arm
 round his neck. There were two causes:
