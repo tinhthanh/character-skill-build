@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A person standing right beside the subjects is taken in whole, not cut in half** (wave 131). In a clinic demo (vertical) the vet examines
+the cat on the table, then the owner comes over to stroke it. The medium shot of owner and cat cut the vet in half at the left edge through
+the whole stroke, and acting_check failed ("bac_si 55 % (left edge)").
+
+- runtime/set3d.js `direct`, rule `others114`: after the last nudge, a medium shot that leaves another person part-way in the frame is moved
+  and widened (up to ×1.12) until they are wholly out or wholly in.
+- The vet stands right at the cat she just examined. Pushing her out cuts the cat, and taking her in whole needs more than ×1.12.
+- Now, when no move clears it, the shot is framed on the subjects and the people cut (`with131` in the rule log). When that is as wide as the
+  full shot (≥ `MEDIUM_WIDE`), the beat becomes that full shot. Its `how` is "others131", which tools/acting_check.py accepts.
+- CI `beside131` (tools/ci/w131.py).
+
 **A skirt falls over the knees when kneeling** (wave 130). In wave 128's park demo (vertical) the girl kneels twice to stroke the corgi. Her
 skirt was a short flat band sticking out sideways at the hips, like a triangle plate, with both legs bare below it.
 

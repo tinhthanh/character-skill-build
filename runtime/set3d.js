@@ -2283,6 +2283,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
             const others114 = (v) => {
               const kept = { ...camera };
               let n = 0, whole = true;
+              const who = new Set();          // đợt 131: ai bị cắt
               trial = { ...v };
               for (const time of when) {
                 tl.seek(time, false); set.update();
@@ -2302,11 +2303,11 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   const seen = drawn ? (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0) : 0, px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
                   // Hoặc ra HẲN, hoặc vào TRỌN: dời máy cho mẩu đầu ra thì có khi người ấy vào gần trọn mà vẫn cụt 15 % đầu ở mép — qua luật 20…80 %
                   // của acting_check mà vẫn là một cái đầu cụt.
-                  if ((seen > 0.02 && seen < 0.97) || (h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) n++;
+                  if ((seen > 0.02 && seen < 0.97) || (h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) { n++; who.add(a.name); }
                 }
               }
               trial = null; Object.assign(camera, kept); set.update();
-              return { n, whole };
+              return { n, whole, who };
             };
             const now = others114(values);
             if (now.n) {
@@ -2319,8 +2320,23 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 const got = others114(test);
                 if (!got.n && got.whole && edgeCut(test).every((p) => before.has(p.name))) { clear = test; break search; }
               }
-              set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false });
+              // ĐỢT 131 — KHÔNG ĐẨY RA ĐƯỢC THÌ LẤY VÀO: người bị cắt đứng sát chủ thể (bác sĩ vừa khám con mèo trên bàn, chị chủ vào vuốt ve nó:
+              // đẩy bác sĩ ra thì cụt con mèo, lấy trọn thì phải lùi quá ×1,12) — dựng khung góc trung lấy CẢ họ (chủ thể + người bị cắt), nhận nếu
+              // không ai còn lẹm, chủ thể trọn, không thêm đồ đạc lẹm mép. Rộng ≥ `MEDIUM_WIDE` góc toàn thì vẫn nhận (lần soát sau đổi thành góc toàn).
+              let with131 = null;
+              if (!clear && now.who.size) {
+                const extra = actors.filter((a) => a.rig && now.who.has(nameOfRig(a.rig))).map((a) => a.rig);
+                try { with131 = extra.length ? set.frameOn([...beat.subjects, ...extra], size === 'close' ? 'medium' : size, { lamps: !!beat.lamp, at: when, seek: (time) => { tl.seek(time, false); set.update(); } }) : null; } catch (error) { with131 = null; }
+                if (with131) with131 = nudge(with131, [...beat.subjects, ...extra]);
+                const got = with131 && others114(with131);
+                if (!got || got.n || !got.whole || !edgeCut(with131).every((p) => before.has(p.name))) with131 = null;
+              }
+              set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, who: [...now.who], fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false, ...(clear ? {} : { with131: with131 ? +(with131.distance / full95.distance).toFixed(3) : false }) });
               if (clear) { values = clear; logged95.others114 = true; }
+              else if (with131) {
+                values = with131; logged95.others114 = true; logged95.with131 = true;
+                if (with131.distance >= MEDIUM_WIDE * full95.distance) { size = 'full'; reaction = null; delete logged95.then; logged95.how = 'others131'; }
+              }
             }
           }
           logged95.final = +(values.distance / full95.distance).toFixed(3);
