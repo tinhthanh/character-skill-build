@@ -20819,6 +20819,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             const others114 = (v) => {
               const kept = { ...camera };
               let n = 0, whole = true;
+              const who = new Set();          // đợt 131: ai bị cắt
               trial = { ...v };
               for (const time of when) {
                 tl.seek(time, false); set.update();
@@ -20829,11 +20830,11 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   if (!a.person || mine.includes(a.name) || !b || b.x1 <= b.x0 || (h && h.y1 <= 0)) continue;
                   const drawn = !c || c.x1 <= c.x0 || Math.min(c.x1, W) - Math.max(c.x0, 0) > 0.02 * (c.x1 - c.x0);
                   const seen = drawn ? (Math.min(b.x1, W) - Math.max(b.x0, 0)) / (b.x1 - b.x0) : 0, px = h && h.x1 > h.x0 ? Math.min(h.x1, W) - Math.max(h.x0, 0) : 0;
-                  if ((seen > 0.02 && seen < 0.97) || (h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) n++;
+                  if ((seen > 0.02 && seen < 0.97) || (h && h.x1 > h.x0 && px > -3 && px < 0.97 * (h.x1 - h.x0))) { n++; who.add(a.name); }
                 }
               }
               trial = null; Object.assign(camera, kept); set.update();
-              return { n, whole };
+              return { n, whole, who };
             };
             const now = others114(values);
             if (now.n) {
@@ -20846,8 +20847,20 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 const got = others114(test);
                 if (!got.n && got.whole && edgeCut(test).every((p) => before.has(p.name))) { clear = test; break search; }
               }
-              set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false });
+              let with131 = null;
+              if (!clear && now.who.size) {
+                const extra = actors.filter((a) => a.rig && now.who.has(nameOfRig(a.rig))).map((a) => a.rig);
+                try { with131 = extra.length ? set.frameOn([...beat.subjects, ...extra], size === 'close' ? 'medium' : size, { lamps: !!beat.lamp, at: when, seek: (time) => { tl.seek(time, false); set.update(); } }) : null; } catch (error) { with131 = null; }
+                if (with131) with131 = nudge(with131, [...beat.subjects, ...extra]);
+                const got = with131 && others114(with131);
+                if (!got || got.n || !got.whole || !edgeCut(with131).every((p) => before.has(p.name))) with131 = null;
+              }
+              set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, who: [...now.who], fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false, ...(clear ? {} : { with131: with131 ? +(with131.distance / full95.distance).toFixed(3) : false }) });
               if (clear) { values = clear; logged95.others114 = true; }
+              else if (with131) {
+                values = with131; logged95.others114 = true; logged95.with131 = true;
+                if (with131.distance >= MEDIUM_WIDE * full95.distance) { size = 'full'; reaction = null; delete logged95.then; logged95.how = 'others131'; }
+              }
             }
           }
           logged95.final = +(values.distance / full95.distance).toFixed(3);
