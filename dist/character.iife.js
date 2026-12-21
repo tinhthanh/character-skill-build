@@ -3645,6 +3645,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
   // đo trên b1 / b2 (tools/acting_check.py, dải mốc vuốt): rộng 30 % thì tay lún qua tai con mèo 22 %, không nâng thì 19 %.
   // Đích 'crown' (bàn tay vẽ trên đầu con vật — set3d `onTopL/R`), mỗi khung: độ cao cổ tay cho phần bàn tay ĐÈ lên đầu (đo trên
   // hình vẽ, từng cột) ít nhất mà phần đè + dải `STROKE_BAND` đơn vị quanh viền đầu ≥ `STROKE_TOUCH` bàn tay, đè ≤ `STROKE_SUNK`.
+  static REACH_UP134 = 165;
   static STROKE_GLIDE = 0.2; static STROKE_MAX = 10; static STROKE_LIFT = 4; static STROKE_SUNK = 0.25; static STROKE_TOUCH = 0.16; static STROKE_BAND = 1.2;
 
   // `maxCrouch` (đợt 35, lượt hai): khuỵu gối tối đa — `offerHand` khuỵu ít (khuỵu sâu mà không quỳ trông như ngồi lên không khí).
@@ -3714,9 +3715,12 @@ const __default = (RigSVG) => mix(RigSVG, class {
     }
     // Góc hai đốt tay để bàn tay tới (x, y) — cùng vai, cùng dáng cúi. `stroke` gọi lại ở hai điểm trên đường viền đầu con vật
     // để bàn tay TRƯỢT theo nó (đợt 32).
+    // XOA ĐẦU MỘT NGƯỜI (đợt 134): đầu chibi to — đỉnh đầu bé ngang mắt mẹ, CAO HƠN VAI mẹ. Cánh tay chặn ở ngang vai (95°)
+    // thì bàn tay dừng ở tai bé, khuất sau đầu nó. Đích là một người (rig có `holds`) thì giơ tay lên tới `REACH_UP134`.
+    const top = live && live.rig && live.rig.holds ? RigSVG.REACH_UP134 : 95;
     const solve = (x, y) => {
       const angle = Math.atan2(y - (shoulder.y + drop), x - shoulder.x) * 180 / Math.PI;
-      let upper = across ? 8 : clamp(chuanHoaGoc(k === 'L' ? angle - 90 : 90 - angle) - tilt, -10, 95), fore = across ? -58 : 0;
+      let upper = across ? 8 : clamp(chuanHoaGoc(k === 'L' ? angle - 90 : 90 - angle) - tilt, -10, top), fore = across ? -58 : 0;
       // Đích GẦN hơn chiều dài cánh tay (đầu con vật trên bàn khám, người đứng sát): duỗi thẳng thì bàn tay vượt quá đích,
       // thõng xuống dưới nó — đèn soi rọi vào thành bàn. Gập khuỷu (hai đốt, như `_meetAngles`): khuỷu thấp, cẳng tay
       // hất lên, bàn tay dừng đúng ở đích.
@@ -3728,7 +3732,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
       if (bent) {
         const alpha = Math.acos(clamp((armUpper * armUpper + d * d - armFore * armFore) / (2 * armUpper * d), -1, 1)) * 180 / Math.PI;
         const beta = Math.acos(clamp((armUpper * armUpper + armFore * armFore - d * d) / (2 * armUpper * armFore), -1, 1)) * 180 / Math.PI;
-        upper = clamp(upper - alpha, -15, 95); fore = 180 - beta;
+        upper = clamp(upper - alpha, -15, top); fore = 180 - beta;
         dir = k === 'R' ? angle - (180 - alpha - beta) : angle + (180 - alpha - beta);
       }
       return { upper, fore, dir, bent };

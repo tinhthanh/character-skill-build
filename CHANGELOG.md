@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A pat on a person's head lands on the head** (wave 134). In wave 133's living-room demo the scene ends with "mẹ → bé: xoa đầu" (the
+mother pats her son's head). Her hand stopped at the boy's ear, 129 px below the top of his head, and hid behind it: all one saw was an arm
+round his neck. There were two causes:
+- `tools/scenelib/steps.py` aimed a stroke at the middle of the face (`'head'`), as it does for a pet. The stroker stands a layer behind,
+  so the hand went behind the face. A stroke on a person now aims at the top of the head (`'crown'`).
+- In `runtime/person/presenter.js`, `_reachLow` stopped the upper arm at the shoulder line (95°). Chibi heads are big: the boy's crown is
+  at his mother's eye level, above her shoulder. When the target is a person, the arm can now rise up to `REACH_UP134` (165°).
+
+Now the hand rests on top of his head, with the fingers showing over his hair. CI `pat134` checks that the hand stays at the top of the
+boy's head and over it through the middle of the pat.
+
 **A bowl served later is not in the hand from the first frame** (wave 133). In a living-room demo (landscape) the mother high-fives her son
 and later feeds the dog. She held the red bowl from the very first frame. The high five also failed ("hand reaches — 17.5 % of height"),
 because her near hand "held" the bowl and her far hand had to reach across her body.

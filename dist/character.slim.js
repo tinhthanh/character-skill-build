@@ -2504,6 +2504,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
   }
   static FLOOR_FORE42E = 92;            // đợt 42 E: ngồi bệt vuốt con vật — cẳng tay gập tối đa (độ) khi dò chỗ đặt bàn tay lên đầu nó
   static SEATED_LEAN = 25;              // người ngồi cúi qua đầu gối tới con vật dưới sàn: tối đa bấy nhiêu độ (đợt 30)
+  static REACH_UP134 = 165;
   static STROKE_GLIDE = 0.2; static STROKE_MAX = 10; static STROKE_LIFT = 4; static STROKE_SUNK = 0.25; static STROKE_TOUCH = 0.16; static STROKE_BAND = 1.2;
   _reachLow(target, hand = null, part = 'head', maxCrouch = 0.5) {
     const s = this.s;
@@ -2547,16 +2548,17 @@ const __default = (RigSVG) => mix(RigSVG, class {
       while (phi < RigSVG.SEATED_LEAN && Math.hypot(tx - at(phi).x, ty - at(phi).y) > far) phi = Math.min(phi + 2, RigSVG.SEATED_LEAN);
       shoulder = at(phi); lean = -dir * phi; tilt = -phi; bend = phi;
     }
+    const top = live && live.rig && live.rig.holds ? RigSVG.REACH_UP134 : 95;
     const solve = (x, y) => {
       const angle = Math.atan2(y - (shoulder.y + drop), x - shoulder.x) * 180 / Math.PI;
-      let upper = across ? 8 : clamp(chuanHoaGoc(k === 'L' ? angle - 90 : 90 - angle) - tilt, -10, 95), fore = across ? -58 : 0;
+      let upper = across ? 8 : clamp(chuanHoaGoc(k === 'L' ? angle - 90 : 90 - angle) - tilt, -10, top), fore = across ? -58 : 0;
       const d = Math.hypot(x - shoulder.x, y - (shoulder.y + drop));
       let dir = angle;
       const bent = !across && d < (armUpper + armFore) * 0.96;
       if (bent) {
         const alpha = Math.acos(clamp((armUpper * armUpper + d * d - armFore * armFore) / (2 * armUpper * d), -1, 1)) * 180 / Math.PI;
         const beta = Math.acos(clamp((armUpper * armUpper + armFore * armFore - d * d) / (2 * armUpper * armFore), -1, 1)) * 180 / Math.PI;
-        upper = clamp(upper - alpha, -15, 95); fore = 180 - beta;
+        upper = clamp(upper - alpha, -15, top); fore = 180 - beta;
         dir = k === 'R' ? angle - (180 - alpha - beta) : angle + (180 - alpha - beta);
       }
       return { upper, fore, dir, bent };
