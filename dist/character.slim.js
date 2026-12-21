@@ -13123,11 +13123,12 @@ class RigSVG {
     if (e.skirt) {
       const K = this.nv.skirt, thigh = DAI.dui * daiDui, halfLeg = 13 * dayChan, flare = K.flare ?? 4;
       const reachAll = (K.length ?? 1) * thigh;                  // gấu cách hông bao xa, đo dọc theo chân
+      const kneel130 = clamp(s.kneel || 0, 0, 1);
       const along = (side, offset, reach = reachAll) => {
         const hipX = (side === 'L' ? -1 : 1) * (cachChan * (1 - ah * 0.7) + ah * 3) + legShift;
         const a = (legDui(side) + (side === 'L' ? 1 : -1) * (s['nhac' + side] * 6 + splay) + sitFold) * RAD;
         const squash = (1 - s['nhac' + side] * 0.42) * thighSeen;                // đùi rút ngắn khi nhấc gối / khi ngồi
-        const onThigh = Math.min(reach, thigh) * squash, past = Math.max(0, reach - thigh);
+        const onThigh = Math.min(reach, thigh) * squash, past = Math.max(0, reach - thigh) * (1 - KNEEL_SHIN * kneel130);
         const b = a + (legOng(side) - (side === 'L' ? 1 : -1) * splay - sitFold) * RAD;
         return [hipX + offset * Math.cos(a) - onThigh * Math.sin(a) - past * Math.sin(b), offset * Math.sin(a) + onThigh * Math.cos(a) + past * Math.cos(b)];
       };
@@ -13140,6 +13141,11 @@ class RigSVG {
         top = [h * waist * 0.5 - half * 0.92, h * waist * 0.5 + half * 0.92];
       } else {
         L = along('L', -(halfLeg + flare)); R = along('R', halfLeg + flare);
+        if (kneel130 > 0) {
+          const reachK = thigh + DAI.ong * RigSVG.KNEEL130.drop, out = halfLeg + flare + RigSVG.KNEEL130.spread;
+          const kL = along('L', -out, Math.max(reachAll, reachK)), kR = along('R', out, Math.max(reachAll, reachK));
+          L = [pha(L[0], kL[0], kneel130), pha(L[1], kL[1], kneel130)]; R = [pha(R[0], kR[0], kneel130), pha(R[1], kR[1], kneel130)];
+        }
         if (L[0] > R[0]) [L, R] = [R, L];
         const waistTop = waist * (1 - ah * 0.3);                 // thân nhìn nghiêng hẹp hơn hai chân chụm lại
         top = [-waistTop, waistTop];
@@ -13199,6 +13205,7 @@ class RigSVG {
     e.itemR.setAttribute('opacity', clamp(s.itemR, 0, 1));
     Object.assign(f, { nhacY });
   }
+  static KNEEL130 = { drop: 0.85, spread: 4 };          // đợt 130 — quỳ: gấu váy xuống tới chừng ấy ống chân (đã rút), xoè ra ngoài đầu gối chừng ấy đơn vị
   static HUG123 = { hold: [20, -132], under: [10, -100], lift: 34, up: 1 };          // `lift`: con gấu nhấc lên (đơn vị bàn tay)
   static SHOW124 = [20, 125];
   _show124() {
@@ -20928,7 +20935,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         }) : [];
         const parts = !person && e.dau ? Object.fromEntries([['head', e.dau], ['back', e.than]].filter(([, el]) => el).map(([key, el]) => [key, rect(drawnRect(el))])
           .filter(([, r]) => r.x1 > r.x0 && r.y1 > r.y0)) : null;
-        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, ground: at.y, lift: +actor.spot.y.toFixed(2), room: { x: +(+actor.where).toFixed(1), z: +(+actor.spot.z).toFixed(1) }, sits: !person && rig.s ? +(+rig.s.ngoi || 0).toFixed(2) : null, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
+        return { name: actor.host.dataset.name || actor.host.id || '', person, carried, seated: !!sitting, kneels: !!(person && rig.s && rig.s.kneel > 0.5), ground: at.y, lift: +actor.spot.y.toFixed(2), room: { x: +(+actor.where).toFixed(1), z: +(+actor.spot.z).toFixed(1) }, sits: !person && rig.s ? +(+rig.s.ngoi || 0).toFixed(2) : null, feet: feet.length && !carried ? Math.max(...feet.map((r) => r.y1)) : null,
           tall: (actor.height || 0) * at.scale, hands, face, body, x: at.x, seat, keySide: actor.keySide || 0, light: actor.lightInfo || null,
           lean: person && rig.NGHI && typeof rig.s.than === 'number' ? +Math.abs(rig.s.than - (rig.NGHI.than || 0)).toFixed(1) : 0,
           paws: !person && !carried ? ['tnBan', 'txBan', 'snBan', 'sxBan'].map((key) => e[key]).filter(Boolean).map((el) => rect(drawnRect(el))).filter((r) => r.y1 > r.y0) : [],
