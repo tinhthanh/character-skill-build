@@ -20206,6 +20206,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       let propCut42c = () => false;      // đợt 42 C: đặt máy ở x thì còn đồ đạc lẹm mép? (gán ở khối đồ đạc dưới)
       let propCut44b = () => 0;          // đợt 44 B: như trên, cho một chỗ đặt máy bất kỳ `{ x, distance }` (cả khi vào gần / lùi ra)
       let stillCut = 0;                                                                   // đồ đạc quan trọng còn lẹm mép (`direct`, đợt 31)
+      const back136 = H > W * 1.2 ? 1.6 : 1.35, furniture136 = cam.distance, room136 = back136 * furniture136;
       {
         const zMeanProps = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
         const spans = props.filter((prop) => prop.spec).map((prop) => ({ a: prop.spec.x, b: prop.spec.x + prop.spec.width, z: prop.spec.z - prop.spec.depth / 2, near: prop.spec.z, far: prop.spec.z - prop.spec.depth, name: prop.name }))
@@ -20239,13 +20240,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           if (fits(out)) cam = { ...cam, x: out }; else if (!front && fits(into)) cam = { ...cam, x: into };
           else if (!front && size === 'full') {
             const wider = { ...region, x0: Math.min(region.x0, a - margin), x1: Math.max(region.x1, b + margin) }, test = solve(wider);
-            if (test.distance <= cam.distance * (H > W * 1.2 ? 1.6 : 1.35)) { region = wider; cam = test; }      // khung dọc hẹp: lùi xa hơn (đợt 25: TV cắt đôi lúc mất điện)
+            if (test.distance <= (importantProp(span) ? cam.distance * back136 : room136)) { region = wider; cam = test; }      // khung dọc hẹp: lùi xa hơn (đợt 25: TV cắt đôi lúc mất điện)
           }
         }
         if (size === 'full') {
           const start = cam.distance, still = () => {
             const half = (W / 2) * cam.distance / k, plane = (x, z) => cam.x + (x - cam.x) * cam.distance / (cam.distance + (zMeanProps - z));
-            return spans.filter((span) => span.z <= zMeanProps + 150).map((span) => ({ a: plane(span.a, span.z), b: plane(span.b, span.z) }))
+            return spans.filter((span) => span.z <= zMeanProps + 150).map((span) => ({ a: plane(span.a, span.z), b: plane(span.b, span.z), vital: importantProp(span) }))
               .filter(({ a, b }) => b - a <= 2 * half && (Math.min(b, cam.x + half) - Math.max(a, cam.x - half)) / (b - a) > 0.02 && !(a >= cam.x - half * 0.97 && b <= cam.x + half * 0.97));
           };
           for (let pass = 0; pass < 4; pass++) {
@@ -20253,18 +20254,18 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             if (!cut.length) break;
             const margin = (W / 2) * cam.distance / k * 0.04;
             const wider = { ...region, x0: Math.min(region.x0, ...cut.map((c) => c.a - margin)), x1: Math.max(region.x1, ...cut.map((c) => c.b + margin)) }, test = solve(wider);
-            if (test.distance > start * (H > W * 1.2 ? 1.6 : 1.35)) break;
+            if (test.distance > (cut.some((c) => c.vital) ? start * back136 : room136)) break;
             region = wider; cam = test;
           }
         }
         if (size !== 'close' || mixedClose || lone44b || tall) {      // đợt 42 C: góc cận khung dọc cũng né đồ đạc lẹm mép (chỉ dời / vào gần, không lùi)      // đợt 42 C: góc cận chỉ có con vật cũng né đồ đạc lẹm mép
           const portrait = H > W * 1.2, c0 = (0.57 - (portrait ? 0.55 : 0.5)) * H / k, base = cam;
           const backed = spans.filter((span) => span.z <= zMeanProps + 150).map((span) => ({ ...span, weight: limit === Infinity || importantProp(span) ? 1 : 0.25 }));
-          let vital = 0;
+          let vital = 0, vip136 = 0;
           const badness = (c) => {
             const half = (W / 2) * c.distance / k;
             let bad = 0;
-            vital = 0;
+            vital = 0; vip136 = 0;
             for (const span of backed) {
               const xs = [span.near, span.far].flatMap((z) => { const f = c.distance / Math.max(50, c.distance + (zMeanProps - z)); return [c.x + (span.a - c.x) * f, c.x + (span.b - c.x) * f]; });
               const a = Math.min(...xs), b = Math.max(...xs);
@@ -20274,12 +20275,17 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               const cost = shown >= 0.97 ? 0.1 : 0.3 + Math.min(shown, 1 - shown);
               bad += cost * span.weight;
               if (span.weight === 1) vital += cost;
+              if (importantProp(span)) vip136 += cost;          // đợt 136: chỉ đồ quan trọng thật (TV, đồ đang dùng)
             }
             return bad;
           };
-          let best = { cam: base, bad: badness(base), cost: 0, vital };
+          let best = { cam: base, bad: badness(base), cost: 0, vital, vip: vip136 };
+          const inDepth136 = (c) => {
+            const half = (W / 2) * c.distance / k * 0.98;
+            return shots.every((m) => { const r = regionOf(m), f = c.distance / Math.max(50, c.distance + (zMeanProps - m.z)); return c.x + (r.x0 - c.x) * f >= c.x - half && c.x + (r.x1 - c.x) * f <= c.x + half; });
+          };
           if (best.bad > 0) {
-            const top = Math.min(size === 'full' ? (portrait ? 1.6 : 1.35) : lone44b ? 1.1 : pet83 ? 1.3 : size === 'close' && !mixedClose ? 1 : (portrait ? 1.6 : 1.45), limit / base.distance);      // petOnly42c: lùi quá 10 % là con vật bé lại
+            const top = Math.min(size === 'full' ? (best.vip > 0 ? back136 : room136 / base.distance) : lone44b ? 1.1 : pet83 ? 1.3 : size === 'close' && !mixedClose ? 1 : (portrait ? 1.6 : 1.45), limit / base.distance);      // petOnly42c: lùi quá 10 % là con vật bé lại
             const zoomIn42c = lone44b ? 0.65 : tall && size === 'close' && !mixedClose ? 0.8 : 1;
             for (let factor = zoomIn42c; factor <= top + 1e-6 && best.bad > 0; factor += 0.05) {
               const distance = zoomIn42c < 1 ? Math.max(250, base.distance * factor) : Math.max(base.distance, base.distance * factor), half = (W / 2) * distance / k;      // petView42c: cũng thử VÀO gần hơn (đồ đạc ra hẳn khung, con vật to hơn)
@@ -20288,6 +20294,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               if (lo > hi) continue;
               for (let n = 0; n <= 24; n++) {
                 const c = { ...base, x: lo + (hi - lo) * n / 24, y: base.y - c0 * (distance - base.distance), distance };
+                if (size === 'full' && !inDepth136(c)) continue;
                 const bad = badness(c), cost = Math.abs(factor - 1) + Math.abs(c.x - base.x) / (W * distance / k);
                 if (bad < best.bad - 1e-6 || (Math.abs(bad - best.bad) < 1e-6 && cost < best.cost)) best = { cam: c, bad, cost, vital };
               }
@@ -20865,8 +20872,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   let wide = null;
                   try { wide = set.frameOn([...beat.subjects, ...extra], 'full', { lamps: !!beat.lamp, at: when, seek: (time) => { tl.seek(time, false); set.update(); } }); } catch (error) { wide = null; }
                   if (wide) wide = nudge(wide, [...beat.subjects, ...extra]);
-                  const all = wide && others114(wide);
-                  if (all && !all.n && all.whole && edgeCut(wide).every((p) => before.has(p.name))) { with131 = wide; wide135 = true; }
+                  if (wide) for (const grow of [1, 1.08, 1.16, 1.24, 1.32]) {
+                    const test = { ...wide, distance: +(wide.distance * grow).toFixed(1) }, all = others114(test);
+                    if (all && !all.n && all.whole && edgeCut(test).every((p) => before.has(p.name))) { with131 = test; wide135 = true; break; }
+                  }
                 }
               }
               set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, who: [...now.who], fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false, ...(clear ? {} : { with131: with131 ? +(with131.distance / full95.distance).toFixed(3) : false, wide135 }) });
