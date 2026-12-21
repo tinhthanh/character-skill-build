@@ -10,6 +10,8 @@ from .steps import desk_counter, desk_stand
 from .util import fail, js
 from .views import plane_of
 
+SEATED_FRONT137 = 50          # đợt 137: người đi tới người ngồi trên hộp đứng trước mặt hộp ngần này (đơn vị phòng)
+
 
 def pets_walk_up(emitted, entry, names, turns, where):
     """Con chó tự đi (dựa chân, tha đồ chơi) và đi tới cách người một sợi dây trước khi kéo co (đợt 40 A)."""
@@ -271,9 +273,22 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
             emitted[0] += 1
             pet['x'] = float(pet['x']) - move
             continue
+        # ĐỢT 137 — ĐỘNG TÁC ĐÔI VỚI NGƯỜI Ở CHIỀU SÂU KHÁC (ôm, đập tay, vỗ vai…): bước lại gần chỉ đi theo trục x — bé ôm bà ngồi chõng
+        # (z −560 / −808): hai người ôm nhau qua 250 đơn vị chiều sâu, tay bé ôm vào khoảng không trước hông bà. Người đi tới dời sang mặt
+        # phẳng người kia NGAY TRONG bước đi ấy (`set.depth`, dòng `perch_lines`).
+        target = names[step[1][1:]]
+        # Người kia NGỒI TRÊN MỘT HỘP (bà trên chõng): đứng TRƯỚC mặt hộp (`SEATED_FRONT137`), không ở đúng mặt phẳng họ — ở đó hộp vẽ đè lên người.
+        z137 = plane_of(st, target) + (SEATED_FRONT137 if target.get('on') and target.get('seated') else 0)
+        plane137 = stage_set is not None and step[0] in PAIR_PARTNER and not target['_pet'] and abs(z137 - float(who.get('z', -300))) > 60
+        if plane137:
+            nth137 = emitted[0]
+            st.__dict__.setdefault('perch_lines', []).append(
+                f"    {{ const turn = talk.turns[{nth137}], step = turn && turn.rig === {who['name']} && turn.steps.find((s) => s.name === 'walk');          // {who['name']} walks into {target['name']}'s plane for \"{step[0]}\"\n"
+                f"      if (step) tl.add(set.depth({who['name']}, {z137:g}, step.duration, 'sine.inOut'), T0 + step.start); }}")
         turns.append((f'  // {who["name"]} steps closer to {step[1][1:]} for "{step[0]}"', f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}]]"))
         emitted[0] += 1
         who['x'] = float(who['x']) + move
+        if plane137: who['z'] = z137; who['_plane'] = z137
         # Soi đèn / đưa bánh: người đứng SÁT con vật (0,16) — xong thì LÙI về chỗ cũ, không thì người (vẽ trước con
         # vật đứng cạnh mình) che mất mặt nó suốt phần sau của cảnh (cảnh thử đợt 12: góc cận chó chỉ thấy tay bác sĩ).
         # Cho thuốc (đợt 35, lượt bốn): KHÔNG lùi — bước lùi nằm trong nhịp máy của lượt ấy, góc cận phải chứa người ở cả hai chỗ

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**A person walking over to someone at another depth for a pair action steps into their plane** (wave 137). In wave 135's country-yard
+demo (vertical), the girl at z −560 walks over to hug her granny, who sits on the bamboo bed at z −808. They hugged across 250 units of
+depth: the girl's arm reached into the air in front of the granny's hip ("be's L hand 1.5 % outside ba's body").
+
+In `tools/scenelib/approach.py` (`walk_into_reach`), the walk closer only moved along x. Now, for a pair action (hug, high five, pat on the
+shoulder, whisper, handing over) with a person whose plane is more than 60 units away, the walker changes depth during that same walk
+(`set.depth`, over the walk's own duration). When the other person is seated on a box, like the granny on the bed, the walker stops
+`SEATED_FRONT137` (50 units) in front of the box face. In the person's exact plane, the box would be drawn over the walker.
+
+CI `plane137` checks that the demo's hug passes acting_check, and that during the hug the girl stands 0–80 units in front of her granny's
+plane. The stretch while carrying the cat is still an open fault.
+
 **A full shot backs up at most ×1.6 for minor furniture, not ×1.6 per piece** (wave 136). In wave 135's country-yard demo (vertical), the
 full shot of the girl walking over to hug her granny backed up from 1157 to 1830, then 2314, then 2537. The people ended up a quarter of
 the frame high, with the lower half of the frame empty floor.
