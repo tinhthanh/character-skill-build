@@ -2316,7 +2316,8 @@ try {
         // Hai lần test trên cùng một khay — âm rồi dương: tua về lần đầu vẫn chỉ một vạch (kết quả là kênh theo thời gian, không phải thuộc tính).
         const twice = L.createCharacter(spot('left:700px;top:0;width:200px;height:235px'), { id: 'vet' }).rig;
         const both = L.sequence(twice, [['rapidTest', null, { result: 'neg', hold: 1.5 }], ['rapidTest', null, { result: 'pos', hold: 1.5 }]]);
-        both.time(both.duration()); if (!twice.clinic55Probe().lineT) hong('rapidTest', 'the second (positive) test shows no T line');
+        // Đợt 133: khay tự cho là khay ĐANG CẤT (tay trống nghỉ ở "không cầm gì") — xong lượt thì cất đi; đo lúc khay đang giơ lên ở lần thứ hai.
+        const second = both.data.steps[1].start; both.time(second + 2.1 + 1.5 + 0.3); if (!twice.clinic55Probe().lineT) hong('rapidTest', 'the second (positive) test shows no T line');
         both.time(2.1 + 1.5 + 0.3); if (twice.clinic55Probe().lineT) hong('rapidTest', 'the first (negative) test shows a T line because a later test on the same kit is positive');
         both.kill(); twice.svg.remove();
         const bunny = L.createPet(spot('left:1100px;top:118px;width:100px;height:82px'), { species: 'rabbit' }).rig;

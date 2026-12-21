@@ -17048,6 +17048,14 @@ class RigSVG {
     this.s = this._theoDoi({ ...this.NGHI });
     this.m = freshMark();                 // dấu cảm xúc trên đầu (marks.js) — ngoài `s`: động tác khác không xoá nó
     this._dungLai();
+    // ĐỢT 133: tay KHÔNG cầm gì thì "độ hiện của đồ cầm" nghỉ ở 0. Món đồ trao vào tay lúc dựng một bước về sau (`serveBowl` đặt cái bát,
+    // `setItem(…, { shown: false })`) thì trước bước ấy không hiện — trước đây kênh nghỉ ở 1 nên cái bát nằm trong tay mẹ từ khung hình
+    // đầu tiên. `setItem` (đồ hiện) đặt lại 1.
+    const empty133 = ['L', 'R'].filter((k) => !this.holds[k] && !((this.nv.nghi || {})['item' + k] > 0));
+    if (empty133.length) {
+      this.NGHI = Object.freeze({ ...this.NGHI, ...Object.fromEntries(empty133.map((k) => ['item' + k, 0])) });
+      for (const k of empty133) this.s['item' + k] = 0;
+    }
   }
 
   // `rig.s` là một Proxy: hễ có ai GHI vào trạng thái thì hẹn vẽ lại ở cuối lượt chạy
@@ -32350,10 +32358,22 @@ function conversation(turnList, { gap = 0.25, waiting = true, stepGap = 0.1, cam
   // Mỗi nhân vật nhớ TRẠNG THÁI BAN ĐẦU (để lần dựng nào cũng xuất phát từ đúng chỗ ấy) và `centre`:
   // hoành độ tâm của nó sau các lượt đã xếp — chỗ nó ĐANG ĐỨNG khi tới lượt kế tiếp.
   const part = (rig) => {
-    if (!cast.has(rig)) { const keys = Object.keys(rig.NGHI); cast.set(rig, { steps: [], end: 0, used: false, keys, initial: keys.map((k) => rig.s[k]), centre: undefined }); }
+    if (!cast.has(rig)) { const keys = Object.keys(rig.NGHI); cast.set(rig, { steps: [], end: 0, used: false, keys, initial: keys.map((k) => rig.s[k]), centre: undefined, built133: built133(rig) }); }
     return cast.get(rig);
   };
-  const restore = (rig) => { const mine = cast.get(rig); mine.keys.forEach((k, n) => { rig.s[k] = mine.initial[n]; }); };
+  // ĐỢT 133 — CĂN CƯỚC LÚC DỰNG: vài bước đổi chính nhân vật LÚC DỰNG, không chỉ trạng thái `s` — `serveBowl` trao cái bát vào tay
+  // (`setItem`: hàm vẽ đồ cầm `nv`, dáng nghỉ `NGHI`, tay nào đang cầm `holds`). Mỗi lần dựng (đo thử từng lượt, rồi dựng thật) lại chạy cả
+  // chuỗi từ đầu, nên lần sau thấy cái bát của lần trước NGAY TỪ ĐẦU: mẹ cầm bát suốt cảnh, và cú đập tay (trước lượt cho ăn) dùng tay xa
+  // vắt ngang người — tay gần "đang bận" (demo phòng khách khung ngang đợt 133). Mỗi lần dựng trả lại đúng ba thứ ấy như lúc đầu.
+  function built133(rig) { return rig && rig.holds && rig.nv ? { nv: rig.nv, NGHI: rig.NGHI, holds: { ...rig.holds } } : null; }
+  const restore = (rig) => {
+    const mine = cast.get(rig), was = mine.built133;
+    if (was && (rig.nv !== was.nv || rig.NGHI !== was.NGHI)) {
+      rig.nv = was.nv; rig.NGHI = was.NGHI;
+      if (typeof rig._dungLai === 'function') rig._dungLai(); else rig.holds = { ...was.holds };
+    }
+    mine.keys.forEach((k, n) => { rig.s[k] = mine.initial[n]; });
+  };
   // `face(nhân vật khác)` đọc vị trí của người kia LÚC DỰNG. Mỗi nhân vật lại được dựng riêng, nên lúc
   // ấy người kia đang nằm ở khung đầu của họ — chưa bước vào, chưa đi tới chỗ đứng. Vì thế đích của
   // `face` được thay bằng một "mỏ neo" mang đúng chỗ người kia đứng ở thời điểm của lượt này.

@@ -151,6 +151,14 @@ export class RigSVG {
     this.s = this._theoDoi({ ...this.NGHI });
     this.m = freshMark();                 // dấu cảm xúc trên đầu (marks.js) — ngoài `s`: động tác khác không xoá nó
     this._dungLai();
+    // ĐỢT 133: tay KHÔNG cầm gì thì "độ hiện của đồ cầm" nghỉ ở 0. Món đồ trao vào tay lúc dựng một bước về sau (`serveBowl` đặt cái bát,
+    // `setItem(…, { shown: false })`) thì trước bước ấy không hiện — trước đây kênh nghỉ ở 1 nên cái bát nằm trong tay mẹ từ khung hình
+    // đầu tiên. `setItem` (đồ hiện) đặt lại 1.
+    const empty133 = ['L', 'R'].filter((k) => !this.holds[k] && !((this.nv.nghi || {})['item' + k] > 0));
+    if (empty133.length) {
+      this.NGHI = Object.freeze({ ...this.NGHI, ...Object.fromEntries(empty133.map((k) => ['item' + k, 0])) });
+      for (const k of empty133) this.s['item' + k] = 0;
+    }
   }
 
   // `rig.s` là một Proxy: hễ có ai GHI vào trạng thái thì hẹn vẽ lại ở cuối lượt chạy
