@@ -79,7 +79,7 @@ def write_turns(st):
         else:
             emit_turn(arms, emitted, entry, gear_ops, names, reach_notes, st, stage_set, turns, where)
         leash49c.after(entry, names)          # đợt 49 C: chỗ đứng mới của người dắt và con vật
-        _step_back_after(backs, emitted, entry, names, turned_back, turns)
+        _step_back_after(backs, emitted, entry, names, turned_back, turns, script[index + 1] if index + 1 < len(script) else None)
         _director_beat(beats, director, emitted, entry, first_turn, names, st)
         phone51.after(st, where)          # đợt 51: góc nhìn điện thoại kéo dài tới lượt kế
 
@@ -93,7 +93,17 @@ def _return_to_view(emitted, entry, views, where):
             views.append(dict(before, turn=emitted[0], cut=True, back=False, back_done=True, returned=True) if before else {'turn': emitted[0], 'start': True, 'values': {}, 'wide': False, 'cut': True, 'dur': 1.5, 'ease': 'sine.inOut', 'where': where, 'back': False})
 
 
-def _step_back_after(backs, emitted, entry, names, turned_back, turns):
+def _next_works_on132(entry, names, who, pet):
+    """Đợt 132: mục `entry` có lượt của người `who` làm một bước với con vật `pet` (`@pet` trong bước) không."""
+    group = entry.get('together', []) if isinstance(entry, dict) and isinstance(entry.get('together'), list) else [entry]
+    for turn in group:
+        if not isinstance(turn, dict) or names.get(turn.get('who')) is not who: continue
+        for step in turn.get('do', []) if isinstance(turn.get('do'), list) else []:
+            if isinstance(step, list) and any(isinstance(arg, str) and arg[:1] in '@$' and arg[1:] == pet for arg in step[1:]): return True
+    return False
+
+
+def _step_back_after(backs, emitted, entry, names, turned_back, turns, after=None):
     """Sau mục: con vật quay lại nhìn người đo nhiệt, người lùi ra sau khi đeo loa và sau khi với lại gần."""
     for pet, who in turned_back:
         turns.append((f'  // {pet["name"]} turns back to {who["name"]}', f"[{pet['name']}, ['face', {who['name']}]]"))
@@ -106,7 +116,10 @@ def _step_back_after(backs, emitted, entry, names, turned_back, turns):
             if isinstance(step, list) and len(step) > 1 and step[0] == 'putCone' and isinstance(step[1], str) and step[1][1:] in names and names[step[1][1:]]['_pet']:
                 who, pet = names[turn['who']], names[step[1][1:]]
                 backs.append((who, (1 if float(who['x']) >= float(pet['x']) else -1) * CONE_BACK * who['_host_height']))
-    for who, move in backs:
+    for who, move, *pet in backs:
+        # ĐỢT 132: khám xong rồi lau tai CHÍNH con mèo ấy (mục sau): lùi 86 rồi lại bước tới 80 — một quãng đi tới đi lui thừa, và bước lùi
+        # đưa bác sĩ ra khỏi mép góc trung (demo phòng khám đợt 131, 15,5 s). Mục sau cùng người làm tiếp với con vật ấy thì đứng yên.
+        if pet and after is not None and _next_works_on132(after, names, who, pet[0]): continue
         turns.append((f'  // {who["name"]} steps back after reaching close', f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}]]"))
         emitted[0] += 1
         who['x'] = float(who['x']) + move
