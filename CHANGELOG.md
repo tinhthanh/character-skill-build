@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**A person behind a box comes out to reach a pet on the floor in front of it** (wave 139). In a pharmacy demo (horizontal), the pharmacist
+stands behind the counter (z −620) and the corgi is on the floor in front of it. On "dược sĩ → chó: nghe tim" she listened from behind the
+counter. acting_check: "hand on cho in view — 1 % of the hand shows", "hand rests on cho — 0 %", "hand reaches — 16.7 % of height".
+- `tools/scenelib/approach.py` `come_out139`: she walks along behind the box to its end, then comes out in front to the pet. She steps
+  into the pet's plane during that walk (`set.depth` with `between`, so the depth follows the walk's own x and she does not slide while
+  standing).
+- `tools/scenelib/script_turns.py` `_step_back_after`: afterwards she walks back behind the box the same way.
+- `tools/scenelib/timeline.py`: the pet is placed in the plane where it is reached (`_reach_z139`), not in the person's last plane.
+- `runtime/person/care.js` `listen`: an item held in the near hand is put down while listening.
+- `runtime/set3d.js` `settleDepths`: samples 120 times a second (was 30).
+- CI `tools/ci/w139.py` `comeout139`: acting_check passes except for one medium shot kept as the full shot (an open framing fault that is
+  also on the old code; old code: 5 fails). She is in the corgi's plane while listening and back behind the counter by the end.
+
 **A yawn while carrying a pet keeps the pet in the arms** (wave 138). In wave 135's country-yard demo (vertical), the girl holds the cat and
 yawns ("bé: [vươn vai]"). acting_check failed: "both arms up over the head — 0 of 2 hands above the line", because her arms hold the cat.
 

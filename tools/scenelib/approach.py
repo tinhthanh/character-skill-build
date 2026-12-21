@@ -10,6 +10,7 @@ from .steps import desk_counter, desk_stand
 from .util import fail, js
 from .views import plane_of
 
+OUT_MARGIN139 = 0.22         # đợt 139: đi ra khỏi sau hộp — qua mép hộp ngần này lần chiều cao người
 SEATED_FRONT137 = 50          # đợt 137: người đi tới người ngồi trên hộp đứng trước mặt hộp ngần này (đơn vị phòng)
 
 
@@ -50,9 +51,10 @@ def kneel_to_low_pet(names, stage_set, turn, who):
     """Quỳ xuống với con vật dưới sàn (vuốt ve, cho ăn, khám, chải lông) — người đứng thẳng thì tay chỉ tới lưng nó."""
     # QUỲ XUỐNG với con vật dưới SÀN (vuốt ve, cho ăn, khám, chải lông): người đứng thẳng thì tay chỉ tới lưng gần đuôi
     # con chó, không tới đầu — người thật sẽ ngồi xuống (đợt 28: tay cách đầu chó 12 % chiều cao người, đo bằng
+    # (đợt 139: cả nghe tim phổi, tiêm — dược sĩ nghe tim con corgi dưới sàn đứng thẳng, ống nghe cách nó 16,9 % chiều cao)
     # tools/acting_check.py). Người đang ngồi, hay đã tự quỳ trong lượt ấy, thì thôi.
     steps = turn.get('do') if isinstance(turn.get('do'), list) else []
-    low = [step for step in steps if isinstance(step, list) and len(step) > 1 and step[0] in ('stroke', 'giveTreat', 'examine', 'brush', 'takeTemp', 'givePill', RESTRAIN) + CARE_ACTIONS + HANDS_ON_CARE
+    low = [step for step in steps if isinstance(step, list) and len(step) > 1 and step[0] in ('stroke', 'giveTreat', 'examine', 'brush', 'takeTemp', 'givePill', 'listen', 'inject', RESTRAIN) + CARE_ACTIONS + HANDS_ON_CARE
            and isinstance(step[1], str) and step[1][1:] in names and names[step[1][1:]]['_pet'] and not names[step[1][1:]].get('on')]
     if stage_set is not None and low and not who.get('seated') and 'kneel' not in steps and not any(isinstance(step, list) and step and step[0] == 'kneel' for step in steps):
         turn['do'] = ['kneel'] + steps + ['standUp']
@@ -110,6 +112,29 @@ def join_selfie(emitted, names, turn, turns, who):
                 turns.append((f'  // {mate["name"]} steps up beside {who["name"]} for the "takeSelfie"', f"[{mate['name']}, ['walk', 4, {round(move / mate['_unit'])}]]"))
                 emitted[0] += 1
                 mate['x'] = float(mate['x']) + move
+
+
+def come_out139(st, stage_set, step, who, target, move):
+    """ĐỢT 139 — RA KHỎI SAU QUẦY: người đứng SAU một hộp (quầy thuốc) với tới con vật dưới sàn TRƯỚC hộp ấy (nghe tim con chó khách dắt
+    tới): tay chỉ vươn trong mặt phẳng của mình — dược sĩ "nghe tim" từ sau quầy, tay cách con chó 16,7 % chiều cao, còn ông khách đứng
+    che mất. Đi dọc sau hộp tới quá mép nó (`side`, đơn vị phòng; 0 nếu đã ở ngoài), rồi bước ra tới con vật, sang mặt phẳng của nó (`z`).
+    None nếu không phải cảnh ấy."""
+    if stage_set is None or not target['_pet'] or target.get('on') or who.get('seated') or who.get('on'): return None
+    z_who, z_pet = float(who.get('z', -300)), float(target.get('z', -300))
+    if z_pet - z_who <= 60: return None
+    x_now, x_end = float(who['x']), float(who['x']) + move
+    margin = OUT_MARGIN139 * who['_host_height']
+    for box in stage_set.get('boxes') or []:
+        near, far = float(box.get('z', 0)), float(box.get('z', 0)) - float(box.get('depth', 0))
+        x0, x1 = float(box.get('x', 0)), float(box.get('x', 0)) + float(box.get('width', 0))
+        if not (z_who < far and near < z_pet): continue                       # hộp không nằm giữa người và con vật theo chiều sâu
+        if not (x0 - margin < x_now < x1 + margin): continue                   # người không đứng sau nó
+        right = x_end >= (x0 + x1) / 2
+        edge = x1 + margin if right else x0 - margin
+        side = edge - x_now if (right and x_now < edge) or (not right and x_now > edge) else 0.0
+        if abs(side) > abs(move) + margin * 2: continue                      # quá xa — mép kia của hộp xa hơn chỗ con vật
+        return {'box': box.get('name') or 'box', 'side': side, 'z': z_pet}
+    return None
 
 
 def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, turn, turns, where, who):
@@ -251,13 +276,14 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
             continue
         if abs(gap) <= wanted + 0.05 * who['_host_height']: continue
         move = (abs(gap) - wanted) * (1 if gap > 0 else -1)
+        out139 = come_out139(st, stage_set, step, who, target, move)
         if target['_pet'] and not who.get('seated'):
             # NHƯỜNG CHỖ: một người khác (đứng, cùng độ sâu) đang ở đúng chỗ sắp tới bên con vật — người ấy lùi ra trước,
             # không thì hai người đứng đè lên nhau, tay người mới chỉ chạm mép bàn (cảnh thử đợt 28: bé vuốt mèo trên bàn
             # khám đứng lẫn vào bác sĩ).
             spot = float(who['x']) + move
             for other in names.values():
-                if other is who or other['_pet'] or other.get('seated') or abs(float(other.get('z', -300)) - float(who.get('z', -300))) > 60: continue
+                if other is who or other['_pet'] or other.get('seated') or abs(float(other.get('z', -300)) - (out139['z'] if out139 else float(who.get('z', -300)))) > 60: continue
                 if abs(float(other['x']) - spot) >= 0.3 * who['_host_height']: continue
                 # Lùi về phía xa con vật hơn — sang hẳn bên kia chỗ đứng mới, chừa khoảng cho hai thân người.
                 side = -1 if float(target['x']) + target.get('_drop', 0) > spot else 1
@@ -281,14 +307,33 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
         z137 = plane_of(st, target) + (SEATED_FRONT137 if target.get('on') and target.get('seated') else 0)
         plane137 = stage_set is not None and step[0] in PAIR_PARTNER and not target['_pet'] and abs(z137 - float(who.get('z', -300))) > 60
         if plane137:
-            nth137 = emitted[0]
+            nth137 = emitted[0]; st.__dict__['settle139'] = True          # đợt 139: `settleDepths` cho z bám theo bước chân (`between`)
             st.__dict__.setdefault('perch_lines', []).append(
                 f"    {{ const turn = talk.turns[{nth137}], step = turn && turn.rig === {who['name']} && turn.steps.find((s) => s.name === 'walk');          // {who['name']} walks into {target['name']}'s plane for \"{step[0]}\"\n"
-                f"      if (step) tl.add(set.depth({who['name']}, {z137:g}, step.duration, 'sine.inOut'), T0 + step.start); }}")
+                f"      if (step) tl.add(set.depth({who['name']}, {z137:g}, step.duration, 'sine.inOut', {{ between: [T0 + step.start, T0 + step.start + step.duration] }}), T0 + step.start); }}")
+        if out139:
+            # ĐỢT 139: đi dọc SAU hộp tới quá mép nó, rồi bước ra trước tới con vật — dời chiều sâu trong bước thứ hai.
+            if out139['side']:
+                turns.append((f'  // {who["name"]} walks along behind {out139["box"]} to its end for "{step[0]}"', f"[{who['name']}, ['walk', 4, {round(out139['side'] / who['_unit'])}]]"))
+                emitted[0] += 1
+                who['x'] = float(who['x']) + out139['side']; move -= out139['side']
+            nth139 = emitted[0]; st.__dict__['settle139'] = True
+            st.__dict__.setdefault('perch_lines', []).append(
+                f"    {{ const turn = talk.turns[{nth139}], step = turn && turn.rig === {who['name']} && turn.steps.find((s) => s.name === 'walk');          // {who['name']} comes out from behind {out139['box']} to {target['name']}\n"
+                f"      if (step) tl.add(set.depth({who['name']}, {out139['z']:g}, step.duration, 'sine.inOut', {{ between: [T0 + step.start, T0 + step.start + step.duration] }}), T0 + step.start); }}")
+            turns.append((f'  // {who["name"]} comes out from behind {out139["box"]} to {step[1][1:]} for "{step[0]}"', f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}]]"))
+            emitted[0] += 1
+            z_back = float(who.get('z', -300))
+            who.setdefault('_reach_z139', {})[emitted[0]] = out139['z']          # mặt phẳng LÚC VỚI TỚI (lượt kế) — `pet_depths` (timeline.py): về sau hộp thì `z` cuối là chỗ cũ
+            who['x'] = float(who['x']) + move; who.setdefault('_z0', z_back); who['z'] = out139['z']; who['_plane'] = out139['z']          # `_z0`: chỗ đặt lúc đầu (timeline.py)
+            # Xong việc với con vật thì QUAY VỀ sau hộp, cùng đường (`script_turns._step_back_after`): người đứng quầy về chỗ của mình — đưa
+            # túi thuốc qua quầy như mọi cảnh nhà thuốc (đứng trước quầy cạnh khách thì túi đưa ra ở tầm sai: tay cách tay 8,5 %).
+            backs.append((who, None, step[1][1:], {'box': out139['box'], 'front': move, 'side': out139['side'], 'z': z_back, 'lines': st.__dict__.setdefault('perch_lines', [])}))
+            continue
         turns.append((f'  // {who["name"]} steps closer to {step[1][1:]} for "{step[0]}"', f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}]]"))
         emitted[0] += 1
         who['x'] = float(who['x']) + move
-        if plane137: who['z'] = z137; who['_plane'] = z137
+        if plane137: who.setdefault('_z0', float(who.get('z', -300))); who['z'] = z137; who['_plane'] = z137          # đợt 139: `_z0` — đặt lúc đầu ở chỗ cũ (đợt 137 đặt luôn ở mặt phẳng mới)
         # Soi đèn / đưa bánh: người đứng SÁT con vật (0,16) — xong thì LÙI về chỗ cũ, không thì người (vẽ trước con
         # vật đứng cạnh mình) che mất mặt nó suốt phần sau của cảnh (cảnh thử đợt 12: góc cận chó chỉ thấy tay bác sĩ).
         # Cho thuốc (đợt 35, lượt bốn): KHÔNG lùi — bước lùi nằm trong nhịp máy của lượt ấy, góc cận phải chứa người ở cả hai chỗ

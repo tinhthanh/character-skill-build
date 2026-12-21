@@ -25,7 +25,7 @@ def pose_characters(st):
             if op['kind'] not in ('stroke', 'examine', 'giveTreat', 'brush', 'listen', 'inject', 'carry') + CARE_REACH + CARE_ACTIONS: continue
             pet, person = names.get(op.get('target') or ''), names.get(op.get('who') or '')
             if not pet or not person or not pet['_pet'] or person['_pet'] or pet.get('on'): continue
-            pet_depths.setdefault(pet['name'], []).append((op['turn'], plane_of(st, person)))
+            pet_depths.setdefault(pet['name'], []).append((op['turn'], (person.get('_reach_z139') or {}).get(op['turn'], plane_of(st, person))))          # đợt 139: người ra khỏi quầy rồi về — mặt phẳng lúc với tới
         for name, hops in list(pet_depths.items()):
             # (lượt, z, lượt với tới ngay trước) — con vật dời được từ lúc lượt trước xong tới lúc lượt này bắt đầu.
             kept = [(hops[0][0], hops[0][1], None)]
@@ -280,7 +280,7 @@ def cards_and_camera(st):
     depth_code = ('\n    // A pet two people at different depths reach for stands in the plane of whoever reaches for it now (a hand only reaches in its own plane).\n'
                   + '\n'.join(depth_lines) + '\n') if depth_lines else ''
     settle_code = ("\n    // The pet changes depth on a cut (or during its own walk), never sliding while it stands still in view.\n"
-                   "    set.settleDepths(typeof CUTS === 'undefined' ? [] : CUTS, (rig) => talk.turns.filter((turn) => turn.rig === rig).flatMap((turn) => turn.steps.filter((step) => step.name === 'walk').map((step) => [T0 + step.start, T0 + step.start + step.duration])));\n") if depth_lines else ''
+                   "    set.settleDepths(typeof CUTS === 'undefined' ? [] : CUTS, (rig) => talk.turns.filter((turn) => turn.rig === rig).flatMap((turn) => turn.steps.filter((step) => step.name === 'walk').map((step) => [T0 + step.start, T0 + step.start + step.duration])));\n") if depth_lines or st.__dict__.get('settle139') else ''          # đợt 139: người dời chiều sâu trong bước đi (approach.py)
     if stage_set is not None:
         timeline_hook = ', onUpdate: set.update'
         # Máy quay áp ở MỌI khung kể cả khi bộ dựng tua bằng seek() (tắt onUpdate) — không có thì hình chớp lúc máy lia.

@@ -3743,14 +3743,17 @@ const __default = (RigSVG) => mix(RigSVG, class {
     return t;
   }
   listen(target = null, hold = 1.6) {
-    const t = this.tl(), s = this.s, N = this.NGHI, reach = this._reachLow(target, null, 'body'), { k, upper, fore } = reach, m = k === 'L' ? -1 : 1;
+    const t = this.tl(), s = this.s, N = this.NGHI;
+    const first = this._reachLow(target, null, 'body'), near = first.across ? (first.k === 'L' ? 'R' : 'L') : null, keep = {};
+    if (near && this.holds[near] && s['item' + near] > 0.5) { t.to(s, { ['item' + near]: 0, ['carry' + near]: 0, duration: 0.15 }, 0); keep['item' + near] = 1; }
+    const reach = near && keep['item' + near] ? this._reachLow(target, near, 'body') : first, { k, upper, fore } = reach, m = k === 'L' ? -1 : 1;
     this._leanTo(t, reach, 'nam');
     t.set(s, { ['tool' + k]: 1 }, 0.1);
     t.to(s, { ['cang' + k]: fore - 4, ['bat' + k]: upper + 2, duration: 0.2, ease: 'sine.out' }, 0.45);
     t.to(s, { dau: N.dau + m * 8 + reach.lean * 0.8, nhinX: -m * 1.6, nhinY: -1.6, mayL: 0.15, mayR: 0.15, cuoi: 0.4, duration: 0.35, ease: 'sine.inOut' }, 0.6);
     t.to(s, { ['bat' + k]: upper - 3, ['cang' + k]: fore + 4, duration: 0.25, ease: 'sine.inOut' }, 0.6 + hold * 0.5);
     t.to(s, { dauY: 10, cuoi: 0.9, mayL: 0.5, mayR: 0.5, duration: 0.18, ease: 'sine.out', yoyo: true, repeat: 1 }, 0.6 + hold);
-    this._khep(t, 0.5, 1.0 + hold);
+    this._khep(t, 0.5, 1.0 + hold, keep);
     return t;
   }
   inject(target = null) {
@@ -19553,7 +19556,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           move.tween.duration(Math.max(0.05, b - a)); move.tween.startTime(a); move.how = 'walk'; move.at = a;
           const tl = move.tween.parent, actor = actors.find((item) => item.rig === move.rig);
           if (tl && actor && typeof tl.seek === 'function') {
-            const n = Math.max(2, Math.ceil((b - a) * 30)), xs = [], back = tl.time();
+            const n = Math.max(2, Math.ceil((b - a) * 120)), xs = [], back = tl.time();          // đợt 139: 120 mẫu / giây — người đi có khung đứng giữa hai bước chân; mẫu 1/30 s lệch pha khung đo thì z rò sang khung đứng
             for (let i = 0; i <= n; i++) { tl.seek(a + (b - a) * i / n, false); xs.push(move.rig.s.x || 0); }
             tl.seek(back, false);
             const x0 = xs[0], x1 = xs[n];

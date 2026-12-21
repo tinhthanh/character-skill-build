@@ -120,6 +120,19 @@ def _step_back_after(backs, emitted, entry, names, turned_back, turns, after=Non
         # ĐỢT 132: khám xong rồi lau tai CHÍNH con mèo ấy (mục sau): lùi 86 rồi lại bước tới 80 — một quãng đi tới đi lui thừa, và bước lùi
         # đưa bác sĩ ra khỏi mép góc trung (demo phòng khám đợt 131, 15,5 s). Mục sau cùng người làm tiếp với con vật ấy thì đứng yên.
         if pet and after is not None and _next_works_on132(after, names, who, pet[0]): continue
+        if move is None and len(pet) > 1:
+            # ĐỢT 139: về lại SAU HỘP (quầy) — ngược đường ra: bước lùi về mép hộp, dời chiều sâu về chỗ cũ trong bước ấy; rồi đi dọc sau hộp.
+            back = pet[1]
+            back['lines'].append(f"    {{ const turn = talk.turns[{emitted[0]}], step = turn && turn.rig === {who['name']} && turn.steps.find((s) => s.name === 'walk');          // {who['name']} goes back behind {back['box']}\n"
+                                 f"      if (step) tl.add(set.depth({who['name']}, {back['z']:g}, step.duration, 'sine.inOut', {{ between: [T0 + step.start, T0 + step.start + step.duration] }}), T0 + step.start); }}")
+            turns.append((f'  // {who["name"]} goes back behind {back["box"]}', f"[{who['name']}, ['walk', 4, {round(-back['front'] / who['_unit'])}]]"))
+            emitted[0] += 1
+            who['x'] = float(who['x']) - back['front']; who['z'] = back['z']; who['_plane'] = back['z']
+            if back['side']:
+                turns.append((f'  // {who["name"]} walks back along behind {back["box"]}', f"[{who['name']}, ['walk', 4, {round(-back['side'] / who['_unit'])}]]"))
+                emitted[0] += 1
+                who['x'] = float(who['x']) - back['side']
+            continue
         turns.append((f'  // {who["name"]} steps back after reaching close', f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}]]"))
         emitted[0] += 1
         who['x'] = float(who['x']) + move
