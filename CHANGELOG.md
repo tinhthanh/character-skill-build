@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**A bowl served later is not in the hand from the first frame** (wave 133). In a living-room demo (landscape) the mother high-fives her son
+and later feeds the dog. She held the red bowl from the very first frame. The high five also failed ("hand reaches — 17.5 % of height"),
+because her near hand "held" the bowl and her far hand had to reach across her body.
+
+- runtime/index.js `conversation`: every build (the trial build of each turn, then the real one) runs a character's whole chain from the
+  start, but restored only its state `s`.
+- `serveBowl` puts the bowl in the hand at build time (`setItem` changes the held-item drawing in `nv`, the rest pose `NGHI`, and `holds`).
+  So every later build saw the bowl from the start. Each build now restores those too (`built133`).
+- runtime/rig-svg.js: the "item shown" channel of an empty hand rested at 1, so an item given at build time by a later step showed from
+  frame one. An empty hand now rests at 0, and `setItem` with the item shown sets it to 1.
+- Items that steps give "stowed" (`setItem(…, { shown: false })` in `rapidTest`, `walkOnLeash`, `pickUp`, the desk and shop steps) are
+  now really stowed until the step shows them. Before, the empty hand's 1 leaked through.
+- The rapidTest check in tools/check.html now reads the T line while the second tray is held up, not after it is put away.
+- CI `bowl133` (tools/ci/w133.py).
+
 **No step back between two jobs on the same pet** (wave 132). In wave 131's clinic demo (vertical) the vet examines the cat, steps back 86,
 then walks 80 straight back to it to clean its ears. That is a wasted walk to and fro, and the step back took her out at the left edge of
 the medium shot at 15.5 s.

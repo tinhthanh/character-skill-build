@@ -12411,6 +12411,11 @@ class RigSVG {
     this.s = this._theoDoi({ ...this.NGHI });
     this.m = freshMark();                 // dấu cảm xúc trên đầu (marks.js) — ngoài `s`: động tác khác không xoá nó
     this._dungLai();
+    const empty133 = ['L', 'R'].filter((k) => !this.holds[k] && !((this.nv.nghi || {})['item' + k] > 0));
+    if (empty133.length) {
+      this.NGHI = Object.freeze({ ...this.NGHI, ...Object.fromEntries(empty133.map((k) => ['item' + k, 0])) });
+      for (const k of empty133) this.s['item' + k] = 0;
+    }
   }
   _choVe = false;
   _theoDoi(o) {
@@ -23535,10 +23540,18 @@ function conversation(turnList, { gap = 0.25, waiting = true, stepGap = 0.1, cam
   if (!Array.isArray(turnList) || !turnList.length) throw new Error('[character] conversation(turns): turns must be a non-empty array of [rig, ...steps]');
   const cast = new Map();                                  // rig → { steps: danh sách bước đang dựng, end: giờ kết thúc hiện tại }
   const part = (rig) => {
-    if (!cast.has(rig)) { const keys = Object.keys(rig.NGHI); cast.set(rig, { steps: [], end: 0, used: false, keys, initial: keys.map((k) => rig.s[k]), centre: undefined }); }
+    if (!cast.has(rig)) { const keys = Object.keys(rig.NGHI); cast.set(rig, { steps: [], end: 0, used: false, keys, initial: keys.map((k) => rig.s[k]), centre: undefined, built133: built133(rig) }); }
     return cast.get(rig);
   };
-  const restore = (rig) => { const mine = cast.get(rig); mine.keys.forEach((k, n) => { rig.s[k] = mine.initial[n]; }); };
+  function built133(rig) { return rig && rig.holds && rig.nv ? { nv: rig.nv, NGHI: rig.NGHI, holds: { ...rig.holds } } : null; }
+  const restore = (rig) => {
+    const mine = cast.get(rig), was = mine.built133;
+    if (was && (rig.nv !== was.nv || rig.NGHI !== was.NGHI)) {
+      rig.nv = was.nv; rig.NGHI = was.NGHI;
+      if (typeof rig._dungLai === 'function') rig._dungLai(); else rig.holds = { ...was.holds };
+    }
+    mine.keys.forEach((k, n) => { rig.s[k] = mine.initial[n]; });
+  };
   const anchor = (target) => {
     const known = cast.get(target), x = known && known.centre !== undefined ? known.centre : target.centerX();
     return { centerX: () => x, publicId: target.publicId, live: target };
