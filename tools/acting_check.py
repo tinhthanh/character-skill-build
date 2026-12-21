@@ -1805,6 +1805,11 @@ def check_presenter(folder, c, frames):
                 f'{in_frame(box, W, H) * 100:.0f} % of {c["with"]} in the frame (least 90 %), the two faces {near / tall * 100:.0f} % of height apart (≤ 110 %) at {t:g} s')
     else:
         t, who = shown[len(shown) // 2]
+        # ĐỢT 138: đang BẾ con vật — hai tay ôm nó, không giơ: chỉ ngáp (miệng há to), con vật vẫn trong vòng tay.
+        if who.get('cuddles'):
+            held = any(a.get('carried') for t2, frame in zip(c['times'], frames) if t2 == t for a in frame.values())
+            row('yawns with the pet still in the arms', (who.get('yawn') or 0) >= 0.6 and held, f'mouth {who.get("yawn") or 0:.2f} open (≥ 0.6), the pet {"still" if held else "NOT"} in the arms at {t:g} s')
+            return out
         face = who['gaze']; top = face['y'] - face['h'] * STRETCH_UP
         high = [h for h in who['hands'] if h['y'] <= top]
         row('both arms up over the head', len(high) == 2, f'{len(high)} of {len(who["hands"])} hands above the line {STRETCH_UP * 100:g} % of the face height over its middle (the forehead) at {t:g} s')

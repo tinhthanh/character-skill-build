@@ -251,23 +251,30 @@ export default (RigSVG) => mix(RigSVG, class {
    */
   yawnStretch(hold = 1.3) {
     if (!(Number.isFinite(hold) && hold > 0)) throw new Error(`[character] yawnStretch: hold must be a number of seconds > 0, got ${JSON.stringify(hold)}`);
-    const t = this.tl(), s = this.s, N = this.NGHI, keep = this._stowBoth(t), [upper, fore] = RigSVG.STRETCH_POSE, standing = s.seat < 0.5;
+    const t = this.tl(), s = this.s, N = this.NGHI, [upper, fore] = RigSVG.STRETCH_POSE, standing = s.seat < 0.5;
+    // ĐANG BẾ CON VẬT (đợt 138): hai tay đang ôm nó — không giơ tay (con vật rơi khỏi vòng tay, hay hai tay giơ mà nó vẫn lơ lửng trước
+    // ngực). Chỉ ngáp: rướn người, nhô vai, ngửa đầu; hai tay vẫn ôm.
+    const cuddling = s.om >= 0.5, keep = cuddling ? {} : this._stowBoth(t);
     this._faceFront(t);
-    t.set(s, { tayL: 'nam', tayR: 'nam' }, 0.02);
-    t.to(s, { aimL: 1, aimR: 1, carryL: 0, carryR: 0, duration: 0.25 }, 0);
-    t.to(s, { batL: upper, batR: upper, cangL: fore, cangR: fore, vai: N.vai - 7, tho: 1, ...(standing ? { y: -6 } : {}), duration: 0.55, ease: 'power2.inOut' }, 0);
+    if (!cuddling) {
+      t.set(s, { tayL: 'nam', tayR: 'nam' }, 0.02);
+      t.to(s, { aimL: 1, aimR: 1, carryL: 0, carryR: 0, duration: 0.25 }, 0);
+      t.to(s, { batL: upper, batR: upper, cangL: fore, cangR: fore, duration: 0.55, ease: 'power2.inOut' }, 0);
+    }
+    t.to(s, { vai: N.vai - 7, tho: 1, ...(standing ? { y: -6 } : {}), duration: 0.55, ease: 'power2.inOut' }, 0);
     // Ngáp: miệng há to tròn, mắt nhắm, đầu ngửa — đủ lâu cho người xem thấy.
     t.to(s, { mieng: 1, chum: 0.45, cuoi: 0, matY: 1, mayL: 0.55, mayR: 0.55, headPitch: -0.45, dauY: -3, duration: 0.45, ease: 'sine.inOut' }, 0.25);
     const top = 0.7, H = Math.max(hold, 1.1);
-    t.to(s, { batL: upper + 5, batR: upper + 5, cangL: fore - 6, cangR: fore - 6, duration: H * 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, top);      // duỗi thêm, run run
+    if (!cuddling) t.to(s, { batL: upper + 5, batR: upper + 5, cangL: fore - 6, cangR: fore - 6, duration: H * 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, top);      // duỗi thêm, run run
     const down = top + H;
-    t.to(s, { batL: N.batL, batR: N.batR, cangL: N.cangL, cangR: N.cangR, vai: N.vai, tho: 0, y: 0, mieng: 0.08, chum: 0, headPitch: 0, dauY: 0, matY: 0.35, cuoi: 0.2, duration: 0.5, ease: 'power2.inOut' }, down);
+    if (!cuddling) t.to(s, { batL: N.batL, batR: N.batR, cangL: N.cangL, cangR: N.cangR, duration: 0.5, ease: 'power2.inOut' }, down);
+    t.to(s, { vai: N.vai, tho: 0, y: 0, mieng: 0.08, chum: 0, headPitch: 0, dauY: 0, matY: 0.35, cuoi: 0.2, duration: 0.5, ease: 'power2.inOut' }, down);
     t.to(s, { mieng: 0, duration: 0.15 }, down + 0.5);
     // Lắc đầu cho tỉnh, chớp mắt.
     [-11, 11, -8, 5].forEach((d, i) => t.to(s, { dauX: d, dau: N.dau - d * 0.45, duration: 0.14, ease: 'sine.inOut' }, down + 0.55 + i * 0.14));
     t.to(s, { dauX: 0, dau: N.dau, matY: 0, duration: 0.18 }, down + 1.11);
     this._chop(t, down + 1.3);
-    this._khep(t, 0.4, down + 1.35, keep);
+    if (!cuddling) this._khep(t, 0.4, down + 1.35, keep);
     return t;
   }
 
