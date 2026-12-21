@@ -1463,6 +1463,11 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
       let stillCut = 0;                                                                   // đồ đạc quan trọng còn lẹm mép (`direct`, đợt 31)
       // ĐỒ VẬT BỊ MÉP KHUNG CẮT ĐÔI (TV, bàn nước — Gemini đợt 21): dời ngang tối đa 35 % nửa khung để nó ra hẳn hay vào trọn,
       // nếu chủ thể vẫn trọn trong khung. Vật ở tiền cảnh (gần máy hơn chủ thể) thì để: lấp ló ở mép là cách dựng tiền cảnh.
+      // ĐỢT 136 — GỐC LÙI MÁY NÉ ĐỒ PHỤ của góc toàn: các lần lùi để lấy trọn ĐỒ PHỤ (đống rơm, cây chuối, cửa — từng cái, rồi cả lượt, rồi chỗ
+      // ít lẹm nhất) tính từ khoảng cách TRƯỚC khối đồ đạc, cùng giới hạn ×1,6 (dọc) / ×1,35. Đồ QUAN TRỌNG (`importantProp`: TV, đồ đang dùng)
+      // vẫn được lùi dồn như cũ — các góc toàn phòng khách cần thế mới lấy trọn TV. Trước đây mỗi lần tính từ khoảng cách của lần trước — nhân dồn: sân nhà
+      // khung dọc, góc toàn bé đi tới ôm bà lùi 1157 → 1830 → 2314 → 2537 (×2,2), người cao 1/4 khung, nửa dưới là sàn trống.
+      const back136 = H > W * 1.2 ? 1.6 : 1.35, furniture136 = cam.distance, room136 = back136 * furniture136;
       {
         const zMeanProps = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
         // `near` / `far`: mặt trước và mặt sau của hộp — mép hộp trên màn hình là mép của mặt GẦN máy hơn (đợt 30: tính theo giữa
@@ -1504,7 +1509,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
             // Góc TOÀN (mở cảnh): không dời được thì lùi máy lấy trọn đồ vật, nếu chỉ phải lùi ≤ 35 % — khung dọc hẹp, cái TV ở
             // mép phải bị cắt đôi ở mọi cảnh phòng khách (đợt 23).
             const wider = { ...region, x0: Math.min(region.x0, a - margin), x1: Math.max(region.x1, b + margin) }, test = solve(wider);
-            if (test.distance <= cam.distance * (H > W * 1.2 ? 1.6 : 1.35)) { region = wider; cam = test; }      // khung dọc hẹp: lùi xa hơn (đợt 25: TV cắt đôi lúc mất điện)
+            if (test.distance <= (importantProp(span) ? cam.distance * back136 : room136)) { region = wider; cam = test; }      // khung dọc hẹp: lùi xa hơn (đợt 25: TV cắt đôi lúc mất điện)
           }
         }
         // XỬ LÝ TỪNG CÁI một thì sửa cái này hỏng cái kia (lấy trọn TV thì sofa ở mép trái bị lẹm — đợt 27). Góc toàn: còn đồ vật
@@ -1512,7 +1517,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (size === 'full') {
           const start = cam.distance, still = () => {
             const half = (W / 2) * cam.distance / k, plane = (x, z) => cam.x + (x - cam.x) * cam.distance / (cam.distance + (zMeanProps - z));
-            return spans.filter((span) => span.z <= zMeanProps + 150).map((span) => ({ a: plane(span.a, span.z), b: plane(span.b, span.z) }))
+            return spans.filter((span) => span.z <= zMeanProps + 150).map((span) => ({ a: plane(span.a, span.z), b: plane(span.b, span.z), vital: importantProp(span) }))
               .filter(({ a, b }) => b - a <= 2 * half && (Math.min(b, cam.x + half) - Math.max(a, cam.x - half)) / (b - a) > 0.02 && !(a >= cam.x - half * 0.97 && b <= cam.x + half * 0.97));
           };
           // LẶP tới khi không còn gì lẹm (đợt 30): lấy trọn cái bàn nước thì máy đặt lại tâm khung, cái TV vừa được đẩy ra hẳn
@@ -1523,7 +1528,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
             if (!cut.length) break;
             const margin = (W / 2) * cam.distance / k * 0.04;
             const wider = { ...region, x0: Math.min(region.x0, ...cut.map((c) => c.a - margin)), x1: Math.max(region.x1, ...cut.map((c) => c.b + margin)) }, test = solve(wider);
-            if (test.distance > start * (H > W * 1.2 ? 1.6 : 1.35)) break;
+            if (test.distance > (cut.some((c) => c.vital) ? start * back136 : room136)) break;
             region = wider; cam = test;
           }
         }
@@ -1536,11 +1541,11 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           // `limit`: đồ đạc phụ được lẹm mép — chỉ TV và đồ đang được dùng phải trọn trong khung hay ra hẳn ngoài; đồ phụ lẹm
           // vẫn tính, nhẹ hơn bốn lần (đẩy được nó ra hẳn trong giới hạn thì tốt hơn). `vital`: phần do đồ quan trọng.
           const backed = spans.filter((span) => span.z <= zMeanProps + 150).map((span) => ({ ...span, weight: limit === Infinity || importantProp(span) ? 1 : 0.25 }));
-          let vital = 0;
+          let vital = 0, vip136 = 0;
           const badness = (c) => {
             const half = (W / 2) * c.distance / k;
             let bad = 0;
-            vital = 0;
+            vital = 0; vip136 = 0;
             for (const span of backed) {
               const xs = [span.near, span.far].flatMap((z) => { const f = c.distance / Math.max(50, c.distance + (zMeanProps - z)); return [c.x + (span.a - c.x) * f, c.x + (span.b - c.x) * f]; });
               const a = Math.min(...xs), b = Math.max(...xs);
@@ -1551,14 +1556,19 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
               const cost = shown >= 0.97 ? 0.1 : 0.3 + Math.min(shown, 1 - shown);
               bad += cost * span.weight;
               if (span.weight === 1) vital += cost;
+              if (importantProp(span)) vip136 += cost;          // đợt 136: chỉ đồ quan trọng thật (TV, đồ đang dùng)
             }
             return bad;
           };
-          let best = { cam: base, bad: badness(base), cost: 0, vital };
+          let best = { cam: base, bad: badness(base), cost: 0, vital, vip: vip136 };
+          const inDepth136 = (c) => {
+            const half = (W / 2) * c.distance / k * 0.98;
+            return shots.every((m) => { const r = regionOf(m), f = c.distance / Math.max(50, c.distance + (zMeanProps - m.z)); return c.x + (r.x0 - c.x) * f >= c.x - half && c.x + (r.x1 - c.x) * f <= c.x + half; });
+          };
           if (best.bad > 0) {
             // Góc trung: lùi tới 1,45 / 1,6 (dọc) — góc trung hai người cách xa nhau (bà trên sofa, con mèo) thì xấp xỉ góc toàn; lùi
             // 1,2 thì TV vẫn chạm mép phải.
-            const top = Math.min(size === 'full' ? (portrait ? 1.6 : 1.35) : lone44b ? 1.1 : pet83 ? 1.3 : size === 'close' && !mixedClose ? 1 : (portrait ? 1.6 : 1.45), limit / base.distance);      // petOnly42c: lùi quá 10 % là con vật bé lại
+            const top = Math.min(size === 'full' ? (best.vip > 0 ? back136 : room136 / base.distance) : lone44b ? 1.1 : pet83 ? 1.3 : size === 'close' && !mixedClose ? 1 : (portrait ? 1.6 : 1.45), limit / base.distance);      // petOnly42c: lùi quá 10 % là con vật bé lại
             const zoomIn42c = lone44b ? 0.65 : tall && size === 'close' && !mixedClose ? 0.8 : 1;
             for (let factor = zoomIn42c; factor <= top + 1e-6 && best.bad > 0; factor += 0.05) {
               const distance = zoomIn42c < 1 ? Math.max(250, base.distance * factor) : Math.max(base.distance, base.distance * factor), half = (W / 2) * distance / k;      // petView42c: cũng thử VÀO gần hơn (đồ đạc ra hẳn khung, con vật to hơn)
@@ -1567,6 +1577,9 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
               if (lo > hi) continue;
               for (let n = 0; n <= 24; n++) {
                 const c = { ...base, x: lo + (hi - lo) * n / 24, y: base.y - c0 * (distance - base.distance), distance };
+                // ĐỢT 136: góc toàn dời ngang tự do — chủ thể GẦN MÁY hơn (bé đứng trước bà ngồi chõng) trên hình loe ra ngoài số đo phẳng: chỉ
+                // nhận chỗ đặt máy mà mọi chủ thể, chiếu theo độ sâu của họ, trọn trong khung.
+                if (size === 'full' && !inDepth136(c)) continue;
                 const bad = badness(c), cost = Math.abs(factor - 1) + Math.abs(c.x - base.x) / (W * distance / k);
                 if (bad < best.bad - 1e-6 || (Math.abs(bad - best.bad) < 1e-6 && cost < best.cost)) best = { cam: c, bad, cost, vital };
               }
@@ -2336,8 +2349,12 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   let wide = null;
                   try { wide = set.frameOn([...beat.subjects, ...extra], 'full', { lamps: !!beat.lamp, at: when, seek: (time) => { tl.seek(time, false); set.update(); } }); } catch (error) { wide = null; }
                   if (wide) wide = nudge(wide, [...beat.subjects, ...extra]);
-                  const all = wide && others114(wide);
-                  if (all && !all.n && all.whole && edgeCut(wide).every((p) => before.has(p.name))) { with131 = wide; wide135 = true; }
+                  // ĐỢT 136: góc toàn (nay không còn lùi dồn khi né đồ đạc) có thể để người GẦN MÁY hơn (bé, trước bà ngồi chõng) lẹm đầu ở mép —
+                  // phép đặt khung tính phẳng. Lùi thêm từng nấc (tới ×1,32) cho tới khi mọi người trọn.
+                  if (wide) for (const grow of [1, 1.08, 1.16, 1.24, 1.32]) {
+                    const test = { ...wide, distance: +(wide.distance * grow).toFixed(1) }, all = others114(test);
+                    if (all && !all.n && all.whole && edgeCut(test).every((p) => before.has(p.name))) { with131 = test; wide135 = true; break; }
+                  }
                 }
               }
               set.ruleLog.push({ rule: 'others114', t: +at.toFixed(2), cut: now.n, who: [...now.who], fixed: clear ? { x: +(clear.x - values.x).toFixed(1), grow: +(clear.distance / values.distance).toFixed(2) } : false, ...(clear ? {} : { with131: with131 ? +(with131.distance / full95.distance).toFixed(3) : false, wide135 }) });

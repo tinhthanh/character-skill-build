@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+**A full shot backs up at most ×1.6 for minor furniture, not ×1.6 per piece** (wave 136). In wave 135's country-yard demo (vertical), the
+full shot of the girl walking over to hug her granny backed up from 1157 to 1830, then 2314, then 2537. The people ended up a quarter of
+the frame high, with the lower half of the frame empty floor.
+
+In `runtime/set3d.js` (`frameOn`), a full shot may back up to take a cut piece of furniture whole: up to ×1.6 in a vertical frame, ×1.35
+otherwise. But each step measured that limit from the distance the previous step had reached: first each piece, then each pass over all
+of them, then the search for the place with the fewest cuts. So the limits multiplied (×2.2 here). For minor furniture (the banana tree,
+the haystack), every step now measures the limit from the distance before the furniture block (`furniture136`). Important furniture
+(`importantProp`: the TV, furniture in use) keeps the old steps; the living-room full shots need them to take the TV whole. The search now
+counts only that important furniture as "vital" (`vip`). Before, with no limit set, it counted every piece.
+
+The tighter full shots exposed a second fault. The search may shift a full shot sideways freely, and it checked that the subjects stay in
+the frame with a flat fit. A subject nearer the camera spreads wider on screen than that fit allows: the boy in wave 78's yard demo was
+cut at 80 %, and the girl in front of her granny lost part of her head. Now the search only takes a camera place where every subject,
+projected at its own depth, fits in the frame (`inDepth136`). Rule `wide135` also backs its full shot up in steps, to at most ×1.32,
+until everyone is whole.
+
+CI `backup136` checks two things in the demo: through the hug the girl's head is at least 10 % of the frame height (it was 7.7–9.7 %), and
+the granny is still taken in whole in the girl-and-cat shots.
+
 **When no medium shot clears a person beside the subjects, a full shot takes everyone in** (wave 135). In a new country-yard demo
 (vertical), the granny sits on the bamboo bed while her granddaughter picks up the cat and strokes it right in front of her. Both medium
 shots of girl and cat cut the granny in half at the right edge ("ba 54 % (right edge)", "ba 50 %"), and the lifted cat was cut at the
