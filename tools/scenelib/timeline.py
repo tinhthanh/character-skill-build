@@ -22,10 +22,13 @@ def pose_characters(st):
     pet_depths = {}
     if stage_set is not None:
         for op in gear_ops:
-            if op['kind'] not in ('stroke', 'examine', 'giveTreat', 'brush', 'listen', 'inject', 'carry') + CARE_REACH + CARE_ACTIONS: continue
-            pet, person = names.get(op.get('target') or ''), names.get(op.get('who') or '')
+            # ĐỢT 145: động tác của CON CHÓ với một người (kéo co, dựa chân) — nó cũng phải ở mặt phẳng người ấy (corgi ở mặt phẳng ông sau ghế đá,
+            # bé ở z −560: sợi dây kéo co không vẽ được lần nào).
+            dog145 = op['kind'] == 'petAct' and op.get('name') in ('tugOfWar', 'leanOnLeg')
+            if op['kind'] not in ('stroke', 'examine', 'giveTreat', 'brush', 'listen', 'inject', 'carry') + CARE_REACH + CARE_ACTIONS and not dog145: continue
+            pet, person = (names.get(op.get('who') or ''), names.get(op.get('target') or '')) if dog145 else (names.get(op.get('target') or ''), names.get(op.get('who') or ''))
             if not pet or not person or not pet['_pet'] or person['_pet'] or pet.get('on'): continue
-            pet_depths.setdefault(pet['name'], []).append((op['turn'], (person.get('_reach_z139') or {}).get(op['turn'], plane_of(st, person))))          # đợt 139: người ra khỏi quầy rồi về — mặt phẳng lúc với tới
+            pet_depths.setdefault(pet['name'], []).append((op['turn'], op['plane145'] if dog145 and op.get('plane145') is not None else (person.get('_reach_z139') or {}).get(op['turn'], plane_of(st, person))))          # đợt 139: người ra khỏi quầy rồi về — mặt phẳng lúc với tới
         for name, hops in list(pet_depths.items()):
             # (lượt, z, lượt với tới ngay trước) — con vật dời được từ lúc lượt trước xong tới lúc lượt này bắt đầu.
             kept = [(hops[0][0], hops[0][1], None)]
