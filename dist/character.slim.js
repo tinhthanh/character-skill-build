@@ -21360,9 +21360,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
     },
   };
   function propKind(actor) { return ((actor.host.querySelector && actor.host.querySelector('svg[data-prop]')) || { dataset: {} }).dataset.prop || ''; }
+  function front140(actor, near) {
+    const s = actor.rig && actor.rig.s, person = actor.rig && typeof actor.rig.seatY === 'function';
+    return person && actor.spot.z > near + 10 && Math.abs(+actor.spot.y || 0) < 1 && !(s && s.seat > 0.5 && !(s.kneel > 0.5));          // quỳ (cũng đặt `seat`) vẫn là đứng trước hộp
+  }
   function importantProp({ a, b, near, far, kind = '', name = '' }) {
     if (kind === 'tv' || name === 'tv') return true;
-    return actors.some((actor) => actor.rig && actor.host.style.display !== 'none' && actor.where >= a - 30 && actor.where <= b + 30 && actor.spot.z >= far - 60 && actor.spot.z <= near + 60);
+    return actors.some((actor) => actor.rig && actor.host.style.display !== 'none' && actor.where >= a - 30 && actor.where <= b + 30 && actor.spot.z >= far - 60 && actor.spot.z <= near + 60 && !front140(actor, near));
   }
   function edgeCuts44b(pets = [], sliver = false) {
     const W = view.clientWidth, H = view.clientHeight, box = view.getBoundingClientRect(), sx = W / (box.width || 1), sy = H / (box.height || 1);

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**The medium shot of the pharmacist listening to the corgi is a real medium shot** (wave 140). In wave 139's pharmacy demo, acting_check
+said "medium shot of duoc_si, cho at 9.5 s not kept as the full shot — the medium one was 94 % as wide". There were two causes, and both
+fixes are needed:
+- `runtime/set3d.js` `importantProp`: the counter counted as furniture in use because the grandpa, and then the kneeling pharmacist, stood
+  on the floor 40 units in front of it. With `front140`, a person standing or kneeling on the floor in front of a box's face no longer
+  counts as using it. The medium shot can now cut the counter at the edge.
+- `tools/scenelib/approach.py` (make room): the grandpa stepped aside only 0.4 × his height. That left him inside the medium shot with his
+  head cut by the top edge, so the shot widened to take his head in (0.76 → 0.92 of the full shot). He now steps 0.6 × height aside.
+- CI `tools/ci/w140.py` `listenshot140`: acting_check passes in full (old code: 36/37).
+
 **A person behind a box comes out to reach a pet on the floor in front of it** (wave 139). In a pharmacy demo (horizontal), the pharmacist
 stands behind the counter (z −620) and the corgi is on the floor in front of it. On "dược sĩ → chó: nghe tim" she listened from behind the
 counter. acting_check: "hand on cho in view — 1 % of the hand shows", "hand rests on cho — 0 %", "hand reaches — 16.7 % of height".
