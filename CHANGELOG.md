@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**The corgi's tug of war is shot close without cutting the grandpa** (wave 147). In wave 145's park demo, the tug of war's close shot
+failed acting_check: "bench cut by the right edge (53 % shown)", "people inside the frame — ong 48 % (right edge)".
+- `tools/scenelib/moments.py`: "chó → bé: chạy tới" stopped the corgi on the side it came from, between the girl and her grandpa on the
+  bench just behind her. Avoiding him in the close shot only pushed the frame so that he lost his head. Now a pet running up to someone
+  goes round to the other side when the near side has another person close by (`SIDE_CROWD147`, 1.0 × that one's height) and the other
+  side is free.
+- CI `tools/ci/w147.py` (`tugside147`): the park demo — the corgi walks to the girl's far side, and nobody and no furniture is cut in the
+  tug of war's shot.
+
 **The grandpa on the stone bench strokes the corgi that came over to him** (wave 146). In wave 145's park demo, "ông → chó: vuốt ve"
 failed acting_check: "cho in view — 55 % of cho shows, head 12 %", "the hand rests on ong's own thigh / knee", "hand reaches — 8.2 %".
 - `tools/scenelib/approach.py` `clear146`: the corgi came over to the seated grandpa where the girl was standing (she had just hugged him)
