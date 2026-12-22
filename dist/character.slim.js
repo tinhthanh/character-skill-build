@@ -20214,6 +20214,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       let propCut42c = () => false;      // đợt 42 C: đặt máy ở x thì còn đồ đạc lẹm mép? (gán ở khối đồ đạc dưới)
       let propCut44b = () => 0;          // đợt 44 B: như trên, cho một chỗ đặt máy bất kỳ `{ x, distance }` (cả khi vào gần / lùi ra)
       let stillCut = 0;                                                                   // đồ đạc quan trọng còn lẹm mép (`direct`, đợt 31)
+      const before143 = cam.distance;          // đợt 143: khoảng cách máy trước bước né đồ đạc
       const back136 = H > W * 1.2 ? 1.6 : 1.35, furniture136 = cam.distance, room136 = back136 * furniture136;
       {
         const zMeanProps = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
@@ -20312,6 +20313,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           stillCut = best.vital;
         }
       }
+      const props143 = { before: before143, after: cam.distance };          // đợt 143: trước / sau bước né đồ đạc — `direct` biết góc trung rộng vì đồ đạc
       const others = seen.filter(Boolean)
         .map((m) => (size === 'close' && m.person && m.head ? { ...m, ...m.head } : m));
       const zSubject = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
@@ -20527,7 +20529,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       const span = (H * cam.distance) / k, half = (W / 2) * cam.distance / k;
       const whole = shots.filter((m) => !m.person).every((m) => m.base >= cam.y - 0.43 * span - span * 0.01 && m.top <= cam.y + 0.57 * span && m.x0 >= cam.x - half && m.x1 <= cam.x + half);
       set.lastFrame = { region, cam, others, shots, stillCut, whole };                                    // để soát: số đo của lần gọi gần nhất
-      return { x: +cam.x.toFixed(1), y: +cam.y.toFixed(1), z: +z.toFixed(1), distance: +cam.distance.toFixed(1), lens, zoom };
+      const framed = { x: +cam.x.toFixed(1), y: +cam.y.toFixed(1), z: +z.toFixed(1), distance: +cam.distance.toFixed(1), lens, zoom };
+      props143Of.set(framed, props143);
+      return framed;
     },
     shotLog: [],
     closeLog: [],      // đợt 97: các nhịp CẬN của người — tỉ lệ so với góc toàn, ở chỗ máy đứng thật
@@ -20713,7 +20717,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               if (!v) return null;
               const w = nudge(v, beat.subjects), r = usable(w, name === 'core');
               nudged95.add(w);
-              tries[name] = { ratio: r.ratio, cut: r.cut, whole: r.whole, ...(w !== v ? { nudged: true } : {}) };
+              const p143 = props143Of.get(v);
+              tries[name] = { ratio: r.ratio, cut: r.cut, whole: r.whole, ...(w !== v ? { nudged: true, raw: +(v.distance / full.distance).toFixed(3) } : {}),
+                              ...(p143 && p143.after > p143.before * 1.05 ? { props: +(p143.before / full.distance).toFixed(3) } : {}) };
               return r.ok ? w : null;
             };
             let got = null;
@@ -20726,6 +20732,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 values = got; how = 'core';
                 const roomier = { ...got, distance: +Math.max(got.distance, full.distance * 0.75).toFixed(1) };
                 if (roomier.distance > got.distance) { const r = usable(roomier, true); if (r && r.ok) { values = roomier; tries.core.widened = r.ratio; } }
+              }
+              else if (tallView && (got = judged('core143', (() => { try { return set.frameOn(beat.subjects, 'medium', { lamps: !!beat.lamp, tight: true, at: [(at + beat.end) / 2], seek, limit: full.distance * cap, core: true, hands: gesture }); } catch (error) { return null; } })()))) {
+                values = got; how = 'core';
               }
               else {
                 let single = null;
@@ -20770,7 +20779,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   if (here.length < 2) return null;
                   try { return set.frameOn(here, 'full', { lamps: !!beat.lamp, at: times, seek }); } catch (error) { return null; }
                 })())) { values = got; size = 'full'; how = 'rest109'; }
-                else { values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
+                else {
+                  const furniture143 = Object.values(tries).some((t) => t && typeof t === 'object' && ((t.nudged && t.raw < MEDIUM_WIDE) || t.props < MEDIUM_WIDE) && !(t.cut && t.cut.length) && t.whole !== false);
+                  values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged || furniture143 ? 'furniture95' : 'full';
+                }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
           }
@@ -21372,6 +21384,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
     },
   };
   function propKind(actor) { return ((actor.host.querySelector && actor.host.querySelector('svg[data-prop]')) || { dataset: {} }).dataset.prop || ''; }
+  const props143Of = new WeakMap();          // đợt 143: khung `frameOn` → khoảng cách máy trước / sau bước né đồ đạc
   function front140(actor, near) {
     const s = actor.rig && actor.rig.s, person = actor.rig && typeof actor.rig.seatY === 'function';
     return person && actor.spot.z > near + 10 && Math.abs(+actor.spot.y || 0) < 1 && !(s && s.seat > 0.5 && !(s.kneel > 0.5));          // quỳ (cũng đặt `seat`) vẫn là đứng trước hộp

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**A medium shot that fails only because of furniture in use is judged as such** (wave 143). In wave 141's reception demo (vertical), the
+mother on the bench pats the boy's head. acting_check said "medium shot of me, be at 27.54 s not kept as the full shot — the medium one
+was 100 % as wide".
+- `runtime/set3d.js` `direct`: in a vertical frame there is now a 'core143' try after 'core'. It measures head and torso at the moment of
+  the action (`tight`), not over the whole beat. The whole beat includes the boy's walk over, and the poodle in the foreground grew that
+  frame to 1.13 of the full shot.
+- Each try records `raw` (before the nudge) and `props` (before `frameOn`'s furniture step, `props143Of`). If a try grew past the 85 %
+  mark only to keep furniture in use whole, the full shot is now kept as 'furniture95'. Here that is the bench the mother sits on:
+  0.64 → 0.80 → 0.86. Before, only the first medium shot was checked this way.
+- CI `tools/ci/w143.py` `benchshot143`: acting_check 44/44 (old code 43/44).
+
 **The pet's reaction insert does not cut the person stroking it** (wave 142). In wave 141's reception demo (vertical), on "bé → chó: vuốt
 ve" the medium shot of the boy and the poodle was as wide as the full shot. The camera therefore showed the boy alone, then cut to the
 poodle for its reaction. The boy was kneeling right beside the poodle, stroking it, so the insert showed only 34 % of his head at the left
