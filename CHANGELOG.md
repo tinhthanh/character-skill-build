@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**A seated person's pat on a standing person's head lands on the head** (wave 141). In a new reception demo (vertical), the mother sits
+on the bench at z −808 and the boy stands at z −380. On "mẹ → bé: xoa đầu" her hand hung on her lap, 430 units of depth behind him.
+acting_check still passed it, because in 2D her hand overlapped his body.
+- `tools/scenelib/approach.py` `come141`: when a seated person touches a standing person at another depth (stroke, hug, pat on the
+  shoulder…), the standing person comes over. They stop `SEATED_FRONT137` in front of the box and `STROKE_SEATED141` (0.32 × height) to
+  the side, changing depth during that walk (`set.depth` with `between`).
+- For a pat on the head, he kneels in front of her and stands up afterwards (`tools/scenelib/script_turns.py`, 'standUp141').
+- `runtime/person/presenter.js` `_reachLow`: when a seated person leans toward a person (`bend`), the arm may rise to `REACH_UP134` plus
+  that lean. Before, the hand stopped 13 % of the head's height below his crown.
+- `tools/script.py`: "trên ghế dài" / "trên băng ghế" now seat a person on the bench.
+- CI `tools/ci/w141.py` `seatpat141`: during the pat, the boy is in front of the bench face and the mother's hand is on top of his head.
+  Three framing faults in this demo are still open.
+
 **The medium shot of the pharmacist listening to the corgi is a real medium shot** (wave 140). In wave 139's pharmacy demo, acting_check
 said "medium shot of duoc_si, cho at 9.5 s not kept as the full shot — the medium one was 94 % as wide". There were two causes, and both
 fixes are needed:

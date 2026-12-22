@@ -2553,7 +2553,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
       while (phi < RigSVG.SEATED_LEAN && Math.hypot(tx - at(phi).x, ty - at(phi).y) > far) phi = Math.min(phi + 2, RigSVG.SEATED_LEAN);
       shoulder = at(phi); lean = -dir * phi; tilt = -phi; bend = phi;
     }
-    const top = live && live.rig && live.rig.holds ? RigSVG.REACH_UP134 : 95;
+    const top = live && live.rig && live.rig.holds ? RigSVG.REACH_UP134 + bend : 95;
     const solve = (x, y) => {
       const angle = Math.atan2(y - (shoulder.y + drop), x - shoulder.x) * 180 / Math.PI;
       let upper = across ? 8 : clamp(chuanHoaGoc(k === 'L' ? angle - 90 : 90 - angle) - tilt, -10, top), fore = across ? -58 : 0;

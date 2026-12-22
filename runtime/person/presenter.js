@@ -413,7 +413,9 @@ export default (RigSVG) => mix(RigSVG, class {
     // để bàn tay TRƯỢT theo nó (đợt 32).
     // XOA ĐẦU MỘT NGƯỜI (đợt 134): đầu chibi to — đỉnh đầu bé ngang mắt mẹ, CAO HƠN VAI mẹ. Cánh tay chặn ở ngang vai (95°)
     // thì bàn tay dừng ở tai bé, khuất sau đầu nó. Đích là một người (rig có `holds`) thì giơ tay lên tới `REACH_UP134`.
-    const top = live && live.rig && live.rig.holds ? RigSVG.REACH_UP134 : 95;
+    // ĐỢT 141: người NGỒI cúi về phía người kia (`bend`) — giới hạn tính theo thân đã cúi, cộng lại góc cúi (mẹ ngồi xoa đầu bé quỳ: tay dừng
+    // dưới đỉnh đầu 13 % chiều cao đầu).
+    const top = live && live.rig && live.rig.holds ? RigSVG.REACH_UP134 + bend : 95;
     const solve = (x, y) => {
       const angle = Math.atan2(y - (shoulder.y + drop), x - shoulder.x) * 180 / Math.PI;
       let upper = across ? 8 : clamp(chuanHoaGoc(k === 'L' ? angle - 90 : 90 - angle) - tilt, -10, top), fore = across ? -58 : 0;
