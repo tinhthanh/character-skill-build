@@ -28064,6 +28064,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       // ít lẹm nhất) tính từ khoảng cách TRƯỚC khối đồ đạc, cùng giới hạn ×1,6 (dọc) / ×1,35. Đồ QUAN TRỌNG (`importantProp`: TV, đồ đang dùng)
       // vẫn được lùi dồn như cũ — các góc toàn phòng khách cần thế mới lấy trọn TV. Trước đây mỗi lần tính từ khoảng cách của lần trước — nhân dồn: sân nhà
       // khung dọc, góc toàn bé đi tới ôm bà lùi 1157 → 1830 → 2314 → 2537 (×2,2), người cao 1/4 khung, nửa dưới là sàn trống.
+      const before143 = cam.distance;          // đợt 143: khoảng cách máy trước bước né đồ đạc
       const back136 = H > W * 1.2 ? 1.6 : 1.35, furniture136 = cam.distance, room136 = back136 * furniture136;
       {
         const zMeanProps = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
@@ -28186,6 +28187,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
           stillCut = best.vital;
         }
       }
+      const props143 = { before: before143, after: cam.distance };          // đợt 143: trước / sau bước né đồ đạc — `direct` biết góc trung rộng vì đồ đạc
       const others = seen.filter(Boolean)
         // Góc cận: người bên cạnh tính theo ĐẦU (Gemini soát phim đợt 18: góc cận con mèo lấy nửa mặt bác sĩ ở mép khung).
         .map((m) => (size === 'close' && m.person && m.head ? { ...m, ...m.head } : m));
@@ -28467,7 +28469,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       const span = (H * cam.distance) / k, half = (W / 2) * cam.distance / k;
       const whole = shots.filter((m) => !m.person).every((m) => m.base >= cam.y - 0.43 * span - span * 0.01 && m.top <= cam.y + 0.57 * span && m.x0 >= cam.x - half && m.x1 <= cam.x + half);
       set.lastFrame = { region, cam, others, shots, stillCut, whole };                                    // để soát: số đo của lần gọi gần nhất
-      return { x: +cam.x.toFixed(1), y: +cam.y.toFixed(1), z: +z.toFixed(1), distance: +cam.distance.toFixed(1), lens, zoom };
+      const framed = { x: +cam.x.toFixed(1), y: +cam.y.toFixed(1), z: +z.toFixed(1), distance: +cam.distance.toFixed(1), lens, zoom };
+      props143Of.set(framed, props143);
+      return framed;
     },
 
     /**
@@ -28723,7 +28727,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
               if (!v) return null;
               const w = nudge(v, beat.subjects), r = usable(w, name === 'core');
               nudged95.add(w);
-              tries[name] = { ratio: r.ratio, cut: r.cut, whole: r.whole, ...(w !== v ? { nudged: true } : {}) };
+              // Đợt 143: `raw` — tỉ lệ trước lần nhích; `props` — trước bước né đồ đạc của `frameOn` (góc trung chỉ rộng vì đồ quan trọng).
+              const p143 = props143Of.get(v);
+              tries[name] = { ratio: r.ratio, cut: r.cut, whole: r.whole, ...(w !== v ? { nudged: true, raw: +(v.distance / full.distance).toFixed(3) } : {}),
+                              ...(p143 && p143.after > p143.before * 1.05 ? { props: +(p143.before / full.distance).toFixed(3) } : {}) };
               return r.ok ? w : null;
             };
             let got = null;
@@ -28741,6 +28748,11 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 // vẫn dùng được.
                 const roomier = { ...got, distance: +Math.max(got.distance, full.distance * 0.75).toFixed(1) };
                 if (roomier.distance > got.distance) { const r = usable(roomier, true); if (r && r.ok) { values = roomier; tries.core.widened = r.ratio; } }
+              }
+              // (2c) ĐỢT 143 — KHUNG DỌC: LÕI đo ĐÚNG LÚC động tác (`tight` — người khác, con chó tiền cảnh được lẹm mép): góc lõi đo cả nhịp phải lấy
+              // cả quãng bé đi tới, nới ra lấy con chó đứng trước (1,13 góc toàn); đúng lúc mẹ xoa đầu bé thì lõi hai người chỉ 0,64 góc toàn.
+              else if (tallView && (got = judged('core143', (() => { try { return set.frameOn(beat.subjects, 'medium', { lamps: !!beat.lamp, tight: true, at: [(at + beat.end) / 2], seek, limit: full.distance * cap, core: true, hands: gesture }); } catch (error) { return null; } })()))) {
+                values = got; how = 'core';
               }
               else {
                 // (3) GÓC ĐƠN của người làm (đợt 32): hai chủ thể đứng xa nhau — khung dọc hẹp, bà trên sofa rọi đèn pin sang con
@@ -28807,7 +28819,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   if (here.length < 2) return null;
                   try { return set.frameOn(here, 'full', { lamps: !!beat.lamp, at: times, seek }); } catch (error) { return null; }
                 })())) { values = got; size = 'full'; how = 'rest109'; }
-                else { values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged ? 'furniture95' : 'full'; }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
+                else {
+                  // ĐỢT 143: … cả khi một góc THỬ SAU chỉ hỏng vì đồ quan trọng (`raw` / `props` hẹp hơn mốc, lần nhích hay bước né đồ đạc lùi nó qua
+                  // mốc — lõi lúc mẹ ngồi ghế dài xoa đầu bé: 0,64 → lấy trọn cái ghế thì ≥ 0,85): như `furniture95`. Trước đây chỉ xét góc đầu tiên.
+                  const furniture143 = Object.values(tries).some((t) => t && typeof t === 'object' && ((t.nudged && t.raw < MEDIUM_WIDE) || t.props < MEDIUM_WIDE) && !(t.cut && t.cut.length) && t.whole !== false);
+                  values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged || furniture143 ? 'furniture95' : 'full';
+                }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
           }
@@ -29568,6 +29585,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
   // mặt sau. Góc trung sát góc toàn được lẹm mép đồ đạc khác (bàn nước) — không được lẹm những thứ này.
   // ĐỢT 140: người ĐỨNG dưới sàn TRƯỚC mặt hộp (khách đứng trước quầy, cách mặt quầy 40) không dùng hộp ấy — demo nhà thuốc: ông đứng
   // trước quầy làm quầy thành "đồ quan trọng", góc trung dược sĩ quỳ nghe tim con chó lùi tới 92 % góc toàn cho trọn cái quầy.
+  const props143Of = new WeakMap();          // đợt 143: khung `frameOn` → khoảng cách máy trước / sau bước né đồ đạc
   function front140(actor, near) {
     const s = actor.rig && actor.rig.s, person = actor.rig && typeof actor.rig.seatY === 'function';
     return person && actor.spot.z > near + 10 && Math.abs(+actor.spot.y || 0) < 1 && !(s && s.seat > 0.5 && !(s.kneel > 0.5));          // quỳ (cũng đặt `seat`) vẫn là đứng trước hộp
