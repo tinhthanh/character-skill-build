@@ -287,7 +287,7 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
                 if abs(float(other['x']) - spot) >= 0.3 * who['_host_height']: continue
                 # Lùi về phía xa con vật hơn — sang hẳn bên kia chỗ đứng mới, chừa khoảng cho hai thân người.
                 side = -1 if float(target['x']) + target.get('_drop', 0) > spot else 1
-                aside = spot + side * 0.4 * max(who['_host_height'], other['_host_height']) - float(other['x'])
+                aside = spot + side * 0.6 * max(who['_host_height'], other['_host_height']) - float(other['x'])
                 turns.append((f'  // {other["name"]} makes room for {who["name"]} by {step[1][1:]}', f"[{other['name']}, ['walk', 4, {round(aside / other['_unit'])}]]"))
                 emitted[0] += 1
                 other['x'] = float(other['x']) + aside

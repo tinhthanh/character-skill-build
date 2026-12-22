@@ -29549,9 +29549,15 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
   // ĐỒ ĐẠC QUAN TRỌNG (đợt 31): TV, hay đồ ĐANG ĐƯỢC DÙNG — một người / con vật đứng trong bề ngang của nó, ở độ sâu của nó
   // (ngồi trên sofa, ghế đá; con vật trên bàn khám; người sau quầy). `{ a, b }`: bề ngang trong phòng; `near` / `far`: mặt trước,
   // mặt sau. Góc trung sát góc toàn được lẹm mép đồ đạc khác (bàn nước) — không được lẹm những thứ này.
+  // ĐỢT 140: người ĐỨNG dưới sàn TRƯỚC mặt hộp (khách đứng trước quầy, cách mặt quầy 40) không dùng hộp ấy — demo nhà thuốc: ông đứng
+  // trước quầy làm quầy thành "đồ quan trọng", góc trung dược sĩ quỳ nghe tim con chó lùi tới 92 % góc toàn cho trọn cái quầy.
+  function front140(actor, near) {
+    const s = actor.rig && actor.rig.s, person = actor.rig && typeof actor.rig.seatY === 'function';
+    return person && actor.spot.z > near + 10 && Math.abs(+actor.spot.y || 0) < 1 && !(s && s.seat > 0.5 && !(s.kneel > 0.5));          // quỳ (cũng đặt `seat`) vẫn là đứng trước hộp
+  }
   function importantProp({ a, b, near, far, kind = '', name = '' }) {
     if (kind === 'tv' || name === 'tv') return true;
-    return actors.some((actor) => actor.rig && actor.host.style.display !== 'none' && actor.where >= a - 30 && actor.where <= b + 30 && actor.spot.z >= far - 60 && actor.spot.z <= near + 60);
+    return actors.some((actor) => actor.rig && actor.host.style.display !== 'none' && actor.where >= a - 30 && actor.where <= b + 30 && actor.spot.z >= far - 60 && actor.spot.z <= near + 60 && !front140(actor, near));
   }
 
   // Khung HÌNH VẼ của một phần tử trên màn hình. Con vật ĐANG ĐƯỢC BẾ nằm trong hình người bế, mang theo lớp đổ bóng của nó
