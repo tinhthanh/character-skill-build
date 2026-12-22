@@ -6,6 +6,7 @@ from .steps import showxray_listener
 from .util import fail, js
 from .views import plane_of
 
+SIDE_CROWD147 = 1.0          # đợt 147: người khác trong chừng ấy × chiều cao người được chạy tới, ở phía con vật sắp đứng — nó vòng sang phía kia
 PET_RUN_GAP145 = 0.45          # đợt 145: con vật chạy tới dừng cách mép thân người / con vật kia chừng ấy × chiều cao host của nó
 
 
@@ -28,7 +29,12 @@ def record_moments(arms, emitted, entry, gear_ops, holding, names, reach_notes, 
                 ox, mx = float(other['x']) + other.get('_drop', 0), float(mover['x']) + mover.get('_drop', 0)
                 side = 1 if ox >= mx else -1
                 half = 0.12 * other['_host_height'] if other['_pet'] else 0.1 * other['_host_height']
-                goal = ox - side * (half + PET_RUN_GAP145 * mover['_host_height'])
+                gap = half + PET_RUN_GAP145 * mover['_host_height']
+                # ĐỢT 147: phía gần có NGƯỜI KHÁC sát đó (ông trên ghế đá ngay sau bé) mà phía kia trống — con vật vòng sang phía kia: đứng chen giữa
+                # hai người thì góc cận nó (kéo co) cắt đôi người kia và ghế ở mép khung.
+                near = lambda x: any(o is not other and o is not mover and not o['_pet'] and abs(float(o['x']) + o.get('_drop', 0) - x) < SIDE_CROWD147 * other['_host_height'] for o in names.values())
+                if near(ox - side * gap) and not near(ox + side * gap): side = -side
+                goal = ox - side * gap
                 step[:] = ['walk', 4, round((goal - mx) / mover['_unit'])]
             # Động tác CHẠM (tay tới con vật / tới tay người kia): cho moments.json — đo bằng máy (tools/acting_check.py) và hỏi người chấm.
             if isinstance(step, list) and len(step) > 1 and step[0] in REACH_ACTIONS and step[0] != 'examine' and isinstance(step[1], str) and step[1].startswith('@'):      # khám: ghi ở dưới
