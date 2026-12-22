@@ -4994,10 +4994,11 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const pair = this._pair(other, 'hug'), o = pair.other, dir = pair.dir, t = this.tl(), s = this.s, N = this.NGHI;
     const huong = dir * RigSVG.HUG_TURN, lean = dir * RigSVG.HUG_LEAN;
     const lowered = (rig, mine0, other0, toMine, toOther, u) => rig._lowerBy((toOther(other0[dir > 0 ? 'L' : 'R']).Y - toMine(mine0[dir > 0 ? 'R' : 'L']).Y) / u - RigSVG.HUG_ABOVE);
-    const a0 = this._poseGeo({ huong, lean, seat: 0, kneel: 0 }), b0 = o._poseGeo({ huong: -huong, lean: -lean, seat: 0, kneel: 0 });
-    const down = lowered(this, a0, b0, pair.me, pair.them, pair.u);
+    const sat = (rig) => rig.s.seat > 0.5 && !(rig.s.kneel > 0.5) ? rig.s.seat : 0, mySat = sat(this), theirSat = sat(o);
+    const a0 = this._poseGeo({ huong, lean, seat: mySat, kneel: 0 }), b0 = o._poseGeo({ huong: -huong, lean: -lean, seat: theirSat, kneel: 0 });
+    const down = mySat ? { seat: mySat, kneel: 0 } : lowered(this, a0, b0, pair.me, pair.them, pair.u);
     const flip = (g) => ({ L: g.R, R: g.L });            // nhìn từ phía người kia: vai phía mình là vai bên kia
-    const theirDown = lowered(o, flip(b0), flip(a0), pair.them, pair.me, pair.tu);
+    const theirDown = theirSat ? { seat: theirSat, kneel: 0 } : lowered(o, flip(b0), flip(a0), pair.them, pair.me, pair.tu);
     const seat = down.seat, kneel = down.kneel;
     const g0 = this._poseGeo({ huong, lean, seat, kneel }), h0 = o._poseGeo({ huong: -huong, lean: -lean, seat: theirDown.seat, kneel: theirDown.kneel });
     const f0 = pair.me(g0.face), f1 = pair.them(h0.face), rMe = g0.face.r * pair.u, rThem = h0.face.r * pair.tu;
@@ -5005,7 +5006,8 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const bodies = RigSVG.HUG_BODY * (g0.half * pair.u + h0.half * pair.tu);
     const faceGap = Math.abs(f1.X - f0.X), centreGap = Math.abs(pair.theirX - pair.myX);
     const stepPx = clamp(Math.min((faceGap - Math.sqrt(Math.max(0, close * close - dyF * dyF))) / 2, (centreGap - bodies) / 2), -40 * Math.min(pair.u, pair.tu), 80 * Math.min(pair.u, pair.tu));
-    const step = dir * stepPx / pair.u, theirStep = -dir * stepPx / pair.tu;
+    const share = mySat && theirSat ? [1, 1] : mySat ? [0, 2] : theirSat ? [2, 0] : [1, 1];
+    const step = dir * stepPx * share[0] / pair.u, theirStep = -dir * stepPx * share[1] / pair.tu;
     const mine = this._poseGeo({ huong, lean, step, seat, kneel });
     const theirs = RigSVG._screenGeo(o, pair.them, o._poseGeo({ huong: -huong, lean: -lean, step: theirStep, seat: theirDown.seat, kneel: theirDown.kneel }));
     const top = theirs.L.Y + theirs.torso * pair.tu * 0.12, low = theirs.hip.Y - theirs.torso * pair.tu * 0.18;
