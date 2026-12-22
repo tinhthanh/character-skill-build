@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**acting_check judges a reach in depth too** (wave 144). Wave 141's fault passed "hand reaches", because in the flat picture the mother's
+hand lay over the boy's body. In fact she sat on the bench at z −808, he stood at z −380, and her hand was on her own lap.
+- `tools/acting_check.py`: a new row "— within reach in depth" next to "— hand reaches". At the moment asked about, the person reaching
+  and the one reached (not a pet being carried) must stand at most `DEPTH_REACH144` (150) units of depth apart, because a hand only
+  reaches in its own plane.
+- When one of them stands behind a counter and the other does not (`counter44b`), the limit is `COUNTER_REACH144` (320). This covers
+  handing a bag of medicine across the counter, 240 units apart.
+- CI `tools/ci/w144.py` `depthreach144`: the reception demo passes, and the same page with the boy's walk into the mother's plane taken
+  out fails "me stroke be — within reach in depth".
+
 **A medium shot that fails only because of furniture in use is judged as such** (wave 143). In wave 141's reception demo (vertical), the
 mother on the bench pats the boy's head. acting_check said "medium shot of me, be at 27.54 s not kept as the full shot — the medium one
 was 100 % as wide".

@@ -52,6 +52,8 @@ from scenelib.actions import CARE_ACTIONS, CAT_RABBIT_ACTS, CLINIC_PET_ACTS, DES
 from scenelib.notes import MEDIUM_WIDE  # noqa: E402 — góc trung ≥ 85 % bề rộng góc toàn: cắt sang gần như cùng khung (đợt 31)
 KEEP = None            # --keep: giữ ảnh chụp của phép đo con vật thấy được
 REACH = 0.06            # tay cách đích ≤ 6 % chiều cao người
+DEPTH_REACH144 = 150    # đợt 144: người với tay và đích cách nhau ≤ 150 đơn vị chiều sâu (bàn tay chỉ vươn trong mặt phẳng của người)
+COUNTER_REACH144 = 320  # … qua QUẦY (một người đứng sau quầy — `counter44b`, người kia trước quầy): đưa túi thuốc qua mặt quầy
 FEET = 0.03             # chân lệch sàn ≤ 3 % chiều cao người
 
 
@@ -3379,7 +3381,7 @@ def check_one_scene(folder):
             if c.get('r69'): results.extend(check_react69_pet(folder, c, shots, scales))      # đợt 69
             if c.get('t70'): results.extend(check_tricks70(folder, c, shots, scales))      # đợt 70
             continue
-        best, asked, lap, bent = None, None, None, None
+        best, asked, lap, bent, depth144 = None, None, None, None, None
         for t, frame in zip(c['times'], frames):
             who, target = frame.get(c['who']), frame.get(c['target'])
             if not who or not target or not who['hands'] or not who['tall']: continue
@@ -3400,6 +3402,11 @@ def check_one_scene(folder):
             if best is None or d / who['tall'] < best[1]: best = (t, d / who['tall'])
             if t == c['times'][len(c['times']) // 2]:
                 asked = (t, d / who['tall'])
+                # ĐỢT 144: CHIỀU SÂU — trên hình phẳng bàn tay "chạm" thân người kia mà hai người cách nhau 430 đơn vị chiều sâu (mẹ ngồi ghế
+                # dài sau lưng bé, tay buông trên đùi — demo đợt 141 qua được dòng trên). Con vật đang được bế thì thôi.
+                rw, rt = who.get('room') or {}, target.get('room') or {}
+                if isinstance(rw.get('z'), (int, float)) and isinstance(rt.get('z'), (int, float)) and not target.get('carried'):
+                    depth144 = (t, abs(rw['z'] - rt['z']), bool(who.get('counter44b')) != bool(target.get('counter44b')))
                 # Tay gần đích nhất mà lại nằm trên đùi / gối của chính mình (người ngồi vuốt con vật): chưa chạm tới nó.
                 if who.get('seated') and c['kind'] != 'carry' and not target['person']:
                     near = min(who['hands'], key=lambda h: min(((h['x'] - p['x']) ** 2 + (h['y'] - p['y']) ** 2) ** 0.5 for p in seen) if seen else gap(h, box))
@@ -3414,6 +3421,10 @@ def check_one_scene(folder):
         judged = asked or best
         results.append({'scene': folder, 'what': f'{c["who"]} {c["kind"]} {c["target"]} — hand reaches', 'ok': judged[1] <= REACH,
                         'note': f'{judged[1] * 100:.1f} % of height at {judged[0]:g} s, the moment asked about (closest {best[1] * 100:.1f} % at {best[0]:g} s; limit {REACH * 100:g} %)'})
+        if depth144 is not None:
+            limit = COUNTER_REACH144 if depth144[2] else DEPTH_REACH144
+            results.append({'scene': folder, 'what': f'{c["who"]} {c["kind"]} {c["target"]} — within reach in depth', 'ok': depth144[1] <= limit,
+                            'note': f'{depth144[1]:.0f} units of depth apart at {depth144[0]:g} s, the moment asked about (limit {limit}' + (' — across the counter' if depth144[2] else '') + ') — a hand only reaches in its own plane'})
         # Lượt bốn — CHẠM THẬT ở lúc được hỏi (lúc giữa): đo nhiệt — ĐẦU ĐO (khung nhiệt kế) sát hình đầu / thân con vật; cho thuốc — CẢ HAI
         # bàn tay sát hình đầu nó (một tay ở mõm, một tay đỡ cằm). Lượt ba: nhiệt kế lơ lửng sau đuôi con mèo, tay đỡ buông ở eo.
         if c['kind'] in ('takeTemp', 'givePill') and asked:
