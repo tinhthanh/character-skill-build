@@ -28853,7 +28853,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   // ĐỢT 143: … cả khi một góc THỬ SAU chỉ hỏng vì đồ quan trọng (`raw` / `props` hẹp hơn mốc, lần nhích hay bước né đồ đạc lùi nó qua
                   // mốc — lõi lúc mẹ ngồi ghế dài xoa đầu bé: 0,64 → lấy trọn cái ghế thì ≥ 0,85): như `furniture95`. Trước đây chỉ xét góc đầu tiên.
                   const furniture143 = Object.values(tries).some((t) => t && typeof t === 'object' && ((t.nudged && t.raw < MEDIUM_WIDE) || t.props < MEDIUM_WIDE) && !(t.cut && t.cut.length) && t.whole !== false);
-                  values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged || furniture143 ? 'furniture95' : 'full';
+                  // ĐỢT 151: NGƯỜI NGỒI + CON VẬT DƯỚI SÀN (mẹ trên sofa vuốt con mèo bên đầu gối): góc trung nào cũng phải từ đỉnh đầu người ngồi xuống
+                  // tới sàn — cao như góc toàn (93–97 %), không lẹm gì. Góc toàn ở đây chính là góc trung của họ.
+                  const actorOf151 = (rig) => actors.find((a) => a.rig === rig);
+                  const seatPet151 = beat.subjects.some((rig) => typeof rig.seatY === 'function' && rig.s && rig.s.seat > 0.5 && !(rig.s.kneel > 0.5))
+                    && beat.subjects.some((rig) => typeof rig.seatY !== 'function' && actorOf151(rig) && Math.abs(+actorOf151(rig).spot.y || 0) < 1)
+                    && Object.values(tries).length && Object.values(tries).every((t) => !t || typeof t !== 'object' || (!(t.cut && t.cut.length) && t.whole !== false));
+                  values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged || furniture143 ? 'furniture95' : seatPet151 ? 'seatpet151' : 'full';
                 }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }

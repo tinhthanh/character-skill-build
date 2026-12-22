@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**The cat runs up to the mum on the sofa and she strokes it** (wave 151). In wave 150's living-room demo, acting_check failed "medium shot
+of me, meo at 20.38 s not kept as the full shot — the medium one was 96 % as wide".
+- `tools/scenelib/approach.py` `clear_run151`: for "mèo → mẹ: chạy tới", the boy stood at his mum's knees, right where the cat stops. The
+  cat ended up between his feet, and he only made room afterwards, for the stroke. A standing person where a pet is about to stop by
+  someone seated now makes room before the run (`clear146`).
+- `tools/scenelib/moments.py` `run_goal145`: the stop spot, now shared. A pet no longer goes round a seated person, because the other side
+  is the seat itself.
+- `runtime/set3d.js` `direct`: with a seated person and a pet on the floor, every medium shot runs from the head down to the floor. That is
+  as tall as the full shot (93–97 %), with nothing cut. The full shot is kept and logged as `seatpet151`, and `tools/acting_check.py`
+  accepts it (like `furniture95` and `others131`).
+- CI `tools/ci/w151.py` (`sofacat151`): every acting_check row of the living-room demo passes, the boy makes room before the cat runs
+  up, and the mum-and-cat beat is `seatpet151`.
+
 **The boy whispers to his mum on the sofa, then high-fives her** (wave 150). A new living-room demo (mum on the sofa, the boy, the cat)
 failed acting_check: "be whisper me — mouth 15.1 % from me's head" and "be highFive me — palms 4.6 %". The mum also stood up from the
 sofa to listen.

@@ -190,6 +190,17 @@ def clear146(emitted, names, pet, spot, st, turns, who):
         other['x'] = float(other['x']) + aside
 
 
+def clear_run151(emitted, names, st, turn, turns, pet):
+    """Đợt 151: con vật CHẠY TỚI người ngồi ("mèo → mẹ: chạy tới") mà một người đứng ở đúng chỗ nó sẽ dừng (bé sát đầu gối mẹ trên sofa) —
+    người ấy nhường chỗ TRƯỚC lượt ấy (`clear146`), không thì con mèo dừng giữa hai chân bé (góc trung mẹ và mèo không dựng được)."""
+    from .moments import run_goal145
+    for step in turn.get('do', []) if isinstance(turn.get('do'), list) else []:
+        if not (isinstance(step, list) and len(step) > 1 and step[0] == 'run' and isinstance(step[1], str) and step[1][1:] in names): continue
+        seated = names[step[1][1:]]
+        if seated['_pet'] or not seated.get('seated') or st.take('stage_set')[0] is None: continue
+        clear146(emitted, names, pet, run_goal145(pet, seated, names), st, turns, seated)
+
+
 def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, turn, turns, where, who):
     """Lại gần (hay lùi ra) cho đúng tầm tay trước các động tác chạm tới con vật / người kia; con vật đi tới người ngồi; nhường chỗ."""
     for step in turn.get('do', []) if isinstance(turn.get('do'), list) else []:

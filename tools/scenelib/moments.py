@@ -10,6 +10,20 @@ SIDE_CROWD147 = 1.0          # đợt 147: người khác trong chừng ấy × 
 PET_RUN_GAP145 = 0.45          # đợt 145: con vật chạy tới dừng cách mép thân người / con vật kia chừng ấy × chiều cao host của nó
 
 
+def run_goal145(mover, other, names):
+    """Đợt 145: chỗ con vật `mover` dừng khi chạy tới `other` ("chó → bé: chạy tới") — cạnh người / con vật ấy, phía nó chạy tới."""
+    ox, mx = float(other['x']) + other.get('_drop', 0), float(mover['x']) + mover.get('_drop', 0)
+    side = 1 if ox >= mx else -1
+    half = 0.12 * other['_host_height'] if other['_pet'] else 0.1 * other['_host_height']
+    gap = half + PET_RUN_GAP145 * mover['_host_height']
+    # ĐỢT 147: phía gần có NGƯỜI KHÁC sát đó (ông trên ghế đá ngay sau bé) mà phía kia trống — con vật vòng sang phía kia: đứng chen giữa
+    # hai người thì góc cận nó (kéo co) cắt đôi người kia và ghế ở mép khung. Đợt 151: không vòng quanh người NGỒI trên một hộp — phía kia là
+    # lòng ghế (mẹ ngồi giữa sofa): người đứng ở chỗ ấy nhường chỗ trước (`clear_run151`).
+    near = lambda x: any(o is not other and o is not mover and not o['_pet'] and abs(float(o['x']) + o.get('_drop', 0) - x) < SIDE_CROWD147 * other['_host_height'] for o in names.values())
+    if not other.get('seated') and near(ox - side * gap) and not near(ox + side * gap): side = -side
+    return ox - side * gap
+
+
 def record_moments(arms, emitted, entry, gear_ops, holding, names, reach_notes, st, stage_set, where):
     """Ghi các mốc để moments.json đo / hỏi đúng lúc (`gear_ops`): chạm, hai người, cân, động tác tay, người dẫn, sát sàn, chuẩn bị, quầy, bệnh án, động tác thú, đi, chạy; cập nhật ai đang bế con vật nào và chỗ đứng sau bước đi."""
     # Đèn trong tay: ghi lại lượt nào rọi / soi, để moments.json hỏi đúng lúc ấy (tools/light_audit.py).
@@ -25,17 +39,8 @@ def record_moments(arms, emitted, entry, gear_ops, holding, names, reach_notes, 
             if isinstance(step, list) and len(step) > 1 and step[0] == 'run' and isinstance(step[1], str) and step[1].startswith('@') and turn.get('who') in names and names[turn['who']]['_pet']:
                 mover, aim = names[turn['who']], step[1][1:]
                 if aim not in names or aim == turn['who']: fail(f'{where}: ["run", "@<name>"] runs up to another character or pet of the scene — got {js(step)}')
-                other = names[aim]
-                ox, mx = float(other['x']) + other.get('_drop', 0), float(mover['x']) + mover.get('_drop', 0)
-                side = 1 if ox >= mx else -1
-                half = 0.12 * other['_host_height'] if other['_pet'] else 0.1 * other['_host_height']
-                gap = half + PET_RUN_GAP145 * mover['_host_height']
-                # ĐỢT 147: phía gần có NGƯỜI KHÁC sát đó (ông trên ghế đá ngay sau bé) mà phía kia trống — con vật vòng sang phía kia: đứng chen giữa
-                # hai người thì góc cận nó (kéo co) cắt đôi người kia và ghế ở mép khung.
-                near = lambda x: any(o is not other and o is not mover and not o['_pet'] and abs(float(o['x']) + o.get('_drop', 0) - x) < SIDE_CROWD147 * other['_host_height'] for o in names.values())
-                if near(ox - side * gap) and not near(ox + side * gap): side = -side
-                goal = ox - side * gap
-                step[:] = ['walk', 4, round((goal - mx) / mover['_unit'])]
+                goal = run_goal145(mover, names[aim], names)
+                step[:] = ['walk', 4, round((goal - float(mover['x']) - mover.get('_drop', 0)) / mover['_unit'])]
             # Động tác CHẠM (tay tới con vật / tới tay người kia): cho moments.json — đo bằng máy (tools/acting_check.py) và hỏi người chấm.
             if isinstance(step, list) and len(step) > 1 and step[0] in REACH_ACTIONS and step[0] != 'examine' and isinstance(step[1], str) and step[1].startswith('@'):      # khám: ghi ở dưới
                 gear_ops.append({'turn': emitted[0], 'kind': step[0], 'who': turn.get('who'), 'target': step[1][1:], **({'hold': step[2]} if step[0] in ('takeTemp', RESTRAIN) and len(step) > 2 else {}),
