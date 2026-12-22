@@ -11,7 +11,8 @@ from .util import fail, js
 from .views import plane_of
 
 OUT_MARGIN139 = 0.22         # đợt 139: đi ra khỏi sau hộp — qua mép hộp ngần này lần chiều cao người
-SEATED_FRONT137 = 50          # đợt 137: người đi tới người ngồi trên hộp đứng trước mặt hộp ngần này (đơn vị phòng)
+MIN_STEP150 = 0.06          # đợt 150: bước tối thiểu (× chiều cao) khi chỉ cần dời mặt phẳng — lùi ra một chút
+SEATED_FRONT137 = 8          # đợt 137: người đi tới người ngồi trên hộp đứng trước mặt hộp ngần này (đơn vị phòng)
 
 
 def pets_walk_up(emitted, entry, names, turns, where):
@@ -332,8 +333,13 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
             emitted[0] += 1
             who['x'] = float(who['x']) + away
             continue
-        if abs(gap) <= wanted + 0.05 * who['_host_height']: continue
+        # ĐỢT 150: đã gần theo trục x mà người kia ở MẶT PHẲNG KHÁC (bé đứng ngay trước mẹ ngồi sofa, gần máy hơn 240 đơn vị) — vẫn bước, tới
+        # đúng tầm (`wanted`, lùi ra nếu đang chồng lên), để dời sang mặt phẳng họ trong bước ấy (đợt 137); không thì thì thầm vào khoảng không.
+        z150 = plane_of(st, target) + (SEATED_FRONT137 if target.get('on') and target.get('seated') else 0) if not target['_pet'] else None
+        far150 = stage_set is not None and step[0] in PAIR_PARTNER and not target['_pet'] and not who.get('seated') and abs(z150 - float(who.get('z', -300))) > 60
+        if abs(gap) <= wanted + 0.05 * who['_host_height'] and not far150: continue
         move = (abs(gap) - wanted) * (1 if gap > 0 else -1)
+        if far150 and abs(move) < MIN_STEP150 * who['_host_height']: move = MIN_STEP150 * who['_host_height'] * (-1 if gap > 0 else 1)
         out139 = come_out139(st, stage_set, step, who, target, move)
         if target['_pet'] and not who.get('seated'):
             # NHƯỜNG CHỖ: một người khác (đứng, cùng độ sâu) đang ở đúng chỗ sắp tới bên con vật — người ấy lùi ra trước,

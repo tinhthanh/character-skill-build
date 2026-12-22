@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+**The boy whispers to his mum on the sofa, then high-fives her** (wave 150). A new living-room demo (mum on the sofa, the boy, the cat)
+failed acting_check: "be whisper me — mouth 15.1 % from me's head" and "be highFive me — palms 4.6 %". The mum also stood up from the
+sofa to listen.
+- `tools/scenelib/approach.py` `walk_into_reach`: the boy stood right in front of his seated mum, close along x but 240 units nearer the
+  camera. He never walked, so he never changed plane, and he whispered into the air in front of her. For a pair action with someone in
+  another plane, a person who is already close now still walks (to the right distance, at least `MIN_STEP150`) and changes plane during
+  that walk.
+- `SEATED_FRONT137` 50 → 8: the walker stood 50 units in front of the seated person's plane. In a close shot that depth made him 11 %
+  bigger and shifted him sideways (only 2 % at build time), so the mouth missed the ear by 6.6 %. At 8 he is still in front of the box face.
+- `runtime/person/pairs.js` `_whisperPlan`: a seated listener (or talker) stays seated, with no standing up and no extra crouch, like
+  the hug in wave 149.
+- CI `w143` and `w144` look for the boy's new depth (−800, was −758) instead of a fixed string. `w143` puts him back at −758, so that
+  its furniture step of `core143` is still tested: standing 8 units in front of the bench, the medium shot no longer needs to grow for it.
+- CI `tools/ci/w150.py` (`sofawhisper150`): the demo passes every row but one (the medium shot of the mum and the cat), and the mum's
+  `seat` stays at 1 throughout.
+
 **The grandpa on the stone bench hugs the girl sitting down** (wave 149). In wave 145's park demo, "bé → ông: ôm" made the grandpa stand
 up in the middle of the bench (legs through the seat) and sit back down after.
 - `runtime/person/pairs.js` `hug`: the hug worked out both bodies standing (`seat: 0`) and put the seated person on his feet. A seated

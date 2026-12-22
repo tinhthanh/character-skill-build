@@ -3,6 +3,10 @@
 
 import { KHUNG, DOI_Y, HONG, VAI, DAI, KNEEL_SHIN, clamp, RAD, pha, mix } from './shared.js';
 
+// ĐỢT 149–150: người đang NGỒI GHẾ (ghế, ghế đá, sofa — không phải quỳ, cũng đặt `seat`): `seat` của họ, không thì 0. Các động tác hai người
+// tính dáng họ ở thế ngồi ấy và không dựng họ dậy (đọc lúc dựng: người ngồi trên ghế ngồi từ khung đầu).
+const sitting = (rig) => rig.s.seat > 0.5 && !(rig.s.kneel > 0.5) ? rig.s.seat : 0;
+
 export default (RigSVG) => mix(RigSVG, class {
   // ═══════════════════════════════════════════════ ĐỢT 38 C — HAI NGƯỜI VỚI NHAU: đập tay, ôm, vỗ vai, thì thầm, đưa túi thuốc
   // Mọi động tác ở đây nhận NGƯỜI KIA (rig, hay mỏ neo `{ centerX, live }` của conversation — chỗ họ đứng ở lượt này) và tính mọi
@@ -192,7 +196,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const lowered = (rig, mine0, other0, toMine, toOther, u) => rig._lowerBy((toOther(other0[dir > 0 ? 'L' : 'R']).Y - toMine(mine0[dir > 0 ? 'R' : 'L']).Y) / u - RigSVG.HUG_ABOVE);
     // ĐỢT 149: người NGỒI GHẾ (ông trên ghế đá) ôm NGAY trên ghế — không đứng bật dậy giữa ghế rồi ngồi lại; tính ở dáng ngồi, không bước,
     // người đứng bước trọn quãng thừa. (Đọc `seat` của người kia lúc dựng: người ngồi trên ghế ngồi suốt — `sitDown` từ khung đầu.)
-    const sat = (rig) => rig.s.seat > 0.5 && !(rig.s.kneel > 0.5) ? rig.s.seat : 0, mySat = sat(this), theirSat = sat(o);
+    const mySat = sitting(this), theirSat = sitting(o);
     const a0 = this._poseGeo({ huong, lean, seat: mySat, kneel: 0 }), b0 = o._poseGeo({ huong: -huong, lean: -lean, seat: theirSat, kneel: 0 });
     const down = mySat ? { seat: mySat, kneel: 0 } : lowered(this, a0, b0, pair.me, pair.them, pair.u);
     const flip = (g) => ({ L: g.R, R: g.L });            // nhìn từ phía người kia: vai phía mình là vai bên kia
@@ -362,11 +366,13 @@ export default (RigSVG) => mix(RigSVG, class {
     const toScreenT = fromTalker ? pair.me : pair.them, toScreenL = fromTalker ? pair.them : pair.me;
     const huong = dir * RigSVG.WHISPER_TURN, listenHuong = -dir * 0.12, lean = dir * 10, listenLean = -dir * 3;
     const earOf = (g) => toScreenL({ x: g.face.x - dir * g.face.r * 0.88, y: g.face.y + g.face.r * 0.12 });
-    const mouth = toScreenT(talker._poseGeo({ huong, lean }).mouth), ear = earOf(listener._poseGeo({ huong: listenHuong, lean: listenLean }));
+    // ĐỢT 150: người NGỒI (mẹ trên sofa nghe bé thì thầm) ở nguyên thế ngồi — không đứng bật dậy, không khuỵu thêm; tính tai / miệng ở thế ấy.
+    const tSat = sitting(talker), lSat = sitting(listener);
+    const mouth = toScreenT(talker._poseGeo({ huong, lean, seat: tSat }).mouth), ear = earOf(listener._poseGeo({ huong: listenHuong, lean: listenLean, seat: lSat }));
     const dy = ear.Y - mouth.Y;                                    // > 0: tai thấp hơn miệng (người nói cao hơn)
-    let low = { seat: 0, kneel: 0, drop: 0 }, listenLow = { seat: 0, kneel: 0, drop: 0 }, rise = 0;
-    if (dy > 0) low = talker._lowerBy(dy / uT - 4);
-    else if (dy < 0) { listenLow = listener._lowerBy(-dy / uL - 4); rise = -clamp((-dy - listenLow.drop * uL) / uT, 0, 6); }
+    let low = { seat: tSat, kneel: 0, drop: 0 }, listenLow = { seat: lSat, kneel: 0, drop: 0 }, rise = 0;
+    if (dy > 0 && !tSat) low = talker._lowerBy(dy / uT - 4);
+    else if (dy < 0) { if (!lSat) listenLow = listener._lowerBy(-dy / uL - 4); rise = -clamp((-dy - listenLow.drop * uL) / uT, 0, 6); }
     // Phần còn lệch (theo chiều đứng, đơn vị người nói): cúi đầu xuống (dương) / ngẩng lên (âm).
     const left = (dy - low.drop * uT + listenLow.drop * uL) / uT + rise;
     const pitch = clamp(left / 30, -0.4, 0.8);
