@@ -5778,7 +5778,12 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, 0.45 + hold);
     return t;
   }
-  walk(buoc = 4, quang = 0) {
+  walk(buoc = 4, quang = 0, { perch = null } = {}) {
+    const t = this._walk148(buoc, quang);
+    if (typeof perch === 'function') perch();
+    return t;
+  }
+  _walk148(buoc, quang) {
     const t = this.tl(), s = this.s, chieu = quang < 0 ? -1 : 1;
     if (quang && Math.abs(quang) <= RigSVG.SIDESTEP) {
       const x0 = s.x, steps = 2, h = 0.36;
@@ -19541,6 +19546,15 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       if (!actor) throw new Error('[character] set.elevate(rig, y): rig must be placed with set.place()');
       if (typeof y !== 'number' || !isFinite(y) || y < 0) throw new Error(`[character] set.elevate(rig, y): y must be a height ≥ 0 — got ${y}`);
       actor.spot.y = y;
+      return set;
+    },
+    atDepth(rig, z = null) {
+      const actor = actors.find((item) => item.rig === rig);
+      if (!actor) throw new Error('[character] set.atDepth(rig, z): rig must be placed with set.place()');
+      if (z !== null && (typeof z !== 'number' || !isFinite(z))) throw new Error(`[character] set.atDepth(rig, z): z must be a number — got ${z}`);
+      if (actor.z148 === undefined) actor.z148 = actor.spot.z;
+      actor.spot.z = z === null ? actor.z148 : z;
+      set.update();
       return set;
     },
     settleDepths(cuts = [], walks = null) {

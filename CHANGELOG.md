@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**The girl high-fives and hugs her grandpa on the stone bench** (wave 148). In wave 145's park demo, acting_check failed these rows:
+"ong highFive be — palms 10.2 %, hands below the shoulders" and "be hug ong — be's L hand 6.7 % outside ong's body".
+- Cause: the two-person actions measure both bodies on screen while the steps are built. The girl walks over into the plane in front of
+  the bench (wave 141), but that depth change is a tween that plays later. At build time she still stood nearer the camera (16 % bigger),
+  so the two hands aimed at two different points.
+- `runtime/set3d.js` `set.atDepth(rig, z)`: sets the depth at once, like `set.elevate`. `set.atDepth(rig)` puts back the starting depth.
+- `runtime/person/stance.js` `walk(steps, distance, { perch })`: `perch` is called each time the walk is built.
+- `tools/scenelib/approach.py` `come141`: for a two-person action (not a stroke), the walk over sets the new depth for the steps built
+  after it. The depth is put back once the scene is built, and the tween plays the change.
+- CI `tools/ci/w148.py` (`benchpair148`): every acting_check row of the park demo passes.
+
 **The corgi's tug of war is shot close without cutting the grandpa** (wave 147). In wave 145's park demo, the tug of war's close shot
 failed acting_check: "bench cut by the right edge (53 % shown)", "people inside the frame — ong 48 % (right edge)".
 - `tools/scenelib/moments.py`: "chó → bé: chạy tới" stopped the corgi on the side it came from, between the girl and her grandpa on the
