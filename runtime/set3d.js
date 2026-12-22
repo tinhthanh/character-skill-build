@@ -2172,6 +2172,21 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
                     // lúc con mèo giật lùi).
                     if (pet) pet = bigPet44b(others, 'medium', { lamps: !!beat.lamp, tight: true, at: when, seek }, pet, when);      // đợt 44 B: góc chèn con vật đủ to
                     if (pet) { seek(when[when.length - 1]); reaction = { values: nudge(pet, others), at: cutAt, subjects: others, until: through ? through.end : beat.end }; }
+                    // ĐỢT 142: góc chèn con vật CẮT DỞ một người ở mép (bé đang quỳ vuốt con chó ngay cạnh nó — còn 63 % người ở mép trái): thử góc
+                    // trung của người làm + con vật đo đúng quãng chèn ấy (lúc đang vuốt) — nhận nếu ít người bị cắt dở hơn và khác hẳn góc đơn
+                    // đang có (> 15 % khoảng cách máy). Khung dọc: hai người / vật đứng cạnh nhau thì góc trung nào chứa cả hai cũng rộng như góc toàn.
+                    if (reaction) {
+                      const span142 = when.flatMap((time) => [time - 0.6, time, time + 0.6]).filter((time) => time >= cutAt && time <= reaction.until);
+                      const cut142 = peopleCut44b(reaction.values, span142.length ? span142 : when);
+                      if (cut142) {
+                        let both = null;
+                        try { both = set.frameOn(beat.subjects, 'medium', { lamps: !!beat.lamp, tight: true, at: span142.length ? span142 : when, seek }); } catch (error) { both = null; }
+                        if (both) { seek(when[when.length - 1]); both = nudge(both, beat.subjects); }
+                        const left142 = both ? peopleCut44b(both, span142.length ? span142 : when) : Infinity;
+                        set.ruleLog.push({ rule: 'pair142', cut: cut142, both: both ? +(both.distance / full.distance).toFixed(3) : null, left: left142 === Infinity ? null : left142 });
+                        if (both && left142 < cut142 && Math.abs(both.distance - values.distance) > 0.15 * values.distance) reaction = { ...reaction, values: both, subjects: beat.subjects };
+                      }
+                    }
                   }
                 }
                 // (3b) ĐỢT 64 — KHUNG DỌC, một người (bé nói trước TV): nhích máy thường lùi tới 88–94 % góc toàn để né đồ đạc. Thử dời ngang

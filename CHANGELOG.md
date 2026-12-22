@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**The pet's reaction insert does not cut the person stroking it** (wave 142). In wave 141's reception demo (vertical), on "bé → chó: vuốt
+ve" the medium shot of the boy and the poodle was as wide as the full shot. The camera therefore showed the boy alone, then cut to the
+poodle for its reaction. The boy was kneeling right beside the poodle, stroking it, so the insert showed only 34 % of his head at the left
+edge (acting_check failed at 14.3 s and 17.29 s).
+- `runtime/set3d.js` `direct`: when the reaction insert cuts people at the edge, it now tries the medium shot of the person and the pet
+  over the insert's span. That shot is used if it cuts fewer people and is clearly different (> 15 %) from the single shot before it.
+  In a vertical frame two subjects side by side are always as wide as the full shot, so it is not held to the medium-shot width
+  (`ruleLog` 'pair142').
+- CI `tools/ci/w142.py` `pairinsert142`: acting_check 43/44 (old code 41/44). The remaining open fault is the medium shot of the mother
+  and the boy kept as the full shot, because the foreground poodle is cut by the bottom edge.
+
 **A seated person's pat on a standing person's head lands on the head** (wave 141). In a new reception demo (vertical), the mother sits
 on the bench at z −808 and the boy stands at z −380. On "mẹ → bé: xoa đầu" her hand hung on her lap, 430 units of depth behind him.
 acting_check still passed it, because in 2D her hand overlapped his body.

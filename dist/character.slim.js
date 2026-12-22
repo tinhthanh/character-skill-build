@@ -20743,6 +20743,18 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                     try { pet = set.frameOn(others, 'medium', { lamps: !!beat.lamp, tight: true, at: when, seek }); } catch (error) { pet = null; }
                     if (pet) pet = bigPet44b(others, 'medium', { lamps: !!beat.lamp, tight: true, at: when, seek }, pet, when);      // đợt 44 B: góc chèn con vật đủ to
                     if (pet) { seek(when[when.length - 1]); reaction = { values: nudge(pet, others), at: cutAt, subjects: others, until: through ? through.end : beat.end }; }
+                    if (reaction) {
+                      const span142 = when.flatMap((time) => [time - 0.6, time, time + 0.6]).filter((time) => time >= cutAt && time <= reaction.until);
+                      const cut142 = peopleCut44b(reaction.values, span142.length ? span142 : when);
+                      if (cut142) {
+                        let both = null;
+                        try { both = set.frameOn(beat.subjects, 'medium', { lamps: !!beat.lamp, tight: true, at: span142.length ? span142 : when, seek }); } catch (error) { both = null; }
+                        if (both) { seek(when[when.length - 1]); both = nudge(both, beat.subjects); }
+                        const left142 = both ? peopleCut44b(both, span142.length ? span142 : when) : Infinity;
+                        set.ruleLog.push({ rule: 'pair142', cut: cut142, both: both ? +(both.distance / full.distance).toFixed(3) : null, left: left142 === Infinity ? null : left142 });
+                        if (both && left142 < cut142 && Math.abs(both.distance - values.distance) > 0.15 * values.distance) reaction = { ...reaction, values: both, subjects: beat.subjects };
+                      }
+                    }
                   }
                 }
                 else if (tallView && loose && (got = (() => { const w = nudge(loose, beat.subjects, false, true), r = usable(w); tries.shift = { ratio: r.ratio, cut: r.cut, whole: r.whole }; return r.ok ? w : null; })())) { values = got; how = 'shift'; }
