@@ -137,6 +137,7 @@ def come_out139(st, stage_set, step, who, target, move):
     return None
 
 
+CLEAR146 = 0.45          # đợt 146: người đứng cách chỗ con vật sắp tới (bên người ngồi) dưới ngần ấy × chiều cao thì lùi ra tới ngần ấy
 STROKE_SEATED141 = 0.32          # đợt 141: người ngồi xoa đầu người đứng — đứng cạnh, không chồng lên thân người ngồi
 
 
@@ -158,6 +159,22 @@ def come141(backs, emitted, other, st, stage_set, step, turns, who):
     # Xoa đầu: đỉnh đầu người đứng cao hơn tầm tay người ngồi (tay dừng ở tai, khuất sau đầu) — người ấy QUỲ xuống trước mặt, xong thì đứng dậy.
     if step[0] == 'stroke': backs.append((other, 'standUp141'))
     other.setdefault('_z0', float(other.get('z', -300))); other['z'] = z; other['_plane'] = z
+
+
+def clear146(emitted, names, pet, spot, st, turns, who):
+    """Đợt 146: con vật sắp tới bên người NGỒI mà một người ĐỨNG đang ở đúng chỗ ấy (bé vừa ôm ông, đứng ngay trước ghế đá) — người ấy lùi
+    ra trước, về phía xa người ngồi (như "nhường chỗ" khi một người đi tới con vật). Không thì con chó dừng sau chân bé, khuất mặt, tay ông đặt
+    xuống đùi mình."""
+    plane = plane_of(st, who)
+    for other in names.values():
+        if other is who or other['_pet'] or other.get('seated') or other.get('on'): continue
+        if float(other.get('z', -300)) < plane - 60 or float(other.get('z', -300)) > plane + 260: continue          # đứng sau người ngồi, hay ở hẳn tiền cảnh
+        if abs(float(other['x']) - spot) >= CLEAR146 * who['_host_height']: continue
+        away = 1 if spot >= float(who['x']) else -1
+        aside = spot + away * CLEAR146 * max(who['_host_height'], other['_host_height']) - float(other['x'])
+        turns.append((f'  // {other["name"]} makes room for {pet["name"]} by {who["name"]}', f"[{other['name']}, ['walk', 4, {round(aside / other['_unit'])}]]"))
+        emitted[0] += 1
+        other['x'] = float(other['x']) + aside
 
 
 def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, turn, turns, where, who):
@@ -271,7 +288,7 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
         # sát đầu gối (0,22). Đợt 29–30 nó dừng xa hơn (0,3) mà vẫn sau hai ống chân, cùng lớp với người: bà trên sofa phải
         # cúi 40° qua đầu gối, con mèo khuất 34 % sau ống chân và bàn tay; tay ông ghế đá khuất hẳn sau mặt con chó.
         if who.get('seated') and target['_pet'] and stage_set is not None and not target.get('on'):
-            wanted = ((FLOOR_GAP_KID if who.get('id') in KID_IDS else FLOOR_GAP) if who.get('_on_floor') else 0.22) * who['_host_height']
+            wanted = ((FLOOR_GAP_KID if who.get('id') in KID_IDS else FLOOR_GAP) if who.get('_on_floor') else 0.18) * who['_host_height']
             # BÊN NÀO (đợt 31): bên con vật đi tới — không vòng qua trước hai ống chân người ngồi. Phía ĐẦU GỐI: nó vẽ TRÊN người
             # (`over`, không khuất sau ống chân), tay đặt lên đỉnh đầu ('crown'). Phía HÔNG (không có chân che): người vẽ trước
             # như thường, tay đặt lên đỉnh đầu ('top', 15 % xuống) — nhắm giữa mặt thì bàn tay che mất mặt nó (đo: đầu mèo lộ 57 %),
@@ -283,6 +300,7 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
             pet = target
             move = float(pet['x']) + pet.get('_drop', 0) - (float(who['x']) + side * wanted)
             if abs(move) > 0.05 * who['_host_height'] or hop is pet:
+                clear146(emitted, names, pet, float(pet['x']) + pet.get('_drop', 0) - move, st, turns, who)
                 turns.append((f'  // {pet["name"]} comes over to {who["name"]} (seated) for "{step[0]}"', f"[{pet['name']}, ['walk', 4, {round(-move / pet['_unit'])}]]"))
                 emitted[0] += 1
                 pet['x'] = float(pet['x']) - move

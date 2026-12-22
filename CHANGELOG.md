@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**The grandpa on the stone bench strokes the corgi that came over to him** (wave 146). In wave 145's park demo, "ông → chó: vuốt ve"
+failed acting_check: "cho in view — 55 % of cho shows, head 12 %", "the hand rests on ong's own thigh / knee", "hand reaches — 8.2 %".
+- `tools/scenelib/approach.py` `clear146`: the corgi came over to the seated grandpa where the girl was standing (she had just hugged him)
+  and stopped behind her legs. A person standing where a pet is about to stop beside someone seated now steps aside first, away from the
+  seated person (`CLEAR146`, 0.45 × height).
+- A floor pet now stops 0.18 × the seated person's height from them (was 0.22). The corgi's head was just under the grandpa's knee, and
+  his hand stopped on his own knee.
+- CI `tools/ci/w146.py` `seatstroke146`: every row of the grandpa's stroke passes. Earlier CI cases with seated people stroking pets
+  (waves 29–32, 42, 43, 46, 74, 76, 78, 135) still pass.
+
 **A dog runs up to the girl and plays tug of war with her** (wave 145). This park script (horizontal: grandpa on the stone bench, the girl,
 the corgi) did not build. Once it did, the tug-of-war rope was never drawn.
 - `tools/scenelib/moments.py`: "chó → bé: chạy tới" used to fail with '"run" is a person's action'. For a pet, ["run", "@name"] now
