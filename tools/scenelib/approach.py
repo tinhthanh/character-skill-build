@@ -137,6 +137,29 @@ def come_out139(st, stage_set, step, who, target, move):
     return None
 
 
+STROKE_SEATED141 = 0.32          # đợt 141: người ngồi xoa đầu người đứng — đứng cạnh, không chồng lên thân người ngồi
+
+
+def come141(backs, emitted, other, st, stage_set, step, turns, who):
+    """Đợt 141: người ĐỨNG đi tới người NGỒI (trên một hộp) ở chiều sâu khác cho động tác chạm của người ngồi — trước mặt hộp, đúng tầm tay."""
+    if stage_set is None or other.get('seated') or other.get('on') or not (who.get('on') and step[0] in ('stroke',) + tuple(PAIR_PARTNER)): return
+    z = plane_of(st, who) + SEATED_FRONT137
+    if abs(z - float(other.get('z', -300))) <= 60: return
+    side = 1 if float(other['x']) >= float(who['x']) else -1
+    gap = (PAIR_GAP[step[0]] * (who['_host_height'] + other['_host_height']) / 2) if step[0] in PAIR_GAP else STROKE_SEATED141 * who['_host_height']
+    move = float(who['x']) + side * gap - float(other['x'])
+    nth = emitted[0]; st.__dict__['settle139'] = True
+    st.__dict__.setdefault('perch_lines', []).append(
+        f"    {{ const turn = talk.turns[{nth}], step = turn && turn.rig === {other['name']} && turn.steps.find((s) => s.name === 'walk');          // {other['name']} comes over to {who['name']} (seated) for \"{step[0]}\"\n"
+        f"      if (step) tl.add(set.depth({other['name']}, {z:g}, step.duration, 'sine.inOut', {{ between: [T0 + step.start, T0 + step.start + step.duration] }}), T0 + step.start); }}")
+    turns.append((f'  // {other["name"]} comes over to {who["name"]} (seated) for "{step[0]}"', f"[{other['name']}, ['walk', 4, {round(move / other['_unit'])}]" + (", 'kneel'" if step[0] == 'stroke' else '') + "]"))
+    emitted[0] += 1
+    other['x'] = float(other['x']) + move
+    # Xoa đầu: đỉnh đầu người đứng cao hơn tầm tay người ngồi (tay dừng ở tai, khuất sau đầu) — người ấy QUỲ xuống trước mặt, xong thì đứng dậy.
+    if step[0] == 'stroke': backs.append((other, 'standUp141'))
+    other.setdefault('_z0', float(other.get('z', -300))); other['z'] = z; other['_plane'] = z
+
+
 def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, turn, turns, where, who):
     """Lại gần (hay lùi ra) cho đúng tầm tay trước các động tác chạm tới con vật / người kia; con vật đi tới người ngồi; nhường chỗ."""
     for step in turn.get('do', []) if isinstance(turn.get('do'), list) else []:
@@ -159,7 +182,12 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
             hop['x'] = float(hop['x']) + toward * 40 * hop['_unit']
         # Người đang NGỒI (ghế đá, ghế phòng chờ) không đứng dậy đi tới: con vật ĐI TỚI người (bế, vuốt ve…). Đích là
         # người thì thôi — người ngồi chỉ với tới chỗ mình.
-        if who.get('seated') and not names[step[1][1:]]['_pet']: continue
+        # ĐỢT 141 — … trừ khi người kia ĐỨNG ở chiều sâu khác (mẹ ngồi ghế dài z −808 xoa đầu bé đứng ở z −380): tay mẹ chỉ vươn trong mặt
+        # phẳng của mẹ — buông trên đùi sau lưng bé. Người đứng ĐI TỚI, đứng trước mặt hộp người ngồi (`SEATED_FRONT137`), cách đúng tầm tay,
+        # dời chiều sâu ngay trong bước đi ấy (`set.depth` … `between`, như đợt 137).
+        if who.get('seated') and not names[step[1][1:]]['_pet']:
+            come141(backs, emitted, names[step[1][1:]], st, stage_set, step, turns, who)
+            continue
         if stage_set is not None and abs(float(names[step[1][1:]].get('z', -300)) - float(who.get('z', -300))) > 60:
             # Rig 2D chỉ vươn tay trong MẶT PHẲNG của chính nó: con vật / người nhận đứng gần máy hơn (hay xa hơn) thì
             # trên màn hình nó thấp hơn (cao hơn) chỗ bàn tay với tới. Bước lại gần chỉ đi theo trục x.

@@ -120,6 +120,10 @@ def _step_back_after(backs, emitted, entry, names, turned_back, turns, after=Non
         # ĐỢT 132: khám xong rồi lau tai CHÍNH con mèo ấy (mục sau): lùi 86 rồi lại bước tới 80 — một quãng đi tới đi lui thừa, và bước lùi
         # đưa bác sĩ ra khỏi mép góc trung (demo phòng khám đợt 131, 15,5 s). Mục sau cùng người làm tiếp với con vật ấy thì đứng yên.
         if pet and after is not None and _next_works_on132(after, names, who, pet[0]): continue
+        if move == 'standUp141':          # đợt 141: quỳ trước người ngồi cho họ xoa đầu — đứng dậy
+            turns.append((f'  // {who["name"]} stands up', f"[{who['name']}, 'standUp']"))
+            emitted[0] += 1
+            continue
         if move is None and len(pet) > 1:
             # ĐỢT 139: về lại SAU HỘP (quầy) — ngược đường ra: bước lùi về mép hộp, dời chiều sâu về chỗ cũ trong bước ấy; rồi đi dọc sau hộp.
             back = pet[1]

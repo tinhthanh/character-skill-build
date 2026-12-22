@@ -168,7 +168,7 @@ PHARMACY_STAFF_SPOT, PHARMACY_GUEST_SPOT = (0, -620), (150, -380)          # qu�
 # Sảnh lễ tân: quầy x −520…−80, z −430…−570. Mọi người đứng TRƯỚC quầy, cùng một độ sâu (trao đồ qua quầy không tới — tay chỉ với người cùng độ sâu);
 # lễ tân ở đầu quầy, khách bắt đầu từ x 120. Không có ai là lễ tân: người đầu đứng ở chỗ lễ tân.
 RECEPTION_Z, RECEPTION_STAFF_X, RECEPTION_GUEST_X = -380, -380, 120
-ON_WORDS = {'bàn': ('table', 'coffee-table', 'counter'), 'bàn nước': ('coffee-table',), 'quầy': ('counter',), 'ghế': ('bench', 'sofa', 'chong'), 'sofa': ('sofa',), 'ghế đá': ('bench',), 'chõng': ('chong',), 'chõng tre': ('chong',)}
+ON_WORDS = {'bàn': ('table', 'coffee-table', 'counter'), 'bàn nước': ('coffee-table',), 'quầy': ('counter',), 'ghế': ('bench', 'sofa', 'chong'), 'sofa': ('sofa',), 'ghế đá': ('bench',), 'ghế dài': ('bench',), 'băng ghế': ('bench',), 'chõng': ('chong',), 'chõng tre': ('chong',)}
 PERSON_MOODS = {'vui': 'happy', 'buồn': 'sad', 'ngạc nhiên': 'surprised', 'giận': 'angry', 'tức giận': 'angry', 'suy nghĩ': 'thinking', 'cười': 'laughing',
                 'cười lớn': 'laughing', 'lo': 'worried', 'lo lắng': 'worried', 'bối rối': 'confused', 'mệt': 'tired', 'khóc': 'crying', 'ngượng': 'embarrassed',
                 'buồn ngủ': 'sleepy'}
@@ -618,7 +618,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 if not choice and soft_boxes: continue                   # phim nhiều cảnh: cảnh này không có cái bàn ấy — đứng dưới sàn
                 if not choice: raise ScriptError(f'{who["where"]}: bối cảnh này không có "{word}" để {who["label"]} lên — có: {", ".join(boxes) or "không có hộp nào"}')
                 entry['on'] = choice
-                if low == 'ngồi' or (not pet and word in ('ghế', 'sofa', 'ghế đá', 'chõng', 'chõng tre')): entry['seated'] = True
+                if low == 'ngồi' or (not pet and word in ('ghế', 'sofa', 'ghế đá', 'ghế dài', 'băng ghế', 'chõng', 'chõng tre')): entry['seated'] = True
             elif low == 'đeo loa': entry.setdefault('wears', []).append('cone')
             elif low in ('băng chân', 'băng'): entry.setdefault('wears', []).append('bandage')
             elif low in HAT_WORDS87: entry.setdefault('wears', []).append('partyHat')      # đợt 87: mũ sinh nhật (người hay thú)
