@@ -763,6 +763,9 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
                 return {'who': who, 'do': [['walkOnLeash', f'@{target}', 4, (-1 if walk49c.group(1) and 'trái' in walk49c.group(1) else 1) * int(walk49c.group(2) or 300)]]}
             if verb not in TARGETED: raise ScriptError(f'{where}: không biết "{verb}" — dùng: {", ".join(TARGETED)}')
             action, extra = TARGETED[verb]
+            # ĐỢT 145: "bé → chó: kéo co" — động tác của CON CHÓ (kéo co, dựa chân) mà người đứng trước: đảo lại, con chó làm với người ấy
+            # (trước đây lỗi: '"tugOfWar" is a dog's action — "be" is a person').
+            if verb in TARGETED_DOG and not is_pet(who) and is_pet(target): who, target = target, who
             step = [action, f'@{target}'] + ([extra] if extra else [])
             return {'who': who, 'do': [step]}
         m = re.match(r'^(.+?)(?:\s*\(([^)]*)\))?\s*:\s*(.+)$', body)

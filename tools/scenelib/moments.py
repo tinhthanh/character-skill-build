@@ -4,6 +4,9 @@ from .actions import (CHART_ACTIONS, DESK_ACTIONS, FLOOR_ACTIONS, GESTURES, HAND
     PREP_ACTIONS, PRESENTER_ACTIONS, REACH_ACTIONS, RESTRAIN, RUN_GAP, RUN_TO, WHOLE_BODY)
 from .steps import showxray_listener
 from .util import fail, js
+from .views import plane_of
+
+PET_RUN_GAP145 = 0.45          # đợt 145: con vật chạy tới dừng cách mép thân người / con vật kia chừng ấy × chiều cao host của nó
 
 
 def record_moments(arms, emitted, entry, gear_ops, holding, names, reach_notes, st, stage_set, where):
@@ -16,6 +19,17 @@ def record_moments(arms, emitted, entry, gear_ops, holding, names, reach_notes, 
             gear_ops.append({'turn': emitted[0], 'kind': 'reaction', 'who': turn['who'], 'target': None})
         if not isinstance(turn, dict) or not isinstance(turn.get('do'), list): continue
         for step in turn['do']:
+            # ĐỢT 145 — CON VẬT CHẠY TỚI một người / con vật ("chó → bé: chạy tới"): `run` là động tác của người — con vật ĐI tới đứng cạnh
+            # đích (`walk` của nó: quãng dài thì chạy lúp xúp). Trước đây lỗi: '"run" is a person's action'.
+            if isinstance(step, list) and len(step) > 1 and step[0] == 'run' and isinstance(step[1], str) and step[1].startswith('@') and turn.get('who') in names and names[turn['who']]['_pet']:
+                mover, aim = names[turn['who']], step[1][1:]
+                if aim not in names or aim == turn['who']: fail(f'{where}: ["run", "@<name>"] runs up to another character or pet of the scene — got {js(step)}')
+                other = names[aim]
+                ox, mx = float(other['x']) + other.get('_drop', 0), float(mover['x']) + mover.get('_drop', 0)
+                side = 1 if ox >= mx else -1
+                half = 0.12 * other['_host_height'] if other['_pet'] else 0.1 * other['_host_height']
+                goal = ox - side * (half + PET_RUN_GAP145 * mover['_host_height'])
+                step[:] = ['walk', 4, round((goal - mx) / mover['_unit'])]
             # Động tác CHẠM (tay tới con vật / tới tay người kia): cho moments.json — đo bằng máy (tools/acting_check.py) và hỏi người chấm.
             if isinstance(step, list) and len(step) > 1 and step[0] in REACH_ACTIONS and step[0] != 'examine' and isinstance(step[1], str) and step[1].startswith('@'):      # khám: ghi ở dưới
                 gear_ops.append({'turn': emitted[0], 'kind': step[0], 'who': turn.get('who'), 'target': step[1][1:], **({'hold': step[2]} if step[0] in ('takeTemp', RESTRAIN) and len(step) > 2 else {}),
@@ -71,6 +85,7 @@ def record_moments(arms, emitted, entry, gear_ops, holding, names, reach_notes, 
             if name in PET_ACTS and turn.get('who') in names and names[turn['who']]['_pet']:
                 aim = step[1][1:] if isinstance(step, list) and len(step) > 1 and isinstance(step[1], str) and step[1].startswith('@') else None
                 gear_ops.append({'turn': emitted[0], 'kind': 'petAct', 'name': name, 'who': turn.get('who'), 'target': aim, 'carried': bool(aim and arms.get(aim) == turn.get('who')) or (name == 'struggle' and turn.get('who') in arms.values()),
+                                 **({'plane145': plane_of(st, names[aim])} if aim in names and stage_set is not None else {}),      # đợt 145: mặt phẳng người ấy LÚC NÀY (`pet_depths`)
                                  'num': next((a for a in (step[1:] if isinstance(step, list) else []) if isinstance(a, (int, float)) and not isinstance(a, bool)), None)})      # đợt 40 C: struggle trong tay người bế
                 if name == 'hide' and aim in names and stage_set is not None and float(names[aim].get('z', -300)) - float(names[turn['who']].get('z', -300)) < 60:
                     reach_notes.append(f'{where}: "{turn["who"]}" hides behind "{aim}", but stands at z {float(names[turn["who"]].get("z", -300)):g}, less than 60 further than "{aim}" (z {float(names[aim].get("z", -300)):g}) — it is drawn in front, or seems to run through the legs; give it a z 60–120 smaller')

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**A dog runs up to the girl and plays tug of war with her** (wave 145). This park script (horizontal: grandpa on the stone bench, the girl,
+the corgi) did not build. Once it did, the tug-of-war rope was never drawn.
+- `tools/scenelib/moments.py`: "chó → bé: chạy tới" used to fail with '"run" is a person's action'. For a pet, ["run", "@name"] now
+  becomes its own `walk` up beside that one (`PET_RUN_GAP145`; a long walk is a trot).
+- `tools/script.py`: "bé → chó: kéo co" used to fail with '"tugOfWar" is a dog's action'. When a person comes first in a line whose
+  action only the dog does (tug of war, leaning on a leg), the roles are swapped and the dog does it with that person.
+- `tools/scenelib/timeline.py` `pet_depths`: the dog's own action with a person now puts the dog in that person's plane, the plane they
+  stand in at that turn (`plane145`). The corgi had stayed behind the bench at z −868 while the girl stood at z −560, so the rope was drawn
+  in 0 of 21 samples; now 21 of 21.
+- CI `tools/ci/w145.py` `tug145`: the demo builds and every tug-of-war row passes. Still open: the dog's close shot for the tug cuts the
+  grandpa and the bench at the right edge, and the seated grandpa's high five, hug and stroke miss.
+
 **acting_check judges a reach in depth too** (wave 144). Wave 141's fault passed "hand reaches", because in the flat picture the mother's
 hand lay over the boy's body. In fact she sat on the bench at z −808, he stood at z −380, and her hand was on her own lap.
 - `tools/acting_check.py`: a new row "— within reach in depth" next to "— hand reaches". At the moment asked about, the person reaching
