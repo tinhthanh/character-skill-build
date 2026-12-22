@@ -193,7 +193,14 @@ export default (RigSVG) => mix(RigSVG, class {
    *
    * Vị trí xuất phát đọc từ `s.x` LÚC DỰNG timeline, giống `point()`.
    */
-  walk(buoc = 4, quang = 0) {
+  walk(buoc = 4, quang = 0, { perch = null } = {}) {
+    // ĐỢT 148: `perch` — hàm gọi mỗi lần DỰNG xong bước (lặp lại được): bối cảnh 3D đặt chiều sâu mới (`set.atDepth`) cho các bước dựng sau.
+    const t = this._walk148(buoc, quang);
+    if (typeof perch === 'function') perch();
+    return t;
+  }
+
+  _walk148(buoc, quang) {
     const t = this.tl(), s = this.s, chieu = quang < 0 ? -1 : 1;
     // QUÃNG NGẮN (bước lại gần một chút trước khi với tay — tools/scene.py chèn): BƯỚC NHÍCH sang ngang, KHÔNG quay người.
     // Quay hẳn người sang ngang, đi hai bước, rồi quay lại cho 40 đơn vị thì cả thân xoay qua xoay lại trong một giây —

@@ -8214,7 +8214,14 @@ const __default = (RigSVG) => mix(RigSVG, class {
    *
    * Vị trí xuất phát đọc từ `s.x` LÚC DỰNG timeline, giống `point()`.
    */
-  walk(buoc = 4, quang = 0) {
+  walk(buoc = 4, quang = 0, { perch = null } = {}) {
+    // ĐỢT 148: `perch` — hàm gọi mỗi lần DỰNG xong bước (lặp lại được): bối cảnh 3D đặt chiều sâu mới (`set.atDepth`) cho các bước dựng sau.
+    const t = this._walk148(buoc, quang);
+    if (typeof perch === 'function') perch();
+    return t;
+  }
+
+  _walk148(buoc, quang) {
     const t = this.tl(), s = this.s, chieu = quang < 0 ? -1 : 1;
     // QUÃNG NGẮN (bước lại gần một chút trước khi với tay — tools/scene.py chèn): BƯỚC NHÍCH sang ngang, KHÔNG quay người.
     // Quay hẳn người sang ngang, đi hai bước, rồi quay lại cho 40 đơn vị thì cả thân xoay qua xoay lại trong một giây —
@@ -27050,6 +27057,19 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       if (!actor) throw new Error('[character] set.elevate(rig, y): rig must be placed with set.place()');
       if (typeof y !== 'number' || !isFinite(y) || y < 0) throw new Error(`[character] set.elevate(rig, y): y must be a height ≥ 0 — got ${y}`);
       actor.spot.y = y;
+      return set;
+    },
+
+    // ĐỢT 148: `set.atDepth(rig, z)` — đặt NGAY chiều sâu (lúc DỰNG, như `set.elevate`): người đi tới người ngồi trên ghế đá đổi mặt phẳng
+    // trong bước đi (`set.depth`, lúc chiếu) — các động tác hai người dựng sau đó (đập tay, ôm) đo hai thân trên màn hình ở chỗ MỚI, không
+    // ở chiều sâu cũ (gần máy hơn — to hơn, thấp hơn: hai bàn tay nhắm hai điểm khác nhau). `set.atDepth(rig)`: trả về chiều sâu lúc đầu.
+    atDepth(rig, z = null) {
+      const actor = actors.find((item) => item.rig === rig);
+      if (!actor) throw new Error('[character] set.atDepth(rig, z): rig must be placed with set.place()');
+      if (z !== null && (typeof z !== 'number' || !isFinite(z))) throw new Error(`[character] set.atDepth(rig, z): z must be a number — got ${z}`);
+      if (actor.z148 === undefined) actor.z148 = actor.spot.z;
+      actor.spot.z = z === null ? actor.z148 : z;
+      set.update();
       return set;
     },
 

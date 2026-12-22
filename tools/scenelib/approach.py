@@ -153,7 +153,13 @@ def come141(backs, emitted, other, st, stage_set, step, turns, who):
     st.__dict__.setdefault('perch_lines', []).append(
         f"    {{ const turn = talk.turns[{nth}], step = turn && turn.rig === {other['name']} && turn.steps.find((s) => s.name === 'walk');          // {other['name']} comes over to {who['name']} (seated) for \"{step[0]}\"\n"
         f"      if (step) tl.add(set.depth({other['name']}, {z:g}, step.duration, 'sine.inOut', {{ between: [T0 + step.start, T0 + step.start + step.duration] }}), T0 + step.start); }}")
-    turns.append((f'  // {other["name"]} comes over to {who["name"]} (seated) for "{step[0]}"', f"[{other['name']}, ['walk', 4, {round(move / other['_unit'])}]" + (", 'kneel'" if step[0] == 'stroke' else '') + "]"))
+    # ĐỢT 148: động tác HAI NGƯỜI (đập tay, ôm …) đo hai thân lúc dựng — đặt NGAY chiều sâu mới sau bước đi (`perch` → `set.atDepth`), dựng
+    # xong thì trả về chiều sâu lúc đầu (dòng dưới), tween `set.depth` lo phần chiếu.
+    perch = f", {{ perch: () => set.atDepth({other['name']}, {z:g}) }}" if step[0] != 'stroke' else ''
+    if perch and not other.get('_depth148'):
+        other['_depth148'] = True
+        st.__dict__.setdefault('perch_lines', []).append(f"    set.atDepth({other['name']});          // {other['name']}: back to the depth it starts at — the walk below moves it while it plays")
+    turns.append((f'  // {other["name"]} comes over to {who["name"]} (seated) for "{step[0]}"', f"[{other['name']}, ['walk', 4, {round(move / other['_unit'])}{perch}]" + (", 'kneel'" if step[0] == 'stroke' else '') + "]"))
     emitted[0] += 1
     other['x'] = float(other['x']) + move
     # Xoa đầu: đỉnh đầu người đứng cao hơn tầm tay người ngồi (tay dừng ở tai, khuất sau đầu) — người ấy QUỲ xuống trước mặt, xong thì đứng dậy.

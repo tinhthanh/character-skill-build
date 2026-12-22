@@ -456,6 +456,19 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
       return set;
     },
 
+    // ĐỢT 148: `set.atDepth(rig, z)` — đặt NGAY chiều sâu (lúc DỰNG, như `set.elevate`): người đi tới người ngồi trên ghế đá đổi mặt phẳng
+    // trong bước đi (`set.depth`, lúc chiếu) — các động tác hai người dựng sau đó (đập tay, ôm) đo hai thân trên màn hình ở chỗ MỚI, không
+    // ở chiều sâu cũ (gần máy hơn — to hơn, thấp hơn: hai bàn tay nhắm hai điểm khác nhau). `set.atDepth(rig)`: trả về chiều sâu lúc đầu.
+    atDepth(rig, z = null) {
+      const actor = actors.find((item) => item.rig === rig);
+      if (!actor) throw new Error('[character] set.atDepth(rig, z): rig must be placed with set.place()');
+      if (z !== null && (typeof z !== 'number' || !isFinite(z))) throw new Error(`[character] set.atDepth(rig, z): z must be a number — got ${z}`);
+      if (actor.z148 === undefined) actor.z148 = actor.spot.z;
+      actor.spot.z = z === null ? actor.z148 : z;
+      set.update();
+      return set;
+    },
+
     /**
      * ĐẶT LẠI LÚC DỜI CHIỀU SÂU (đợt 33, lượt hai) — gọi sau `direct`, với các lúc cắt cảnh: mỗi lần dời có `between` thành tức thì
      * ở lần CẮT muộn nhất trong quãng ấy; không có lần cắt nào thì trải theo một bước ĐI của chính con vật trong quãng ấy
