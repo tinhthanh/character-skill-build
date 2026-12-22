@@ -24,8 +24,10 @@ def depthreach144(work, problems, part):
     if part == 'flat':
         page = os.path.join(folder, 'index.html')
         html = open(page, encoding='utf-8').read()
-        if 'set.depth(be, -758' not in html: problems.append(f'{part}: the page has no walk of the boy into the mother\'s plane (set.depth(be, -758 …))'); return
-        open(page, 'w', encoding='utf-8').write(html.replace('set.depth(be, -758', 'set.depth(be, -380'))
+        # Đợt 150: chỗ đứng trước mặt hộp đổi (`SEATED_FRONT137` 50 → 8: −758 → −800) — tìm chiều sâu ấy, không ghi cứng.
+        walk = re.search(r'set\.depth\(be, -(7[0-9][0-9]|8[0-4][0-9])\b', html)
+        if not walk: problems.append(f'{part}: the page has no walk of the boy into the mother\'s plane (set.depth(be, −7xx/−8xx …))'); return
+        open(page, 'w', encoding='utf-8').write(html.replace(walk.group(0), 'set.depth(be, -380'))
     acted = subprocess.run([sys.executable, os.path.join(HERE, 'acting_check.py'), folder], capture_output=True, text=True)
     rows = [line for line in acted.stdout.splitlines() if 'within reach in depth' in line]
     if 'acting_check:' not in acted.stdout: problems.append(f'{part}: acting_check did not run — {acted.stderr.strip()[-600:]}'); return

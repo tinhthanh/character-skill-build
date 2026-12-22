@@ -4864,6 +4864,7 @@ return { default: __default };
 })();
 __m['runtime/person/pairs.js'] = (function () {
 const { KHUNG, DOI_Y, HONG, VAI, DAI, KNEEL_SHIN, clamp, RAD, pha, mix } = __m['runtime/person/shared.js'];
+const sitting = (rig) => rig.s.seat > 0.5 && !(rig.s.kneel > 0.5) ? rig.s.seat : 0;
 const __default = (RigSVG) => mix(RigSVG, class {
   static FIVE_TURN = 0.2;          // đập tay: thân chỉ quay nhẹ về nhau — quay 3/4 thì tay phía người kia là tay XA, giơ lên đi ngang qua mặt
   static FIVE_AT = 0.55;           // giây hai lòng bàn tay chạm nhau; giữ áp tay tới FIVE_AT + FIVE_HOLD
@@ -4994,7 +4995,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const pair = this._pair(other, 'hug'), o = pair.other, dir = pair.dir, t = this.tl(), s = this.s, N = this.NGHI;
     const huong = dir * RigSVG.HUG_TURN, lean = dir * RigSVG.HUG_LEAN;
     const lowered = (rig, mine0, other0, toMine, toOther, u) => rig._lowerBy((toOther(other0[dir > 0 ? 'L' : 'R']).Y - toMine(mine0[dir > 0 ? 'R' : 'L']).Y) / u - RigSVG.HUG_ABOVE);
-    const sat = (rig) => rig.s.seat > 0.5 && !(rig.s.kneel > 0.5) ? rig.s.seat : 0, mySat = sat(this), theirSat = sat(o);
+    const mySat = sitting(this), theirSat = sitting(o);
     const a0 = this._poseGeo({ huong, lean, seat: mySat, kneel: 0 }), b0 = o._poseGeo({ huong: -huong, lean: -lean, seat: theirSat, kneel: 0 });
     const down = mySat ? { seat: mySat, kneel: 0 } : lowered(this, a0, b0, pair.me, pair.them, pair.u);
     const flip = (g) => ({ L: g.R, R: g.L });            // nhìn từ phía người kia: vai phía mình là vai bên kia
@@ -5119,11 +5120,12 @@ const __default = (RigSVG) => mix(RigSVG, class {
     const toScreenT = fromTalker ? pair.me : pair.them, toScreenL = fromTalker ? pair.them : pair.me;
     const huong = dir * RigSVG.WHISPER_TURN, listenHuong = -dir * 0.12, lean = dir * 10, listenLean = -dir * 3;
     const earOf = (g) => toScreenL({ x: g.face.x - dir * g.face.r * 0.88, y: g.face.y + g.face.r * 0.12 });
-    const mouth = toScreenT(talker._poseGeo({ huong, lean }).mouth), ear = earOf(listener._poseGeo({ huong: listenHuong, lean: listenLean }));
+    const tSat = sitting(talker), lSat = sitting(listener);
+    const mouth = toScreenT(talker._poseGeo({ huong, lean, seat: tSat }).mouth), ear = earOf(listener._poseGeo({ huong: listenHuong, lean: listenLean, seat: lSat }));
     const dy = ear.Y - mouth.Y;                                    // > 0: tai thấp hơn miệng (người nói cao hơn)
-    let low = { seat: 0, kneel: 0, drop: 0 }, listenLow = { seat: 0, kneel: 0, drop: 0 }, rise = 0;
-    if (dy > 0) low = talker._lowerBy(dy / uT - 4);
-    else if (dy < 0) { listenLow = listener._lowerBy(-dy / uL - 4); rise = -clamp((-dy - listenLow.drop * uL) / uT, 0, 6); }
+    let low = { seat: tSat, kneel: 0, drop: 0 }, listenLow = { seat: lSat, kneel: 0, drop: 0 }, rise = 0;
+    if (dy > 0 && !tSat) low = talker._lowerBy(dy / uT - 4);
+    else if (dy < 0) { if (!lSat) listenLow = listener._lowerBy(-dy / uL - 4); rise = -clamp((-dy - listenLow.drop * uL) / uT, 0, 6); }
     const left = (dy - low.drop * uT + listenLow.drop * uL) / uT + rise;
     const pitch = clamp(left / 30, -0.4, 0.8);
     const tall2 = talker._poseGeo({ huong, lean, seat: low.seat, kneel: low.kneel, pitch });

@@ -23,6 +23,13 @@ def benchshot143(work, problems, part):
     done = subprocess.run([sys.executable, os.path.join(HERE, 'script.py'), path], capture_output=True, text=True)
     if done.returncode != 0: problems.append(f'{part}: the script does not build: ' + (done.stderr or done.stdout).strip()[-400:]); return
     folder = os.path.join(work, part)
+    # Đợt 150: con đứng trước mặt ghế băng 8 đơn vị (`SEATED_FRONT137`, trước là 50) thì góc trung không còn phải nở vì cái ghế — dựng lại
+    # đúng cảnh đợt 143 (con đứng ở −758) để vẫn thử bước đồ đạc của `core143`.
+    page = os.path.join(folder, 'index.html')
+    html = open(page, encoding='utf-8').read()
+    walk = re.search(r'set\.depth\(be, -(7[0-9][0-9]|8[0-4][0-9])\b', html)
+    if not walk: problems.append(f'{part}: the page has no walk of the boy into the mother\'s plane'); return
+    open(page, 'w', encoding='utf-8').write(html.replace(walk.group(0), 'set.depth(be, -758'))
     acted = subprocess.run([sys.executable, os.path.join(HERE, 'acting_check.py'), folder], capture_output=True, text=True)
     bad = [line for line in acted.stdout.splitlines() if '✗' in line]
     if bad or 'acting_check:' not in acted.stdout: problems.append(f'{part}: ' + ('\n'.join(bad)[-900:] or acted.stderr.strip()[-900:])); return
