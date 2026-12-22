@@ -362,7 +362,12 @@ export default (RigSVG) => mix(RigSVG, class {
    * đầu nghiêng lắng nghe, mắt liếc lên, gật nhẹ — rồi thu tay về. Không cần cầm gì: ống nghe hiện ra trong tay lúc khám.
    */
   listen(target = null, hold = 1.6) {
-    const t = this.tl(), s = this.s, N = this.NGHI, reach = this._reachLow(target, null, 'body'), { k, upper, fore } = reach, m = k === 'L' ? -1 : 1;
+    const t = this.tl(), s = this.s, N = this.NGHI;
+    // ĐỢT 139: tay PHÍA con vật đang cầm đồ (dược sĩ cầm sẵn túi thuốc để đưa khách ở lượt sau) — `_reachLow` lấy tay kia, vắt ngang bụng
+    // không tới con vật (ống nghe cách nó 12 % chiều cao). Cất tạm món đồ của tay phía nó trong lúc nghe, cầm lại khi xong.
+    const first = this._reachLow(target, null, 'body'), near = first.across ? (first.k === 'L' ? 'R' : 'L') : null, keep = {};
+    if (near && this.holds[near] && s['item' + near] > 0.5) { t.to(s, { ['item' + near]: 0, ['carry' + near]: 0, duration: 0.15 }, 0); keep['item' + near] = 1; }
+    const reach = near && keep['item' + near] ? this._reachLow(target, near, 'body') : first, { k, upper, fore } = reach, m = k === 'L' ? -1 : 1;
     this._leanTo(t, reach, 'nam');
     t.set(s, { ['tool' + k]: 1 }, 0.1);
     // Ấn nhẹ mặt ống nghe vào ngực con vật, rồi đứng yên nghe: đầu nghiêng, mắt liếc lên trời, mày nhíu nhẹ.
@@ -371,7 +376,7 @@ export default (RigSVG) => mix(RigSVG, class {
     // Dời ống nghe sang chỗ khác một lần ở giữa (nghe hai chỗ), rồi gật: "ổn".
     t.to(s, { ['bat' + k]: upper - 3, ['cang' + k]: fore + 4, duration: 0.25, ease: 'sine.inOut' }, 0.6 + hold * 0.5);
     t.to(s, { dauY: 10, cuoi: 0.9, mayL: 0.5, mayR: 0.5, duration: 0.18, ease: 'sine.out', yoyo: true, repeat: 1 }, 0.6 + hold);
-    this._khep(t, 0.5, 1.0 + hold);
+    this._khep(t, 0.5, 1.0 + hold, keep);
     return t;
   }
 

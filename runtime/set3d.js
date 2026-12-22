@@ -478,7 +478,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           // rồi cho z đi theo đúng phần x đã đi: chân đứng thì z đứng.
           const tl = move.tween.parent, actor = actors.find((item) => item.rig === move.rig);
           if (tl && actor && typeof tl.seek === 'function') {
-            const n = Math.max(2, Math.ceil((b - a) * 30)), xs = [], back = tl.time();
+            const n = Math.max(2, Math.ceil((b - a) * 120)), xs = [], back = tl.time();          // đợt 139: 120 mẫu / giây — người đi có khung đứng giữa hai bước chân; mẫu 1/30 s lệch pha khung đo thì z rò sang khung đứng
             for (let i = 0; i <= n; i++) { tl.seek(a + (b - a) * i / n, false); xs.push(move.rig.s.x || 0); }
             tl.seek(back, false);
             const x0 = xs[0], x1 = xs[n];
