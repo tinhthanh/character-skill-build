@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**The grandpa on the stone bench hugs the girl sitting down** (wave 149). In wave 145's park demo, "bé → ông: ôm" made the grandpa stand
+up in the middle of the bench (legs through the seat) and sit back down after.
+- `runtime/person/pairs.js` `hug`: the hug worked out both bodies standing (`seat: 0`) and put the seated person on his feet. A seated
+  person (on a chair or bench, not kneeling) now hugs in his seated pose and does not step; the standing one takes the whole step.
+- `tools/scenelib/approach.py` `walk_into_reach` (wave 137): the walk into another person's plane for a pair action now also sets the new
+  depth while the steps are built (`perch148`, as wave 148 did for `come141`). In wave 135's yard demo, the girl hugging her granny on the
+  bamboo bed was otherwise built at her old depth, and her hand fell 1.1 % outside the granny's body.
+- CI `tools/ci/w149.py` (`benchhug149`): every acting_check row of the park demo passes, and the grandpa's `seat` stays at 1 through the
+  whole scene.
+
 **The girl high-fives and hugs her grandpa on the stone bench** (wave 148). In wave 145's park demo, acting_check failed these rows:
 "ong highFive be — palms 10.2 %, hands below the shoulders" and "be hug ong — be's L hand 6.7 % outside ong's body".
 - Cause: the two-person actions measure both bodies on screen while the steps are built. The girl walks over into the plane in front of

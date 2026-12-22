@@ -141,6 +141,15 @@ CLEAR146 = 0.45          # đợt 146: người đứng cách chỗ con vật s�
 STROKE_SEATED141 = 0.32          # đợt 141: người ngồi xoa đầu người đứng — đứng cạnh, không chồng lên thân người ngồi
 
 
+def perch148(walker, st, z):
+    """Đợt 148: bước đi đổi chiều sâu cho một động tác HAI NGƯỜI — đặt NGAY chiều sâu mới lúc dựng (`perch` → `set.atDepth`), cho các bước
+    dựng sau đo hai thân ở chỗ mới; dựng xong thì trả về chiều sâu lúc đầu (một dòng mỗi người), tween `set.depth` lo phần chiếu."""
+    if not walker.get('_depth148'):
+        walker['_depth148'] = True
+        st.__dict__.setdefault('perch_lines', []).append(f"    set.atDepth({walker['name']});          // {walker['name']}: back to the depth it starts at — the walk below moves it while it plays")
+    return f", {{ perch: () => set.atDepth({walker['name']}, {z:g}) }}"
+
+
 def come141(backs, emitted, other, st, stage_set, step, turns, who):
     """Đợt 141: người ĐỨNG đi tới người NGỒI (trên một hộp) ở chiều sâu khác cho động tác chạm của người ngồi — trước mặt hộp, đúng tầm tay."""
     if stage_set is None or other.get('seated') or other.get('on') or not (who.get('on') and step[0] in ('stroke',) + tuple(PAIR_PARTNER)): return
@@ -155,10 +164,7 @@ def come141(backs, emitted, other, st, stage_set, step, turns, who):
         f"      if (step) tl.add(set.depth({other['name']}, {z:g}, step.duration, 'sine.inOut', {{ between: [T0 + step.start, T0 + step.start + step.duration] }}), T0 + step.start); }}")
     # ĐỢT 148: động tác HAI NGƯỜI (đập tay, ôm …) đo hai thân lúc dựng — đặt NGAY chiều sâu mới sau bước đi (`perch` → `set.atDepth`), dựng
     # xong thì trả về chiều sâu lúc đầu (dòng dưới), tween `set.depth` lo phần chiếu.
-    perch = f", {{ perch: () => set.atDepth({other['name']}, {z:g}) }}" if step[0] != 'stroke' else ''
-    if perch and not other.get('_depth148'):
-        other['_depth148'] = True
-        st.__dict__.setdefault('perch_lines', []).append(f"    set.atDepth({other['name']});          // {other['name']}: back to the depth it starts at — the walk below moves it while it plays")
+    perch = perch148(other, st, z) if step[0] != 'stroke' else ''
     turns.append((f'  // {other["name"]} comes over to {who["name"]} (seated) for "{step[0]}"', f"[{other['name']}, ['walk', 4, {round(move / other['_unit'])}{perch}]" + (", 'kneel'" if step[0] == 'stroke' else '') + "]"))
     emitted[0] += 1
     other['x'] = float(other['x']) + move
@@ -382,7 +388,8 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
             # túi thuốc qua quầy như mọi cảnh nhà thuốc (đứng trước quầy cạnh khách thì túi đưa ra ở tầm sai: tay cách tay 8,5 %).
             backs.append((who, None, step[1][1:], {'box': out139['box'], 'front': move, 'side': out139['side'], 'z': z_back, 'lines': st.__dict__.setdefault('perch_lines', [])}))
             continue
-        turns.append((f'  // {who["name"]} steps closer to {step[1][1:]} for "{step[0]}"', f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}]]"))
+        # ĐỢT 149: như đợt 148 (`perch148`) — bé đi tới ôm bà ngồi chõng dựng cái ôm ở chiều sâu mới.
+        turns.append((f'  // {who["name"]} steps closer to {step[1][1:]} for "{step[0]}"', f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}{perch148(who, st, z137) if plane137 else ''}]]"))
         emitted[0] += 1
         who['x'] = float(who['x']) + move
         if plane137: who.setdefault('_z0', float(who.get('z', -300))); who['z'] = z137; who['_plane'] = z137          # đợt 139: `_z0` — đặt lúc đầu ở chỗ cũ (đợt 137 đặt luôn ở mặt phẳng mới)
