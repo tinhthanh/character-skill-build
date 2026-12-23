@@ -37,6 +37,9 @@ export default (RigSVG) => mix(RigSVG, class {
     if (kind !== 'treat' && kind !== 'pill') throw new Error(`[character] giveTreat: kind must be 'treat' or 'pill', got ${JSON.stringify(kind)}`);
     const t = this.tl(), s = this.s, N = this.NGHI, reach = this._reachLow(target, null, 'mouth'), { k, upper, fore } = reach;
     this._leanTo(t, reach, 'nam');
+    // ĐỢT 153: đang QUỲ (gối chạm sàn — người hạ thấp hơn trước) thì không gật đầu xuống: tóc dài chùm lên tai con mèo ngồi cạnh,
+    // cùng bàn tay trước mõm che quá nửa đầu nó (đầu còn thấy 57 %).
+    if (s.kneel > 0.5) t.to(s, { dauY: N.dauY, duration: 0.45, ease: 'power2.out' }, 0);
     t.set(s, { ['gadget' + k]: kind === 'pill' ? 3 : 2 }, 0.05);
     t.to(s, { cuoi: 1, mieng: 0.25, mayL: 0.6, mayR: 0.6, duration: 0.3 }, 0.4);
     // Chìa tới thêm một chút, con vật đớp (bánh mất), tay rụt lại một nhịp.

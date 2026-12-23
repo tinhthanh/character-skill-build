@@ -33,6 +33,7 @@ export default (RigSVG) => mix(RigSVG, class {
   static WHISPER_TALK = 2.0;       // giây thì thầm (miệng mấp máy)
   static BAG_TURN = 0.3;
   static CROUCH_MAX = 0.32;        // hạ người: khuỵu gối tới chừng ấy `seat` — sâu hơn thì đọc thành ngồi ghế vô hình, nên quỳ một gối
+  static FIVE_LEAN153 = 18;        // đợt 153: quỳ đập tay — ngả thân về phía người kia tới chừng này độ cho tay với tới
   static PAIR_UP = 1.5;             // nhìn người kia: được ngẩng hẳn (trẻ con nhìn lên người lớn đứng sát — `LOOK_UP` 0,6 chỉ tới ~19°, 1,5 tới ~48°)
   static BAG_ZOOM = 1.5;           // túi thuốc phóng to lúc trao — đọc được dấu cộng ở cảnh trung hai người
   static BAG_AT = 1.25;            // giây túi thuốc sang tay người nhận (`handOverBag` / `takeBag` cùng nhịp)
@@ -123,8 +124,10 @@ export default (RigSVG) => mix(RigSVG, class {
   highFive(other) {
     const pair = this._pair(other, 'highFive'), o = pair.other, dir = pair.dir, t = this.tl(), s = this.s, N = this.NGHI;
     const k = this._holdsFree(dir > 0 ? 'R' : 'L');
-    let mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN });
-    const theirs = RigSVG._screenGeo(o, pair.them, o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN }));
+    // ĐỢT 153: người NGỒI (mẹ trên sofa) đập tay ở thế ngồi — tính như đứng thì `lowFor` cho họ QUỲ xuống (seat 1 + kneel 1) giữa lúc đang ngồi.
+    const mySeat = sitting(this), theirSeat = sitting(o);
+    let mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN, seat: mySeat });
+    const theirs = RigSVG._screenGeo(o, pair.them, o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN, seat: theirSeat }));
     const me = RigSVG._screenGeo(this, pair.me, mine);
     // ĐIỂM ĐẬP TAY (màn hình): giữa khoảng trống hai cái đầu (mép phải đầu người bên trái … mép trái đầu người bên phải), ngang tâm
     // hai khuôn mặt, nhích lên một chút. Hai bàn tay ngoài hai cái đầu — đầu chibi to, đập ngay giữa hai tâm thì tay chìm vào mặt.
@@ -154,11 +157,18 @@ export default (RigSVG) => mix(RigSVG, class {
       const reach = (DAI.canhTay * rig.nv.daiCanhTay + DAI.cangTay * rig.nv.daiCangTay) * 0.9, q = geo[side], dx = p.x - q.x;
       return p.y > q.y && Math.hypot(dx, p.y - q.y) > reach ? rig._lowerBy(p.y - q.y - Math.sqrt(Math.max(0, reach * reach - dx * dx)) + 4) : { seat: 0, kneel: 0 };
     };
-    const low = lowFor(this, mine, k, meet);
-    if (low.seat) mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel });
+    const low = mySeat ? { seat: mySeat, kneel: 0 } : lowFor(this, mine, k, meet);
+    if (low.seat && !mySeat) mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel });
+    // ĐỢT 153: quỳ hẳn (gối chạm sàn) hạ người NHIỀU hơn cần — vai xuống gần ngang điểm đập, đứa bé đứng xa theo bề ngang thì cánh tay
+    // duỗi thẳng vẫn không tới (mẹ quỳ đập tay con: hai bàn tay cách 4 % chiều cao). NGẢ THÂN về phía nó (quanh hông) tới khi với được.
+    let lean = 0;
+    if (low.kneel && !mySeat) {
+      const far = (g) => Math.hypot(meet.x + dir * 3 - g[k].x, meet.y - g[k].y) > R;
+      while (lean < RigSVG.FIVE_LEAN153 && far(mine)) { lean += 3; mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel, lean: dir * lean }); }
+    }
     const hit = this._palmTo(k, { x: meet.x + dir * 3, y: meet.y }, mine, true), up = this._palmTo(k, wind, mine, true);
     // Người kia cũng có thể quỳ xuống (cùng phép tính, phía họ): nhìn vào mặt họ Ở DÁNG ẤY, đầu mình ở dáng của mình.
-    const their0 = o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN }), theirLow = lowFor(o, their0, o._holdsFree(dir > 0 ? 'L' : 'R'), pair.backThem(spot));
+    const their0 = o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN, seat: theirSeat }), theirLow = theirSeat ? { seat: 0, kneel: 0 } : lowFor(o, their0, o._holdsFree(dir > 0 ? 'L' : 'R'), pair.backThem(spot));
     const theirFace = theirLow.seat ? pair.them(o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN, seat: theirLow.seat, kneel: theirLow.kneel }).face) : theirs.face;
     const was = [s.seat, s.kneel];
     s.seat = low.seat; s.kneel = low.kneel;
@@ -168,15 +178,15 @@ export default (RigSVG) => mix(RigSVG, class {
     // NGƯỜI CAO HƠN vẽ trước (bối cảnh 3D): hai bàn tay gặp nhau cạnh đầu đứa bé — tay người lớn nằm trên tóc / bím tóc nó, không khuất sau.
     const taller = me.face.Y < theirs.face.Y - 0.3 * theirs.face.r * pair.tu, slot = taller ? this._pairSlot(o) : 0;
     if (taller) t.to(s, { pairFront: 1, pairSlot: slot, duration: 0.02 }, 0);
-    t.to(s, { huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel, ['aim' + k]: 1, ['carry' + k]: 0, ['handZoom' + k]: 1.3, ['bat' + k]: up.bat, ['cang' + k]: up.cang, ...head, cuoi: 1, mieng: 0.35, mayL: 0.55, mayR: 0.55,
+    t.to(s, { huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel, ...(lean ? { than: N.than + dir * lean } : {}), ['aim' + k]: 1, ['carry' + k]: 0, ['handZoom' + k]: 1.3, ['bat' + k]: up.bat, ['cang' + k]: up.cang, ...head, cuoi: 1, mieng: 0.35, mayL: 0.55, mayR: 0.55,
               duration: 0.38, ease: 'power2.out' }, 0);
     // Đập: bàn tay lao tới điểm gặp, nảy người lên một chút (y) rồi hạ, miệng cười mở.
-    t.to(s, { ['bat' + k]: hit.bat, ['cang' + k]: hit.cang, than: N.than + dir * 3, duration: RigSVG.FIVE_AT - 0.4, ease: 'power3.in' }, 0.4);
+    t.to(s, { ['bat' + k]: hit.bat, ['cang' + k]: hit.cang, than: N.than + dir * Math.max(3, lean), duration: RigSVG.FIVE_AT - 0.4, ease: 'power3.in' }, 0.4);
     t.to(s, { y: -7, mieng: 0.55, duration: 0.14, ease: 'power2.out' }, RigSVG.FIVE_AT)
      .to(s, { y: 0, duration: 0.2, ease: 'power2.in' }, RigSVG.FIVE_AT + 0.14)
      .to(s, { y: -4, duration: 0.12, ease: 'power2.out' }, RigSVG.FIVE_AT + 0.42)
      .to(s, { y: 0, duration: 0.16, ease: 'power2.in' }, RigSVG.FIVE_AT + 0.54);
-    t.to(s, { mieng: 0.3, than: N.than + dir * 1.5, duration: 0.4, ease: 'sine.inOut' }, RigSVG.FIVE_AT + 0.45);
+    t.to(s, { mieng: 0.3, than: N.than + dir * (lean || 1.5), duration: 0.4, ease: 'sine.inOut' }, RigSVG.FIVE_AT + 0.45);
     this._khep(t, 0.5, RigSVG.FIVE_AT + RigSVG.FIVE_HOLD, taller ? { pairSlot: slot } : {});
     return t;
   }
@@ -240,15 +250,11 @@ export default (RigSVG) => mix(RigSVG, class {
     return t;
   }
 
-  /**
-   * VỖ VAI an ủi người kia `other`: quay về phía họ, đặt bàn tay phía họ lên vai gần của họ, vỗ hai nhịp chậm, mặt cảm thông (mày
-   * nhướn, cười nhẹ, đầu nghiêng), mắt nhìn họ; rồi buông. Người kia có thể đứng yên (`tools/scene.py` cho họ nhìn lại người vỗ).
-   */
-  patShoulder(other) {
-    const pair = this._pair(other, 'patShoulder'), o = pair.other, dir = pair.dir, t = this.tl(), s = this.s, N = this.NGHI;
+  // DÁNG VỖ VAI tính lúc dựng (đợt 153 tách khỏi `patShoulder`): đứng / bước / hạ người bao nhiêu. Người kia đọc nó để NHÌN LẠI đúng
+  // chỗ đầu người vỗ vai lúc đã quỳ xuống (`set.target(…, { patLow: true })`) — không thì bé gái ngước nhìn chỗ đầu người lớn ĐỨNG.
+  _patPlan(other) {
+    const pair = this._pair(other, 'patShoulder'), o = pair.other, dir = pair.dir;
     const huong = dir * RigSVG.PAT_TURN, k = this._holdsFree(dir > 0 ? 'R' : 'L');
-    const slot = this._pairSlot(o);
-    t.to(s, { pairFront: 1, pairSlot: slot, duration: 0.02 }, 0);
     // Đợt 44 A: vai người kia ở HƯỚNG THÂN THẬT của họ (đang quay về phía mình — `faces`), không ở dáng nhìn thẳng: quay 3/4 thì vai
     // gần dồn vào giữa cả nửa bề ngang vai — tính ở hướng 0 thì bàn tay dừng ngoài vai ~7 % chiều cao (mọi người lớn đứng cách ~300).
     // Họ không quay thân trong lượt này (`lookAt` chỉ quay đầu), nên đọc `s.huong` lúc dựng là đúng.
@@ -272,6 +278,30 @@ export default (RigSVG) => mix(RigSVG, class {
       low = this._lowerBy(rest.y - sh.y - Math.sqrt(Math.max(0, 0.81 * R * R - dx * dx)) + 6);
       mine = this._poseGeo({ huong, lean: dir * 3, step, seat: low.seat, kneel: low.kneel }); sh = mine[k]; dx = rest.x - sh.x;
     }
+    return { pair, o, dir, huong, k, theirs, rest, R, step, mine, sh, dx, low };
+  }
+
+  /** Người này HẠ XUỐNG bao nhiêu (đơn vị khung) khi vỗ vai `other` — 0 nếu đứng thẳng vỗ được. `at`: chỗ người này đứng ở lượt ấy
+   *  (`s.x`; lúc người kia dựng cái nhìn, rig này có thể còn ở chỗ đầu cảnh — xa người kia thì phép tính tầm tay ra khác). */
+  //  Đã dựng `patShoulder(other)` rồi (`conversation` dựng chuỗi người vỗ trước) thì trả đúng mức hạ của lần ấy — lúc người kia dựng,
+  //  trạng thái rig này là một khung bất kỳ (bác sĩ đứng thẳng vỗ vai bà mà tính lại ra quỳ).
+  patLow(other, at = null) {
+    const o = other && other.live ? other.live : other;
+    if (this._patDrop && this._patDrop.has(o)) return this._patDrop.get(o);
+    const s = this.s, x0 = s.x;
+    if (typeof at === 'number') s.x = at;
+    try { return this._patPlan(other).low.drop || 0; } finally { s.x = x0; }
+  }
+
+  /**
+   * VỖ VAI an ủi người kia `other`: quay về phía họ, đặt bàn tay phía họ lên vai gần của họ, vỗ hai nhịp chậm, mặt cảm thông (mày
+   * nhướn, cười nhẹ, đầu nghiêng), mắt nhìn họ; rồi buông. Người kia có thể đứng yên (`tools/scene.py` cho họ nhìn lại người vỗ).
+   */
+  patShoulder(other) {
+    const { pair, o, dir, huong, k, theirs, step, mine, sh, dx, low, R, rest } = this._patPlan(other), t = this.tl(), s = this.s, N = this.NGHI;
+    const slot = this._pairSlot(o);
+    (this._patDrop || (this._patDrop = new Map())).set(o, low.drop || 0);
+    t.to(s, { pairFront: 1, pairSlot: slot, duration: 0.02 }, 0);
     // Người kia CAO hơn hẳn (trẻ con vỗ vai người lớn): vai ngoài tầm tay — đặt bàn tay thấp xuống dọc bắp tay họ, tới chỗ với được
     // (không thấp quá khuỷu tay họ).
     if (rest.y < sh.y && Math.hypot(dx, rest.y - sh.y) > R && Math.abs(dx) < R) rest.y = Math.min(sh.y - Math.sqrt(R * R - dx * dx), rest.y + 55 * pair.tu / pair.u);

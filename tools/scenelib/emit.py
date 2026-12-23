@@ -127,7 +127,8 @@ def emit_turn(arms, emitted, entry, gear_ops, names, reach_notes, st, stage_set,
             # của người kia thì rig người vỗ vai còn ở chỗ đầu cảnh (chị quay đầu sang trái, anh đứng bên phải) — như các đích ở steps.py.
             doer = names[entry['who']]
             walked = (float(doer['x']) - float(doer['_x0'])) / doer['_unit'] if doer.get('_unit') and doer.get('_x0') is not None else 0
-            look = f"set.target({name}, {me}, 'head'" + (f", {{ at: {round(walked, 1):g} }}" if abs(walked) > 0.5 else '') + ")" if stage_set is not None else me
+            # ĐỢT 153: `patLow` — người vỗ vai quỳ / khuỵu xuống tới vai người kia (người lớn vỗ vai bé gái): nhìn chỗ đầu họ đã hạ xuống.
+            look = f"set.target({name}, {me}, 'head', {{ " + (f"at: {round(walked, 1):g}, " if abs(walked) > 0.5 else '') + "patLow: true })" if stage_set is not None else me
             part = f"['lookAt', {look}, {{ hold: 2.6, up: 1.5 }}]"
         else: part = f"[{js(PAIR_PARTNER[kind])}, {me}]"
         code = '{ together: [' + code + f", [{names[name]['name']}, {part}]] }}"

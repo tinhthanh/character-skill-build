@@ -390,7 +390,7 @@ const HEART_POSE = [22, -150];            // bắn tim: nắm tay trước ngự
 const VSIGN_POSE = [36, 140];             // chữ V cạnh mặt
 const NAPE_POSE = [135, 105];
 const HANDOVER_AT = 0.55;                 // thời điểm con vật sang tay người nhận (`handOverPet` / `takePet` cùng nhịp)
-const KNEEL_SHIN = 0.55;                  // quỳ: ống chân rút ngắn chừng này (chĩa về phía người xem) — người hạ thêm đúng chừng ấy             // gãi gáy: khuỷu giơ cạnh đầu, bàn tay vòng ra SAU đầu (cánh tay vẽ sau lớp đầu)              // tay đưa ra ngang hông về phía người kia
+const KNEEL_SHIN = 0.8;                  // quỳ: ống chân rút ngắn chừng này (chĩa về phía người xem) — người hạ thêm đúng chừng ấy             // gãi gáy: khuỷu giơ cạnh đầu, bàn tay vòng ra SAU đầu (cánh tay vẽ sau lớp đầu)              // tay đưa ra ngang hông về phía người kia
 const CARRY_ZOOM = 1.15;
 const UPRIGHT_HANDS = ['cai', 'mot', 'hai', 'ba', 'xuong', 'tim'];          // hình bàn tay vẽ dựng đứng, luôn xoay cho ngón chỉ lên trời
 // ĐỢT 39 B — hình bàn tay mới: 'suyt' (ngón trỏ dựng, nhìn nghiêng — suỵt), 'ok' (ngón cái + ngón trỏ khép vòng tròn, ba ngón giơ —
