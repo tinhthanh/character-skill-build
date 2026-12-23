@@ -20799,7 +20799,11 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 })())) { values = got; size = 'full'; how = 'rest109'; }
                 else {
                   const furniture143 = Object.values(tries).some((t) => t && typeof t === 'object' && ((t.nudged && t.raw < MEDIUM_WIDE) || t.props < MEDIUM_WIDE) && !(t.cut && t.cut.length) && t.whole !== false);
-                  values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged || furniture143 ? 'furniture95' : 'full';
+                  const actorOf151 = (rig) => actors.find((a) => a.rig === rig);
+                  const seatPet151 = beat.subjects.some((rig) => typeof rig.seatY === 'function' && rig.s && rig.s.seat > 0.5 && !(rig.s.kneel > 0.5))
+                    && beat.subjects.some((rig) => typeof rig.seatY !== 'function' && actorOf151(rig) && Math.abs(+actorOf151(rig).spot.y || 0) < 1)
+                    && Object.values(tries).length && Object.values(tries).every((t) => !t || typeof t !== 'object' || (!(t.cut && t.cut.length) && t.whole !== false));
+                  values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged || furniture143 ? 'furniture95' : seatPet151 ? 'seatpet151' : 'full';
                 }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
