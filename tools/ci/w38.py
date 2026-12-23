@@ -154,8 +154,9 @@ def pairs38c(work, problems):
             if os.path.exists(path): os.remove(path)
         if done.returncode != 0: problems.append(f'{name}: the scene does not build: ' + done.stderr.strip()[:300]); continue
         html = open(os.path.join(work, name, 'index.html'), encoding='utf-8').read()
+        bare = re.sub(r", \{ at: -?[\d.]+ \}\)", ")", html)          # đợt 152: cái nhìn lại người vỗ vai mang `{ at }` (chỗ họ đứng ở lượt ấy)
         for needle in pair_needles[name]:
-            if needle not in html: problems.append(f'{name}: {needle} is not in the composition')
+            if needle not in bare: problems.append(f'{name}: {needle} is not in the composition')
         done = subprocess.run([sys.executable, os.path.join(HERE, 'acting_check.py'), os.path.join(work, name)], capture_output=True, text=True)
         if done.returncode != 0: problems.append(f'{name}: ' + (done.stdout.strip() or done.stderr.strip())[-900:])
         elif name == 'pairs38':

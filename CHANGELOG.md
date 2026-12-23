@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**The woman looks back at the man who pats her on the shoulder** (wave 152). A new street demo (vertical: a man, a woman and her golden)
+failed acting_check: "chi looks back (patShoulder) — ray from the face misses the target by at most 86 % of the face height". Her head
+turned left, while he stood on her right.
+- `tools/scenelib/emit.py`: the partner of a pat on the shoulder looks at the one patting (`['lookAt', set.target(chi, anh, 'head'), …]`).
+  `conversation` builds each person's steps on their own, so when her look was built his rig was still where it stood at the start
+  (`s.x` 0). He had since walked 405 units over to the dog and back beside her. `set.target` now gets `{ at }`, where he stands at this
+  turn, like the other targets in `tools/scenelib/steps.py`.
+- CI `w38` (`pairs38c`) compares its composition strings with the new `{ at }` taken out.
+- CI `tools/ci/w152.py` (`lookback152`): the look-back row of the street demo passes, and her look carries the `at`. Still open: the close
+  shot of the dog licking the kneeling man's hand cuts him at the left edge, and an adult's knees are 5–7 % off the floor when kneeling.
+
 **The cat runs up to the mum on the sofa and she strokes it** (wave 151). In wave 150's living-room demo, acting_check failed "medium shot
 of me, meo at 20.38 s not kept as the full shot — the medium one was 96 % as wide".
 - `tools/scenelib/approach.py` `clear_run151`: for "mèo → mẹ: chạy tới", the boy stood at his mum's knees, right where the cat stops. The
