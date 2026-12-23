@@ -190,6 +190,25 @@ def clear146(emitted, names, pet, spot, st, turns, who):
         other['x'] = float(other['x']) + aside
 
 
+LICK_NEAR154 = 0.45          # đợt 154: con vật xa người hơn chừng ấy × chiều cao người thì đi tới trước khi liếm tay họ
+
+
+def lick_run154(arms, emitted, names, turn, turns, pet):
+    """Đợt 154: CON VẬT LIẾM TAY một người đứng xa ("chó → bé trai: liếm tay" khi con chó còn ở chỗ nhặt bóng, bé gái đứng giữa) — nó
+    ĐI TỚI cạnh người ấy trước (chỗ như "chạy tới": `run_goal145`). Không thì bàn tay chìa ra cách mõm nó cả quãng sân (23 % chiều cao)."""
+    from .moments import run_goal145
+    steps = turn.get('do') if isinstance(turn.get('do'), list) else []
+    if len(steps) != 1 or not (isinstance(steps[0], list) and len(steps[0]) > 1 and steps[0][0] == 'lick' and isinstance(steps[0][1], str) and steps[0][1][1:] in names): return
+    person = names[steps[0][1][1:]]
+    if person['_pet'] or pet.get('on') or pet['name'] in arms.values(): return          # trên đồ đạc / đang được bế: không đi
+    px, mx = float(person['x']) + person.get('_drop', 0), float(pet['x']) + pet.get('_drop', 0)
+    if abs(px - mx) <= LICK_NEAR154 * person['_host_height']: return
+    move = run_goal145(pet, person, names) - mx
+    turns.append((f'  // {pet["name"]} comes over to {person["name"]} to "lick" the hand', f"[{pet['name']}, ['walk', 4, {round(move / pet['_unit'])}]]"))
+    emitted[0] += 1
+    pet['x'] = float(pet['x']) + move
+
+
 def clear_run151(emitted, names, st, turn, turns, pet):
     """Đợt 151: con vật CHẠY TỚI người ngồi ("mèo → mẹ: chạy tới") mà một người đứng ở đúng chỗ nó sẽ dừng (bé sát đầu gối mẹ trên sofa) —
     người ấy nhường chỗ TRƯỚC lượt ấy (`clear146`), không thì con mèo dừng giữa hai chân bé (góc trung mẹ và mèo không dựng được)."""

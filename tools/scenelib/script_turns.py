@@ -11,7 +11,7 @@ from . import desk58          # đợt 58
 from . import feed50c          # đợt 50 C
 from . import home57, home68, yard79          # đợt 80: các việc tự vẽ đồ vật
 from .views import HANDHELD88          # đợt 88: đồ cầm trước ngực
-from .approach import clear_run151, pets_walk_up, kneel_to_low_pet, walk_to_pay_stand, walk_to_pick_up, join_selfie, walk_into_reach, turn_tail_for_temp
+from .approach import clear_run151, lick_run154, pets_walk_up, kneel_to_low_pet, walk_to_pay_stand, walk_to_pick_up, join_selfie, walk_into_reach, turn_tail_for_temp
 from .emit import emit_together, emit_turn
 from .entry_cues import collect_shows, collect_popup, collect_lamps, collect_power_and_sky, collect_toasts
 from .floor import floor_turn, restore_seated
@@ -49,6 +49,7 @@ def write_turns(st):
             who = names[turn['who']]
             if who['_pet']:
                 clear_run151(emitted, names, st, turn, turns, who)          # đợt 151: nhường chỗ cho con vật chạy tới người ngồi
+                lick_run154(arms, emitted, names, turn, turns, who)          # đợt 154: con vật đi tới người đứng xa trước khi liếm tay họ
                 continue
             floor_turn(who, turn, undo_seated)          # ĐỢT 42 E: đang ngồi bệt / nằm — như người ngồi (con vật đi tới, không tự quỳ)
             kneel_to_low_pet(names, stage_set, turn, who)
