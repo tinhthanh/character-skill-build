@@ -1105,7 +1105,7 @@ const HEART_POSE = [22, -150];            // bắn tim: nắm tay trước ngự
 const VSIGN_POSE = [36, 140];             // chữ V cạnh mặt
 const NAPE_POSE = [135, 105];
 const HANDOVER_AT = 0.55;                 // thời điểm con vật sang tay người nhận (`handOverPet` / `takePet` cùng nhịp)
-const KNEEL_SHIN = 0.55;                  // quỳ: ống chân rút ngắn chừng này (chĩa về phía người xem) — người hạ thêm đúng chừng ấy             // gãi gáy: khuỷu giơ cạnh đầu, bàn tay vòng ra SAU đầu (cánh tay vẽ sau lớp đầu)              // tay đưa ra ngang hông về phía người kia
+const KNEEL_SHIN = 0.8;                  // quỳ: ống chân rút ngắn chừng này (chĩa về phía người xem) — người hạ thêm đúng chừng ấy             // gãi gáy: khuỷu giơ cạnh đầu, bàn tay vòng ra SAU đầu (cánh tay vẽ sau lớp đầu)              // tay đưa ra ngang hông về phía người kia
 const CARRY_ZOOM = 1.15;
 const UPRIGHT_HANDS = ['cai', 'mot', 'hai', 'ba', 'xuong', 'tim'];          // hình bàn tay vẽ dựng đứng, luôn xoay cho ngón chỉ lên trời
 UPRIGHT_HANDS.push('suyt', 'ok');
@@ -3491,6 +3491,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
     if (kind !== 'treat' && kind !== 'pill') throw new Error(`[character] giveTreat: kind must be 'treat' or 'pill', got ${JSON.stringify(kind)}`);
     const t = this.tl(), s = this.s, N = this.NGHI, reach = this._reachLow(target, null, 'mouth'), { k, upper, fore } = reach;
     this._leanTo(t, reach, 'nam');
+    if (s.kneel > 0.5) t.to(s, { dauY: N.dauY, duration: 0.45, ease: 'power2.out' }, 0);
     t.set(s, { ['gadget' + k]: kind === 'pill' ? 3 : 2 }, 0.05);
     t.to(s, { cuoi: 1, mieng: 0.25, mayL: 0.6, mayR: 0.6, duration: 0.3 }, 0.4);
     t.to(s, { ['bat' + k]: upper + 3, ['cang' + k]: fore - 4, duration: 0.25, ease: 'sine.out' }, 0.6);
@@ -4886,6 +4887,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
   static WHISPER_TALK = 2.0;       // giây thì thầm (miệng mấp máy)
   static BAG_TURN = 0.3;
   static CROUCH_MAX = 0.32;        // hạ người: khuỵu gối tới chừng ấy `seat` — sâu hơn thì đọc thành ngồi ghế vô hình, nên quỳ một gối
+  static FIVE_LEAN153 = 18;        // đợt 153: quỳ đập tay — ngả thân về phía người kia tới chừng này độ cho tay với tới
   static PAIR_UP = 1.5;             // nhìn người kia: được ngẩng hẳn (trẻ con nhìn lên người lớn đứng sát — `LOOK_UP` 0,6 chỉ tới ~19°, 1,5 tới ~48°)
   static BAG_ZOOM = 1.5;           // túi thuốc phóng to lúc trao — đọc được dấu cộng ở cảnh trung hai người
   static BAG_AT = 1.25;            // giây túi thuốc sang tay người nhận (`handOverBag` / `takeBag` cùng nhịp)
@@ -4946,8 +4948,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
   highFive(other) {
     const pair = this._pair(other, 'highFive'), o = pair.other, dir = pair.dir, t = this.tl(), s = this.s, N = this.NGHI;
     const k = this._holdsFree(dir > 0 ? 'R' : 'L');
-    let mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN });
-    const theirs = RigSVG._screenGeo(o, pair.them, o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN }));
+    const mySeat = sitting(this), theirSeat = sitting(o);
+    let mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN, seat: mySeat });
+    const theirs = RigSVG._screenGeo(o, pair.them, o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN, seat: theirSeat }));
     const me = RigSVG._screenGeo(this, pair.me, mine);
     const [left, right] = dir > 0 ? [me, theirs] : [theirs, me], [lu, ru] = dir > 0 ? [pair.u, pair.tu] : [pair.tu, pair.u];
     const [lRig, rRig] = dir > 0 ? [this, o] : [o, this];
@@ -4968,10 +4971,15 @@ const __default = (RigSVG) => mix(RigSVG, class {
       const reach = (DAI.canhTay * rig.nv.daiCanhTay + DAI.cangTay * rig.nv.daiCangTay) * 0.9, q = geo[side], dx = p.x - q.x;
       return p.y > q.y && Math.hypot(dx, p.y - q.y) > reach ? rig._lowerBy(p.y - q.y - Math.sqrt(Math.max(0, reach * reach - dx * dx)) + 4) : { seat: 0, kneel: 0 };
     };
-    const low = lowFor(this, mine, k, meet);
-    if (low.seat) mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel });
+    const low = mySeat ? { seat: mySeat, kneel: 0 } : lowFor(this, mine, k, meet);
+    if (low.seat && !mySeat) mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel });
+    let lean = 0;
+    if (low.kneel && !mySeat) {
+      const far = (g) => Math.hypot(meet.x + dir * 3 - g[k].x, meet.y - g[k].y) > R;
+      while (lean < RigSVG.FIVE_LEAN153 && far(mine)) { lean += 3; mine = this._poseGeo({ huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel, lean: dir * lean }); }
+    }
     const hit = this._palmTo(k, { x: meet.x + dir * 3, y: meet.y }, mine, true), up = this._palmTo(k, wind, mine, true);
-    const their0 = o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN }), theirLow = lowFor(o, their0, o._holdsFree(dir > 0 ? 'L' : 'R'), pair.backThem(spot));
+    const their0 = o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN, seat: theirSeat }), theirLow = theirSeat ? { seat: 0, kneel: 0 } : lowFor(o, their0, o._holdsFree(dir > 0 ? 'L' : 'R'), pair.backThem(spot));
     const theirFace = theirLow.seat ? pair.them(o._poseGeo({ huong: -dir * RigSVG.FIVE_TURN, seat: theirLow.seat, kneel: theirLow.kneel }).face) : theirs.face;
     const was = [s.seat, s.kneel];
     s.seat = low.seat; s.kneel = low.kneel;
@@ -4980,14 +4988,14 @@ const __default = (RigSVG) => mix(RigSVG, class {
     t.set(s, { ['tay' + k]: 'xoe' }, 0.05);
     const taller = me.face.Y < theirs.face.Y - 0.3 * theirs.face.r * pair.tu, slot = taller ? this._pairSlot(o) : 0;
     if (taller) t.to(s, { pairFront: 1, pairSlot: slot, duration: 0.02 }, 0);
-    t.to(s, { huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel, ['aim' + k]: 1, ['carry' + k]: 0, ['handZoom' + k]: 1.3, ['bat' + k]: up.bat, ['cang' + k]: up.cang, ...head, cuoi: 1, mieng: 0.35, mayL: 0.55, mayR: 0.55,
+    t.to(s, { huong: dir * RigSVG.FIVE_TURN, seat: low.seat, kneel: low.kneel, ...(lean ? { than: N.than + dir * lean } : {}), ['aim' + k]: 1, ['carry' + k]: 0, ['handZoom' + k]: 1.3, ['bat' + k]: up.bat, ['cang' + k]: up.cang, ...head, cuoi: 1, mieng: 0.35, mayL: 0.55, mayR: 0.55,
               duration: 0.38, ease: 'power2.out' }, 0);
-    t.to(s, { ['bat' + k]: hit.bat, ['cang' + k]: hit.cang, than: N.than + dir * 3, duration: RigSVG.FIVE_AT - 0.4, ease: 'power3.in' }, 0.4);
+    t.to(s, { ['bat' + k]: hit.bat, ['cang' + k]: hit.cang, than: N.than + dir * Math.max(3, lean), duration: RigSVG.FIVE_AT - 0.4, ease: 'power3.in' }, 0.4);
     t.to(s, { y: -7, mieng: 0.55, duration: 0.14, ease: 'power2.out' }, RigSVG.FIVE_AT)
      .to(s, { y: 0, duration: 0.2, ease: 'power2.in' }, RigSVG.FIVE_AT + 0.14)
      .to(s, { y: -4, duration: 0.12, ease: 'power2.out' }, RigSVG.FIVE_AT + 0.42)
      .to(s, { y: 0, duration: 0.16, ease: 'power2.in' }, RigSVG.FIVE_AT + 0.54);
-    t.to(s, { mieng: 0.3, than: N.than + dir * 1.5, duration: 0.4, ease: 'sine.inOut' }, RigSVG.FIVE_AT + 0.45);
+    t.to(s, { mieng: 0.3, than: N.than + dir * (lean || 1.5), duration: 0.4, ease: 'sine.inOut' }, RigSVG.FIVE_AT + 0.45);
     this._khep(t, 0.5, RigSVG.FIVE_AT + RigSVG.FIVE_HOLD, taller ? { pairSlot: slot } : {});
     return t;
   }
@@ -5034,11 +5042,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
     this._khep(t, 0.5, end + 0.25, keep);
     return t;
   }
-  patShoulder(other) {
-    const pair = this._pair(other, 'patShoulder'), o = pair.other, dir = pair.dir, t = this.tl(), s = this.s, N = this.NGHI;
+  _patPlan(other) {
+    const pair = this._pair(other, 'patShoulder'), o = pair.other, dir = pair.dir;
     const huong = dir * RigSVG.PAT_TURN, k = this._holdsFree(dir > 0 ? 'R' : 'L');
-    const slot = this._pairSlot(o);
-    t.to(s, { pairFront: 1, pairSlot: slot, duration: 0.02 }, 0);
     const theirs = RigSVG._screenGeo(o, pair.them, o._poseGeo({ huong: clamp(o.s.huong || 0, -1, 1) }));
     const shoulder = theirs[dir > 0 ? 'L' : 'R'];
     const rest = pair.back({ X: shoulder.X - dir * RigSVG.PAT_OUT * pair.tu, Y: shoulder.Y + RigSVG.PAT_DOWN * pair.tu });
@@ -5051,6 +5057,20 @@ const __default = (RigSVG) => mix(RigSVG, class {
       low = this._lowerBy(rest.y - sh.y - Math.sqrt(Math.max(0, 0.81 * R * R - dx * dx)) + 6);
       mine = this._poseGeo({ huong, lean: dir * 3, step, seat: low.seat, kneel: low.kneel }); sh = mine[k]; dx = rest.x - sh.x;
     }
+    return { pair, o, dir, huong, k, theirs, rest, R, step, mine, sh, dx, low };
+  }
+  patLow(other, at = null) {
+    const o = other && other.live ? other.live : other;
+    if (this._patDrop && this._patDrop.has(o)) return this._patDrop.get(o);
+    const s = this.s, x0 = s.x;
+    if (typeof at === 'number') s.x = at;
+    try { return this._patPlan(other).low.drop || 0; } finally { s.x = x0; }
+  }
+  patShoulder(other) {
+    const { pair, o, dir, huong, k, theirs, step, mine, sh, dx, low, R, rest } = this._patPlan(other), t = this.tl(), s = this.s, N = this.NGHI;
+    const slot = this._pairSlot(o);
+    (this._patDrop || (this._patDrop = new Map())).set(o, low.drop || 0);
+    t.to(s, { pairFront: 1, pairSlot: slot, duration: 0.02 }, 0);
     if (rest.y < sh.y && Math.hypot(dx, rest.y - sh.y) > R && Math.abs(dx) < R) rest.y = Math.min(sh.y - Math.sqrt(R * R - dx * dx), rest.y + 55 * pair.tu / pair.u);
     if (rest.y < mine.face.y) rest.y = sh.y + 0.1 * R;
     const lift = { x: rest.x, y: rest.y - 12 };
@@ -19596,7 +19616,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       const prop = element.querySelector && element.querySelector('svg[data-prop]');
       return stand(element, null, { x, z, y, height, turn: false, shadow, ground: ground != null ? ground : prop ? PROP_FRAME.floor / PROP_FRAME.h : 1 });
     },
-    target(from, to, part = 'head', { at = null } = {}) {
+    target(from, to, part = 'head', { at = null, patLow = false } = {}) {
       const of = (rig) => actors.find((actor) => actor.rig === rig);
       if (!of(from) || !of(to)) throw new Error('[character] set.target(from, to): both must be rigs placed with set.place()');
       const frameOf = (rig) => (rig.constructor && rig.constructor.KHUNG) || { w: 400, h: 470 };
@@ -19614,6 +19634,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (part === 'rear' && box) hy = box.y + box.height * 0.52;                     // hông (mèo ngồi: giữa khung là ngực — lượt ba)
         const lips = part === 'lips' && to.el && to.el.moi ? lipsOf(to) : null;
         if (lips) { hx = lips.x; hy = lips.y; }
+        if (patLow && typeof to.patLow === 'function') hy += to.patLow(from, typeof at === 'number' ? at : null);
         if (part === 'rear' && box) hx += Math.sign(of(from).spot.x - (f.x + (hx - f.size.w / 2 - (to.s.x || 0)) * f.unit) || 1) * box.width * 0.25;
         if (part === 'leg' && typeof to.legPoint === 'function') { const q = to.legPoint(); hx = q.x; hy = q.y; }
         if (part === 'tongue' && typeof to.lickPoint === 'function') { const q = to.lickPoint(of(from).spot.x < f.x ? -1 : 1); hx = q.x; hy = q.y + 7; }

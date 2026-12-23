@@ -533,7 +533,8 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
      */
     // `at`: chỗ `to` đứng Ở LƯỢT NÀY, tính bằng phần dời ngang trong khung của nó (như `s.x` sau các bước đi) — lúc dựng,
     // trạng thái của nó có thể còn ở đầu cảnh (con chó đi tới người ngồi ở một lượt trước — đợt 29).
-    target(from, to, part = 'head', { at = null } = {}) {
+    // `patLow` (đợt 153): `to` đang VỖ VAI `from` — đầu nó ở chỗ đã khuỵu / quỳ xuống (`to.patLow(from)`), không ở dáng đứng lúc dựng.
+    target(from, to, part = 'head', { at = null, patLow = false } = {}) {
       const of = (rig) => actors.find((actor) => actor.rig === rig);
       if (!of(from) || !of(to)) throw new Error('[character] set.target(from, to): both must be rigs placed with set.place()');
       const frameOf = (rig) => (rig.constructor && rig.constructor.KHUNG) || { w: 400, h: 470 };
@@ -559,6 +560,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (part === 'rear' && box) hy = box.y + box.height * 0.52;                     // hông (mèo ngồi: giữa khung là ngực — lượt ba)
         const lips = part === 'lips' && to.el && to.el.moi ? lipsOf(to) : null;
         if (lips) { hx = lips.x; hy = lips.y; }
+        if (patLow && typeof to.patLow === 'function') hy += to.patLow(from, typeof at === 'number' ? at : null);
         if (part === 'rear' && box) hx += Math.sign(of(from).spot.x - (f.x + (hx - f.size.w / 2 - (to.s.x || 0)) * f.unit) || 1) * box.width * 0.25;
         // 'leg' (đợt 35): giữa ống chân trước phía người xem — chỗ quấn băng (`bandage`).
         if (part === 'leg' && typeof to.legPoint === 'function') { const q = to.legPoint(); hx = q.x; hy = q.y; }

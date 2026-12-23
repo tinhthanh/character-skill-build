@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+**Adults' knees touch the floor when they kneel** (wave 153). In the wave 152 street demo, the man kneels to hold out his hand to the
+dog. acting_check failed "anh kneels to hold out a hand — knees on the floor": his knee was 7 % of his height above the pavement.
+`KNEEL_SHIN` (runtime/person/shared.js) goes from 0.55 to 0.8. A kneeling shin points at the viewer, so it is drawn this much shorter,
+and the hips come down by the same amount. The deeper kneel showed two more problems, now fixed:
+
+- **High five from a seated person.** `highFive` (runtime/person/pairs.js) gives a seated person (a mum on the sofa) a sitting pose.
+  Before, she was reckoned as standing, so `lowFor` made her kneel down off the sofa.
+- **Looking back at someone who kneels to pat you.** When an adult kneels to pat a little girl's shoulder (exam38), her look back went
+  to where his head would be if he were standing, so she craned up 48°. Three changes fix this:
+  - `patShoulder`'s pose is now worked out by `_patPlan`.
+  - `rig.patLow(other, at)` tells how far he goes down. It uses the drop from his own build of the step when there is one.
+  - The partner's look uses `set.target(…, { patLow: true })` (tools/scenelib/emit.py) and aims at his lowered head.
+- **High five from a kneeling adult.** A kneeling adult's shoulder now drops to about the height where the hands meet, so with a child
+  standing a little away, her straight arm still fell short (the mother and her son: palms 4.2 % apart). `highFive` now leans her body
+  toward the child, up to `FIVE_LEAN153` = 18°, until the hand reaches.
+- **Giving a treat while kneeling.** `giveTreat` no longer nods the head down when the person kneels (runtime/person/care.js). Her long
+  hair fell over the ear of the cat sitting beside her (meal68: only 57 % of the cat's head showed).
+
+CI `w153` (kneel153) runs the street demo and exam38. In the street demo the kneel row must pass; the close shot of the dog licking his
+hand still cuts him at the left edge. In exam38 the girl's look back must pass.
+
 **The woman looks back at the man who pats her on the shoulder** (wave 152). A new street demo (vertical: a man, a woman and her golden)
 failed acting_check: "chi looks back (patShoulder) — ray from the face misses the target by at most 86 % of the face height". Her head
 turned left, while he stood on her right.
