@@ -252,6 +252,7 @@ sys.path.insert(0, HERE)
 from scene import COMBOS, expand_combos       # noqa: E402
 from scenelib.schema import CAT_BREEDS, CAT_BREEDS_52B       # noqa: E402
 from scenelib import people120       # noqa: E402  — đợt 120: mã người đã có
+from scenelib.actions import BIG_PETS52       # noqa: E402  — đợt 154: chó to không bế ôm được
 # ĐỢT 38 B — phối hợp và chuẩn bị ở phòng khám: giữ con vật cho người khác làm ("cùng lúc: y tá → chó: giữ | bác sĩ → chó: tiêm"),
 # rửa tay, đeo / tháo găng tay ("bác sĩ: [rửa tay, đeo găng]").
 TARGETED.update({'giữ': ('restrain', None), 'giữ con vật': ('restrain', None), 'giữ chặt': ('restrain', None)})
@@ -766,6 +767,11 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             # ĐỢT 145: "bé → chó: kéo co" — động tác của CON CHÓ (kéo co, dựa chân) mà người đứng trước: đảo lại, con chó làm với người ấy
             # (trước đây lỗi: '"tugOfWar" is a dog's action — "be" is a person').
             if verb in TARGETED_DOG and not is_pet(who) and is_pet(target): who, target = target, who
+            # ĐỢT 154: "bé → chó: ôm" — ôm CON VẬT: bế nó lên ôm vào lòng (`carry`); chó to không bế được thì quỳ xuống cạnh nó mà vuốt
+            # ve (`stroke` — tools/scene.py tự cho quỳ). Trước đây lỗi: '"hug" needs the other person'.
+            if action == 'hug' and is_pet(target) and not is_pet(who):
+                species = next((c.get('species') for c in characters if c['name'] == target), '')
+                action, extra = ('stroke' if species in BIG_PETS52 else 'carry'), None
             step = [action, f'@{target}'] + ([extra] if extra else [])
             return {'who': who, 'do': [step]}
         m = re.match(r'^(.+?)(?:\s*\(([^)]*)\))?\s*:\s*(.+)$', body)

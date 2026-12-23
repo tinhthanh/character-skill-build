@@ -32527,6 +32527,10 @@ function conversation(turnList, { gap = 0.25, waiting = true, stepGap = 0.1, cam
       if (typeof rig._dungLai === 'function') rig._dungLai(); else rig.holds = { ...was.holds };
     }
     mine.keys.forEach((k, n) => { rig.s[k] = mine.initial[n]; });
+    // ĐỢT 154: VẼ LẠI theo trạng thái vừa trả — `s` về đầu cảnh mà hình thì không: lần dựng thử chuỗi của bé gái (bế con chó ở lượt
+    // cuối) để SVG con chó nằm lại trong vòng tay bé, và lúc dựng cái liếm ở lượt trước, con chó tưởng mình đang được bế
+    // (`isCarried()`) — rướn cổ dài lên liếm "má" người bế, ngay giữa sân, cách bàn tay bé trai chìa ra cả khúc.
+    if (typeof rig.apDung === 'function') rig.apDung();
   };
   // `face(nhân vật khác)` đọc vị trí của người kia LÚC DỰNG. Mỗi nhân vật lại được dựng riêng, nên lúc
   // ấy người kia đang nằm ở khung đầu của họ — chưa bước vào, chưa đi tới chỗ đứng. Vì thế đích của

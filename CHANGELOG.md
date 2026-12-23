@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+**A girl hugs the dog, and the dog licks a boy's hand across the park** (wave 154). New park demo, vertical: a boy, a girl and a
+corgi. It played fetch, a high five, "chó → bé trai: liếm tay" and "bé gái → chó: ôm". Three fixes:
+
+- **Hugging a pet.** tools/script.py rejected "ôm" a pet: '"hug" needs the other person'. Hugging a pet now picks it up into the arms
+  (`carry`). A big dog that cannot be carried gets a kneel and a stroke instead (`stroke`).
+- **Drawing restored with the state.** In `conversation` (runtime/index.js), `restore` put a character's state back to the start of the
+  scene, but not its drawing. The trial build of the girl's chain ended with her carrying the corgi, so its SVG stayed in her arms.
+  When the lick on the turn before was built, the corgi thought it was carried (`isCarried()`). It stretched its neck up to lick a
+  "cheek" in the middle of the lawn. `restore` now redraws the rig (`apDung`).
+- **Walking over to lick.** Once the drawing was fixed, the boy's hand turned out to be 23 % of his height from the muzzle: nobody
+  moved for the lick. `lick_run154` (tools/scenelib/approach.py) handles a pet licking the hand of someone more than `LICK_NEAR154`
+  (0.45) × their height away. The pet first walks over beside them, to the same spot as "chạy tới" (`run_goal145`).
+
+CI `w154` (pethug154) has two parts:
+
+- The demo: the lick rows pass, and the composition carries the corgi and walks it to the boy. Still open: the close shot of the lick
+  cuts the boy at the left edge.
+- Words: "ôm" a cat gives `carry`, and "ôm" a golden gives `stroke`.
+
 **Adults' knees touch the floor when they kneel** (wave 153). In the wave 152 street demo, the man kneels to hold out his hand to the
 dog. acting_check failed "anh kneels to hold out a hand — knees on the floor": his knee was 7 % of his height above the pavement.
 `KNEEL_SHIN` (runtime/person/shared.js) goes from 0.55 to 0.8. A kneeling shin points at the viewer, so it is drawn this much shorter,

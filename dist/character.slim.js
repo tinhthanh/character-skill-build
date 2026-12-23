@@ -23649,6 +23649,7 @@ function conversation(turnList, { gap = 0.25, waiting = true, stepGap = 0.1, cam
       if (typeof rig._dungLai === 'function') rig._dungLai(); else rig.holds = { ...was.holds };
     }
     mine.keys.forEach((k, n) => { rig.s[k] = mine.initial[n]; });
+    if (typeof rig.apDung === 'function') rig.apDung();
   };
   const anchor = (target) => {
     const known = cast.get(target), x = known && known.centre !== undefined ? known.centre : target.centerX();
