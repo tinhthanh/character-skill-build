@@ -18,7 +18,7 @@
 //    của công cụ nhép miệng khác dùng lại được.
 //  • tayL/tayR  : 'mo' | 'nam' | 'cai' | 'chi'.
 
-import { KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, veKhuonMat, beRongTaiY, veChanMay, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, CONE_GRIP, KNEEL_SHIN, UPRIGHT_HANDS, HANDS_39, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, clamp, chuanHoaGoc, gieoHat, RAD, mem, pha, napTayAo, gauTayAo, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, assertColors, NV_MAC_DINH, rongGau, NV_BAC_SI_THU_Y, luuHat, traHat, mix } from './person/shared.js';
+import { KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, veKhuonMat, beRongTaiY, veChanMay, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, CONE_GRIP, KNEEL_SHIN, UPRIGHT_HANDS, HANDS_39, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, SHORT_CAP157, BARE_EDGE157, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, clamp, chuanHoaGoc, gieoHat, RAD, mem, pha, napTayAo, gauTayAo, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, assertColors, NV_MAC_DINH, rongGau, NV_BAC_SI_THU_Y, luuHat, traHat, mix } from './person/shared.js';
 import { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } from './marks.js';
 import { attachShade } from './shading.js';
 import { leash } from './parts.js';
@@ -548,7 +548,10 @@ export class RigSVG {
   // Bỏ lọc ở đây thì lúc buông tay, viền tay áo VẪN CÒN — đệm vai nằm trong
   // nhóm thân, lúc nghỉ cùng hình với tay áo nên đã vẽ sẵn vòng viền đó.
   _Vda() { return ''; }
-  _Vtay() { return this.nv.tayDai ? this._V() : this._Vda(); }
+  // ĐỢT 157: cánh tay TRẦN (áo tay ngắn) cũng có viền, theo cách của tay áo dài (`_armBody`: bản sao chỉ có nét, xoá ở nắp vai). Không viền
+  // thì cánh tay vươn ra phía khuất sáng (lớp đổ bóng ngả xám) cùng độ sáng với sàn gạch, trông như TRONG SUỐT (anh chìa tay cho chó
+  // liếm, phố đợt 152). Hai lỗi ở trên là của bộ lọc đặt thẳng lên nhóm — cách bản sao + mặt nạ không mắc.
+  _Vtay() { return this._V(); }
   // CÁNH TAY + VIỀN TÁCH RỜI. Bộ lọc viền đặt thẳng lên nhóm tay thì bọc kín cả NẮP VAI: nắp tay áo nằm đè lên thân
   // áo mà có một vòng nét đen quanh nó, nên nhìn nghiêng (tay gần ở giữa thân) cánh tay như mảnh giấy dán lên áo,
   // chốt vai lộ thành cái núm. Ở đây viền là một bản sao (`use`) chỉ có nét, nằm dưới cánh tay, và bị MẶT NẠ xoá đi
@@ -570,7 +573,7 @@ export class RigSVG {
     <feFlood flood-color="${this.mau.vien}" result="c"/><feComposite in="c" in2="d" operator="in" result="o"/>
     <feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : ''}
     ${this._Vtay() ? `<filter id="${p}-vienTay" x="-30%" y="-30%" width="160%" height="160%">
-    <feMorphology in="SourceAlpha" operator="dilate" radius="${this.nv.vienRong}" result="d"/>
+    <feMorphology in="SourceAlpha" operator="dilate" radius="${this.nv.tayDai ? this.nv.vienRong : +(this.nv.vienRong * BARE_EDGE157).toFixed(3)}" result="d"/>
     <feFlood flood-color="${this.mau.vien}" result="c"/><feComposite in="c" in2="d" operator="in"/></filter>
     <radialGradient id="${p}-capGrad"><stop offset="0" stop-color="#000"/><stop offset="${CAP_SOLID}" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
     <clipPath id="${p}-thanCat" clipPathUnits="userSpaceOnUse"><use href="#${p}-ao"/><use href="#${p}-vaiL"/><use href="#${p}-vaiR"/></clipPath>
@@ -1508,7 +1511,9 @@ export class RigSVG {
       const sy = Math.max(0.05, (1 - (1 - (ben === 'L' ? tL : tR).co) * cF) * shrink[ben]);
       e['capInv' + ben].setAttribute('transform', `scale(1 ${1 / sy}) rotate(${-rotation['bat' + ben]}) translate(${-pivot[ben].x} ${-pivot[ben].y - lift})`);
       cap.setAttribute('cx', pivot[ben].x); cap.setAttribute('cy', pivot[ben].y + lift + CAP_DROP * daiCanhTay);
-      cap.setAttribute('r', parent === e.sauChan ? 0 : CAP_RADIUS * dayTay);
+      // Đợt 157: áo TAY NGẮN — vùng xoá trùm hết ống tay áo (dài ~24 × daiTayAo từ chốt vai): tay áo nằm trên thân áo mà còn viền ở mép
+      // trong thì như dán lên người. Phần đặc của vùng xoá (CAP_SOLID) phải tới gấu tay áo.
+      cap.setAttribute('r', parent === e.sauChan ? 0 : this.nv.tayDai ? CAP_RADIUS * dayTay : Math.max(CAP_RADIUS * dayTay, SHORT_CAP157 * 24 * this.nv.daiTayAo * daiCanhTay));
     }
     e.cangL.setAttribute('transform', `translate(0 ${DAI.canhTay * daiCanhTay}) rotate(${rotation.cangL})`);
     e.cangR.setAttribute('transform', `translate(0 ${DAI.canhTay * daiCanhTay}) rotate(${rotation.cangR})`);
