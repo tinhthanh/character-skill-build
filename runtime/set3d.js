@@ -565,7 +565,9 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // 'leg' (đợt 35): giữa ống chân trước phía người xem — chỗ quấn băng (`bandage`).
         if (part === 'leg' && typeof to.legPoint === 'function') { const q = to.legPoint(); hx = q.x; hy = q.y; }
         // 'tongue' (đợt 35, lượt hai): ngay dưới đầu lưỡi con vật lúc liếm — lòng bàn tay chìa ra ở đó (`offerHand`).
-        if (part === 'tongue' && typeof to.lickPoint === 'function') { const q = to.lickPoint(of(from).spot.x < f.x ? -1 : 1); hx = q.x; hy = q.y + 7; }
+        // Đợt 155: phía người chìa tay tính theo chỗ họ đứng LÚC NÀY (`facts`: cả quãng đã bước), không theo chỗ đặt đầu cảnh — bé trai bước sang
+        // phải đập tay rồi, con chó tới đứng bên trái bé: theo chỗ cũ thì bé "ở bên trái" con chó, tay chìa ra sau đuôi nó.
+        if (part === 'tongue' && typeof to.lickPoint === 'function') { const q = to.lickPoint(facts(of(from)).x < f.x ? -1 : 1); hx = q.x; hy = q.y + 7; }
         return { x: f.x + (hx - f.size.w / 2 - (to.s.x || 0) - (typeof to.dropX === 'function' ? to.dropX() : 0)) * f.unit, y: actor.spot.y + (f.ground - hy) * f.unit };
       };
       // DÁNG ĐẦU của `to` lúc đích được đọc (đợt 32): `follow` dời điểm từ dáng ấy sang dáng ở khung đang vẽ.

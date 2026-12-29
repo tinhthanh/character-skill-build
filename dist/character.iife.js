@@ -27212,7 +27212,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // 'leg' (đợt 35): giữa ống chân trước phía người xem — chỗ quấn băng (`bandage`).
         if (part === 'leg' && typeof to.legPoint === 'function') { const q = to.legPoint(); hx = q.x; hy = q.y; }
         // 'tongue' (đợt 35, lượt hai): ngay dưới đầu lưỡi con vật lúc liếm — lòng bàn tay chìa ra ở đó (`offerHand`).
-        if (part === 'tongue' && typeof to.lickPoint === 'function') { const q = to.lickPoint(of(from).spot.x < f.x ? -1 : 1); hx = q.x; hy = q.y + 7; }
+        // Đợt 155: phía người chìa tay tính theo chỗ họ đứng LÚC NÀY (`facts`: cả quãng đã bước), không theo chỗ đặt đầu cảnh — bé trai bước sang
+        // phải đập tay rồi, con chó tới đứng bên trái bé: theo chỗ cũ thì bé "ở bên trái" con chó, tay chìa ra sau đuôi nó.
+        if (part === 'tongue' && typeof to.lickPoint === 'function') { const q = to.lickPoint(facts(of(from)).x < f.x ? -1 : 1); hx = q.x; hy = q.y + 7; }
         return { x: f.x + (hx - f.size.w / 2 - (to.s.x || 0) - (typeof to.dropX === 'function' ? to.dropX() : 0)) * f.unit, y: actor.spot.y + (f.ground - hy) * f.unit };
       };
       // DÁNG ĐẦU của `to` lúc đích được đọc (đợt 32): `follow` dời điểm từ dáng ấy sang dáng ở khung đang vẽ.
@@ -32593,6 +32595,9 @@ function conversation(turnList, { gap = 0.25, waiting = true, stepGap = 0.1, cam
       // ĐỢT 39 A: thối tiền / đóng dấu rồi đưa thẻ — đích cũng là mỏ neo (chỗ người kia đứng LÚC NÀY, không phải lúc đầu cảnh).
       steps.forEach((step, n) => { if (Array.isArray(step) && PAIR_39A.includes(step[0]) && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       // ĐỢT 49 C: con vật được dắt (`walkOnLeash(person, …)`) đo chỗ người dắt LÚC NÀY để đi trước họ một quãng.
+      // ĐỢT 155: con vật LIẾM TAY một người — quay mặt về chỗ người ấy đứng LÚC NÀY (mỏ neo): lúc dựng, rig người còn ở chỗ đầu cảnh (bé trai
+      // đã bước sang phải đập tay bé gái; con chó đi tới đứng bên TRÁI bé mà vẫn tưởng bé ở bên trái mình, quay mặt liếm vào khoảng không).
+      steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'lick' && typeof rig.lickPoint === 'function' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'walkOnLeash' && typeof rig.follow === 'function' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       // ĐỢT 50 B: quét mã món hàng KHÁCH đưa (`scanBarcode(customer)`) — tay nhận vươn tới chỗ khách đứng LÚC NÀY (mỏ neo), như `take`.
       steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'scanBarcode' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && step[1].el && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
