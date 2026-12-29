@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**The soothing stroke after a care step keeps off the pet's face** (wave 159). `_finish55` ends 18 care actions (spa, clinic,
+surgery, ward, physio, X-ray) with two strokes of the far hand along the pet's back or scruff. A pet that faces the person has its
+head between them and its back, so the arm lay across its face: in the spa script of wave 56, only 71 % of the poodle's head showed
+as its coat sparkles after the perfume.
+
+- `_strokeClear159` (`runtime/person/clinic55.js`): when the forearm and hand of either stroke come within the face disc (centre
+  between crown and chin, radius `FACE159` 0.9 × half that distance), the hand strokes the chest instead, `CHEST159` (12) below the
+  middle of the collar. A pet facing away, or a stroke that clears the face, keeps the back stroke. The head now shows 83 %.
+
+CI `strokeface159` (`tools/ci/w159.py`): the spa script passes `acting_check` in full, the head shows at least 78 % at the perfume
+moment and at least 70 % at every pet moment.
+
 **The nurse's arms keep off the dog's face at the spa** (wave 158). In the spa script of wave 56 the poodle stands on the table facing
 out at us, so its head sits between the nurse and its scruff. Two poses laid an arm across its face:
 
