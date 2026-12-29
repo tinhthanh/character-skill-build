@@ -60,5 +60,5 @@ CUTOUT_KINDS = CUTOUT_KINDS + ('tub',)                     # đợt 42 F: chậu
 CUTOUT_KINDS = CUTOUT_KINDS + ('cage',)                    # đợt 49 A: chuồng lưu trú (hai lớp: lòng chuồng + khung trước có cửa) — tools/scenelib/cage.py
 CUTOUT_KEYS = CUTOUT_KEYS + ('size',)                      # đợt 49 A: cỡ chuồng [rộng, cao] trong khung 400 × 470 của nó
 CAMERA_KEYS = ('yaw', 'pitch', 'distance', 'lens', 'x', 'y', 'z', 'zoom', 'blur')
-VIEW_KEYS = CAMERA_KEYS + ('dur', 'ease', 'cut', 'wide', 'on', 'size', 'back', 'alone', 'fill')
+VIEW_KEYS = CAMERA_KEYS + ('dur', 'ease', 'cut', 'wide', 'on', 'size', 'back', 'alone', 'fill', 'pair')
 VIEW_SIZES = ('close', 'medium', 'full')

@@ -65,7 +65,14 @@ def emit_turn(arms, emitted, entry, gear_ops, names, reach_notes, st, stage_set,
     if stage_set is not None and 'view' not in entry and names[entry['who']]['_pet'] and any(name in PET_CLOSE for name in acts):
         carrier = next((who for who, held in arms.items() if held == entry['who']), None) if 'struggle' in acts else None          # đợt 40 C: vùng vẫy trong tay — máy đặt tay vào ngực người bế (con vật nằm trong vòng tay: `on` con vật không dựng được góc), thấy cả hai tay đang giữ
         licked_face = [step for step in entry.get('do') if isinstance(step, list) and step[0] == 'lick' and len(step) > 1 and isinstance(step[1], str) and arms.get(step[1][1:]) == entry['who']]
+        # ĐỢT 156: liếm TAY một người (không phải má người bế), KHUNG DỌC — góc HAI NGƯỜI, trọn cả con vật lẫn người chìa tay. Góc cận riêng con
+        # vật cắt đôi mặt người quỳ ngay cạnh nó (công viên: bé trai 32 % ở mép phải; phố đợt 152: anh 41 % ở mép trái); góc vừa / cận của cả hai
+        # thì cắt cả con vật lẫn mẩu đầu người. acting_check chấm cỡ góc này theo LICK_TWO156. Khung NGANG giữ góc cận: đủ rộng, không cắt người
+        # (pets35 / living40) — góc toàn hai người ở đó thì con chó còn 17 % bề ngang.
+        licked_hand = [] if st.height <= st.width * 1.2 else [step[1][1:] for step in entry.get('do') if isinstance(step, list) and step[0] == 'lick' and len(step) > 1 and isinstance(step[1], str)
+                       and step[1][1:] in names and not names[step[1][1:]]['_pet'] and arms.get(step[1][1:]) != entry['who'] and not any(held == entry['who'] for held in arms.values())]
         entry['view'] = ({'x': round(float(names[carrier]['x'])), 'y': round(170 * names[carrier]['_unit']), 'z': round(float(names[carrier].get('z', -300))), 'zoom': 1.9, 'dur': 0.3} if carrier else {'on': [licked_face[0][1][1:]], 'size': 'medium', 'alone': True, 'back': True} if licked_face
+                         else {'on': [entry['who'], licked_hand[0]], 'size': 'full', 'pair': True} if licked_hand and len(acts) == 1
                          else {'on': [entry['who']], 'size': 'close', 'alone': True, 'fill': PET_CLOSE_FILLS.get(next((name for name in acts if name in PET_CLOSE_FILLS), ''), 0.94 if 'leanOnLeg' in acts else 0.88 if ('tugOfWar' in acts or 'leanOnLeg' in acts or ('carryToy' in acts and any(isinstance(st, list) and st and st[0] == 'carryToy' and len(st) > 1 and isinstance(st[1], str) for st in entry.get('do') or []))) else 0.9 if ('playBow' in acts or 'dig' in acts or 'carryToy' in acts) else 0.74 if 'rollOver' in acts else 0.7 if ('chaseTail' in acts or 'bark' in acts) else 0.66 if 'lick' in acts else PET_CLOSE_FILL), 'back': True})      # nằm ngửa: thấp, chặt hơn
     view_of(st, entry, where)
     if stage_set is not None and 'shot' in entry: fail(f'{where}: "shot" frames the 2D camera — in a 3D set move the camera with "view" instead')

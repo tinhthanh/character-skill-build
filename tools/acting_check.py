@@ -944,6 +944,10 @@ CONE_RING = (0.8, 1.45)    # cào loa: tâm bàn chân trước nằm ở 0,8–
 CONE_TOUCHES = 3      # … ở ≥ 3 mốc đo
 LICK_SIZE = 0.075   # liếm (đợt 40 C): lưỡi dài nhất ≥ 7,5 % (bản cũ: mèo 6,2 %) chiều cao KHUNG HÌNH (đọc được ở cỡ cảnh)
 LICK_HOLD = 0.3     # … và nằm trên bàn tay / má ≥ 0,3 s liền
+# ĐỢT 156: con vật liếm TAY một người, góc HAI NGƯỜI (người được liếm trọn trong khung): góc cận riêng con vật cắt đôi mặt người quỳ ngay cạnh
+# (bé trai 32 % ở mép phải). Ở góc hai người con vật nhỏ hơn mà cái liếm vẫn đọc được — có cả bàn tay chìa ra lẫn người đang cười: corgi
+# 42 % bề ngang khung dọc, lưỡi 6,2 % chiều cao khung (công viên đợt 154).
+LICK_TWO156 = {'wide': 0.38, 'tongue': 0.055}
 CARROT_BIG = 0.1    # cà rốt (đợt 40 C): củ nguyên dài ≥ 10 % chiều cao khung hình
 CARROT_HOLD = 0.6   # … mỗi độ dài giữ ≥ 0,6 s (bậc nào cũng thấy ở ~1 khung / giây)
 
@@ -1054,6 +1058,15 @@ def check_clinic_pet(folder, c, frames, track):
     return out
 
 
+def two_shot156(folder, c, frame):
+    """Đợt 156: con vật liếm TAY (không phải má người bế) và người ấy TRỌN bề ngang khung — góc hai người, chấm cỡ theo LICK_TWO156."""
+    if c['name'] != 'lick' or not c.get('target') or c.get('carried'): return False
+    b = (frame.get(c['target']) or {}).get('body')
+    if not b or b['x1'] <= b['x0']: return False
+    W = frame_size(folder)[0]
+    return (min(b['x1'], W) - max(b['x0'], 0)) / (b['x1'] - b['x0']) >= 0.97
+
+
 def check_pet_act(folder, c, frames, seen=None, track=None):
     """ĐỘNG TÁC THÚ (đợt 35) ở lúc được hỏi: (1) ≥ 70 % khung thân con vật trong khung hình; (2) bàn chân thấp nhất trên sàn (± 4 %
     chiều cao con vật) — lăn ngửa: LƯNG trên sàn và cả bốn bàn chân cao hơn giữa thân (chổng trời); đang được bế thì thôi; (3) nấp: đầu
@@ -1101,8 +1114,11 @@ def check_pet_act(folder, c, frames, seen=None, track=None):
         share = (span[1] - span[0]) / H if span else 0
         # ĐỢT 66 — KHUNG DỌC: con vật nằm ngang (mèo dài hơn cao) không cao tới 35 % khung dọc mà không bị cắt — đầu + thân (không đuôi) chiếm ≥ 45 % BỀ NGANG khung cũng là góc cận.
         wide = (max(b['x1'] for b in pet['parts'].values()) - min(b['x0'] for b in pet['parts'].values())) / W if H > W * 1.2 and pet.get('parts') else 0
-        out.append({'scene': folder, 'what': f'{what} — big enough in the frame', 'ok': share >= PET_SHARE or wide >= PET_SHARE_WIDE,
-                    'note': f'{c["who"]} is {share * 100:.0f} % of the frame height at {t:g} s (least {PET_SHARE * 100:g} %)' + (f', {wide * 100:.0f} % of its width (vertical frame: or least {PET_SHARE_WIDE * 100:g} %)' if wide else '')})
+        two = two_shot156(folder, c, frame)
+        if two and not wide: wide = (max(b['x1'] for b in pet['parts'].values()) - min(b['x0'] for b in pet['parts'].values())) / W if pet.get('parts') else 0
+        need = LICK_TWO156['wide'] if two else PET_SHARE_WIDE
+        out.append({'scene': folder, 'what': f'{what} — big enough in the frame', 'ok': share >= PET_SHARE or wide >= need,
+                    'note': f'{c["who"]} is {share * 100:.0f} % of the frame height at {t:g} s (least {PET_SHARE * 100:g} %)' + (f', {wide * 100:.0f} % of its width ({"two-shot with " + c["target"] + ", whole" if two else "vertical frame"}: or least {need * 100:g} %)' if wide else '')})
     if c['name'] in CAT_RABBIT_ACTS and track: out.extend(check_cat_rabbit_act(folder, c, track, what))       # đợt 40 B
     if c['name'] in CLINIC_PET_ACTS and track: out.extend(check_clinic_pet(folder, c, frames, [f for f in (track or [])]))      # đợt 40 C
     if c['name'] == 'chaseTail' and track:
@@ -1242,8 +1258,9 @@ def check_pet_act(folder, c, frames, seen=None, track=None):
             step = (c['samples'][1] - c['samples'][0]) if len(c.get('samples', [])) > 1 else 1 / 30
             on_target = [g is not None and g <= TONGUE_GAP and size[i] >= TONGUE_LONG * heads[i] for i, g in enumerate(gaps)]
             held_on = run_length(on_target, step)
-            out.append({'scene': folder, 'what': f'{what} {c["target"]} — the tongue is big on screen and rests on the {"cheek" if c.get("carried") else "hand"}', 'ok': longest >= LICK_SIZE and held_on >= LICK_HOLD,
-                        'note': f'longest tongue {longest * 100:.1f} % of the frame height (least {LICK_SIZE * 100:g} %), rests on the target {held_on:.2f} s at a stretch (least {LICK_HOLD:g} s)'})
+            need = LICK_TWO156['tongue'] if two_shot156(folder, c, frame) else LICK_SIZE
+            out.append({'scene': folder, 'what': f'{what} {c["target"]} — the tongue is big on screen and rests on the {"cheek" if c.get("carried") else "hand"}', 'ok': longest >= need and held_on >= LICK_HOLD,
+                        'note': f'longest tongue {longest * 100:.1f} % of the frame height (least {need * 100:g} %{", two-shot with " + c["target"] + " whole" if need != LICK_SIZE else ""}), rests on the target {held_on:.2f} s at a stretch (least {LICK_HOLD:g} s)'})
             if not c.get('carried'):
                 # (lượt bốn) con vật ĐỨNG trên sàn — cả hai bàn chân trước, không chồm lên lơ lửng; bàn tay không đè lên mặt nó; bàn tay
                 # không bật nhảy giữa hai khung lúc nó đang liếm.

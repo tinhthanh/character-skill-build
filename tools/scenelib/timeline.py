@@ -306,8 +306,11 @@ def cards_and_camera(st):
                 # ĐỢT 80: lượt có việc TỰ VẼ ĐỒ VẬT (bếp, chậu cây, lu nước, thùng gánh …): đồ vật chỉ hiện khi làm — đo suốt lượt (như `alone`, vẫn né
                 # người khác), không thì góc đo ở đầu lượt không thấy chúng và cắt mất (demo đợt 79).
                 drawn = any(op.get('kind') in DRAWN_KINDS80 and op.get('turn') == first['turn'] for op in gear_ops)
+                # ĐỢT 156: `"pair": true` — góc HAI NGƯỜI cho một động tác (con vật liếm tay người): đo suốt lượt (đầu lượt con vật còn đang đi tới),
+                # vẫn né người khác, và không kéo đèn vào khung (`pair156` của frameOn — cột đèn phố đợt 152 để trống 30 % khung, con chó nhỏ lại).
+                drawn = drawn or auto.get('pair')
                 opts = (f", {{ avoid: [], {span}" + (f", fill: {auto['fill']:g}" if auto.get('fill') else '') + ' }') if auto.get('alone') else \
-                       (f", {{ {span}" + (f", fill: {auto['fill']:g}" if auto.get('fill') else '') + ' }') if drawn else (f", {{ fill: {auto['fill']:g} }}" if auto.get('fill') else '')
+                       (f", {{ {span}" + (f", fill: {auto['fill']:g}" if auto.get('fill') else '') + (', pair156: true' if auto.get('pair') else '') + ' }') if drawn else (f", {{ fill: {auto['fill']:g} }}" if auto.get('fill') else '')
                 aim = f"{{ ...frameAt(T0 + talk.turns[{first['turn']}].start, [{', '.join(auto['on'])}], {js(auto['size'])}{opts})" + (f", {values}" if values else '') + ' }'
             else: aim = f'{{ {values} }}'
             if n51 and not view.get('pov51'): aim = f"{{ ...back51[{n51}], ...{aim} }}"          # đợt 51: cắt về sau góc nhìn điện thoại — lấy lại ống kính

@@ -20108,7 +20108,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       return frame;
     },
-    frameOn(subjects, size = 'medium', { avoid = null, lens = 1700, zoom = 1, at = null, seek = null, lamps = false, tight = false, limit = Infinity, roomy = false, core = false, hands = null, fill: share = null, view42c = false, face98: byFace = false } = {}) {
+    frameOn(subjects, size = 'medium', { avoid = null, lens = 1700, zoom = 1, at = null, seek = null, lamps = false, tight = false, limit = Infinity, roomy = false, core = false, hands = null, fill: share = null, view42c = false, face98: byFace = false, pair156 = false } = {}) {
       set.update();
       const W = view.clientWidth, H = view.clientHeight, list = Array.isArray(subjects) ? subjects : [subjects];
       const wanted = list.map((rig) => actors.find((actor) => actor.rig === rig)).filter(Boolean);
@@ -20239,7 +20239,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         cam.y = Math.max(cam.y, region.y1 - 0.55 * H * distance / k);
         if (fits) region = reach;
       }
-      if (lighting && size !== 'close') for (const lamp of lighting.lamps) {
+      if (lighting && size !== 'close' && !pair156) for (const lamp of lighting.lamps) {
         const reach = size === 'full' ? 900 : 500;
         if ((lamp.level < 0.5 && !lamps) || (lamp.kind === 'screen' && !(lamps && lighting.mood.name !== 'day')) || lamp.x < region.x0 - reach || lamp.x > region.x1 + reach) continue;      // `lamps`: lượt bật / tắt đèn — lấy cả đèn đang tắt
         const wider = { x0: Math.min(region.x0, lamp.x - 40), x1: Math.max(region.x1, lamp.x + 40), y0: region.y0, y1: Math.max(region.y1, lamp.y + 50) }, test = solve(wider);
@@ -20255,7 +20255,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       let stillCut = 0;                                                                   // đồ đạc quan trọng còn lẹm mép (`direct`, đợt 31)
       const before143 = cam.distance;          // đợt 143: khoảng cách máy trước bước né đồ đạc
       const back136 = H > W * 1.2 ? 1.6 : 1.35, furniture136 = cam.distance, room136 = back136 * furniture136;
-      {
+      if (!pair156) {
         const zMeanProps = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
         const spans = props.filter((prop) => prop.spec).map((prop) => ({ a: prop.spec.x, b: prop.spec.x + prop.spec.width, z: prop.spec.z - prop.spec.depth / 2, near: prop.spec.z, far: prop.spec.z - prop.spec.depth, name: prop.name }))
           .concat(actors.filter((actor) => !actor.rig && !actor.lamp && actor.content && actor.width).map((actor) => {
