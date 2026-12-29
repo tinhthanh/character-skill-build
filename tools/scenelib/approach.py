@@ -216,6 +216,37 @@ def lick_run154(arms, emitted, names, turn, turns, pet):
     pet['x'] = float(pet['x']) + move
 
 
+SOLO_NEAR160 = 0.2          # đợt 160: người đứng gần con vật hơn chừng ấy × chiều cao người (cùng mặt phẳng: thân che nó) thì con vật tránh ra trước góc cận riêng nó
+SOLO_ROOM160 = 0.45         # đợt 160: … tới chỗ cách MỌI người đứng ít nhất chừng ấy × chiều cao họ (0,2 thì thân anh vẫn che 67 % con chó)
+SOLO_DEPTH160 = 60           # đợt 160: cùng mặt phẳng — chiều sâu lệch không quá chừng ấy
+
+
+def solo_clear160(arms, emitted, names, st, turn, turns, pet):
+    """Đợt 160: con vật làm một mình một động tác có GÓC CẬN RIÊNG (`PET_CLOSE`: sủa, vẫy đuôi …) mà một người ĐỨNG chồng lên nó trên hình
+    (phố đợt 152: anh lùi lại vỗ vai chị, đứng đúng chỗ con chó) — nó ĐI SANG chỗ trống trước. Không thì góc cận con chó là cái thân cụt đầu
+    của anh che nửa con chó (góc riêng không né người: `avoid: []`)."""
+    from .actions import PET_CLOSE
+    steps = turn.get('do') if isinstance(turn.get('do'), list) else []
+    acts = [step if isinstance(step, str) else step[0] for step in steps if isinstance(step, str) or (isinstance(step, list) and step and isinstance(step[0], str))]
+    if not acts or not all(name in PET_CLOSE for name in acts) or any(isinstance(step, list) and len(step) > 1 and isinstance(step[1], str) and step[1].startswith('@') for step in steps): return
+    if st.take('stage_set')[0] is None or pet.get('on') or pet['name'] in arms.values(): return          # trên đồ đạc / đang được bế: không đi
+    mx, mz = float(pet['x']) + pet.get('_drop', 0), float(pet.get('z', -300))
+    people = [o for o in names.values() if not o['_pet'] and not o.get('seated') and not o.get('on') and abs(float(o.get('z', -300)) - mz) <= SOLO_DEPTH160]
+    # Chỉ người ĐÃ ĐI tới đó (x khác chỗ đặt đầu cảnh): người kịch bản đặt sẵn sát con vật là ý tác giả (pets40b: bé đứng cạnh mèo — mèo
+    # tránh ra thì sát TV, góc cận cắt TV).
+    near = [o for o in people if abs(float(o['x']) + o.get('_drop', 0) - mx) < SOLO_NEAR160 * o['_host_height'] and o.get('_x0') is not None and abs(float(o['x']) - float(o['_x0'])) > 1]
+    if not near: return
+    # Sang phía nó đang lệch về (trùng hẳn: phía thưa người hơn); ra khỏi tầm SOLO_ROOM160 của MỌI người, chọn quãng đi ngắn nhất.
+    clear = lambda x: all(abs(float(o['x']) + o.get('_drop', 0) - x) >= SOLO_ROOM160 * o['_host_height'] for o in people)
+    tries = sorted({float(o['x']) + o.get('_drop', 0) + side * SOLO_ROOM160 * o['_host_height'] * 1.05 for o in people for side in (-1, 1)}, key=lambda x: abs(x - mx))
+    goal = next((x for x in tries if clear(x)), None)
+    if goal is None: return
+    move = goal - mx
+    turns.append((f'  // {pet["name"]} steps clear of {", ".join(o["name"] for o in near)} before its own close shot', f"[{pet['name']}, ['walk', 4, {round(move / pet['_unit'])}]]"))
+    emitted[0] += 1
+    pet['x'] = float(pet['x']) + move
+
+
 def clear_run151(emitted, names, st, turn, turns, pet):
     """Đợt 151: con vật CHẠY TỚI người ngồi ("mèo → mẹ: chạy tới") mà một người đứng ở đúng chỗ nó sẽ dừng (bé sát đầu gối mẹ trên sofa) —
     người ấy nhường chỗ TRƯỚC lượt ấy (`clear146`), không thì con mèo dừng giữa hai chân bé (góc trung mẹ và mèo không dựng được)."""
