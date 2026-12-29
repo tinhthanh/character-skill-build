@@ -8369,7 +8369,9 @@ const __default = (RigSVG) => mix(RigSVG, class {
 return { default: __default };
 })();
 __m['runtime/person/clinic55.js'] = (function () {
-const { HONG, clamp, chuanHoaGoc, mix } = __m['runtime/person/shared.js'];
+const { HONG, DAI, clamp, chuanHoaGoc, mix } = __m['runtime/person/shared.js'];
+const FACE159 = 0.9;               // đợt 159: mặt con vật — đĩa tâm giữa đỉnh đầu và cằm, bán kính chừng ấy × nửa khoảng ấy
+const CHEST159 = 12;              // đợt 159: vuốt ngực thay lưng — dưới giữa vòng cổ chừng ấy (như STEADY158)
 const BLOOD_TIP55 = 46;            // đầu kim ống tiêm lấy máu cách cổ tay chừng ấy theo bàn tay (gadget 61)
 const ORAL_TIP55 = 38;             // đầu vòi xi lanh cho uống (gadget 62)
 const PIPETTE_TIP55 = 30;          // đầu tuýp nhỏ gáy (gadget 63)
@@ -8475,13 +8477,27 @@ const __default = (RigSVG) => mix(RigSVG, class {
   _hold55(name, hold, lo, hi) {
     if (!(Number.isFinite(hold) && hold >= lo && hold <= hi)) throw new Error(`[character] ${name}: hold must be ${lo}…${hi} seconds, got ${JSON.stringify(hold)}`);
   }
+  _strokeClear159(c, stroke) {
+    if (!c.pet) return stroke;
+    const Cr = c.spot('crown'), Ch = c.spot('chin'), hx = (Cr.x + Ch.x) / 2, hy = (Cr.y + Ch.y) / 2, r = Math.hypot(Ch.x - Cr.x, Ch.y - Cr.y) / 2 * FACE159;
+    const fore = DAI.cangTay * this.nv.daiCangTay, reach = 15 * (c.hand || 1);
+    const crosses = (p) => {
+      if (!p || !p.u || !Number.isFinite(p.wx)) return false;
+      const ax = p.wx - p.u.x * fore, ay = p.wy - p.u.y * fore, bx = p.wx + p.u.x * reach, by = p.wy + p.u.y * reach;
+      const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, q = clamp(((hx - ax) * dx + (hy - ay) * dy) / l, 0, 1);
+      return Math.hypot(ax + q * dx - hx, ay + q * dy - hy) < r;
+    };
+    if (!stroke.some(crosses)) return stroke;
+    const N = c.spot('neck56');
+    return [c.arm(c.o, N.x + c.dir * 4, N.y + CHEST159 - 1, 15), c.arm(c.o, N.x - c.dir * 4, N.y + CHEST159 + 1, 15)];
+  }
   _finish55(t, c, at, E, { stroke = null } = {}) {
     const s = this.s, N = this.NGHI, { k, o } = c;
     t.to(s, { ['bat' + k]: N['bat' + k], ['cang' + k]: N['cang' + k], ['aim' + k]: 0, ['gadgetTurn' + k]: 0, duration: 0.4, ease: 'power2.inOut' }, at);
     t.set(s, { ['gadget' + k]: 0, ['tay' + k]: 'mo' }, at + 0.3);
     let end = at + 0.5;
     if (stroke) {
-      const [a, b] = stroke;
+      const [a, b] = this._strokeClear159(c, stroke);
       t.to(s, { ['bat' + o]: a.bat, ['cang' + o]: a.cang, duration: 0.3, ease: 'power2.out' }, at);
       for (let i = 0; i < 2; i++) {
         t.to(s, { ['bat' + o]: b.bat, ['cang' + o]: b.cang, duration: 0.22, ease: 'sine.inOut' }, at + 0.32 + i * 0.44)
