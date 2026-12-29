@@ -38,10 +38,10 @@ cleanup() { status=$?; kill $SRV 2>/dev/null || true; wait $SRV 2>/dev/null || t
 trap cleanup EXIT
 i=0; until curl -s -o /dev/null "http://127.0.0.1:$PORT/tools/actions.html" || [ $i -ge 30 ]; do i=$((i+1)); python3 -c "import time; time.sleep(0.2)"; done
 ENC_ONLY="$(python3 -c "import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))" "$ONLY")"
-URL="http://127.0.0.1:$PORT/tools/actions.html?nv=$ID&stance=$STANCE&cols=$COLS&zoom=$ZOOM&only=$ENC_ONLY&build=$BUILD&pet=$PET"
+URL="http://127.0.0.1:$PORT/tools/actions.html?eager=1&nv=$ID&stance=$STANCE&cols=$COLS&zoom=$ZOOM&only=$ENC_ONLY&build=$BUILD&pet=$PET"
 rm -f "$OUT"
 set +e
-CHROME_BIN="$CHROME_BIN" python3 tools/chrome_run.py "$URL" --wait DONE,ERROR --timeout 120 --fail-on-error \
+CHROME_BIN="$CHROME_BIN" python3 tools/chrome_run.py "$URL" --wait DONE,ERROR --timeout 1200 --fail-on-error \
   --size-js "(document.body.scrollWidth) + ',' + (document.body.scrollHeight)" --screenshot "$OUT" --dump "$OUT.html" >/dev/null
 RESULT=$?
 set -e

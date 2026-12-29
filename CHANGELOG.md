@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**The action review page opens in a browser again.** `tools/actions.html` drew every row (≈ 330 rows × 6 cells for a person, each a
+`sequence()` timeline) in one blocking pass and kept every timeline alive: a person's sheet hung the tab for minutes and then crashed it
+(a corgi's sheet alone held 319 MB of JS heap; now 10 MB). Opened by hand, it now draws only the rows near the screen, the one in the
+middle first, a cell at a time, and frees each timeline once its cell is drawn. A bar on top picks the character, the 3/4 stance, and
+filters actions by name. `tools/actions.sh` asks for `eager=1` (every row, then DONE / ERROR, as before); its wait went from 120 s to
+1200 s, because a whole person sheet takes about 8 minutes to draw (`--only` stays quick).
+
 **The dog licks the boy's hand from the open side** (wave 155). In the wave 154 park demo the corgi walked up to lick the boy's hand
 and stopped between the two children: the boy kneeling, the girl standing right behind it. `run_goal145` only goes round when the far
 side is quite empty, and here the girl was within range of both sides. `lick_run154` (tools/scenelib/approach.py) now stops the pet on

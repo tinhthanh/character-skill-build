@@ -10,8 +10,12 @@
 <body style="margin:0;background:#1d3a4b;font:12px system-ui;color:#cfe">
 <div id="sheet"></div>
 <script type="module">
-import { RigThu, RigSVG, createCharacter, createPet, createProp, sequence, partnerLines, seed } from '../runtime/index.js';
+import { RigThu, RigSVG, createCharacter, createPet, createProp, sequence, partnerLines, seed, list } from '../runtime/index.js';
 const query = new URLSearchParams(location.search);
+// `eager=1` (tools/actions.sh): vẽ HẾT mọi hàng rồi đặt tiêu đề DONE / ERROR để chụp. Không có nó (người mở trang xem): chỉ vẽ
+// hàng nào cuộn tới gần, từng hàng một và nhường trình duyệt giữa hai hàng — vẽ liền ~330 hàng × 6 ô (≈ 2 000 nhân vật kèm
+// timeline) trong một lượt làm treo rồi sập tab.
+const eager = query.get('eager') === '1';
 const id = query.get('nv') || 'vet', isPet = id in RigThu.LOAI, turned = query.get('stance') === 'turned';
 // đợt 52 B: `build=round` — mọi con vật trên tờ ở dáng tròn; `pet=<giống>` — thay con vật của các hàng người bằng giống ấy
 const petBuild = query.get('build') || null, petSwap = query.get('pet') || null;
@@ -27,12 +31,39 @@ const title = document.createElement('div');
 title.style.cssText = 'padding:8px 10px;font-size:15px;font-weight:600';
 title.textContent = `${id}${petBuild ? ' · build ' + petBuild : ''}${petSwap ? ' · pet ' + petSwap : ''} · ${turned ? 'turned 3/4' : 'facing front'} · ${entries.length} actions · columns = moments through each action`;
 sheet.appendChild(title);
+// Thanh chọn (chỉ khi người xem): nhân vật, dáng đứng, lọc theo tên động tác.
+let filter = null;
+if (!eager) {
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:6px 10px;background:#16303f;border-bottom:1px solid #2c5166';
+  const names = list(), pick = document.createElement('select');
+  for (const [group, ids] of [['People', names.people], ['Pets', names.pets]]) {
+    const optgroup = document.createElement('optgroup'); optgroup.label = group;
+    for (const [key, label] of Object.entries(ids)) optgroup.appendChild(new Option(label && label !== key ? `${key} — ${label}` : key, key, false, key === id));
+    pick.appendChild(optgroup);
+  }
+  const go = (changes) => { const next = new URLSearchParams(location.search); for (const [k, v] of Object.entries(changes)) { if (v) next.set(k, v); else next.delete(k); } location.search = next.toString(); };
+  pick.onchange = () => go({ nv: pick.value, only: '' });
+  const turn = document.createElement('label'); turn.innerHTML = '<input type="checkbox"> turned 3/4';
+  turn.firstChild.checked = turned; turn.firstChild.onchange = (e) => go({ stance: e.target.checked ? 'turned' : '' });
+  filter = document.createElement('input'); filter.placeholder = 'filter actions…'; filter.style.width = '180px';
+  bar.append(pick, turn, filter);
+  sheet.appendChild(bar);
+}
 let failures = 0;
 const failed = [];
-for (const entry of entries) {
-  const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:stretch;border-top:1px solid #2c5166';
+const rows = entries.map((entry) => {
+  const row = document.createElement('div'); row.style.cssText = `display:flex;align-items:stretch;border-top:1px solid #2c5166;min-height:${cellH}px`;
   const name = document.createElement('div'); name.style.cssText = 'width:150px;padding:8px;flex:none;font-weight:600'; name.textContent = entry.label;
   row.appendChild(name); sheet.appendChild(row);
+  return { entry, row, done: false };
+});
+const report = document.createElement('pre'); report.id = 'failures'; report.style.cssText = 'color:#ff8a80;padding:8px';
+sheet.appendChild(report);
+const heading = title.textContent;
+const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
+// Mỗi ô dựng một timeline qua sequence() (≈ 0,2–2,5 s; scratchHead ≈ 2,5 s/ô): nhường trình duyệt sau MỖI Ô để trang không đứng.
+async function drawRow({ entry, row }) {
   for (let column = 0; column < cols; column++) {
     const cell = document.createElement('div'); cell.style.cssText = `position:relative;width:${cellW}px;height:${cellH}px;overflow:hidden;flex:none;border-left:1px solid #2c5166`;
     row.appendChild(cell);
@@ -138,6 +169,8 @@ for (const entry of entries) {
       for (const p of partners) { p.line.time(Math.min(Math.max(0, at - p.start), p.line.duration())); p.rig.render(); }
       if (petPart) { petPart.time(Math.min(at, petPart.duration())); pet.render(); rig.render(); }      // đợt 50 C: con vật đi tới bát / bước ra khỏi lồng
       if (other) { other.time(Math.min(Math.max(0, at - (entry.personStart || 0)), other.duration())); person.render(); }      // personStart: giây bắt đầu personSteps
+      // Ô đã vẽ xong dáng ấy: bỏ các timeline (GSAP giữ chúng trong bộ nhớ, ~2 000 cái thì tab sập) — hình SVG vẫn giữ nguyên.
+      for (const timeline of [line, petPart, other, ...partners.map((p) => p.line)]) if (timeline) timeline.kill();
       const stamp = document.createElement('span'); stamp.style.cssText = 'position:absolute;right:4px;top:2px;color:#8fb3c4';
       stamp.textContent = `${at.toFixed(2)} s`; cell.appendChild(stamp);
     } catch (error) {
@@ -145,11 +178,41 @@ for (const entry of entries) {
       failed.push(`${entry.label} @${column}: ${error.message || error}`);
       cell.innerHTML = `<div style="color:#ff8a80;padding:8px;font-size:11px">${String(error.message || error).replace(/</g, '&lt;')}</div>`;
     }
+    await pause();
   }
 }
-title.textContent += failures ? ` · ${failures} cells FAILED` : '';
 // Danh sách lỗi dạng chữ để tools/actions.sh in ra (không cần nhìn ảnh để biết hàng nào hỏng).
-const report = document.createElement('pre'); report.id = 'failures'; report.style.cssText = 'color:#ff8a80;padding:8px';
-report.textContent = failed.join('\n'); sheet.appendChild(report);
-document.title = failures ? 'ERROR' : 'DONE';
+const tally = () => {
+  const drawn = rows.filter((item) => item.done).length;
+  title.textContent = heading + (drawn < rows.length ? ` · ${drawn}/${rows.length} drawn` : '') + (failures ? ` · ${failures} cells FAILED` : '');
+  report.textContent = failed.join('\n');
+};
+if (eager) {
+  for (const item of rows) { await drawRow(item); item.done = true; }
+  tally();
+  document.title = failures ? 'ERROR' : 'DONE';
+} else {
+  // Hàng cuộn tới gần (trong ~1,5 màn hình) mới vẽ; mỗi lượt một hàng rồi nhường trình duyệt.
+  const waiting = new Set(); let busy = false;
+  const pump = async () => {
+    if (busy) return; busy = true;
+    while (waiting.size) {
+      // Hàng gần GIỮA màn hình nhất vẽ trước (nhảy xuống giữa trang thì hàng đang nhìn hiện ngay, không chờ các hàng vùng đệm).
+      const middle = innerHeight / 2, gap = (item) => Math.abs(item.row.getBoundingClientRect().top + cellH / 2 - middle);
+      const item = [...waiting].reduce((best, next) => (gap(next) < gap(best) ? next : best)); waiting.delete(item);
+      if (item.done || item.row.style.display === 'none') continue;
+      seen.unobserve(item.row); await drawRow(item); item.done = true; tally();
+    }
+    busy = false;
+  };
+  const byRow = new Map(rows.map((item) => [item.row, item]));
+  const seen = new IntersectionObserver((changes) => {
+    for (const change of changes) { const item = byRow.get(change.target); if (change.isIntersecting) waiting.add(item); else waiting.delete(item); }
+    pump();
+  }, { rootMargin: '150% 0px' });
+  for (const item of rows) seen.observe(item.row);
+  filter.oninput = () => { const words = filter.value.trim().toLowerCase(); for (const item of rows) item.row.style.display = !words || item.entry.label.toLowerCase().includes(words) ? '' : 'none'; };
+  tally();
+  document.title = `${id} · actions`;
+}
 </script>
