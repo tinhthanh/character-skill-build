@@ -272,7 +272,7 @@ clips for every voice file.
    gáy" / "nhỏ ve", "→ chó: đeo rọ mõm" / "tháo rọ mõm", "→ chủ: test nhanh" / "test nhanh dương tính", "[test nhanh]", "bác sĩ → chó → chủ: lấy máu làm test"
    (combo).
    Spa and accessories (đợt 56): `["tieBow", "@cho", { "color": "pink" }]` (a ribbon bow set on the head between the ears), `["sprayPerfume", "@cho",
-   { "hold": 1.2 }]` (three puffs of mist on the back — it squints, sneezes, the coat sparkles a moment), `["putOnBandana", "@cho", { "color": "red" }]`
+   { "hold": 1.2 }]` (three puffs of mist on the back, the bottle held above it nozzle down — it squints, sneezes, the coat sparkles a moment), `["putOnBandana", "@cho", { "color": "red" }]`
    (a triangle bandana round the neck), `["putOnHarness", "@cho", { "color": "blue" }]` (over the head, strap over the back, clipped under the chest),
    `["dressPet", "@cho", { "color": "yellow" }]` (a little shirt pulled along the back, a paw through the sleeve). Colours: pink, red, blue, yellow,
    green, purple. The items STAY on the pet; `"wears": ["bow", "bandana", "harness", "shirt"]` starts with them. Bandana, harness and shirt are for

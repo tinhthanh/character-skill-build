@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**The nurse's arms keep off the dog's face at the spa** (wave 158). In the spa script of wave 56 the poodle stands on the table facing
+out at us, so its head sits between the nurse and its scruff. Two poses laid an arm across its face:
+
+- tieBow and sprayPerfume steadied the pet with the far hand on the SCRUFF, so the whole arm lay across its muzzle. At the bow moment only
+  65 % of its head showed (59 % in one run of wave 157; at least 60 % needed). `_steady158` (`runtime/person/spa56.js`) rests that hand on
+  the chest instead, `STEADY158` (12) below the middle of the collar (`neck56`); without a pet the old scruff point stays. The head now
+  shows 85 %.
+- sprayPerfume pointed the bottle sideways at the back from a hand's width off, so the spraying arm crossed the dog's face on all three
+  puffs. The bottle is now held above the back, nozzle down (`armDown` and `gadgetTurn`, like tieBow): the arm passes over the head and
+  the mist falls onto the coat.
+
+CI `spaface158` (`tools/ci/w158.py`) builds the text script: at every puff the spraying wrist is above the dog's eyes (before: below them
+on all 18 puff frames), the head shows at least 75 % at the bow moment, and `acting_check` passes in full.
+
 **Bare arms have an outline** (wave 157). In the street demo of wave 152, the man holds out a hand for the dog to lick, and his arm
 looked see-through. The arm reaches out on the side away from the light, where the body shading tints the figure with the cool shadow
 colour (52,82,140 at 34 %). His skin turned a grey lilac (184,170,170), as light as the floor tiles, and bare skin had no outline (only
