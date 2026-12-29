@@ -27,7 +27,7 @@ run a rapid test kit (one line C, or C and T — no diagnosis words), tie a ribb
 tie a bandana round its neck, put a harness or a little shirt on it (they stay on), dangle a feather wand for a cat to bat at, scoop the litter tray, pick up dog poop with a bag,
 scan the QR code a customer shows to check in, answer the desk phone, take a queue ticket at a kiosk, stick a label on the medicine bag,
 shave a patch on a pet's leg and swab it with iodine, hold an oxygen mask over its snout, draw medicine into a syringe,
-get a notification on the phone (182 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
+get a notification on the phone (210 person actions in all — `VGCharacter.list().personActions`) and hold a stance (sit down, face someone, look at something — `lookAt` turns the head, put an item
 away, keep the phone at the cheek, carry a pet, hold a leash). Pets can also lie down, sleep, look unwell, scratch an
 itch, limp, tremble with fear, eat and drink from a bowl, cough, sneeze, pant, yawn, shake off water, open the
 mouth for an exam, rub against a leg, fetch a ball, greet their owner, play, go into a carrier, roll over belly up, chase

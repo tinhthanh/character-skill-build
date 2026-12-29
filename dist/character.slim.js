@@ -19637,7 +19637,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (patLow && typeof to.patLow === 'function') hy += to.patLow(from, typeof at === 'number' ? at : null);
         if (part === 'rear' && box) hx += Math.sign(of(from).spot.x - (f.x + (hx - f.size.w / 2 - (to.s.x || 0)) * f.unit) || 1) * box.width * 0.25;
         if (part === 'leg' && typeof to.legPoint === 'function') { const q = to.legPoint(); hx = q.x; hy = q.y; }
-        if (part === 'tongue' && typeof to.lickPoint === 'function') { const q = to.lickPoint(of(from).spot.x < f.x ? -1 : 1); hx = q.x; hy = q.y + 7; }
+        if (part === 'tongue' && typeof to.lickPoint === 'function') { const q = to.lickPoint(facts(of(from)).x < f.x ? -1 : 1); hx = q.x; hy = q.y + 7; }
         return { x: f.x + (hx - f.size.w / 2 - (to.s.x || 0) - (typeof to.dropX === 'function' ? to.dropX() : 0)) * f.unit, y: actor.spot.y + (f.ground - hy) * f.unit };
       };
       let pose = null, seen = null;
@@ -23695,6 +23695,7 @@ function conversation(turnList, { gap = 0.25, waiting = true, stepGap = 0.1, cam
       const steps = written.map((step) => (Array.isArray(step) && ['face', 'handOver', 'take', 'stroke', 'handshake', 'handOverPet', 'takePet', 'highFive', 'hug', 'patShoulder', 'whisper', 'hearWhisper', 'handOverBag', 'takeBag'].includes(step[0]) && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live
         ? [step[0], anchor(step[1]), ...step.slice(2)] : step));
       steps.forEach((step, n) => { if (Array.isArray(step) && PAIR_39A.includes(step[0]) && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
+      steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'lick' && typeof rig.lickPoint === 'function' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'walkOnLeash' && typeof rig.follow === 'function' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'scanBarcode' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && step[1].el && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       steps.forEach((step, n) => { if (Array.isArray(step) && (step[0] === 'scanCustomerQR' || step[0] === 'showQR') && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && step[1].el && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });      // đợt 58: quét mã QR / cho xem mã — chỗ đứng của người kia LÚC LƯỢT NÀY

@@ -190,6 +190,7 @@ def clear146(emitted, names, pet, spot, st, turns, who):
         other['x'] = float(other['x']) + aside
 
 
+LICK_ROOM155 = 0.1          # đợt 155: phía kia thưa người hơn chừng ấy × chiều cao người được liếm thì con vật đứng phía kia
 LICK_NEAR154 = 0.45          # đợt 154: con vật xa người hơn chừng ấy × chiều cao người thì đi tới trước khi liếm tay họ
 
 
@@ -203,7 +204,13 @@ def lick_run154(arms, emitted, names, turn, turns, pet):
     if person['_pet'] or pet.get('on') or pet['name'] in arms.values(): return          # trên đồ đạc / đang được bế: không đi
     px, mx = float(person['x']) + person.get('_drop', 0), float(pet['x']) + pet.get('_drop', 0)
     if abs(px - mx) <= LICK_NEAR154 * person['_host_height']: return
-    move = run_goal145(pet, person, names) - mx
+    # ĐỢT 155: đứng ở phía THƯA người hơn — chen giữa hai người (bé trai quỳ, bé gái đứng ngay sau con chó) thì góc cận cái liếm hoặc cắt
+    # dở người liếm ở mép, hoặc phải lấy trọn người đứng sau mà con chó còn 9 % khung. (`run_goal145` chỉ vòng khi phía kia TRỐNG hẳn.)
+    goal = run_goal145(pet, person, names)
+    other = 2 * px - goal
+    room = lambda x: min((abs(float(o['x']) + o.get('_drop', 0) - x) for o in names.values() if o is not person and o is not pet and not o['_pet']), default=float('inf'))
+    if room(other) > room(goal) + LICK_ROOM155 * person['_host_height']: goal = other
+    move = goal - mx
     turns.append((f'  // {pet["name"]} comes over to {person["name"]} to "lick" the hand', f"[{pet['name']}, ['walk', 4, {round(move / pet['_unit'])}]]"))
     emitted[0] += 1
     pet['x'] = float(pet['x']) + move

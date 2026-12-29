@@ -1009,6 +1009,9 @@ export function conversation(turnList, { gap = 0.25, waiting = true, stepGap = 0
       // ĐỢT 39 A: thối tiền / đóng dấu rồi đưa thẻ — đích cũng là mỏ neo (chỗ người kia đứng LÚC NÀY, không phải lúc đầu cảnh).
       steps.forEach((step, n) => { if (Array.isArray(step) && PAIR_39A.includes(step[0]) && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       // ĐỢT 49 C: con vật được dắt (`walkOnLeash(person, …)`) đo chỗ người dắt LÚC NÀY để đi trước họ một quãng.
+      // ĐỢT 155: con vật LIẾM TAY một người — quay mặt về chỗ người ấy đứng LÚC NÀY (mỏ neo): lúc dựng, rig người còn ở chỗ đầu cảnh (bé trai
+      // đã bước sang phải đập tay bé gái; con chó đi tới đứng bên TRÁI bé mà vẫn tưởng bé ở bên trái mình, quay mặt liếm vào khoảng không).
+      steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'lick' && typeof rig.lickPoint === 'function' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'walkOnLeash' && typeof rig.follow === 'function' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });
       // ĐỢT 50 B: quét mã món hàng KHÁCH đưa (`scanBarcode(customer)`) — tay nhận vươn tới chỗ khách đứng LÚC NÀY (mỏ neo), như `take`.
       steps.forEach((step, n) => { if (Array.isArray(step) && step[0] === 'scanBarcode' && step[1] && step[1] !== rig && typeof step[1].centerX === 'function' && step[1].el && !step[1].live) steps[n] = [step[0], anchor(step[1]), ...step.slice(2)]; });

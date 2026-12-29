@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**The dog licks the boy's hand from the open side** (wave 155). In the wave 154 park demo the corgi walked up to lick the boy's hand
+and stopped between the two children: the boy kneeling, the girl standing right behind it. `run_goal145` only goes round when the far
+side is quite empty, and here the girl was within range of both sides. `lick_run154` (tools/scenelib/approach.py) now stops the pet on
+the side with more room, when it has at least `LICK_ROOM155` × the person's height more.
+
+Licking from the far side showed two build-time bugs. Both read where the boy stood at the start of the scene, before he stepped right
+to high-five the girl:
+
+- **The dog faced away.** `conversation` (runtime/index.js) now gives `lick` an anchor for the person, as `face`, `stroke` and the pair
+  actions already had. Without it the corgi turned away from the boy and licked the air.
+- **The hand went out behind the tail.** `set.target(…, 'tongue')` (runtime/set3d.js) now takes the side of the person holding out a
+  hand from where they stand now (`facts`), not from their placement.
+
+CI `w155` (lickside155) runs the demo: the corgi must stand on the boy's far side, away from the girl, and the lick rows must pass.
+Still open: the close shot of the lick cuts the boy at the edge. A two-shot of the corgi and the boy reads well, but then the corgi is
+41 % of the frame width (at least 45 %) and the tongue 6 % of the height (at least 7.5 %).
+
 **A girl hugs the dog, and the dog licks a boy's hand across the park** (wave 154). New park demo, vertical: a boy, a girl and a
 corgi. It played fetch, a high five, "chó → bé trai: liếm tay" and "bé gái → chó: ôm". Three fixes:
 
