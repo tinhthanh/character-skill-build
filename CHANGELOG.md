@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+**Bare arms have an outline** (wave 157). In the street demo of wave 152, the man holds out a hand for the dog to lick, and his arm
+looked see-through. The arm reaches out on the side away from the light, where the body shading tints the figure with the cool shadow
+colour (52,82,140 at 34 %). His skin turned a grey lilac (184,170,170), as light as the floor tiles, and bare skin had no outline (only
+clothes had one).
+
+- `runtime/rig-svg.js` `_Vtay`: bare arms are outlined too, the way long sleeves already are (`_armBody` draws an outline-only copy
+  under the arm and erases it at the shoulder cap, where the arm lies on the shirt). The two faults the old note warned about came from
+  putting the filter straight on the arm group, which this does not do.
+- `SHORT_CAP157` (`runtime/person/shared.js`): in a short-sleeved top, the erased shoulder area is 1.6 × the sleeve length
+  (24 × `daiTayAo` × `daiCanhTay`), so its solid part reaches past the hem. Before, the inner edge of the sleeve, lying on the shirt,
+  kept a black line, as if the sleeve were stuck on.
+- The bare-arm outline is thinner than the clothes' outline (`BARE_EDGE157` 0.35). At full width it covered more of the pets under
+  the hands: the dog's head under both arms as the nurse sprays it (spa56) went from 67 to 59 % (at least 60 % needed), and the cat in
+  the tub (bath42f) from 72 to 68 % (at least 70 % needed). At 0.35 they are 63 % and 71 %. The copy of the hand drawn over a pet keeps
+  its outline: without one, its edge differs from the real hand's and `acting_check` counted only 59 % of the hand as shown (groom50c).
+
+Tried and dropped: shading the dark side with `mix-blend-mode: multiply`. The arm only went from (184,170,170) to (183,165,156), still
+the grey of the floor.
+
+CI `w157` (barearm157): the street demo. In the page, both of the man's bare arms have their outline copy and the solid part of the
+shoulder area reaches the sleeve hem. `acting_check` passes in full.
+
 **A pet licking a person's hand gets a two-shot of them both** (wave 156). The lick had the pet's own close shot. The person kneeling
 right beside it to hold out a hand was cut in half at the edge: the boy 32 % at the right edge in the park of wave 154, the man 41 % at
 the left edge in the street of wave 152. A medium or close shot of the two cut the pet and left a piece of the boy's head at the edge.

@@ -1113,6 +1113,8 @@ const HANDS_39 = ['suyt', 'ok', 'chao'];
 const LAUGH_BELLY = [16, -92];            // đợt 39 B — cười lớn: bàn tay xoè đặt lên bụng (khuỷu hạ, cẳng tay vắt ngang)
 const CRADLE = [20, -78];                                 // dáng ôm con vật: cẳng tay nằm ngang trước bụng, con vật nằm TRÊN cẳng tay
 const CAP_RADIUS = 24, CAP_DROP = 4, CAP_SOLID = 0.75;
+const SHORT_CAP157 = 1.6;
+const BARE_EDGE157 = 0.35;
 const GLOVE = '#7b9be8', GLOVE_RIM = '#6d8ee0', GLOVE_LINE = '#4d6cc0';
 const SPRAY_LEN42F = 24;           // đợt 42 F: tia nước dài chừng ấy (đơn vị khung của bàn tay) từ mặt vòi sen
 const FOAM_BUBBLES = [[-12, 3, 5.5], [-3, -3, 4.5], [7, -1, 5.5], [14, 7, 4.8], [-15, 14, 4.6], [11, 18, 5.4], [-6, 23, 5], [4, 28, 4],
@@ -1383,7 +1385,7 @@ NV_BAC_SI_THU_Y.phuKien = ((goc) => (p, m, nv) => goc(p, m).replace('__HUYHIEU__
 const ngauNhien = () => ngau();
 const luuHat = () => hatHienTai;
 const traHat = (state) => { if (state !== null && hatHienTai !== null) hatHienTai = state; };
-return { veKhuonMat, beRongTaiY, veChanMay, KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, RHUBARB, KHAU, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, SHOW_POSE, TAP_POSE, TYPE_POSE, LOOK_DOWN, CLAP_POSE, WAI_POSE, COUNT_BEAT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, FLOOR42E, SQUAT42E, LIE42E, BANDAGE_LOOP, CONE_GRIP, CHART_POSE, CHART_FRONT, CHART_NOD_PITCH, CHART_FLIP_ZOOM, CHART_TILT, CHART_DOWN, CHART_NOD, XRAY_TURN, XRAY_LISTEN, XRAY_FACE_HOLD, COUNT_POSE, WATCH_POSE, SHAKE_POSE, FACE_HANDS_POSE, PONDER_POSE, HUG_ARM_POSE, FOLD_POSE, HIPS_POSE, CHEST_POSE, HAIL_POSE, STARTLE_POSE, STOP_POSE, WAG_POSE, BECKON_POSE, HEART_POSE, VSIGN_POSE, NAPE_POSE, HANDOVER_AT, KNEEL_SHIN, CARRY_ZOOM, UPRIGHT_HANDS, HANDS_39, LAUGH_BELLY, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, WASH_POSE, GLOVE_POSE, clamp, chuanHoaGoc, gieoHat, nhieu, RAD, mem, pha, napTayAo, gauTayAo, gauDemVai, boGocTrong, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, HEX_COLOR, assertColors, NV_MAC_DINH, CHI_TIM, ONG_TIM, MANH_CHI, rongGau, AO_KHOAC, SUON_KHOAC, chiMay, tuiNgucKhoac, tuiHongKhoac, NHANH_TAI, ongNghe, NV_BAC_SI_THU_Y, ngauNhien, luuHat, traHat, mix };
+return { veKhuonMat, beRongTaiY, veChanMay, KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, RHUBARB, KHAU, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, SHOW_POSE, TAP_POSE, TYPE_POSE, LOOK_DOWN, CLAP_POSE, WAI_POSE, COUNT_BEAT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, FLOOR42E, SQUAT42E, LIE42E, BANDAGE_LOOP, CONE_GRIP, CHART_POSE, CHART_FRONT, CHART_NOD_PITCH, CHART_FLIP_ZOOM, CHART_TILT, CHART_DOWN, CHART_NOD, XRAY_TURN, XRAY_LISTEN, XRAY_FACE_HOLD, COUNT_POSE, WATCH_POSE, SHAKE_POSE, FACE_HANDS_POSE, PONDER_POSE, HUG_ARM_POSE, FOLD_POSE, HIPS_POSE, CHEST_POSE, HAIL_POSE, STARTLE_POSE, STOP_POSE, WAG_POSE, BECKON_POSE, HEART_POSE, VSIGN_POSE, NAPE_POSE, HANDOVER_AT, KNEEL_SHIN, CARRY_ZOOM, UPRIGHT_HANDS, HANDS_39, LAUGH_BELLY, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, SHORT_CAP157, BARE_EDGE157, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, WASH_POSE, GLOVE_POSE, clamp, chuanHoaGoc, gieoHat, nhieu, RAD, mem, pha, napTayAo, gauTayAo, gauDemVai, boGocTrong, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, HEX_COLOR, assertColors, NV_MAC_DINH, CHI_TIM, ONG_TIM, MANH_CHI, rongGau, AO_KHOAC, SUON_KHOAC, chiMay, tuiNgucKhoac, tuiHongKhoac, NHANH_TAI, ongNghe, NV_BAC_SI_THU_Y, ngauNhien, luuHat, traHat, mix };
 })();
 __m['runtime/person/basic.js'] = (function () {
 const { KHUNG, DOI_Y, NGHI, HONG, VAI, DAI, CHOT_VAI, KNEEL_SHIN, clamp, chuanHoaGoc, nhieu, pha, mix } = __m['runtime/person/shared.js'];
@@ -12354,7 +12356,7 @@ const __default = (RigSVG) => mix(RigSVG, class {
 return { default: __default };
 })();
 __m['runtime/rig-svg.js'] = (function () {
-const { KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, veKhuonMat, beRongTaiY, veChanMay, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, CONE_GRIP, KNEEL_SHIN, UPRIGHT_HANDS, HANDS_39, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, clamp, chuanHoaGoc, gieoHat, RAD, mem, pha, napTayAo, gauTayAo, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, assertColors, NV_MAC_DINH, rongGau, NV_BAC_SI_THU_Y, luuHat, traHat, mix } = __m['runtime/person/shared.js'];
+const { KHUNG, DOI_Y, NGHI, MAU_MAC_DINH, veKhuonMat, beRongTaiY, veChanMay, HONG, VAI, DAI, CHOT_VAI, UC_DON, GOC_VAI_MAX, CALL_POSE, CALL_TILT, RIDE_THIGH, RIDE_KNEE, RIDE_LEAN, RIDE_ARM, CONE_GRIP, KNEEL_SHIN, UPRIGHT_HANDS, HANDS_39, CRADLE, CAP_RADIUS, CAP_DROP, CAP_SOLID, SHORT_CAP157, BARE_EDGE157, GLOVE, GLOVE_RIM, GLOVE_LINE, SPRAY_LEN42F, FOAM_BUBBLES, clamp, chuanHoaGoc, gieoHat, RAD, mem, pha, napTayAo, gauTayAo, veDemVai, veTayAo, veGauTayAo, veDuongMayVai, nhacChotVai, chinhSang, tron, assertColors, NV_MAC_DINH, rongGau, NV_BAC_SI_THU_Y, luuHat, traHat, mix } = __m['runtime/person/shared.js'];
 const { MARKS, freshMark, attachMark, drawMark, markTweens, markOff } = __m['runtime/marks.js'];
 const { attachShade } = __m['runtime/shading.js'];
 const { leash } = __m['runtime/parts.js'];
@@ -12769,7 +12771,7 @@ class RigSVG {
   }
   _V() { return this.mau.vien ? ` filter="url(#${this.id}-vien)"` : ''; }
   _Vda() { return ''; }
-  _Vtay() { return this.nv.tayDai ? this._V() : this._Vda(); }
+  _Vtay() { return this._V(); }
   _armBody(ben) {
     const p = this.id;
     if (!this._Vtay()) return this._canhTay(ben);
@@ -12785,7 +12787,7 @@ class RigSVG {
     <feFlood flood-color="${this.mau.vien}" result="c"/><feComposite in="c" in2="d" operator="in" result="o"/>
     <feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : ''}
     ${this._Vtay() ? `<filter id="${p}-vienTay" x="-30%" y="-30%" width="160%" height="160%">
-    <feMorphology in="SourceAlpha" operator="dilate" radius="${this.nv.vienRong}" result="d"/>
+    <feMorphology in="SourceAlpha" operator="dilate" radius="${this.nv.tayDai ? this.nv.vienRong : +(this.nv.vienRong * BARE_EDGE157).toFixed(3)}" result="d"/>
     <feFlood flood-color="${this.mau.vien}" result="c"/><feComposite in="c" in2="d" operator="in"/></filter>
     <radialGradient id="${p}-capGrad"><stop offset="0" stop-color="#000"/><stop offset="${CAP_SOLID}" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
     <clipPath id="${p}-thanCat" clipPathUnits="userSpaceOnUse"><use href="#${p}-ao"/><use href="#${p}-vaiL"/><use href="#${p}-vaiR"/></clipPath>
@@ -13409,7 +13411,7 @@ class RigSVG {
       const sy = Math.max(0.05, (1 - (1 - (ben === 'L' ? tL : tR).co) * cF) * shrink[ben]);
       e['capInv' + ben].setAttribute('transform', `scale(1 ${1 / sy}) rotate(${-rotation['bat' + ben]}) translate(${-pivot[ben].x} ${-pivot[ben].y - lift})`);
       cap.setAttribute('cx', pivot[ben].x); cap.setAttribute('cy', pivot[ben].y + lift + CAP_DROP * daiCanhTay);
-      cap.setAttribute('r', parent === e.sauChan ? 0 : CAP_RADIUS * dayTay);
+      cap.setAttribute('r', parent === e.sauChan ? 0 : this.nv.tayDai ? CAP_RADIUS * dayTay : Math.max(CAP_RADIUS * dayTay, SHORT_CAP157 * 24 * this.nv.daiTayAo * daiCanhTay));
     }
     e.cangL.setAttribute('transform', `translate(0 ${DAI.canhTay * daiCanhTay}) rotate(${rotation.cangL})`);
     e.cangR.setAttribute('transform', `translate(0 ${DAI.canhTay * daiCanhTay}) rotate(${rotation.cangR})`);
