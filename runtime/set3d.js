@@ -1250,7 +1250,7 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
     // `limit` (đợt 31): khoảng cách máy tối đa — góc trung không lùi quá chừng ấy để lấy trọn đồ đạc; đồ đạc PHỤ (không phải TV,
     // không ai ngồi / đứng trên nó) thì được lẹm mép. `direct` đặt nó khi góc trung gần rộng bằng góc toàn.
     // `fill` (đợt 35, lượt ba): phần chiều cao khung chủ thể chiếm — thay số mặc định của cỡ cảnh (góc cận riêng một con vật đang diễn).
-    frameOn(subjects, size = 'medium', { avoid = null, lens = 1700, zoom = 1, at = null, seek = null, lamps = false, tight = false, limit = Infinity, roomy = false, core = false, hands = null, fill: share = null, view42c = false, face98: byFace = false } = {}) {
+    frameOn(subjects, size = 'medium', { avoid = null, lens = 1700, zoom = 1, at = null, seek = null, lamps = false, tight = false, limit = Infinity, roomy = false, core = false, hands = null, fill: share = null, view42c = false, face98: byFace = false, pair156 = false } = {}) {
       set.update();
       const W = view.clientWidth, H = view.clientHeight, list = Array.isArray(subjects) ? subjects : [subjects];
       const wanted = list.map((rig) => actors.find((actor) => actor.rig === rig)).filter(Boolean);
@@ -1454,7 +1454,8 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
       // NGUỒN SÁNG TRONG KHUNG: một đèn đang sáng gần chủ thể — lấy cả bóng đèn vào khung nếu chỉ phải lùi máy thêm ≤ 30 %
       // (góc toàn thân: ≤ 60 %)
       // (ánh sáng có nguồn thấy được, Gemini soát ánh sáng đợt 16). Góc cận thì không.
-      if (lighting && size !== 'close') for (const lamp of lighting.lamps) {
+      // Đợt 156: `pair156` — góc hai người cho một động tác (con vật liếm tay người): khung chỉ lấy hai chủ thể, không lùi lấy đèn.
+      if (lighting && size !== 'close' && !pair156) for (const lamp of lighting.lamps) {
         // Màn hình (TV) vào khung ở góc mở đầu / lượt bật đèn lúc tối — nguồn sáng nhấp nháy của căn phòng phải thấy được
         // (Gemini soát ánh sáng đợt 19: "không thấy ánh TV"). Góc toàn: với xa hơn.
         const reach = size === 'full' ? 900 : 500;
@@ -1486,7 +1487,9 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
       // khung dọc, góc toàn bé đi tới ôm bà lùi 1157 → 1830 → 2314 → 2537 (×2,2), người cao 1/4 khung, nửa dưới là sàn trống.
       const before143 = cam.distance;          // đợt 143: khoảng cách máy trước bước né đồ đạc
       const back136 = H > W * 1.2 ? 1.6 : 1.35, furniture136 = cam.distance, room136 = back136 * furniture136;
-      {
+      // Đợt 156: góc HAI NGƯỜI cho một động tác (`pair156`) không né đồ đạc — bước này dời máy và lùi tới ×1,6 để lấy trọn cột đèn phố:
+      // anh + con chó còn 64 % bề ngang, lệch trái, chó 36 % (bỏ bước: 43 %, cân giữa khung).
+      if (!pair156) {
         const zMeanProps = shots.reduce((sum, m) => sum + m.z, 0) / shots.length;
         // `near` / `far`: mặt trước và mặt sau của hộp — mép hộp trên màn hình là mép của mặt GẦN máy hơn (đợt 30: tính theo giữa
         // hộp thì bàn nước "trọn trong khung" mà hình vẽ chạm mép).

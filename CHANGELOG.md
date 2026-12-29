@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+**A pet licking a person's hand gets a two-shot of them both** (wave 156). The lick had the pet's own close shot. The person kneeling
+right beside it to hold out a hand was cut in half at the edge: the boy 32 % at the right edge in the park of wave 154, the man 41 % at
+the left edge in the street of wave 152. A medium or close shot of the two cut the pet and left a piece of the boy's head at the edge.
+
+- `tools/scenelib/emit.py`: in a vertical frame, a lick of a person's hand (not the cheek of the person carrying the pet) gets
+  `{ "on": [pet, person], "size": "full", "pair": true }`. A landscape frame keeps the pet's close shot: it is wide enough not
+  to cut the person, and a full two-shot there leaves the dog 17 % of the width (pets35, living40).
+- New view key `"pair": true`: the shot is measured across the turn, and `frameOn` gets `pair156`, which skips the lamp and furniture
+  steps. On the street those steps moved the camera and backed it up ×1.6 to take the lamp post whole: the man and the dog filled 64 %
+  of the frame width, off to the left, and the dog was 36 % wide. Now it is 43 %, centred.
+- `acting_check` `two_shot156` / `LICK_TWO156`: when the licked person is whole in the frame, the pet must be at least 38 % of the
+  frame width (not 45 %) and the tongue at least 5.5 % of its height (not 7.5 %). The lick reads in the two-shot because the held-out
+  hand and the person are in it too.
+
+CI `w156` (pairlick156): the park and street demos pass `acting_check` in full, and the lick turn has the two-shot. Still open: on the
+street, the base of the lamp post peeks in at the right edge of the two-shot (`acting_check` passes it), and the man's held-out arm
+looks see-through over his shirt.
+
 **The action review page opens in a browser again.** `tools/actions.html` drew every row (≈ 330 rows × 6 cells for a person, each a
 `sequence()` timeline) in one blocking pass and kept every timeline alive: a person's sheet hung the tab for minutes and then crashed it
 (a corgi's sheet alone held 319 MB of JS heap; now 10 MB). Opened by hand, it now draws only the rows near the screen, the one in the

@@ -418,7 +418,9 @@ clips for every voice file.
    Easiest: `"camera": "auto"` at the top — the camera chooses every shot (speaker with listener, close on
    a pet's expression — big enough to read, no furniture cut at the edge —
    a full shot when someone picks something up from the floor, never cutting faster than every 2.5 s). Or per turn: `"view": "close"` (a close shot of that turn's character, then back) or `{ "on": ["vet", "dog"],
-   "size": "medium" }` — worked out for you. `"mark": "?"` puts a comic mark over a head; `"sounds": { "bark":
+   "size": "medium" }` — worked out for you; add `"pair": true` for a two-shot of an action between them (measured across the turn, no
+   lamp or furniture pulled in — a pet licking a person's hand in a vertical frame gets `{ "on": [pet, person], "size": "full", "pair": true }` for you, đợt 156).
+   `"mark": "?"` puts a comic mark over a head; `"sounds": { "bark":
    "bark.wav" }` plays a sound each time an action plays.
    **Look at the moves first.** Before you write the script, see what each action looks like on the
    characters you cast: `sh tools/actions.sh <id> [--turned]` saves a review sheet (one row per
