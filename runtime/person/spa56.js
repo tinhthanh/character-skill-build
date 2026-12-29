@@ -18,6 +18,7 @@ const BANDANA_AT56 = 15;          // mép trên khăn (chỗ ôm vòng cổ) —
 const HARNESS_AT56 = 22;          // tâm vòng yếm — gadget 69
 const SHIRT_AT56 = 22;            // cổ áo — gadget 70
 const TOOL_AT56 = { 66: BOW_AT56, 67: SPRAY_TIP56, 68: BANDANA_AT56, 69: HARNESS_AT56, 70: SHIRT_AT56 };
+const STEADY158 = 12;             // đợt 158: tay giữ đặt ở ngực con vật, dưới giữa vòng cổ chừng ấy
 const TINT56 = { 66: 'petBowC56', 68: 'petBandanaC56', 69: 'petHarnessC56', 70: 'petShirtC56' };
 const KIND56 = { 66: 'bow', 68: 'bandana', 69: 'harness', 70: 'shirt' };
 
@@ -88,6 +89,14 @@ export default (RigSVG) => mix(RigSVG, class {
              shirt: +clamp(+s.petShirt56 || 0, 0, 1).toFixed(3), fresh: +clamp(+s.petFresh56 || 0, 0, 1).toFixed(3) };
   }
 
+  // Đợt 158: tay XA giữ con vật ở NGỰC (dưới vòng cổ `STEADY158` đơn vị) — với tới gáy thì cả cánh tay vắt ngang mõm nó (con vật quay mặt
+  // ra người xem: đầu nằm giữa người và gáy). Không có con vật: giữ ở gáy như cũ (`x`, `y`).
+  _steady158(c, o, x, y) {
+    if (!c.pet) return c.arm(o, x, y, 14);
+    const N = c.spot('neck56');
+    return c.arm(o, N.x, N.y + STEADY158, 14);
+  }
+
   // Chốt `hold` (giây) của một động tác đợt 56.
   _hold56(name, hold, lo, hi) {
     if (!(Number.isFinite(hold) && hold >= lo && hold <= hi)) throw new Error(`[character] ${name}: hold must be ${lo}…${hi} seconds, got ${JSON.stringify(hold)}`);
@@ -110,7 +119,7 @@ export default (RigSVG) => mix(RigSVG, class {
   }
 
   /**
-   * THẮT NƠ: quay nghiêng về con vật `target`; tay xa đặt ở gáy giữ yên, tay gần cầm CÁI NƠ (`color`, hiện trong tay) đưa lên trên ĐỈNH ĐẦU, đặt
+   * THẮT NƠ: quay nghiêng về con vật `target`; tay xa đỡ ngực nó giữ yên, tay gần cầm CÁI NƠ (`color`, hiện trong tay) đưa lên trên ĐỈNH ĐẦU, đặt
    * xuống giữa hai tai, xoay nhẹ hai nhịp cho chặt — nơ chuyển sang con vật đúng chỗ ấy —, rút tay lên, ngắm, vuốt lưng, cười. Nơ CÒN LẠI (như
    * `wear('bow')`). Chó, mèo, thỏ. `color`: 'pink' (mặc định), 'red', 'blue', 'yellow', 'green', 'purple'.
    */
@@ -120,7 +129,7 @@ export default (RigSVG) => mix(RigSVG, class {
     const t = this.tl(), s = this.s, c = this._care38(t, target, 'tieBow'), { k, o } = c;
     const Hd = c.spot('crown'), Sc = c.spot('scruff'), B = c.spot('back'), E = c.spot('eye'), fwd = Hd.x >= Sc.x ? 1 : -1, spun = { v: +s['gadgetTurn' + k] || 0 };
     const above = c.armDown(k, Hd.x - fwd * 4, Hd.y - 16, BOW_AT56), on = c.armDown(k, Hd.x, Hd.y + 1, BOW_AT56), away = c.armDown(k, Hd.x - fwd * 16, Hd.y - 22, BOW_AT56);
-    const hold = c.arm(o, Sc.x - fwd * 10, Sc.y + 3, 14);
+    const hold = this._steady158(c, o, Sc.x - fwd * 10, Sc.y + 3);
     t.set(s, { petBowC56: n }, 0);
     this._goDown56(t, k, above, 0.05, 0.55, spun);
     t.to(s, { ['bat' + o]: hold.bat, ['cang' + o]: hold.cang, dauY: 8, cuoi: 0.7, chum: 0.1, mayL: 0.4, mayR: 0.4, duration: 0.55, ease: 'power2.out' }, 0.05);
@@ -139,7 +148,7 @@ export default (RigSVG) => mix(RigSVG, class {
   }
 
   /**
-   * XỊT THƠM: quay nghiêng về con vật `target`; tay xa đặt ở gáy, tay gần cầm CHAI XỊT THƠM (hiện trong tay) chĩa vào lưng nó cách một gang tay, bấm
+   * XỊT THƠM: quay nghiêng về con vật `target`; tay xa đỡ ngực nó, tay gần cầm CHAI XỊT THƠM (hiện trong tay) chúc vòi xuống trên lưng nó, bấm
    * ba lần trong `hold` giây — mỗi lần một làn SƯƠNG trắng từ vòi tới lông —; con vật nheo mắt, xịt xong thì HẮT HƠI, lắc đầu; lông LẤP LÁNH một
    * lúc. Cất chai, vuốt lưng, cười.
    */
@@ -148,16 +157,19 @@ export default (RigSVG) => mix(RigSVG, class {
     this._spaFor56(target, 'sprayPerfume', null);
     const t = this.tl(), s = this.s, c = this._care38(t, target, 'sprayPerfume'), { k, o } = c;
     const B = c.spot('back'), Sc = c.spot('scruff'), E = c.spot('eye'), fwd = c.spot('crown').x >= Sc.x ? 1 : -1;
-    const aim = (u) => c.arm(k, B.x + fwd * (6 - 10 * u), B.y - 3, SPRAY_TIP56 + MIST_LEN56);
-    const ready = c.arm(k, B.x - fwd * 4, B.y - 18, SPRAY_TIP56 + MIST_LEN56), hold0 = c.arm(o, Sc.x - fwd * 4, Sc.y + 2, 14);
-    t.to(s, { ['bat' + k]: ready.bat, ['cang' + k]: ready.cang, ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, dauY: 6, cuoi: 0.75, chum: 0.1, mayL: 0.4, mayR: 0.4, duration: 0.5, ease: 'power2.out' }, 0.05);
+    // Đợt 158: chai CHÚC TỪ TRÊN xuống lưng (như `tieBow`) — chĩa ngang thì cả cánh tay vắt qua mặt con vật (nó quay mặt ra người xem).
+    const spun = { v: +s['gadgetTurn' + k] || 0 }, reach = SPRAY_TIP56 + MIST_LEN56;
+    const aim = (u) => c.armDown(k, B.x + fwd * (6 - 10 * u), B.y - 3, reach);
+    const ready = c.armDown(k, B.x - fwd * 4, B.y - 14, reach), hold0 = this._steady158(c, o, Sc.x - fwd * 4, Sc.y + 2);
+    this._goDown56(t, k, ready, 0.05, 0.5, spun);
+    t.to(s, { ['bat' + o]: hold0.bat, ['cang' + o]: hold0.cang, dauY: 6, cuoi: 0.75, chum: 0.1, mayL: 0.4, mayR: 0.4, duration: 0.5, ease: 'power2.out' }, 0.05);
     t.set(s, { ['gadget' + k]: 67, ['mist56' + k]: 0, ['tay' + o]: 'xoe' }, 0.3);
     c.look(B, 0.05, { d: 0.45 });
     // BẤM ba lần: chai dời dọc lưng giữa các lần; sương bay ra rồi tan; lông lấp lánh dần.
     const D0 = 0.75, n = 3, per = Math.max(0.4, hold / n);
     for (let i = 0; i < n; i++) {
       const a = D0 + i * per, p = aim(n > 1 ? i / (n - 1) : 0);
-      t.to(s, { ['bat' + k]: p.bat, ['cang' + k]: p.cang, duration: 0.15, ease: 'sine.inOut' }, a);
+      this._goDown56(t, k, p, a, 0.15, spun);
       t.to(s, { ['mist56' + k]: 1, duration: 0.14, ease: 'power2.out' }, a + 0.12).to(s, { ['mist56' + k]: 0, duration: 0.3, ease: 'sine.in' }, a + 0.28);
     }
     t.fromTo(s, { petFresh56: 0 }, { petFresh56: 1, duration: n * per, ease: 'none', immediateRender: false }, D0 + 0.2);
