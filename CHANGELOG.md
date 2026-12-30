@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**The man walking over to stroke the dog keeps his medium shot** (wave 161). The auto director's beat "anh + cho, medium, mid" in the
+street demo covers three things: the woman making room, his 358-unit walk from her side to the dog, and the stroke. Its medium is
+framed at the middle of the beat, where the action is. The check for other people cut at the edge (`others114`) ran over the whole
+beat, though. While he still stood beside her she counted as cut, and no camera shift could clear her. The shot that takes everyone
+whole (`with131` / `wide135`) then had to cover his whole walk. It ended at 1.74 × the full shot: three people at 15 % of the vertical
+frame for almost seven seconds, with half the frame sky.
+
+`direct` (runtime/set3d.js) now checks the edges of a `mid` beat from the middle of the beat on, like its own medium. The camera holds
+the medium where the stroke happens. She walks out of the frame in about 1.2 s and he walks in. CI `w161` (midbeat161) checks that the
+beat keeps its medium, under `MEDIUM_WIDE` of the full shot, and that acting_check passes in full.
+
 **A pet steps clear of a person standing over it before its own close shot** (wave 160). In the street demo of wave 152, after
 patting the woman's shoulder the man stood right where the dog was: same depth, his body over 88 % of the dog's width on screen. The
 dog's own close shot does not dodge people (`avoid: []`, so the headless-person rule `headless44b` does not run either), and the

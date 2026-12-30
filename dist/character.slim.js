@@ -20928,8 +20928,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
             }
           }
           if (size !== 'full' && !beat.bow90 && !beat.held93) {
+            const from161 = beat.mid ? Math.min(Math.max(at, beat.end - 0.05), (at + beat.end) / 2) : at;
             const last = Math.max(at, beat.end - 0.05), when = [], mine = beat.subjects.map(nameOfRig), W = view.clientWidth;
-            for (let time = at; time < last; time += 0.4) when.push(+time.toFixed(3));
+            for (let time = from161; time < last; time += 0.4) when.push(+time.toFixed(3));
             when.push(last);
             const others114 = (v) => {
               const kept = { ...camera };

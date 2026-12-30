@@ -2348,8 +2348,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
           // lại — một mẩu đầu ló ở mép suốt câu (demo công viên đợt 114: 18 % đầu bé ở mép trái góc trung của ông). Đo NHƯ acting_check (thân
           // thấy 20…80 %; khung dọc thêm mẩu đầu 3…97 %) qua cả nhịp; có thì dời / nhích máy (như `clear90`) tới khi hết, chủ thể vẫn trọn.
           if (size !== 'full' && !beat.bow90 && !beat.held93) {
+            // ĐỢT 161: nhịp GIỮA (`mid` — góc trung đo ở giữa nhịp, lúc động tác) thì cũng chỉ soát từ giữa nhịp. Nửa đầu là quãng ĐI TỚI (anh đi
+            // 358 đơn vị từ cạnh chị tới con chó để vuốt ve): người kia còn ở mép lúc anh vừa rời họ, hay đang bước ra nhường chỗ — soát cả quãng
+            // ấy thì khung lấy trọn mọi người (`with131` / `wide135`) phải trùm suốt đường đi: ×1,74 góc toàn, ba người cao 15 % khung dọc gần
+            // bảy giây. Máy giữ góc trung ở chỗ động tác, người đi vào khung.
+            const from161 = beat.mid ? Math.min(Math.max(at, beat.end - 0.05), (at + beat.end) / 2) : at;
             const last = Math.max(at, beat.end - 0.05), when = [], mine = beat.subjects.map(nameOfRig), W = view.clientWidth;
-            for (let time = at; time < last; time += 0.4) when.push(+time.toFixed(3));
+            for (let time = from161; time < last; time += 0.4) when.push(+time.toFixed(3));
             when.push(last);
             const others114 = (v) => {
               const kept = { ...camera };
