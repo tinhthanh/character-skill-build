@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**A pet steps clear of a person standing over it before its own close shot** (wave 160). In the street demo of wave 152, after
+patting the woman's shoulder the man stood right where the dog was: same depth, his body over 88 % of the dog's width on screen. The
+dog's own close shot does not dodge people (`avoid: []`, so the headless-person rule `headless44b` does not run either), and the
+bark was framed on his headless legs and torso, the dog half behind them.
+
+- `solo_clear160` (`tools/scenelib/approach.py`, called for pet turns): when a pet turn is made only of close-shot actions
+  (`PET_CLOSE`: bark, wag, …) with no target, and a standing person who walked there (away from their starting spot) is within
+  `SOLO_NEAR160` (0.2) × their height in x and `SOLO_DEPTH160` (60) in depth, the pet first walks to the nearest spot at least
+  `SOLO_ROOM160` (0.45) × height from every standing person in that plane. People the script itself places beside a pet are left
+  alone, and so are carried pets and pets on furniture. A first try that moved pets away from anyone within 0.45 broke five older
+  scenes where a dog or cat is meant to stand by a person (pets35, pets40b, home41, home57, combo70).
+
+CI `soloclear160` (`tools/ci/w160.py`): in the street demo the dog steps aside, no person covers more than 15 % of it at the bark, and
+`acting_check` passes in full.
+
 **The soothing stroke after a care step keeps off the pet's face** (wave 159). `_finish55` ends 18 care actions (spa, clinic,
 surgery, ward, physio, X-ray) with two strokes of the far hand along the pet's back or scruff. A pet that faces the person has its
 head between them and its back, so the arm lay across its face: in the spa script of wave 56, only 71 % of the poodle's head showed
