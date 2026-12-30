@@ -19322,6 +19322,7 @@ const FURNITURE = ['tv', 'table', 'counter', 'chair', 'stool', 'monitor', 'carri
 const MEDIUM_WIDE = 0.85;
 const FACE98 = { pad: 0.06, fill: 0.55 };
 const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy góc cận dưới cằm bao nhiêu chiều cao đầu
+const CHIN163 = 0.12;      // đợt 163: nâng / siết góc cận cho người ló ở đáy khung ra — đáy khung thật vẫn dưới cằm chủ thể bao nhiêu chiều cao đầu
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
 const HELD_GADGET88 = 101;
 const CAMERA_LIMITS = Object.freeze({ pitch: [-8, 15], yaw: 60 });
@@ -20443,16 +20444,17 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       }
       {
         const half = (W / 2) * cam.distance / k, above = 0.57 * H * cam.distance / k, below = 0.43 * H * cam.distance / k;
+        const chin163 = size === 'close' ? Math.min(Infinity, ...shots.filter((m) => m.person && m.head && !m.lying).map((m) => m.head.base - CHIN163 * (m.head.top - m.head.base))) : Infinity;
         for (const m of others.map(inPlane)) {
           if (Math.min(m.x1, cam.x + half) <= Math.max(m.x0, cam.x - half)) continue;                 // ngoài khung theo chiều ngang
           const bottom = cam.y - below, slack = (above + below) * 0.05;
           if (m.top > bottom - slack && m.top < region.y0 && m.base < bottom) {
             const lift = m.top - bottom + slack;
-            if (region.y1 <= cam.y + above + lift - (above + below) * 0.02) { cam = { ...cam, y: cam.y + lift }; continue; }
+            if (region.y1 <= cam.y + above + lift - (above + below) * 0.02 && bottom + lift + slack <= chin163) { cam = { ...cam, y: cam.y + lift }; continue; }
             const margin = half * 0.06, x = outside(m, half, margin, (m.x0 + m.x1) / 2 < cam.x);
             if (region.x0 >= x - half && region.x1 <= x + half && (!petView42c || propCut42c(x) <= propCut42c(cam.x))) { cam = { ...cam, x }; continue; }
             const pad = (region.y1 - region.y0) * 0.04, frame = region.y1 + pad - (m.top + slack);
-            if (frame >= (region.y1 - region.y0) * 1.05) {
+            if (frame >= (region.y1 - region.y0) * 1.05 && m.top + 2 * slack <= chin163) {
               const distance = frame * k / H, top = region.y1 + pad;
               cam = { ...cam, distance, y: top - 0.57 * H * distance / k };
             }
