@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**The vet's close shot keeps her chin in the frame** (wave 163). In the clinic demo, the vet says "Chị đừng lo, để tôi khám cho bé." in
+a close shot. The cat on the exam table beside her peeked up at the bottom of the frame, and the rule that lifts a close shot for
+whoever peeks up there raised the camera by 78 units. That rule checked only the close region, whose bottom is at 0.62 × the person's
+height. This sits above the chin of a chibi head, so her whole line ran with her face pressed against the bottom edge and her chin and
+mouth out of the frame. `frameOn` (runtime/set3d.js) now lifts or tightens a close shot only while the real bottom of the frame stays
+`CHIN163` × the head's height below the subject's chin. Otherwise the shot widens or shifts as usual; here the cat is taken whole on
+the table beside her. CI `w163` (`vetchin163`).
+
 **At the clinic, the cat being examined sits on the exam table** (wave 162). In a new clinic demo (landscape: a vet, an owner and a
 cat), "mèo (cat)" was written with no place, so it sat on the floor beside the exam table. The vet knelt behind the table to examine
 it and the table top hid half her body. At the clinic (`exam`), a pet that gets examined or treated and has no place written now goes
