@@ -777,6 +777,13 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             if walk49c:
                 if is_pet(who): raise ScriptError(f'{where}: "{verb}" là việc của người cầm dây — "bé → chó: dắt đi dạo"')
                 return {'who': who, 'do': [['walkOnLeash', f'@{target}', 4, (-1 if walk49c.group(1) and 'trái' in walk49c.group(1) else 1) * int(walk49c.group(2) or 300)]]}
+            # ĐỢT 164: "cô lễ tân → cún: vẫy tay" / "bé → bà: chào" / "mẹ → bé: gật đầu" — động tác KHÔNG cần đích hướng về một người / con vật:
+            # quay về phía họ (`face`) rồi làm. Trước đây lỗi: 'không biết "vẫy tay"'.
+            if verb not in TARGETED and target != who:
+                pet164 = is_pet(who)
+                own164 = (CAT_ACTIONS if pet164 and is_cat(who) else {}) | (DOG_ACTIONS if pet164 and is_dog(who) else {}) | (PET_ACTIONS86 if pet164 else PERSON_ACTIONS)
+                act164 = own164.get(verb) or ACTIONS.get(verb)
+                if act164: return {'who': who, 'do': [['face', f'@{target}'], act164]}
             if verb not in TARGETED: raise ScriptError(f'{where}: không biết "{verb}" — dùng: {", ".join(TARGETED)}')
             action, extra = TARGETED[verb]
             # ĐỢT 145: "bé → chó: kéo co" — động tác của CON CHÓ (kéo co, dựa chân) mà người đứng trước: đảo lại, con chó làm với người ấy

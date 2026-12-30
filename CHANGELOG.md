@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**The receptionist waves to the corgi, and the camera stays on her wave** (wave 164). This is a new reception demo (vertical: a
+receptionist, a man and his corgi).
+- `tools/script.py`: "cô lễ tân → cún: vẫy tay" used to stop the script with 'không biết "vẫy tay"'. A move that needs no target,
+  written toward someone ("vẫy tay", "chào", "gật đầu", "kêu meo"…), now becomes two steps: turn to face them, then do the move.
+- `runtime/set3d.js` `direct`, the single shot of the doer: she and the corgi stand 900 units apart, so the beat shows her alone and
+  cuts to the corgi halfway through for its reaction. That cut fell in the middle of her wave, and most of the wave played over the
+  corgi standing still. The cut now waits for the doer's hand gesture to end (`GESTURE_TAIL164`). If less than 1.2 s is left, it does
+  not cut at all.
+- `tools/peek.html`: a `face` toward someone outside the current shot (host hidden) no longer warns that they are "on the other
+  side".
+
+CI `w164` (`wavepet164`).
+
 **The vet's close shot keeps her chin in the frame** (wave 163). In the clinic demo, the vet says "Chị đừng lo, để tôi khám cho bé." in
 a close shot. The cat on the exam table beside her peeked up at the bottom of the frame, and the rule that lifts a close shot for
 whoever peeks up there raised the camera by 78 units. That rule checked only the close region, whose bottom is at 0.62 × the person's

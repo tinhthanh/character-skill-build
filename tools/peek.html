@@ -118,6 +118,9 @@ try {
       for (let time = from; time <= to; time += 0.25) {
         seek(probe, time);
         const facing = rig.state.facing, box = step.target.getBoundingClientRect ? step.target.getBoundingClientRect() : null;
+        // Đợt 164: người / con vật ngoài khung của góc đang quay thì host bị ẩn — `centerX()` ra 0, không phải "phía bên kia".
+        const hidden164 = (r) => { const el = r && (r.svg || r); for (let node = el; node && node.style; node = node.parentElement) if (node.style.display === 'none') return true; return false; };
+        if (hidden164(step.target) || hidden164(rig) || (box && !box.width)) continue;
         const gap = (typeof step.target.centerX === 'function' ? step.target.centerX() : box.left + box.width / 2) - rig.centerX();
         if (facing && Math.abs(gap) > 20 && Math.sign(gap) !== Math.sign(facing)) {
           info.warnings.push(`"${character}" turned to face ${who} at ${(base + step.start).toFixed(1)}s, but at ${time.toFixed(1)}s ${who} is on the other side — add another face step after the move`);

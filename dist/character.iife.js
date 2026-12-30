@@ -26727,6 +26727,7 @@ const MEDIUM_WIDE = 0.85;
 // ĐỢT 98: góc cận một người khung dọc theo khuôn mặt — chừa hai bên 6 % bề ngang mặt; vùng (vai … trên đỉnh đầu) chiếm 55 % chiều cao.
 const FACE98 = { pad: 0.06, fill: 0.55 };
 const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy góc cận dưới cằm bao nhiêu chiều cao đầu
+const GESTURE_TAIL164 = 0.3;      // đợt 164: góc chèn con vật sau góc đơn người làm — cắt sau mốc cuối của cử chỉ tay bao nhiêu giây
 const CHIN163 = 0.12;      // đợt 163: nâng / siết góc cận cho người ló ở đáy khung ra — đáy khung thật vẫn dưới cằm chủ thể bao nhiêu chiều cao đầu
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
 // Đợt 88: dụng cụ cầm tay từ số này trở lên là ĐỒ CẦM TRƯỚC NGỰC (101 đàn guitar, 102 bánh sinh nhật, 103 pháo giấy) — góc trung lấy trọn.
@@ -28885,7 +28886,9 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   // CẮT SANG CON VẬT TRONG CÙNG LƯỢT (đợt 32, lượt hai): góc đơn bỏ mất con vật — người xem (và người chấm) không thấy nó
                   // phản ứng với động tác (bà rọi đèn pin, con mèo giật mình). Nửa sau nhịp: góc trung của các chủ thể còn lại, đo
                   // đúng lúc ấy. Nhịp quá ngắn (mỗi góc < 1,2 s) thì thôi.
-                  const others = beat.subjects.filter((rig) => rig !== actor), cutAt = Math.max(at + 1.2, (at + beat.end) / 2);
+                  // ĐỢT 164: … nhưng không cắt giữa CỬ CHỈ TAY của người làm (`hands`: cô lễ tân vẫy tay chào con corgi đứng xa — góc chèn
+                  // con chó đứng yên nuốt gần hết cái vẫy tay): chờ cử chỉ xong (`GESTURE_TAIL164` sau mốc cuối); không còn đủ 1,2 s thì thôi cắt.
+                  const others = beat.subjects.filter((rig) => rig !== actor), cutAt = Math.max(at + 1.2, (at + beat.end) / 2, gesture ? Math.max(...gesture) + GESTURE_TAIL164 : -Infinity);
                   // Đợt 90: lượt TRAO TÚI / BAO LÌ XÌ (`nocut90`) không cắt — cú cắt rơi đúng lúc túi sang tay (túi nhảy nửa khung hình).
                   if (others.length && !beat.nocut90 && cutAt <= beat.end - 1.2 && !(next && cutAt > next.time - 0.8)) {
                     // PHẢN ỨNG Ở LƯỢT SAU (đợt 33): nhịp ngay sau chỉ có con vật ấy (nó giật mình, sợ…) — góc chèn kéo dài tới hết nhịp
