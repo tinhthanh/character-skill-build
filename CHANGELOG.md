@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**At the clinic, the cat being examined sits on the exam table** (wave 162). In a new clinic demo (landscape: a vet, an owner and a
+cat), "mèo (cat)" was written with no place, so it sat on the floor beside the exam table. The vet knelt behind the table to examine
+it and the table top hid half her body. At the clinic (`exam`), a pet that gets examined or treated and has no place written now goes
+onto the exam table (`TABLE_CARE162` in tools/script.py: "khám", "tiêm", "nghe tim", "cho thuốc"…). Big dogs stay on the floor, and a
+place the writer gives is kept. The script also now knows some natural wordings: "[kêu meo]" / "[meo meo]", "[gâu gâu]", and "cho ăn
+bánh thưởng" / "cho bánh thưởng" / "thưởng bánh". CI `w162` (`cliniccat162`).
+
 **The man walking over to stroke the dog keeps his medium shot** (wave 161). The auto director's beat "anh + cho, medium, mid" in the
 street demo covers three things: the woman making room, his 358-unit walk from her side to the dog, and the stroke. Its medium is
 framed at the middle of the beat, where the action is. The check for other people cut at the edge (`others114`) ran over the whole

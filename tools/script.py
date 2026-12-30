@@ -253,6 +253,10 @@ from scene import COMBOS, expand_combos       # noqa: E402
 from scenelib.schema import CAT_BREEDS, CAT_BREEDS_52B       # noqa: E402
 from scenelib import people120       # noqa: E402  — đợt 120: mã người đã có
 from scenelib.actions import BIG_PETS52       # noqa: E402  — đợt 154: chó to không bế ôm được
+# ĐỢT 162: việc khám / chữa làm trên BÀN KHÁM (phòng khám: con vật không ghi chỗ thì lên bàn).
+TABLE_CARE162 = {'examine', 'inject', 'listen', 'givePill', 'takeTemp', 'shine', 'checkGums', 'cleanEars', 'eyeDrops', 'drawBlood', 'cleanWound', 'bandage',
+                 'palpate', 'flexLeg', 'takePulse', 'scanChip', 'removeStitches', 'shaveSpot', 'dentalScale', 'oralSyringe', 'rapidTest', 'useUltrasound',
+                 'laserTherapy', 'spotOn', 'putCone'}
 # ĐỢT 38 B — phối hợp và chuẩn bị ở phòng khám: giữ con vật cho người khác làm ("cùng lúc: y tá → chó: giữ | bác sĩ → chó: tiêm"),
 # rửa tay, đeo / tháo găng tay ("bác sĩ: [rửa tay, đeo găng]").
 TARGETED.update({'giữ': ('restrain', None), 'giữ con vật': ('restrain', None), 'giữ chặt': ('restrain', None)})
@@ -364,6 +368,9 @@ ACTIONS.update({word: 'walkUpright' for word in ('đi hai chân', 'đi bằng ha
 ACTIONS.update({word: 'pawPoint' for word in ('chỉ tay', 'giơ tay chỉ')})
 ACTIONS.update({word: 'pawTalk' for word in ('khua tay', 'múa tay', 'khoa tay múa chân', 'nói như người', 'khua tay nói')})
 ACTIONS.update({'ôm mặt': 'facepalm'})
+# ĐỢT 162: cách nói tự nhiên còn thiếu — "mèo: [kêu meo]", "chó: [gâu gâu]", "bác sĩ → mèo: cho ăn bánh thưởng" (trước đây: không biết hành động).
+ACTIONS.update({'kêu meo': 'meow', 'meo meo': 'meow', 'kêu meo meo': 'meow', 'gâu gâu': 'bark', 'sủa gâu gâu': 'bark', 'kêu gâu gâu': 'bark'})
+TARGETED.update({'cho bánh thưởng': ('giveTreat', None), 'cho ăn bánh thưởng': ('giveTreat', None), 'cho ăn bánh': ('giveTreat', None), 'thưởng bánh': ('giveTreat', None)})
 CAT_ACTIONS = {'đứng hai chân': 'standUpright'}          # chữ mà MÈO làm khác loài khác ("đứng hai chân" của thỏ là ngóng)
 # ĐỢT 58 — LỄ TÂN & PHẦN MỀM: "lễ tân → khách: quét mã check-in" (khách cho xem mã QR trên điện thoại cùng lúc — điện thoại công cụ dựng cảnh tự cho, cất sẵn),
 # "khách → lễ tân: cho xem mã QR", "lễ tân: [nghe điện thoại bàn]" (máy reo trên quầy, nhấc ống nghe, nghe), "khách: [lấy số]" (cây lấy số, bấm, xé vé),
@@ -592,6 +599,12 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
     names, characters, labels = set(), [], {}
     narrators, narrator_labels = [], set()
     boxes = BOXES[preset]
+    # ĐỢT 162 — PHÒNG KHÁM: con vật được KHÁM / CHỮA ("bác sĩ → mèo: khám", "tiêm", "nghe tim"…) mà không ghi chỗ ("mèo (cat)") thì lên BÀN KHÁM
+    # — trước đây nó ngồi dưới sàn cạnh bàn, bác sĩ quỳ xuống SAU bàn để khám, nửa người khuất sau mặt bàn.
+    treated162 = set()
+    for _, line in lines:
+        m162 = re.match(r'^(.+?)\s*→\s*(.+?)\s*:\s*(.+?)\s*$', line)
+        if m162 and TARGETED.get(m162.group(3).lower(), (None,))[0] in TABLE_CARE162: treated162.add(m162.group(2).strip().lower())
     for who in cast:
         name = slug(who['label'])
         while name in names: name += '_2'
@@ -629,6 +642,8 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
             elif low in HOLD_TEDDY119 and not pet: entry['holds'] = 'teddy'                           # đợt 119: cầm gấu bông
             elif low in BUILD_WORDS_52B and pet: entry['build'] = BUILD_WORDS_52B[low]               # đợt 52 B: dáng tròn (chibi)
             else: raise ScriptError(f'{who["where"]}: không hiểu tuỳ chọn "{option}" của {who["label"]} (trên bàn, ngồi, đeo loa, băng chân, cầm gấu bông, mũ sinh nhật, đeo nơ, khăn cổ, đeo yếm, mặc áo, rọ mõm, dáng tròn, giọng …)')
+        if (pet and 'on' not in entry and not who['options'] and preset == 'exam' and 'table' in boxes and who['label'].lower() in treated162
+                and who['id'] not in BIG_PETS52 and not any(c.get('on') == 'table' for c in characters)): entry['on'] = 'table'          # đợt 162
         if 'on' in entry:
             x, z, width, depth = boxes[entry['on']]
             entry['x'], entry['z'] = x + width / 2, z - depth / 2
