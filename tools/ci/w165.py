@@ -15,12 +15,12 @@ a 3.8 × wide insert.
   person beside it.
 
 One part: the demo — the corgi turns to her, the target carries the facing, her hand and the corgi both show at the treat, acting_check
-passes but for two rows still open (`KNOWN`): the man stroking the corgi (15.1 s) and the beat of her walk over to it (21.3 s) keep the
-full shot (the medium ones are 128 % and 117 % as wide; her single shot 0.93)."""
+passes in full. (Until wave 166 two rows were open: the man stroking the corgi (15.1 s) and the beat of her walk over to it (21.3 s)
+kept the full shot. Both kneel by a pet on the floor, so the full shot is their medium shot — `kneelpet166`.)"""
 from .common import *
 from .w164 import DESK164
 
-KNOWN = ('medium shot of anh, cun at', 'medium shot of co_le_tan, cun at')
+KNOWN = ()          # đợt 166: hai nhịp người quỳ cạnh con chó — góc toàn là góc trung của họ (`kneelpet166`)
 
 
 @case('treatface165', parts=('treatface165',), uses=('script', 'pets', 'acting_check'))

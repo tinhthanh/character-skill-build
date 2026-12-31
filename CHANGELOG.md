@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**A person kneeling by a pet on the floor keeps the full shot as their medium shot** (wave 166). In the reception demo, the man kneels
+to stroke the corgi and the receptionist kneels to give it a treat. A medium shot that takes a pet on the floor has to reach down to the
+floor. With the person kneeling, that is as tall as the full shot, and in a vertical frame the medium shot gives the people a smaller
+share of the height (0.62) than the full shot does (0.8). So every medium was 128 % / 117 % as wide as the full shot. The camera
+rightly kept the full shot, but acting_check counted it as a failed medium and the script told the writer to "stand them closer".
+- `direct` in runtime/set3d.js (`kneelpet166`) now works like `seatpet151` for seated people. If someone in the beat kneels beside a
+  pet on the floor in its second half, and no attempt cut anyone, the full shot counts as their medium shot.
+- acting_check now passes that shot and gives the reason. `tools/scenelib/notes.py` no longer prints the note for it or for
+  `seatpet151`.
+
+`w164` and `w165` have no known rows left. CI `w166` (`kneelpet166`).
+
 **The receptionist gives the corgi its treat face to face, and her hand shows** (wave 165). In the reception demo, the corgi faced
 right. The receptionist walked over from her desk on the left, knelt at its tail and reached over its back. Her hand with the treat was
 hidden behind its head (25 % of the hand showed).

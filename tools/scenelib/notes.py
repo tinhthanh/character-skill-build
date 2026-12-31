@@ -28,13 +28,14 @@ def framing_notes(samples, step=0.25, least=2.0):
 
 
 MEDIUM_WIDE = 0.85      # góc trung rộng ≥ 85 % góc toàn của cùng chủ thể: cắt sang gần như cùng một khung (đợt 31)
+# Đợt 166: người ngồi (`seatpet151`) / quỳ (`kneelpet166`) cạnh con vật dưới sàn — góc toàn chính là góc trung của họ: không nhắc.
 
 
 def shot_notes(shots):
     """Nhắc những góc TRUNG gần rộng bằng góc TOÀN của cùng các chủ thể (`set.shotLog`, ghi lúc `direct` đặt máy): cắt từ góc
     toàn sang đó người xem chỉ thấy khung giật nhẹ — hai chủ thể đứng xa nhau mà còn phải lấy trọn đồ đạc (đợt 30)."""
     return [f'{shot["t"]:.1f} s: the medium shot of {", ".join(shot["subjects"])} is {shot["ratio"] * 100:.0f} % as wide as their full shot — a cut to it barely changes the frame; '
-            f'stand them closer, or give that turn a "view" on one of them' for shot in shots if shot.get('ratio') and shot['ratio'] >= MEDIUM_WIDE and shot.get('how') not in ('full', 'gesture')] \
+            f'stand them closer, or give that turn a "view" on one of them' for shot in shots if shot.get('ratio') and shot['ratio'] >= MEDIUM_WIDE and shot.get('how') not in ('full', 'gesture', 'seatpet151', 'kneelpet166')] \
         + [f'{shot["t"]:.1f} s: no medium shot of {", ".join(shot["subjects"])} could be framed (it was {shot["first"] * 100:.0f} % as wide as their full shot) — the full shot is kept; '
            f'stand them closer, or give that turn a "view"' for shot in shots if shot.get('how') == 'full']      # đợt 32: góc trung bị giữ thành góc toàn
 
