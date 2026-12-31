@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**A treat in the hand never turns into a penlight** (wave 171). The small tool in a person's hand is a number code (`gadgetL/R`: 1
+the exam penlight, 2 a treat, 5 a torch…), and every drawing rounds it. Going from one tool to none, the number passes through the
+codes in between. In a new street demo at night (vertical: a grandpa, a boy and a calico cat), "ông → mèo: cho bánh" took the treat
+(2) away through 1.2 at 25.44 s, and for a frame the grandpa held a lit exam penlight, its glow over the cat's head. Closing back to
+rest (`_khep`) tweens the code too, so the same could happen with any tool. `runtime/rig-svg.js` `apDung` now draws a code more than
+`GADGET_SNAP171` from a whole number as an empty hand. The value is set aside on the raw state, not through the Proxy, which would
+ask for another redraw. The real value is put back for the tweens afterwards. CI: `tools/ci/w171.py` (`gadget171`):
+- through the whole giveTreat, the hand shows only the treat or nothing;
+- `gadgetR = 1.2` draws no tool and still reads 1.2.
+
 **A selfie with someone shows both people whole, side by side** (wave 170). In a new park demo (landscape, afternoon: a man, a woman
 and a corgi), "chị → anh: selfie" walked the man up to 0.3 × their height from the woman, and the camera chose its own medium shot
 (0.5 × the full shot). That shot cut the man at the hips: only 69 % of him was in the frame, so acting_check failed "in the shot

@@ -12424,6 +12424,7 @@ const surgery59 = __m['runtime/person/surgery59.js'].default;
 const recovery60 = __m['runtime/person/recovery60.js'].default;
 const clinic71 = __m['runtime/person/clinic71.js'].default;
 const ward61 = __m['runtime/person/ward61.js'].default;
+const GADGET_SNAP171 = 0.05;          // đợt 171: mã dụng cụ trong tay cách số nguyên hơn chừng ấy thì vẽ như tay không (đang khép, không phải mã nào)
 class RigSVG {
   static KHUNG = KHUNG;
   static NGHI = NGHI;
@@ -12473,7 +12474,7 @@ class RigSVG {
     this.nv.netGoc = { matX: this.nv.matX, matY: this.nv.matY };
     this.NGHI = Object.freeze({ ...NGHI, ...(this.nv.nghi || {}) });
     this.id = `rig${++RigSVG._dem}`;
-    this.s = this._theoDoi({ ...this.NGHI });
+    this.s = this._theoDoi(this._raw171 = { ...this.NGHI });          // đợt 171: `_raw171` — sửa tạm lúc vẽ mà không gọi vẽ lại
     this.m = freshMark();                 // dấu cảm xúc trên đầu (marks.js) — ngoài `s`: động tác khác không xoá nó
     this._dungLai();
     const empty133 = ['L', 'R'].filter((k) => !this.holds[k] && !((this.nv.nghi || {})['item' + k] > 0));
@@ -12981,6 +12982,14 @@ class RigSVG {
     this.shadeEl = attachShade(this.svg, this.el.goc);      // đổ bóng trên thân theo hướng sáng (shading.js; bối cảnh 3D đặt)
   }
   apDung() {
+    const raw = this._raw171 || this.s, kept = {};
+    for (const k of ['gadgetL', 'gadgetR']) {
+      const v = +raw[k] || 0;
+      if (v && Math.abs(v - Math.round(v)) > GADGET_SNAP171) { kept[k] = raw[k]; raw[k] = 0; }
+    }
+    try { this._apDung171(); } finally { for (const k in kept) raw[k] = kept[k]; }
+  }
+  _apDung171() {
     const f = {};
     this._drawRoot(f);
     this._drawLegs(f);

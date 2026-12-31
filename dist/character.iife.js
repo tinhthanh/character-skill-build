@@ -17070,6 +17070,8 @@ const recovery60 = __m['runtime/person/recovery60.js'].default;
 const clinic71 = __m['runtime/person/clinic71.js'].default;
 const ward61 = __m['runtime/person/ward61.js'].default;
 
+const GADGET_SNAP171 = 0.05;          // đợt 171: mã dụng cụ trong tay cách số nguyên hơn chừng ấy thì vẽ như tay không (đang khép, không phải mã nào)
+
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
 // đổi màu / dáng, tư thế nghỉ, và các bảng tên động tác.
 
@@ -17150,7 +17152,7 @@ class RigSVG {
     this.nv.netGoc = { matX: this.nv.matX, matY: this.nv.matY };
     this.NGHI = Object.freeze({ ...NGHI, ...(this.nv.nghi || {}) });
     this.id = `rig${++RigSVG._dem}`;
-    this.s = this._theoDoi({ ...this.NGHI });
+    this.s = this._theoDoi(this._raw171 = { ...this.NGHI });          // đợt 171: `_raw171` — sửa tạm lúc vẽ mà không gọi vẽ lại
     this.m = freshMark();                 // dấu cảm xúc trên đầu (marks.js) — ngoài `s`: động tác khác không xoá nó
     this._dungLai();
     // ĐỢT 133: tay KHÔNG cầm gì thì "độ hiện của đồ cầm" nghỉ ở 0. Món đồ trao vào tay lúc dựng một bước về sau (`serveBowl` đặt cái bát,
@@ -17752,6 +17754,20 @@ class RigSVG {
   /* ------------------------------------------------------ đổ trạng thái */
 
   apDung() {
+    // ĐỢT 170→171: MÃ DỤNG CỤ TRONG TAY (`gadgetL/R`) là mã số (1 đèn soi, 2 bánh thưởng, 5 đèn pin…) — mọi chỗ vẽ đọc `Math.round`. Lúc
+    // khép về dáng nghỉ (`_khep` tween cả `gadget` về 0), hay một mốc tua rơi giữa hai giá trị, số ấy đi QUA các mã khác: bánh thưởng
+    // 2 → 0 hiện ra cái đèn soi (1) đang rọi một khung (demo đường phố đợt 171, 25,44 s: luồng sáng che đầu con mèo). Giá trị lưng chừng
+    // (cách số nguyên gần nhất hơn GADGET_SNAP171) thì vẽ như tay không — xong trả lại giá trị thật cho tween.
+    // Sửa thẳng trên đối tượng gốc (`_raw171`), không qua Proxy của `this.s` — ghi qua Proxy lại hẹn một lần vẽ nữa.
+    const raw = this._raw171 || this.s, kept = {};
+    for (const k of ['gadgetL', 'gadgetR']) {
+      const v = +raw[k] || 0;
+      if (v && Math.abs(v - Math.round(v)) > GADGET_SNAP171) { kept[k] = raw[k]; raw[k] = 0; }
+    }
+    try { this._apDung171(); } finally { for (const k in kept) raw[k] = kept[k]; }
+  }
+
+  _apDung171() {
     // Vẽ lại toàn bộ hình từ trạng thái `this.s`, theo từng bước dưới đây (mỗi bước một method). Các giá trị một bước tính ra mà
     // bước sau còn dùng (hướng quay, tay xa, độ nhấc vai…) đi qua `f` — khung hình đang vẽ.
     const f = {};
