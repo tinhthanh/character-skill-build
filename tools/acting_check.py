@@ -688,6 +688,11 @@ def check_shots(folder, log):
             results.append({'scene': folder, 'what': f'{kind} shot of {who} at {shot["t"]:g} s — full shot: a seated person with a pet on the floor', 'ok': True,
                             'note': f'every medium shot ({shot.get("first", shot["ratio"]) * 100:.0f} % as wide as the full shot, nothing cut) runs from the seated head down to the floor, as tall as the full shot'})
             continue
+        # ĐỢT 166: người QUỲ cạnh con vật DƯỚI SÀN — như đợt 151: góc trung nào cũng xuống tới sàn, cao như góc toàn.
+        if shot.get('how') == 'kneelpet166':
+            results.append({'scene': folder, 'what': f'{kind} shot of {who} at {shot["t"]:g} s — full shot: a kneeling person with a pet on the floor', 'ok': True,
+                            'note': f'every medium shot ({shot.get("first", shot["ratio"]) * 100:.0f} % as wide as the full shot, nothing cut) runs from the kneeling head down to the floor, as tall as the full shot'})
+            continue
         # ĐỢT 109: nhịp NGHỈ của đợt 103 (câu thứ ba sau hai góc cận) mà góc trung lẹm đồ đạc — góc toàn, không quay về góc cận (3c).
         if shot.get('how') == 'rest109':
             results.append({'scene': folder, 'what': f'{kind} shot of {who} at {shot["t"]:g} s — full shot for the rest after two close shots', 'ok': True,

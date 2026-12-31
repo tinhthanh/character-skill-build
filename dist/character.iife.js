@@ -28961,7 +28961,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                   const seatPet151 = beat.subjects.some((rig) => typeof rig.seatY === 'function' && rig.s && rig.s.seat > 0.5 && !(rig.s.kneel > 0.5))
                     && beat.subjects.some((rig) => typeof rig.seatY !== 'function' && actorOf151(rig) && Math.abs(+actorOf151(rig).spot.y || 0) < 1)
                     && Object.values(tries).length && Object.values(tries).every((t) => !t || typeof t !== 'object' || (!(t.cut && t.cut.length) && t.whole !== false));
-                  values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged || furniture143 ? 'furniture95' : seatPet151 ? 'seatpet151' : 'full';
+                  // ĐỢT 166: NGƯỜI QUỲ + CON VẬT DƯỚI SÀN (anh quỳ vuốt con corgi ở quầy lễ tân, khung dọc): như đợt 151 — góc trung lấy con vật phải
+                  // xuống tới sàn, mà người quỳ thấp đi: vùng cao như góc toàn, phần khung của góc trung (0,62) nhỏ hơn góc toàn (0,8) — 128 % góc toàn.
+                  // Đo ở nửa sau nhịp (người đi tới rồi mới quỳ).
+                  const kneelPet166 = !seatPet151 && Object.values(tries).length && Object.values(tries).every((t) => !t || typeof t !== 'object' || (!(t.cut && t.cut.length) && t.whole !== false))
+                    && beat.subjects.some((rig) => typeof rig.seatY !== 'function' && actorOf151(rig) && Math.abs(+actorOf151(rig).spot.y || 0) < 1)
+                    && [0.5, 0.65, 0.8].some((f) => { seek(at + (beat.end - at) * f); return beat.subjects.some((rig) => typeof rig.seatY === 'function' && rig.s && rig.s.kneel > 0.5); });
+                  values = full; size = 'full'; how = beat.rest103 && tallView ? 'rest109' : tries.nudged || furniture143 ? 'furniture95' : seatPet151 ? 'seatpet151' : kneelPet166 ? 'kneelpet166' : 'full';
                 }      // (4) vẫn không được: giữ góc toàn (đợt 95 `furniture95`: góc trung chỉ hỏng vì đồ quan trọng ở mép)
               }
             }
