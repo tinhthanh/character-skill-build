@@ -19322,6 +19322,7 @@ const FURNITURE = ['tv', 'table', 'counter', 'chair', 'stool', 'monitor', 'carri
 const MEDIUM_WIDE = 0.85;
 const FACE98 = { pad: 0.06, fill: 0.55 };
 const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy góc cận dưới cằm bao nhiêu chiều cao đầu
+const GESTURE_TAIL164 = 0.3;      // đợt 164: góc chèn con vật sau góc đơn người làm — cắt sau mốc cuối của cử chỉ tay bao nhiêu giây
 const CHIN163 = 0.12;      // đợt 163: nâng / siết góc cận cho người ló ở đáy khung ra — đáy khung thật vẫn dưới cằm chủ thể bao nhiêu chiều cao đầu
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
 const HELD_GADGET88 = 101;
@@ -20811,7 +20812,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
                 }
                 if ((got = judged('single', single))) {
                   values = got; how = 'single';
-                  const others = beat.subjects.filter((rig) => rig !== actor), cutAt = Math.max(at + 1.2, (at + beat.end) / 2);
+                  const others = beat.subjects.filter((rig) => rig !== actor), cutAt = Math.max(at + 1.2, (at + beat.end) / 2, gesture ? Math.max(...gesture) + GESTURE_TAIL164 : -Infinity);
                   if (others.length && !beat.nocut90 && cutAt <= beat.end - 1.2 && !(next && cutAt > next.time - 0.8)) {
                     const after = beats[index + 1], through = after && !after.fixed && after.subjects.length && after.subjects.every((rig) => others.includes(rig)) && !(next && after.time >= next.time) ? after : null;
                     const when = [(cutAt + beat.end) / 2].concat(through ? [(through.time + through.end) / 2] : []);
