@@ -19644,7 +19644,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       const prop = element.querySelector && element.querySelector('svg[data-prop]');
       return stand(element, null, { x, z, y, height, turn: false, shadow, ground: ground != null ? ground : prop ? PROP_FRAME.floor / PROP_FRAME.h : 1 });
     },
-    target(from, to, part = 'head', { at = null, patLow = false } = {}) {
+    target(from, to, part = 'head', { at = null, patLow = false, facing = null } = {}) {
       const of = (rig) => actors.find((actor) => actor.rig === rig);
       if (!of(from) || !of(to)) throw new Error('[character] set.target(from, to): both must be rigs placed with set.place()');
       const frameOf = (rig) => (rig.constructor && rig.constructor.KHUNG) || { w: 400, h: 470 };
@@ -19655,7 +19655,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         return { size, unit, ground, x: actor.spot.x + ((actor.rig === to && typeof at === 'number' ? at : actor.rig.s.x || 0) + (typeof actor.rig.dropX === 'function' ? actor.rig.dropX() : 0)) * unit };
       };
       const head = () => {
+        const turned165 = facing && to.s && typeof to.s.huong === 'number' && Math.sign(to.s.huong || 1) !== facing ? to.s.huong : null;
+        if (turned165 !== null) to.s.huong = facing * Math.abs(turned165 || 1);
         const actor = of(to), f = facts(actor), box = typeof to.shotBox === 'function' ? to.shotBox(part === 'body' || part === 'rear' ? 'full' : 'face') : null;
+        if (turned165 !== null) to.s.huong = turned165;
         const down = part === 'crown' ? -0.04 : part === 'top' ? 0.15 : part === 'chin' ? 0.8 : 0.5;          // 'chin' (đợt 35): dưới cằm — tay chìa cho liếm
         let hx = box ? box.x + box.width / 2 : f.size.w / 2, hy = box ? box.y + box.height * down : f.ground * (part === 'body' ? 0.4 : 0.6);
         if (part === 'chin' && box) hy = box.y + box.height * 0.92;
@@ -19881,6 +19884,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       for (const item of shown.filter((entry) => entry.actor.over)) {
         const from = shown.indexOf(item), to = shown.findIndex((entry) => entry.actor.rig === item.actor.over);
         if (to > from && together(item.actor, shown[to].actor)) { shown.splice(from, 1); shown.splice(to, 0, item); }
+      }
+      for (const item of shown.filter((entry) => entry.actor.rig && !isPerson(entry.actor) && !entry.actor.over)) {          // `over`: vẽ trên người ấy là cố ý (ở trên)
+        const from = shown.indexOf(item), to = shown.findIndex((entry, n) => n < from && isPerson(entry.actor) && together(item.actor, entry.actor));
+        if (to >= 0 && shown.slice(to, from).every((entry) => Math.abs(entry.actor.spot.z - item.actor.spot.z) < 30)) { shown.splice(from, 1); shown.splice(to, 0, item); }
       }
       for (const item of shown.filter((entry) => isPerson(entry.actor) && entry.actor.rig && entry.actor.rig.caring && entry.actor.rig.s && entry.actor.rig.s.careFront > 0.5)) {
         for (const pet of shown.filter((entry) => entry.actor.rig && item.actor.rig.caring.has(entry.actor.rig))) {

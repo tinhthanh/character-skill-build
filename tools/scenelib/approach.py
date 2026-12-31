@@ -2,6 +2,7 @@
 to a pet on the floor, steps up to the pay stand / counter / a toy, joins a selfie, steps into reach (or back) of the pet or
 person a hand reaches for, or has a pet turn its tail for the thermometer."""
 from .actions import GROOM_TAIL_50C          # đợt 50 C
+from .actions import REACH_ACTIONS          # đợt 165
 from .actions import (CARE_ACTIONS, CARE_REACH, DESK_PAY, FLOOR_GAP, FLOOR_GAP_KID, HANDS_ON_CARE, HANDS_ON_GAP, HANDS_ON_HEAD, KID_IDS,
     PAIR_GAP, PAIR_PARTNER, PAY_REACH, PICK_GAP, PILL_HEAD, RESTRAIN, RESTRAIN_GAP, TUG_SNOUT, TUG_STAND)
 from . import shop50b          # đợt 50 B
@@ -325,6 +326,10 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
         # nhau trước ngực người. Cộng thêm quãng từ giữa thân tới đầu (~0,15 chiều cao host của nó); mèo ngồi thì đầu trên ngực.
         if step[0] == 'givePill' and target['_pet'] and str(target.get('species', '')) not in CAT_SPECIES and not who.get('seated'):
             wanted += PILL_HEAD * target['_host_height']
+        # ĐỢT 165: con vật sẽ QUAY LẠI nhìn người (`face165`) — đầu nó về phía người như lúc cho thuốc: đứng xa thêm quãng từ giữa thân tới đầu,
+        # không thì cái đầu quay lại nằm ngay trước ngực người, bàn tay đưa bánh khuất sau đầu nó.
+        elif turns165(names, step, target, who) and str(target.get('species', '')) not in CAT_SPECIES:
+            wanted += PILL_HEAD * target['_host_height']
         # BĂNG CHÂN (đợt 35, lượt hai): đứng ngang CHÂN TRƯỚC con vật (về phía đầu nó, ~0,2 × chiều cao host của nó), không ngang
         # giữa thân — tay phía xa của người chibi không với tới chân trước, bàn tay giữ dừng ở bụng con chó (đo trên ảnh).
         # ĐỢT 38 A: cắt móng / nhỏ mắt / lau tai / quét chip — đứng ở PHÍA ĐẦU con vật (như băng chân), sát đầu nó: hai tay cùng tới
@@ -467,6 +472,7 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
         emitted[0] += 1
         who['x'] = float(who['x']) + move
         if plane137: who.setdefault('_z0', float(who.get('z', -300))); who['z'] = z137; who['_plane'] = z137          # đợt 139: `_z0` — đặt lúc đầu ở chỗ cũ (đợt 137 đặt luôn ở mặt phẳng mới)
+        face165(emitted, names, step, target, turns, who)
         # Soi đèn / đưa bánh: người đứng SÁT con vật (0,16) — xong thì LÙI về chỗ cũ, không thì người (vẽ trước con
         # vật đứng cạnh mình) che mất mặt nó suốt phần sau của cảnh (cảnh thử đợt 12: góc cận chó chỉ thấy tay bác sĩ).
         # Cho thuốc (đợt 35, lượt bốn): KHÔNG lùi — bước lùi nằm trong nhịp máy của lượt ấy, góc cận phải chứa người ở cả hai chỗ
@@ -474,6 +480,26 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
         # Băng chân / đeo loa (đợt 35, lượt hai): KHÔNG lùi lại — người làm ở lại cạnh con vật nói tiếp; bước lùi giữa góc trung
         # đưa người ra khỏi mép khung (Gemini: bác sĩ lẹm mép trái lúc đi ra, 00:42).
         if step[0] in ('examine', 'giveTreat'): backs.append((who, -move, step[1][1:]))          # đợt 132: kèm con vật — mục sau lại làm với nó thì thôi lùi
+
+
+def turns165(names, step, pet, who):
+    """Đợt 165: người `who` (đứng) với tới MẶT con vật `pet` dưới sàn từ phía ĐUÔI nó (con vật không ghi `faces` thì quay mặt sang phải)."""
+    if not pet['_pet'] or pet.get('on') or who.get('seated') or REACH_ACTIONS.get(step[0]) != 'face' or step[0] in HANDS_ON_CARE: return False
+    faces = pet.get('_faces165') or pet.get('faces')          # `_faces165`: đã quay lại ở một lượt trước (không đổi `faces` — hướng ở khung 0)
+    head = -1 if faces in names and float(names[faces]['x']) < float(pet['x']) else 1
+    side = 1 if float(who['x']) >= float(pet['x']) + pet.get('_drop', 0) else -1
+    return side != head
+
+
+def face165(emitted, names, step, pet, turns, who):
+    """Đợt 165: người đi tới đưa tay tới MẶT con vật dưới sàn (cho bánh, khám, cho thuốc…) mà dừng ở phía ĐUÔI nó — con vật quay lại nhìn người.
+
+    Demo quầy lễ tân đợt 164: cô lễ tân đi từ quầy (bên trái) tới con corgi đang quay mặt sang phải, quỳ sau đuôi nó, với tay qua lưng tới
+    đầu — bàn tay đưa bánh khuất sau đầu nó (acting_check: lộ 25 %), như cho một con chó quay lưng ăn."""
+    if not turns165(names, step, pet, who): return
+    turns.append((f'  // {pet["name"]} turns to {who["name"]} for "{step[0]}" (it stood with its tail to them)', f"[{pet['name']}, ['face', {who['name']}]]"))
+    emitted[0] += 1
+    pet['_faces165'] = who['name']
 
 
 def turn_tail_for_temp(emitted, names, turn, turned_back, turns, who):

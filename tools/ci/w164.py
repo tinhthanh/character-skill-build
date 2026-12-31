@@ -28,7 +28,7 @@ cún: [vẫy đuôi]
 anh (cười): Cảm ơn em nha!
 """
 
-KNOWN = ('medium shot of anh, cun at', "co_le_tan's hand on cun in view")
+KNOWN = ('medium shot of anh, cun at', "co_le_tan's hand on cun in view", 'medium shot of co_le_tan, cun at')          # đợt 165: tay đưa bánh đã thấy; nhịp cô đi tới con chó giữ góc toàn (xem w165)
 
 
 @case('wavepet164', parts=('wave164', 'words164'), uses=('script', 'pets', 'acting_check'))

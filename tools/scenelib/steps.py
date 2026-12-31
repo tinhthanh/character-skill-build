@@ -391,7 +391,11 @@ def step_code(st, step, where, actor=None):
             # set.target chỗ nó đứng ở lượt này, tính bằng đơn vị khung của nó (đợt 29: tay ông chìa ra chỗ con chó lúc đầu).
             other = names[item[1:]]
             walked = (float(other['x']) - float(other['_x0'])) / other['_unit'] if other.get('_unit') and other.get('_x0') is not None else 0
-            at = f", {{ at: {round(walked, 1):g} }}" if abs(walked) > 0.5 else ''
+            # ĐỢT 165: con vật đã QUAY LẠI nhìn người làm (`approach.face165`) — báo hướng ấy cho set.target (lúc dựng nó còn hướng cũ).
+            turned = other.get('_faces165') if other.get('_faces165') in names and step[0] in ('giveTreat', 'examine', 'putCone', 'givePill', 'point', 'lookAt') else None
+            facing = (-1 if float(names[turned]['x']) < float(other['x']) + other.get('_drop', 0) else 1) if turned else None
+            opts = ([f"at: {round(walked, 1):g}"] if abs(walked) > 0.5 else []) + ([f"facing: {facing}"] if facing else [])
+            at = f", {{ {', '.join(opts)} }}" if opts else ''
             if stage_set is not None and actor and step[0] == 'shine': parts.append(f"set.aimAt({actor}, {item[1:]})")
             elif stage_set is not None and actor and step[0] == 'stroke' and other.get('_front') is not None and other['_front'] is names.get(actor): parts.append(f"set.target({actor}, {item[1:]}, 'crown'{at})")
             elif stage_set is not None and actor and step[0] == 'stroke' and other.get('_back') is not None and other['_back'] is names.get(actor): parts.append(f"set.target({actor}, {item[1:]}, 'top'{at})")

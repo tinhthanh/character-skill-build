@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**The receptionist gives the corgi its treat face to face, and her hand shows** (wave 165). In the reception demo, the corgi faced
+right. The receptionist walked over from her desk on the left, knelt at its tail and reached over its back. Her hand with the treat was
+hidden behind its head (25 % of the hand showed).
+- `tools/scenelib/approach.py` (`face165`): a person who reaches for the face of a pet on the floor from its tail end now makes the pet
+  turn to them first. They also stand farther off by the reach to its head (`PILL_HEAD`, as for a pill).
+- `steps.py` and `set.target(…, { facing })`: at build time the pet still has its old facing, so the hand went to its tail. The emitter
+  now passes the facing the pet turns to.
+- Layer order in `runtime/set3d.js`: "a person is drawn in front of a pet beside them" was only compared between neighbours of the
+  sort. A third person at the same depth between them (the man, far from the dog) meant the pair was never compared, and the corgi
+  was drawn over her hand. A pass after the sort now moves the pet just behind the first person beside it. This does not apply to a pet marked `over`, which is
+  drawn over a seated person on purpose.
+
+Still open in this demo: the beat of her walk over keeps the full shot (her single shot is 0.93 × the full shot). CI `w165`
+(`treatface165`); `w164` lists that row as known.
+
 **The receptionist waves to the corgi, and the camera stays on her wave** (wave 164). This is a new reception demo (vertical: a
 receptionist, a man and his corgi).
 - `tools/script.py`: "cô lễ tân → cún: vẫy tay" used to stop the script with 'không biết "vẫy tay"'. A move that needs no target,

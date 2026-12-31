@@ -27225,7 +27225,7 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
     // `at`: chỗ `to` đứng Ở LƯỢT NÀY, tính bằng phần dời ngang trong khung của nó (như `s.x` sau các bước đi) — lúc dựng,
     // trạng thái của nó có thể còn ở đầu cảnh (con chó đi tới người ngồi ở một lượt trước — đợt 29).
     // `patLow` (đợt 153): `to` đang VỖ VAI `from` — đầu nó ở chỗ đã khuỵu / quỳ xuống (`to.patLow(from)`), không ở dáng đứng lúc dựng.
-    target(from, to, part = 'head', { at = null, patLow = false } = {}) {
+    target(from, to, part = 'head', { at = null, patLow = false, facing = null } = {}) {
       const of = (rig) => actors.find((actor) => actor.rig === rig);
       if (!of(from) || !of(to)) throw new Error('[character] set.target(from, to): both must be rigs placed with set.place()');
       const frameOf = (rig) => (rig.constructor && rig.constructor.KHUNG) || { w: 400, h: 470 };
@@ -27238,7 +27238,12 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       const head = () => {
         // `part`: 'head' (mặt — chỉ tay, vuốt ve), 'crown' (đỉnh đầu) hay 'body' (giữa thân — nghe tim phổi, tiêm): khung toàn thân, dưới
         // tâm một chút (con vật nằm ngang: phần dưới khung là thân, phần trên là đầu).
+        // ĐỢT 165: `facing` (−1 / 1) — con vật QUAY LẠI nhìn người ngay trước lượt này (tools/scene.py `face165`): lúc dựng, trạng thái nó còn
+        // hướng cũ — đầu đo ở đầu kia thân, tay cô lễ tân đưa bánh tới đuôi con corgi. Đo khung mặt như nó đã quay.
+        const turned165 = facing && to.s && typeof to.s.huong === 'number' && Math.sign(to.s.huong || 1) !== facing ? to.s.huong : null;
+        if (turned165 !== null) to.s.huong = facing * Math.abs(turned165 || 1);
         const actor = of(to), f = facts(actor), box = typeof to.shotBox === 'function' ? to.shotBox(part === 'body' || part === 'rear' ? 'full' : 'face') : null;
+        if (turned165 !== null) to.s.huong = turned165;
         // 'crown' (đợt 31): ĐỈNH ĐẦU — con vật đứng TRƯỚC người vuốt (lớp vẽ trên): nhắm giữa mặt thì bàn tay khuất sau đầu nó.
         // 'crown' (con vật vẽ trên người): ngay trên mép đỉnh đầu — tay đè mép, không khuất sau tai. 'top' (người vẽ trước con
         // vật): trong đỉnh đầu, 15 % — tay đặt lên đầu mà không che mặt nó.
@@ -27568,6 +27573,13 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
       for (const item of shown.filter((entry) => entry.actor.over)) {
         const from = shown.indexOf(item), to = shown.findIndex((entry) => entry.actor.rig === item.actor.over);
         if (to > from && together(item.actor, shown[to].actor)) { shown.splice(from, 1); shown.splice(to, 0, item); }
+      }
+      // ĐỢT 165: luật cặp người–con vật chỉ được so giữa hai mục KỀ NHAU — một người thứ ba cùng độ sâu đứng giữa trong thứ tự (anh chủ, xa con
+      // chó) thì người sát con vật không bao giờ được so với nó: cô lễ tân quỳ đưa bánh, con corgi (đặt sau cùng) vẽ đè lên bàn tay. Con vật
+      // lùi ra ngay trước người đầu tiên sát nó, nếu mọi mục ở giữa cùng mặt phẳng với nó.
+      for (const item of shown.filter((entry) => entry.actor.rig && !isPerson(entry.actor) && !entry.actor.over)) {          // `over`: vẽ trên người ấy là cố ý (ở trên)
+        const from = shown.indexOf(item), to = shown.findIndex((entry, n) => n < from && isPerson(entry.actor) && together(item.actor, entry.actor));
+        if (to >= 0 && shown.slice(to, from).every((entry) => Math.abs(entry.actor.spot.z - item.actor.spot.z) < 30)) { shown.splice(from, 1); shown.splice(to, 0, item); }
       }
       // ĐANG BĂNG CHÂN / ĐEO LOA (đợt 35, lượt hai: `rig.caring` + `onTop`): con vật lên TRƯỚC người ấy — hai cánh tay vươn qua
       // thân nó nằm sau nó, chỉ hai bàn tay (bản chép, ở dưới) vẽ trên nó. Người trước con vật thì hai cánh tay che 33 % con chó.
