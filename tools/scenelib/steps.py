@@ -5,7 +5,7 @@ from .actions import (CARE_REACH, HANDS_ON_CARE, HANDS_ON_HOLD, HANDS_ON_OPTIONS
     DESK_PAY, FLOOR_ACTIONS, WHOLE_BODY, PAIR_PARTNER, PAIR_PARTS, PET_MOOD_MARKS, RESTRAIN, RESTRAIN_PAIRS, SHOW_SIZE_GAP, PRESENTER_ACTIONS)
 from .audio import speak_line
 from .floor import floor_step
-from .schema import MARKS, MOODS, PET_MOODS, TURN_KEYS
+from .schema import CAT_SPECIES, MARKS, MOODS, PET_MOODS, TURN_KEYS
 from .sets import ROOM_DEFAULTS
 from .util import fail, js, known, slug
 from . import cage as cage49a          # đợt 49 A
@@ -403,6 +403,10 @@ def step_code(st, step, where, actor=None):
             # xoa đầu bé: chỉ thấy cánh tay vòng sau tai). Đặt bàn tay lên mép đỉnh đầu ('crown').
             elif stage_set is not None and actor and step[0] == 'stroke' and not other.get('_pet'): parts.append(f"set.target({actor}, {item[1:]}, 'crown'{at})")
             elif stage_set is not None and actor and step[0] == 'offerHand': parts.append(f"set.target({actor}, {item[1:]}, 'tongue'{at})")
+            # ĐỢT 172: đưa bánh thưởng cho MÈO nhắm MÕM ('mouth' — set3d: về phía nó quay mặt, thấp hơn giữa mặt), không giữa mặt — mèo ngồi
+            # mặt nhìn ra, nắm tay giữa mặt che nửa dưới mặt nó. Chó / thỏ (mặt nghiêng, mõm dài) vẫn 'head': dời về mõm thì cánh tay che
+            # thêm đầu nó (combo37 / vacc41: đầu con corgi trên bàn khám còn 55 / 46 %).
+            elif stage_set is not None and actor and step[0] == 'giveTreat' and str(other.get('species', '')) in CAT_SPECIES: parts.append(f"set.target({actor}, {item[1:]}, 'mouth'{at})")
             elif stage_set is not None and actor and step[0] in ('point', 'stroke', 'examine', 'giveTreat', 'putCone', 'lookAt'): parts.append(f"set.target({actor}, {item[1:]}" + (f", 'head'{at})" if at else ")"))
             elif stage_set is not None and actor and step[0] == 'bandage': parts.append(f"set.target({actor}, {item[1:]}, 'leg'{at})")
             elif stage_set is not None and actor and step[0] == 'takeTemp': parts.append(f"set.target({actor}, {item[1:]}, 'rear'{at})")

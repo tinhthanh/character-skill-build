@@ -333,7 +333,9 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
             wanted += PILL_HEAD * target['_host_height']
         # ĐỢT 165: con vật sẽ QUAY LẠI nhìn người (`face165`) — đầu nó về phía người như lúc cho thuốc: đứng xa thêm quãng từ giữa thân tới đầu,
         # không thì cái đầu quay lại nằm ngay trước ngực người, bàn tay đưa bánh khuất sau đầu nó.
-        elif turns165(names, step, target, who) and str(target.get('species', '')) not in CAT_SPECIES:
+        # ĐỢT 172: cả MÈO — đứng sát 0,16 thì vạt áo người che mép con mèo ngồi, cánh tay che nửa dưới mặt nó (đầu thấy 53 %, demo đường phố
+        # đợt 171). Đứng xa thêm chỉ đỡ khi bánh nhắm vào MÕM (set3d 'mouth'); nhắm giữa mặt thì cánh tay vắt ngang mặt dài hơn (48 %).
+        elif turns165(names, step, target, who):
             wanted += PILL_HEAD * target['_host_height']
         # BĂNG CHÂN (đợt 35, lượt hai): đứng ngang CHÂN TRƯỚC con vật (về phía đầu nó, ~0,2 × chiều cao host của nó), không ngang
         # giữa thân — tay phía xa của người chibi không với tới chân trước, bàn tay giữ dừng ở bụng con chó (đo trên ảnh).

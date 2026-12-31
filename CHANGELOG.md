@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**A treat goes to the cat's mouth, and its face shows** (wave 172). This fixes the row wave 171 left open in its street demo (night,
+vertical: a grandpa, a boy and a calico cat). For "ông → mèo: cho bánh", the cat turns to the grandpa and he steps up 0.16 × height
+from it. The treat was aimed at the middle of its face, so his coat hid the edge of the seated cat and his fist sat over the lower
+half of its face. acting_check "meo in view" failed with 53 % of the head showing (at least 60 % wanted). Wave 165 stands a person
+farther from a dog that turns to them, but left cats out: with the treat aimed at the middle of the face, standing farther only made
+the arm reach across more of it (48 %).
+- `runtime/set3d.js` `set.target` has a new part, 'mouth': `MOUTH_SIDE172` of the face's width toward where the pet faces, at
+  `MOUTH_DOWN172` of its height.
+- `tools/scenelib/steps.py`: giveTreat to a cat in a 3D set now aims at 'mouth'. A dog or rabbit still gets 'head'. Its face is
+  side-on, so moving the fist toward the muzzle hid more of the head: 55 % and 46 % for the corgi on the exam table in `combo37` and
+  `vacc41`. The `care4` check (`tools/ci/w04.py`) now expects `'mouth'` for its cat.
+- `tools/scenelib/approach.py`: the wave 165 extra distance now applies to cats too. The cat's head now shows 70 %.
+
+CI: `tools/ci/w172.py` (`treatmouth172`):
+- `street172`: giveTreat aims at 'mouth', and acting_check passes in full.
+- `mouth172`: the 'mouth' point is toward the side the cat faces, and lower than 'head'.
+
 **A treat in the hand never turns into a penlight** (wave 171). The small tool in a person's hand is a number code (`gadgetL/R`: 1
 the exam penlight, 2 a treat, 5 a torch…), and every drawing rounds it. Going from one tool to none, the number passes through the
 codes in between. In a new street demo at night (vertical: a grandpa, a boy and a calico cat), "ông → mèo: cho bánh" took the treat
