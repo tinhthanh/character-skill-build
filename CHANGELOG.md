@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**A selfie with someone shows both people whole, side by side** (wave 170). In a new park demo (landscape, afternoon: a man, a woman
+and a corgi), "chị → anh: selfie" walked the man up to 0.3 × their height from the woman, and the camera chose its own medium shot
+(0.5 × the full shot). That shot cut the man at the hips: only 69 % of him was in the frame, so acting_check failed "in the shot
+beside them". At 0.3 the two big chibi heads also overlapped, and the woman's head, in front, hid half his face.
+- `tools/scenelib/script_turns.py` now makes a beat with a selfie taken with another person a full shot of the two (`selfie170`), the
+  same way run, jump and dance are handled.
+- In `tools/scenelib/approach.py` `join_selfie`, the person who joins now stands `SELFIE_GAP170` (0.45) × height away. A pet still
+  stands 0.3 × height away.
+
+CI: `tools/ci/w170.py` (`selfie170`):
+- `park170`: the selfie beat is a full shot of the two, and acting_check passes in full.
+- `gap170`: `join_selfie` puts a person 0.45 × height away and a pet 0.3.
+
 **The mother makes room when the girl goes round to feed the rabbit** (wave 169). In a new living-room demo (vertical: a mother,
 a girl and a rabbit), "bé → thỏ: cho ăn" (serveBowl) walked the girl round to the front of the rabbit's mouth and stopped her right
 where the mother stood, so the mother's face was half hidden for the whole bowl. The generic walk up to a pet already asked a person

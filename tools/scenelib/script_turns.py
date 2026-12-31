@@ -174,6 +174,18 @@ def _director_beat(beats, director, emitted, entry, first_turn, names, st):
             for turn, step in moving:
                 for name in [names[turn['who']]['name']] + ([names[RUN_TO[id(step)]]['name']] if isinstance(step, list) and id(step) in RUN_TO else []):
                     if name not in beat['subjects']: beat['subjects'].append(name)
+        # ĐỢT 170: CHỤP ẢNH TỰ SƯỚNG CÙNG NGƯỜI KHÁC (`["takeSelfie", s, { "with": "@người" }]`): góc TOÀN cả hai — cả hai người trọn khung
+        # (tay giơ máy, tay kia làm dấu V). Góc trung tự chọn của hai người đứng sát nhau (0,5 × góc toàn) cắt ngang hông người cùng chụp
+        # (demo công viên đợt 170: anh còn 69 % trong khung).
+        selfies = [(turn, step) for turn in group if isinstance(turn, dict) and turn.get('who') in names and not names[turn['who']]['_pet']
+                   for step in (turn.get('do') or []) if isinstance(step, list) and len(step) > 2 and step[0] == 'takeSelfie' and isinstance(step[2], dict)
+                   and isinstance(step[2].get('with'), str) and step[2]['with'][1:] in names and not names[step[2]['with'][1:]]['_pet']]
+        if selfies and beat.get('subjects') and not beat.get('fixed'):
+            beat['size'] = 'full'; beat['selfie170'] = True
+            beat.pop('mid', None)
+            for turn, step in selfies:
+                for name in (names[turn['who']]['name'], names[step[2]['with'][1:]]['name']):
+                    if name not in beat['subjects']: beat['subjects'].append(name)
         # ĐỢT 44 B: NHẶT ĐỒ dưới sàn (`pickUp` không nhắm con vật — món đồ chơi): góc TOÀN người ấy, đổi góc sau 1 s và CẮT thẳng (không lia)
         # — góc trung của câu nói trước còn giữ lúc cúi nhặt thì món đồ ở ngoài đáy khung (`tidyToys` phải tự cho "view" góc toàn).
         people = [turn for turn in group if isinstance(turn, dict) and turn.get('who') in names and not names[turn['who']]['_pet']
