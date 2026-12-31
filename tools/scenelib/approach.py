@@ -101,6 +101,9 @@ def walk_to_pick_up(emitted, names, turn, turns, who):
             who['x'] = float(who['x']) + move
 
 
+SELFIE_GAP170 = 0.45
+
+
 def join_selfie(emitted, names, turn, turns, who):
     """Đợt 39 C: người cùng chụp ảnh tự sướng bước lại sát người chụp, cả hai vào một khung hình."""
     # ĐỢT 39 C: chụp ảnh tự sướng cùng ai (`["takeSelfie", 1.6, { "with": "@boy" }]`): người kia bước lại sát người chụp (cùng phía họ
@@ -109,7 +112,9 @@ def join_selfie(emitted, names, turn, turns, who):
         if isinstance(step, list) and step and step[0] == 'takeSelfie' and len(step) > 2 and isinstance(step[2], dict) and isinstance(step[2].get('with'), str) and step[2]['with'][1:] in names:
             mate = names[step[2]['with'][1:]]
             side = 1 if float(mate['x']) >= float(who['x']) else -1
-            move = float(who['x']) + side * 0.3 * (who['_host_height'] + mate['_host_height']) / 2 - float(mate['x']) - mate.get('_drop', 0)
+            # ĐỢT 170: người cùng chụp đứng cách SELFIE_GAP170 (0,45) — ở 0,3 hai đầu chibi to đè lên nhau, đầu người chụp (đứng trước) che nửa
+            # mặt người kia (demo công viên đợt 170). Con vật vẫn 0,3 (nhỏ, đứng thấp dưới mặt người chụp).
+            move = float(who['x']) + side * (0.3 if mate['_pet'] else SELFIE_GAP170) * (who['_host_height'] + mate['_host_height']) / 2 - float(mate['x']) - mate.get('_drop', 0)
             if abs(move) > 0.05 * who['_host_height'] and not mate.get('seated') and not mate.get('on'):
                 turns.append((f'  // {mate["name"]} steps up beside {who["name"]} for the "takeSelfie"', f"[{mate['name']}, ['walk', 4, {round(move / mate['_unit'])}]]"))
                 emitted[0] += 1
