@@ -38,6 +38,7 @@ const MEDIUM_WIDE = 0.85;
 // ĐỢT 98: góc cận một người khung dọc theo khuôn mặt — chừa hai bên 6 % bề ngang mặt; vùng (vai … trên đỉnh đầu) chiếm 55 % chiều cao.
 const FACE98 = { pad: 0.06, fill: 0.55 };
 const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy góc cận dưới cằm bao nhiêu chiều cao đầu
+const DEPTH_SPLIT168 = 30;      // đợt 168: chủ thể chênh nhau quá ngần này đơn vị độ sâu — đổi bề ngang của họ về mặt phẳng chủ thể khi đặt khung
 const GESTURE_TAIL164 = 0.3;      // đợt 164: góc chèn con vật sau góc đơn người làm — cắt sau mốc cuối của cử chỉ tay bao nhiêu giây
 const CHIN163 = 0.12;      // đợt 163: nâng / siết góc cận cho người ló ở đáy khung ra — đáy khung thật vẫn dưới cằm chủ thể bao nhiêu chiều cao đầu
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
@@ -1451,6 +1452,21 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
       // ĐỢT 91: góc trung theo LÕI (`core`) trong khung DỌC — lõi (đầu, thân áo) dùng tới 97 % bề ngang khung: đầu chibi trẻ con rộng ~0,57 chiều
       // cao người, ở 90 % thì góc trung bé gái một mình rộng 0,86 góc toàn (máy giữ góc toàn — demo đợt 90). Tóc chạm sát mép là được.
       let cam = solve(region, fill, core && tall && size !== 'full' && shots.some((m) => m.person) ? (size === 'close' ? CLOSE95.wide : 0.97) : null);
+      // ĐỢT 168: CHỦ THỂ Ở HAI ĐỘ SÂU (dược sĩ sau quầy z −620, bà trước quầy z −380): người gần máy hơn trông TO hơn và XA tâm khung hơn toạ độ
+      // thật — vùng tính theo toạ độ thật thì người ấy ra ngoài mép (góc trung đưa túi thuốc, khung dọc: bà lộ 77 % ở mép phải). Đổi bề ngang vùng
+      // của từng chủ thể về mặt phẳng chủ thể (như `inPlane` cho người khác, ở dưới) rồi giải lại.
+      const zs168 = shots.map((m) => m.z), zMid168 = zs168.reduce((a, b) => a + b, 0) / zs168.length;
+      // Chỉ góc trung / cận của NGƯỜI ĐỨNG (người ngồi ghế dài, con vật nhảy lên chõng, góc toàn đã có luật riêng — các cảnh mẫu đợt 78 / 136 / 143).
+      const standing168 = size !== 'full' && shots.every((m) => m.person && !(m.rig && m.rig.s && m.rig.s.seat > 0.5));
+      if (!reach && standing168 && Math.max(...zs168) - Math.min(...zs168) > DEPTH_SPLIT168) {
+        const wide168 = core && tall && size !== 'full' && shots.some((m) => m.person) ? (size === 'close' ? CLOSE95.wide : 0.97) : null;
+        for (let pass = 0; pass < 2; pass++) {
+          const at168 = cam;
+          region = shots.map((m) => { const r = deeper(m), f = at168.distance / Math.max(50, at168.distance + (zMid168 - m.z)); return { ...r, x0: at168.x + (r.x0 - at168.x) * f, x1: at168.x + (r.x1 - at168.x) * f }; })
+            .reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1) }));
+          cam = solve(region, fill, wide168);
+        }
+      }
       // Bàn tay chỉ cần NẰM TRONG khung (92 % bề cao, 94 % bề ngang), không phải chiếm phần khung của người: reo hai tay lên cao
       // mà tính như đầu thì góc trung lùi xa hơn cả góc toàn (123 %). Máy lùi đủ cho cả hai, ngắm giữa vùng có tay.
       if (reach && (reach.x0 < region.x0 || reach.x1 > region.x1 || reach.y1 > region.y1)) {

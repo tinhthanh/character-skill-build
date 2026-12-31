@@ -19322,6 +19322,7 @@ const FURNITURE = ['tv', 'table', 'counter', 'chair', 'stool', 'monitor', 'carri
 const MEDIUM_WIDE = 0.85;
 const FACE98 = { pad: 0.06, fill: 0.55 };
 const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy góc cận dưới cằm bao nhiêu chiều cao đầu
+const DEPTH_SPLIT168 = 30;      // đợt 168: chủ thể chênh nhau quá ngần này đơn vị độ sâu — đổi bề ngang của họ về mặt phẳng chủ thể khi đặt khung
 const GESTURE_TAIL164 = 0.3;      // đợt 164: góc chèn con vật sau góc đơn người làm — cắt sau mốc cuối của cử chỉ tay bao nhiêu giây
 const CHIN163 = 0.12;      // đợt 163: nâng / siết góc cận cho người ló ở đáy khung ra — đáy khung thật vẫn dưới cằm chủ thể bao nhiêu chiều cao đầu
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
@@ -20265,6 +20266,17 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         if (timed) seek(at[0]);
       }
       let cam = solve(region, fill, core && tall && size !== 'full' && shots.some((m) => m.person) ? (size === 'close' ? CLOSE95.wide : 0.97) : null);
+      const zs168 = shots.map((m) => m.z), zMid168 = zs168.reduce((a, b) => a + b, 0) / zs168.length;
+      const standing168 = size !== 'full' && shots.every((m) => m.person && !(m.rig && m.rig.s && m.rig.s.seat > 0.5));
+      if (!reach && standing168 && Math.max(...zs168) - Math.min(...zs168) > DEPTH_SPLIT168) {
+        const wide168 = core && tall && size !== 'full' && shots.some((m) => m.person) ? (size === 'close' ? CLOSE95.wide : 0.97) : null;
+        for (let pass = 0; pass < 2; pass++) {
+          const at168 = cam;
+          region = shots.map((m) => { const r = deeper(m), f = at168.distance / Math.max(50, at168.distance + (zMid168 - m.z)); return { ...r, x0: at168.x + (r.x0 - at168.x) * f, x1: at168.x + (r.x1 - at168.x) * f }; })
+            .reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1) }));
+          cam = solve(region, fill, wide168);
+        }
+      }
       if (reach && (reach.x0 < region.x0 || reach.x1 > region.x1 || reach.y1 > region.y1)) {
         const loose = solve(reach, 0.92, 0.94), middle = H > W * 1.2 ? 0.55 : 0.5;
         const distance = Math.max(cam.distance, Math.min(loose.distance, limit)), half = (W / 2) * distance / k * 0.97;

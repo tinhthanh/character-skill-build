@@ -287,7 +287,7 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
         if who.get('seated') and not names[step[1][1:]]['_pet']:
             come141(backs, emitted, names[step[1][1:]], st, stage_set, step, turns, who)
             continue
-        if stage_set is not None and abs(float(names[step[1][1:]].get('z', -300)) - float(who.get('z', -300))) > 60:
+        if stage_set is not None and abs(float(names[step[1][1:]].get('z', -300)) - float(who.get('z', -300))) > 60 and not across_counter168(stage_set, who, names[step[1][1:]]):
             # Rig 2D chỉ vươn tay trong MẶT PHẲNG của chính nó: con vật / người nhận đứng gần máy hơn (hay xa hơn) thì
             # trên màn hình nó thấp hơn (cao hơn) chỗ bàn tay với tới. Bước lại gần chỉ đi theo trục x.
             reach_notes.append(f'{where}: "{who["name"]}" reaches for "{step[1][1:]}" ({step[0]}), which stands at z {float(names[step[1][1:]].get("z", -300)):g} — {abs(float(names[step[1][1:]].get("z", -300)) - float(who.get("z", -300))):g} units nearer or further than "{who["name"]}" (z {float(who.get("z", -300)):g}). A hand only reaches in its own plane: give them the same z (within 60)')
@@ -480,6 +480,22 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
         # Băng chân / đeo loa (đợt 35, lượt hai): KHÔNG lùi lại — người làm ở lại cạnh con vật nói tiếp; bước lùi giữa góc trung
         # đưa người ra khỏi mép khung (Gemini: bác sĩ lẹm mép trái lúc đi ra, 00:42).
         if step[0] in ('examine', 'giveTreat'): backs.append((who, -move, step[1][1:]))          # đợt 132: kèm con vật — mục sau lại làm với nó thì thôi lùi
+
+
+COUNTER_REACH168 = 320       # đợt 168: như acting_check `COUNTER_REACH144` — đưa qua mặt quầy với tới ngần này đơn vị độ sâu
+
+
+def across_counter168(stage_set, who, other):
+    """Đợt 168: hai người ở hai bên một QUẦY (một người sau quầy, người kia trước quầy, chênh ≤ `COUNTER_REACH168`) — đưa túi thuốc qua mặt
+    quầy là chuyện thường của nhà thuốc (acting_check: "across the counter"), không nhắc "cùng z" (bối cảnh mẫu tự đặt hai người như thế)."""
+    za, zb = float(who.get('z', -300)), float(other.get('z', -300))
+    if abs(za - zb) > COUNTER_REACH168: return False
+    for box in stage_set.get('boxes', []):
+        if 'counter' not in str(box.get('name', '')): continue
+        x0, x1, back = float(box['x']) - 40, float(box['x']) + float(box.get('width', 0)) + 40, float(box['z']) - float(box.get('depth', 0))
+        if not all(x0 <= float(p['x']) <= x1 for p in (who, other)): continue
+        if (za < back) != (zb < back): return True
+    return False
 
 
 def turns165(names, step, pet, who):
