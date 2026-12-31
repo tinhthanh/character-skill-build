@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**The granny in front of the pharmacy counter stays in the frame while she takes the bag** (wave 168). In a new pharmacy demo
+(vertical: a pharmacist, a granny and her cat), the pharmacist stands behind the counter at z −620 and the granny in front of it at
+z −380. The medium shot of the bag passing was framed from where they stand in the room. Because the granny is 240 units nearer the
+camera, she shows bigger and farther from the middle of the frame than that, so she was cut at the right edge (77 % showed).
+- `frameOn` in runtime/set3d.js: when the subjects stand more than `DEPTH_SPLIT168` apart in depth, each one's width is brought into
+  the subjects' plane before the shot is solved again. This applies only to medium and close shots of standing people.
+- `tools/scenelib/approach.py` (`across_counter168`): there is no longer a "give them the same z" note for a hand reaching across a
+  counter. acting_check already allows that ("across the counter"), and the pharmacy preset itself places them that way.
+
+CI `w168` (`counterbag168`).
+
 **A person holding a pet puts it down before a hug** (wave 167). In a new yard demo (landscape: grandpa, a boy, a dog and a cat), the
 script has "ông → mèo: bế" and then "bé → ông: ôm". The boy hugged his grandpa while grandpa was still holding the cat, so the cat was
 squeezed between them. Grandpa's arms, busy with the cat, could not go round the boy, and the hug failed at all 4 checked moments.
