@@ -549,6 +549,33 @@ def parse(text, first_line=1):
     return head, cast, lines
 
 
+def put_down_to_hug167(script):
+    """ĐỢT 167: ÔM một người khi một trong hai đang BẾ con vật ("ông → mèo: bế" rồi "bé → ông: ôm") — người bế đặt con vật xuống trước.
+
+    Demo sân nhà quê: bé ôm ông mà ông còn bế con mèo — con mèo kẹp giữa hai người, tay ông ôm mèo không vòng được qua bé (acting_check:
+    "arms round each other" hỏng cả 4 mốc)."""
+    holding, out = {}, []
+    target = lambda step: step[1][1:] if isinstance(step, list) and len(step) > 1 and isinstance(step[1], str) and step[1][:1] == '@' else None
+    for entry in script:
+        group = entry['together'] if isinstance(entry, dict) and isinstance(entry.get('together'), list) else [entry]
+        drop = []
+        for turn in group:
+            if not isinstance(turn, dict): continue
+            for step in turn.get('do') or []:
+                if isinstance(step, list) and step and step[0] == 'hug' and target(step):
+                    drop += [who for who in (turn['who'], target(step)) if who in holding and who not in drop]
+        for who in drop: out.append({'who': who, 'do': ['putDown']}); holding.pop(who)
+        out.append(entry)
+        for turn in group:
+            if not isinstance(turn, dict): continue
+            for step in turn.get('do') or []:
+                name = step if isinstance(step, str) else step[0] if isinstance(step, list) and step else None
+                if name == 'carry' and target(step): holding[turn['who']] = target(step)
+                elif name in ('putDown', 'putInCage'): holding.pop(turn['who'], None)
+                elif name == 'handOverPet' and target(step) and turn['who'] in holding: holding[target(step)] = holding.pop(turn['who'])
+    return out
+
+
 def stage_sofa(script, characters, boxes, portrait):
     """ĐỢT 44 A — NẰM SOFA ("bé: [nằm sofa]", "ngủ trưa cùng thú"): người có lượt `["lieDown", "sofa", …]` mà chưa ngồi trên hộp nào được đứng
     sẵn ở mép trước sofa (x giữa sofa, z = mặt trước + 12 — như tools/scene.py đòi) từ đầu cảnh; con vật nằm ngủ cùng lượt ấy (`together`)
@@ -901,6 +928,7 @@ def build_parsed(head, cast, lines, base, soft_boxes=False):
     if not script: raise ScriptError('kịch bản chưa có dòng thoại / hành động nào')
     script = expand_combos(script)              # combo → từng lượt: đồ cầm (ống tiêm, bìa hồ sơ), cái cân… tính như viết tay
     stage_sofa(script, characters, boxes, portrait)
+    script = put_down_to_hug167(script)
 
     # Chỉ giữ nhân vật CÓ MẶT trong kịch bản của cảnh này (phim nhiều cảnh: dàn nhân vật khai một lần cho cả phim).
     used = {name for pair in re.findall(r'"who": "([^"]+)"|"@([^"]+)"', json.dumps(script, ensure_ascii=False)) for name in pair if name}

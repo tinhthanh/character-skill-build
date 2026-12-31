@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**A person holding a pet puts it down before a hug** (wave 167). In a new yard demo (landscape: grandpa, a boy, a dog and a cat), the
+script has "ông → mèo: bế" and then "bé → ông: ôm". The boy hugged his grandpa while grandpa was still holding the cat, so the cat was
+squeezed between them. Grandpa's arms, busy with the cat, could not go round the boy, and the hug failed at all 4 checked moments.
+`tools/script.py` (`put_down_to_hug167`) now makes whichever of the two holds a pet put it down before a hug between two people. The
+holder is tracked through "bế", passing over with "trao", putting down, and putting in a cage. CI `w167` (`hugdown167`).
+
 **A person kneeling by a pet on the floor keeps the full shot as their medium shot** (wave 166). In the reception demo, the man kneels
 to stroke the corgi and the receptionist kneels to give it a treat. A medium shot that takes a pet on the floor has to reach down to the
 floor. With the person kneeling, that is as tall as the full shot, and in a vertical frame the medium shot gives the people a smaller
