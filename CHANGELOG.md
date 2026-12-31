@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**The mother makes room when the girl goes round to feed the rabbit** (wave 169). In a new living-room demo (vertical: a mother,
+a girl and a rabbit), "bé → thỏ: cho ăn" (serveBowl) walked the girl round to the front of the rabbit's mouth and stopped her right
+where the mother stood, so the mother's face was half hidden for the whole bowl. The generic walk up to a pet already asked a person
+on the new spot to step aside, but the walk to a bowl or a carrier door (`tools/scenelib/feed50c.py` `walk_up`) did not. Now another
+standing person at the same depth within `ROOM169` × height of the spot steps aside, away from the bowl or carrier. When the walker
+comes from that same side, stepping aside first would leave the two standing shoulder to shoulder, so they swap places in one
+"together" turn instead. CI: `tools/ci/w169.py` (`makeroom169`: the swap is in the timeline and acting_check passes in full; with
+the girl standing nearest the rabbit, nobody makes room).
+
 **The granny in front of the pharmacy counter stays in the frame while she takes the bag** (wave 168). In a new pharmacy demo
 (vertical: a pharmacist, a granny and her cat), the pharmacist stands behind the counter at z −620 and the granny in front of it at
 z −380. The medium shot of the bag passing was framed from where they stand in the room. Because the granny is 240 units nearer the

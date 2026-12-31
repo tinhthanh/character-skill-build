@@ -23,6 +23,7 @@ FOODS = ('kibble', 'water')
 # Nhịp của rig (runtime/person/feeding.js): bát — con vật đi tới được sau `BOWL_POUR + 0,6 + hold + 0,75` giây; ăn / uống `EAT` giây.
 BOWL_POUR, EAT = 1.6, 2.4
 BOWL_HEAD = 0.2            # đầu con vật cách giữa thân chừng ấy × chiều cao host của nó; mõm cúi ăn thêm 0,075 nữa
+ROOM169 = 0.3             # ĐỢT 169: người khác đứng gần chỗ sắp tới hơn chừng ấy × chiều cao host thì lùi ra nhường chỗ (như approach)
 BOWL_STAND = 0.24          # người đứng cách chỗ đặt bát chừng ấy × chiều cao host người (về phía con vật quay mặt)
 # Lồng: `takeOutOfCarrier` — cửa mở xong lúc `CARRIER_OPEN` (cộng `CARRIER_SET` khi phải đặt lồng xuống trước); `putInCarrier` ôm con vật lúc 0,1 s.
 CARRIER_OPEN, CARRIER_SET, PUT_DEPTH = 1.75, 1.7, 0.1
@@ -195,7 +196,7 @@ def walk_up(emitted, st, turn, turns, who):
             fwd = _facing(pet, names)
             bowl = float(pet['x']) + pet.get('_drop', 0) + fwd * ((BOWL_HEAD + 0.075) * pet['_host_height'] + float(options.get('gap', 44)) * who['_unit'])
             move = bowl + fwd * BOWL_STAND * who['_host_height'] - float(who['x'])
-            label = f'goes round to the front of {pet["name"]} for "serveBowl"'
+            label, work, by = f'goes round to the front of {pet["name"]} for "serveBowl"', bowl, pet['name']
         else:
             found = _carrier_ref(st, step, f'"{who["name"]}" {step[0]}')
             held = _holder(st, who)
@@ -208,10 +209,28 @@ def walk_up(emitted, st, turn, turns, who):
             size = _size(st, item, [names.get(n) for n in [item.get('_inside50c'), held.get(who['name']), step[1][1:] if len(step) > 1 and isinstance(step[1], str) and step[1][1:] in names else None] if n])
             unit = _tall(st, item) / 470
             move = float(item['x']) + side * (size[0] / 2 * unit + CARRIER_GAP * who['_host_height']) - float(who['x'])
-            label = f'steps up to the door end of {item["name"]} for "{step[0]}"'
+            label, work, by = f'steps up to the door end of {item["name"]} for "{step[0]}"', float(item['x']), item['name']
         if move is not None and abs(move) > 0.03 * who['_host_height']:
-            turns.append((f'  // {who["name"]} {label}', f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}]]"))
-            emitted[0] += 1
+            # ĐỢT 169: NHƯỜNG CHỖ như `approach.walk_into_reach` — người khác (đứng, cùng độ sâu) đang ở đúng chỗ sắp tới lùi ra trước, về phía xa
+            # con vật / lồng (demo phòng khách: bé đi đặt bát cho con thỏ dừng ngay trước mẹ, che nửa mặt mẹ).
+            spot, origin, swap = float(who['x']) + move, float(who['x']), []
+            for other in names.values():
+                if other is who or other['_pet'] or other.get('seated') or abs(float(other.get('z', -300)) - float(who.get('z', -300))) > 60: continue
+                if abs(float(other['x']) - spot) >= ROOM169 * who['_host_height']: continue
+                side = 1 if spot >= work else -1        # lùi ra phía xa chỗ làm (bát / lồng), để trống chỗ đứng
+                room = 0.6 * max(who['_host_height'], other['_host_height'])
+                crosses = (origin - spot) * side > 0   # người đi tới đến từ chính phía ấy: hai người ĐỔI CHỖ, cùng đi một lúc — lùi trước thì đứng sát người kia
+                aside = spot + side * (max(room, abs(origin - spot)) if crosses else room) - float(other['x'])
+                code = f"[{other['name']}, ['walk', 4, {round(aside / other['_unit'])}]]"
+                if crosses: swap.append(code)
+                else:
+                    turns.append((f'  // {other["name"]} makes room for {who["name"]} by {by}', code))
+                    emitted[0] += 1
+                other['x'] = float(other['x']) + aside
+            code = f"[{who['name']}, ['walk', 4, {round(move / who['_unit'])}]]"
+            if swap: turns.append((f'  // {who["name"]} {label}; ' + ', '.join(c[1:c.index(',')] for c in swap) + ' swaps places to make room', '{ together: [' + ', '.join([code] + swap) + '] }'))
+            else: turns.append((f'  // {who["name"]} {label}', code))
+            emitted[0] += 1 + len(swap)
             who['x'] = float(who['x']) + move
 
 
