@@ -68,7 +68,10 @@ import recovery60 from './person/recovery60.js';
 import clinic71 from './person/clinic71.js';
 import ward61 from './person/ward61.js';
 
-const GADGET_SNAP171 = 0.05;          // đợt 171: mã dụng cụ trong tay cách số nguyên hơn chừng ấy thì vẽ như tay không (đang khép, không phải mã nào)
+const GADGET_SNAP171 = 0.05;
+const READOUT_IN175 = 40;             // đợt 175: … và lùi về phía mặt người cầm chừng ấy đơn vị khung
+const READOUT_HEAD175 = 14;           // đợt 175: … mũi thẻ cao hơn đỉnh đầu người cầm ít nhất chừng ấy đơn vị khung
+const READOUT_ABOVE175 = 72;          // đợt 175: thẻ số đo cầm tay (nhiệt kế) — mũi thẻ cách cổ tay chừng ấy đơn vị khung, lên trên (trên đỉnh nhiệt kế phóng to)          // đợt 171: mã dụng cụ trong tay cách số nguyên hơn chừng ấy thì vẽ như tay không (đang khép, không phải mã nào)
 
 // Các động tác nằm theo nhóm trong runtime/person/ (mỗi tệp một nhóm); lớp ở đây giữ phần lõi: dựng SVG, vẽ (`apDung`),
 // đổi màu / dáng, tư thế nghỉ, và các bảng tên động tác.
@@ -1797,7 +1800,18 @@ export class RigSVG {
       const hand = e['coTay' + r.side], ctm = hand && hand.getScreenCTM(), root = this.svg.getScreenCTM();
       if (!ctm || !root) { e.readout.style.display = 'none'; return; }
       const p = new DOMPoint(0, 0).matrixTransform(ctm).matrixTransform(root.inverse());
-      x = p.x + (r.side === 'L' ? -1 : 1) * 118; y = p.y - 8;           // cạnh bàn tay, lệch hẳn ra ngoài: không che mặt
+      // ĐỢT 175: NGAY TRÊN nhiệt kế đang giơ ngang mắt (đỉnh nhiệt kế ~`READOUT_ABOVE175` trên cổ tay), không lệch 118 ra ngoài cạnh bàn
+      // tay: nhiệt kế đã lệch về phía con vật, lệch thêm thì thẻ nằm đúng chỗ mặt người đứng bên kia con vật (demo phòng khám đợt 174: "38.5°C"
+      // đè lên mặt bác sĩ khi y tá đọc nhiệt kế).
+      // Lùi về phía mặt người cầm `READOUT_IN175` (tay ở phía con vật, người kia ở bên kia con vật): thẻ treo trên khoảng giữa mặt và nhiệt kế.
+      // … và không thấp hơn ĐỈNH ĐẦU người cầm (`READOUT_HEAD175` trên mép trên khung đầu): thẻ treo trên đầu, không đè lên mặt mình (tools/check.html
+      // takeTemp) mà cũng không đè lên mặt người đứng ngang tầm bên kia con vật.
+      x = p.x + (r.side === 'L' ? 1 : -1) * READOUT_IN175; y = p.y - READOUT_ABOVE175;
+      const head = e.dau && e.dau.getScreenCTM && e.dau.getScreenCTM();
+      if (head && e.dau.getBBox) {
+        const b = e.dau.getBBox(), top = new DOMPoint(b.x + b.width / 2, b.y).matrixTransform(head).matrixTransform(root.inverse());
+        y = Math.min(y, top.y - READOUT_HEAD175);
+      }
     }
     const text = e.readout.querySelector('[data-readout]');
     if (text.textContent !== r.text) text.textContent = r.text;

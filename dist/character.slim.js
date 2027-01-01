@@ -12424,7 +12424,10 @@ const surgery59 = __m['runtime/person/surgery59.js'].default;
 const recovery60 = __m['runtime/person/recovery60.js'].default;
 const clinic71 = __m['runtime/person/clinic71.js'].default;
 const ward61 = __m['runtime/person/ward61.js'].default;
-const GADGET_SNAP171 = 0.05;          // đợt 171: mã dụng cụ trong tay cách số nguyên hơn chừng ấy thì vẽ như tay không (đang khép, không phải mã nào)
+const GADGET_SNAP171 = 0.05;
+const READOUT_IN175 = 40;             // đợt 175: … và lùi về phía mặt người cầm chừng ấy đơn vị khung
+const READOUT_HEAD175 = 14;           // đợt 175: … mũi thẻ cao hơn đỉnh đầu người cầm ít nhất chừng ấy đơn vị khung
+const READOUT_ABOVE175 = 72;          // đợt 175: thẻ số đo cầm tay (nhiệt kế) — mũi thẻ cách cổ tay chừng ấy đơn vị khung, lên trên (trên đỉnh nhiệt kế phóng to)          // đợt 171: mã dụng cụ trong tay cách số nguyên hơn chừng ấy thì vẽ như tay không (đang khép, không phải mã nào)
 class RigSVG {
   static KHUNG = KHUNG;
   static NGHI = NGHI;
@@ -13613,7 +13616,12 @@ class RigSVG {
       const hand = e['coTay' + r.side], ctm = hand && hand.getScreenCTM(), root = this.svg.getScreenCTM();
       if (!ctm || !root) { e.readout.style.display = 'none'; return; }
       const p = new DOMPoint(0, 0).matrixTransform(ctm).matrixTransform(root.inverse());
-      x = p.x + (r.side === 'L' ? -1 : 1) * 118; y = p.y - 8;           // cạnh bàn tay, lệch hẳn ra ngoài: không che mặt
+      x = p.x + (r.side === 'L' ? 1 : -1) * READOUT_IN175; y = p.y - READOUT_ABOVE175;
+      const head = e.dau && e.dau.getScreenCTM && e.dau.getScreenCTM();
+      if (head && e.dau.getBBox) {
+        const b = e.dau.getBBox(), top = new DOMPoint(b.x + b.width / 2, b.y).matrixTransform(head).matrixTransform(root.inverse());
+        y = Math.min(y, top.y - READOUT_HEAD175);
+      }
     }
     const text = e.readout.querySelector('[data-readout]');
     if (text.textContent !== r.text) text.textContent = r.text;
