@@ -19334,6 +19334,8 @@ const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy g
 const DEPTH_SPLIT168 = 30;      // đợt 168: chủ thể chênh nhau quá ngần này đơn vị độ sâu — đổi bề ngang của họ về mặt phẳng chủ thể khi đặt khung
 const GESTURE_TAIL164 = 0.3;      // đợt 164: góc chèn con vật sau góc đơn người làm — cắt sau mốc cuối của cử chỉ tay bao nhiêu giây
 const CHIN163 = 0.12;      // đợt 163: nâng / siết góc cận cho người ló ở đáy khung ra — đáy khung thật vẫn dưới cằm chủ thể bao nhiêu chiều cao đầu
+const MOUTH_SIDE172 = 0.25;   // đợt 172: đích 'mouth' (đưa bánh thưởng) — dời về phía con vật quay mặt chừng ấy bề ngang khung mặt
+const MOUTH_DOWN172 = 0.62;   // … và ở chừng ấy chiều cao khung mặt tính từ trên (mõm, không giữa mắt)
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
 const HELD_GADGET88 = 101;
 const CAMERA_LIMITS = Object.freeze({ pitch: [-8, 15], yaw: 60 });
@@ -19672,6 +19674,10 @@ function createSet(view, { origin = null, camera: initial = {} } = {}) {
         const down = part === 'crown' ? -0.04 : part === 'top' ? 0.15 : part === 'chin' ? 0.8 : 0.5;          // 'chin' (đợt 35): dưới cằm — tay chìa cho liếm
         let hx = box ? box.x + box.width / 2 : f.size.w / 2, hy = box ? box.y + box.height * down : f.ground * (part === 'body' ? 0.4 : 0.6);
         if (part === 'chin' && box) hy = box.y + box.height * 0.92;
+        if (part === 'mouth' && box) {
+          const dir = facing || (to.s && to.s.huong < 0 ? -1 : 1);
+          hx += dir * MOUTH_SIDE172 * box.width; hy = box.y + box.height * MOUTH_DOWN172;
+        }
         if (part === 'rear' && box) hy = box.y + box.height * 0.52;                     // hông (mèo ngồi: giữa khung là ngực — lượt ba)
         const lips = part === 'lips' && to.el && to.el.moi ? lipsOf(to) : null;
         if (lips) { hx = lips.x; hy = lips.y; }

@@ -41,6 +41,8 @@ const CLOSE127 = { chin: 0.45 };      // đợt 127: người ngồi — đáy g
 const DEPTH_SPLIT168 = 30;      // đợt 168: chủ thể chênh nhau quá ngần này đơn vị độ sâu — đổi bề ngang của họ về mặt phẳng chủ thể khi đặt khung
 const GESTURE_TAIL164 = 0.3;      // đợt 164: góc chèn con vật sau góc đơn người làm — cắt sau mốc cuối của cử chỉ tay bao nhiêu giây
 const CHIN163 = 0.12;      // đợt 163: nâng / siết góc cận cho người ló ở đáy khung ra — đáy khung thật vẫn dưới cằm chủ thể bao nhiêu chiều cao đầu
+const MOUTH_SIDE172 = 0.25;   // đợt 172: đích 'mouth' (đưa bánh thưởng) — dời về phía con vật quay mặt chừng ấy bề ngang khung mặt
+const MOUTH_DOWN172 = 0.62;   // … và ở chừng ấy chiều cao khung mặt tính từ trên (mõm, không giữa mắt)
 const CLOSE95 = { wide: 1, fill: 0.6, chest: 0.5 };      // `chest`: đáy khung ngang ngực (0,62 thì mặt nằm thấp, khoảng tường trống trên đầu)
 // Đợt 88: dụng cụ cầm tay từ số này trở lên là ĐỒ CẦM TRƯỚC NGỰC (101 đàn guitar, 102 bánh sinh nhật, 103 pháo giấy) — góc trung lấy trọn.
 const HELD_GADGET88 = 101;
@@ -565,6 +567,13 @@ export function createSet(view, { origin = null, camera: initial = {} } = {}) {
         // về phía người đo trước lượt ấy (tools/scene.py); hướng nó lúc đích được đọc có thể còn là hướng cũ — không suy từ cái đầu.
         // 'chin' / 'lips' (đợt 35, cho uống thuốc): cằm — đáy khung mặt; môi — giữa nét môi THẬT của con vật (`moi`) trong khung của nó.
         if (part === 'chin' && box) hy = box.y + box.height * 0.92;
+        // ĐỢT 172: 'mouth' (`giveTreat` vào cảnh 3D): MÕM — dời về phía con vật đang quay mặt MOUTH_SIDE172 bề ngang khung mặt, hạ xuống
+        // MOUTH_DOWN172. Nhắm giữa mặt ('head') thì nắm tay cầm bánh nằm ngay giữa mặt con mèo quay về phía người đưa — đầu nó chỉ còn
+        // thấy 53 % (demo đường phố đợt 171, 25,44 s).
+        if (part === 'mouth' && box) {
+          const dir = facing || (to.s && to.s.huong < 0 ? -1 : 1);
+          hx += dir * MOUTH_SIDE172 * box.width; hy = box.y + box.height * MOUTH_DOWN172;
+        }
         if (part === 'rear' && box) hy = box.y + box.height * 0.52;                     // hông (mèo ngồi: giữa khung là ngực — lượt ba)
         const lips = part === 'lips' && to.el && to.el.moi ? lipsOf(to) : null;
         if (lips) { hx = lips.x; hy = lips.y; }
