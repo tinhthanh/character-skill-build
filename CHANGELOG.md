@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**After its temperature is taken, the pet turns to whoever works on it next** (wave 174). In a new clinic demo (vertical: a vet, a
+nurse, a man and his rabbit on the exam table), "y tá → thỏ: đo nhiệt độ" turned the rabbit's tail to the nurse, so it faced the vet.
+After the turn it turned back to the nurse. Two lines later, "bác sĩ → thỏ: cho uống thuốc" had the vet give the pill to the back of
+its head, and acting_check "pill at the mouth" failed at 8.4 % of height from the lips. `tools/scenelib/script_turns.py`
+`_step_back_after` now turns the pet to the person in the first later entry that works on it (`_next_worker174`, skipping lines of
+talk). It turns back to the one who took the temperature only when nobody else works on the pet, or when the pet's own turn comes
+first. CI: `tools/ci/w174.py` (`tempturn174`):
+- `clinic174`: the rabbit turns to the vet, and "pill at the mouth" passes.
+- `lookahead174`: `_next_worker174` skips talk, stops at the pet's own turn, and finds a worker inside a "together" group.
+
 **A girl standing right next to the cat steps back before she strokes it** (wave 173). In a new country-yard demo (landscape,
 afternoon: a granny, a girl, a dog and a cat), "bé → chó: cho ăn" walked the girl round to the front of the dog. That stopped her
 47 units (0.08 × height) from the cat, though stroking wants 0.24 × height. When "bé → mèo: vuốt ve" came next, the walk up to a
