@@ -83,7 +83,7 @@ def write_turns(st):
         else:
             emit_turn(arms, emitted, entry, gear_ops, names, reach_notes, st, stage_set, turns, where)
         leash49c.after(entry, names)          # đợt 49 C: chỗ đứng mới của người dắt và con vật
-        _step_back_after(backs, emitted, entry, names, turned_back, turns, script[index + 1] if index + 1 < len(script) else None)
+        _step_back_after(backs, emitted, entry, names, turned_back, turns, script[index + 1] if index + 1 < len(script) else None, script[index + 1:])
         _director_beat(beats, director, emitted, entry, first_turn, names, st)
         phone51.after(st, where)          # đợt 51: góc nhìn điện thoại kéo dài tới lượt kế
 
@@ -107,10 +107,32 @@ def _next_works_on132(entry, names, who, pet):
     return False
 
 
-def _step_back_after(backs, emitted, entry, names, turned_back, turns, after=None):
+def _next_worker174(ahead, names, pet):
+    """Đợt 174: người (không phải thú) làm một bước với con vật `pet` (`@pet` trong bước) ở mục ĐẦU TIÊN phía sau có nhắc tới nó (bỏ qua các
+    câu thoại, lượt của người khác) — hay None. Mục ấy là lượt của chính con vật (nó tự làm gì đó) thì None: để nó như cũ."""
+    if pet is None: return None
+    for entry in ahead:
+        if not isinstance(entry, dict): continue
+        group = entry.get('together', []) if isinstance(entry.get('together'), list) else [entry]
+        for turn in group:
+            if not isinstance(turn, dict): continue
+            if turn.get('who') == pet: return None
+            if turn.get('who') not in names or names[turn['who']]['_pet']: continue
+            for step in turn.get('do', []) if isinstance(turn.get('do'), list) else []:
+                if isinstance(step, list) and any(isinstance(arg, str) and arg[:1] in '@$' and arg[1:] == pet for arg in step[1:]): return names[turn['who']]
+    return None
+
+
+def _step_back_after(backs, emitted, entry, names, turned_back, turns, after=None, ahead=()):
     """Sau mục: con vật quay lại nhìn người đo nhiệt, người lùi ra sau khi đeo loa và sau khi với lại gần."""
     for pet, who in turned_back:
-        turns.append((f'  // {pet["name"]} turns back to {who["name"]}', f"[{pet['name']}, ['face', {who['name']}]]"))
+        # ĐỢT 174: mục KẾ TIẾP có người KHÁC làm với con vật (y tá đo nhiệt xong, bác sĩ cho uống thuốc) — quay về phía người ấy, không về
+        # người đo: quay về y tá thì nó quay lưng lại bác sĩ, viên thuốc đưa tới sau gáy (demo phòng khám đợt 174: cách môi 8,4 % chiều cao).
+        nxt = _next_worker174(ahead, names, next((n for n, v in names.items() if v is pet), None))
+        if nxt is not None and nxt is not who:
+            turns.append((f'  // {pet["name"]} turns to {nxt["name"]}, who works on it next', f"[{pet['name']}, ['face', {nxt['name']}]]"))
+        else:
+            turns.append((f'  // {pet["name"]} turns back to {who["name"]}', f"[{pet['name']}, ['face', {who['name']}]]"))
         emitted[0] += 1
     # ĐEO LOA XONG (đợt 36 — Gemini: "đầu / tay bác sĩ che nửa con mèo và cái vòng" sau khi đeo): lùi ra một bước nhỏ khỏi con vật,
     # tay ở dáng nghỉ không còn vắt qua nó và cái loa thấy trọn.
