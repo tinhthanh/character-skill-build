@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**acting_check measures a chew beat only from an opening it saw** (wave 176). In the clinic demo of wave 174 (vertical: a vet, a
+nurse, a man and his rabbit on the exam table), the rabbit chews the pill at `CHEW_BEAT` 0.45 s: its jaw opens at 29.05, 29.50 and
+29.95 s. acting_check samples the chew every 0.1 s starting at 29.24 s, in the middle of the first opening. It stamped that beat as
+opening at 29.24, so the gap to the next one read 0.30 s and "chews visibly" failed (at least 0.35 wanted). `tools/acting_check.py`
+`check_gape` now waits for the jaw to shut before counting beats when the series starts with the jaw already open. It still wants
+2 whole beats, each at least 0.35 s. CI: `tools/ci/w176.py` (`chewbeat176`):
+- `clinic176`: the demo's row passes.
+- `series176`: on made-up series, a 0.45 s chew that starts mid-opening passes, a real 0.3 s chew still fails, and a series that
+  starts shut counts its first beat.
+
 **The thermometer readout sits above the thermometer, not over the face of the person beside the pet** (wave 175). In the clinic
 demo of wave 174 (vertical: a vet, a nurse, a man and his rabbit on the exam table), the nurse holds the thermometer up at eye level,
 0.6 head widths from her face toward the rabbit. The card with the reading was placed 118 frame units further out past her hand, so
