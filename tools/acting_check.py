@@ -1674,8 +1674,13 @@ def check_gape(folder, c, scales):
     series = [(t, pick(t)) for t in c.get('chew') or []]
     series = [(t, r) for t, r in series if r is not None]
     if series:
-        beats, state, opened = [], 'shut', None
+        # ĐỢT 176: chuỗi mẫu bắt đầu GIỮA lúc hàm đang há (mẫu đầu ≥ CHEW_SHUT) — chưa thấy lúc nó há ra: đợi khép hẳn rồi mới đếm. Không thì
+        # nhịp đầu ghi lúc há là mẫu đầu tiên, khoảng tới nhịp sau ngắn đi (thỏ nhai đều 0,45 s, đo ra 0,30 s — demo phòng khám đợt 174).
+        beats, state, opened = [], 'shut' if series[0][1] <= CHEW_SHUT else 'wait', None
         for t, r in series:
+            if state == 'wait':
+                if r <= CHEW_SHUT: state = 'shut'
+                continue
             if state == 'shut' and r >= CHEW_OPEN: state, opened = 'open', t
             elif state == 'open' and r <= CHEW_SHUT: state = 'shut'; beats.append(opened)
         gaps = [b - a for a, b in zip(beats, beats[1:])]
