@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**The thermometer readout sits above the thermometer, not over the face of the person beside the pet** (wave 175). In the clinic
+demo of wave 174 (vertical: a vet, a nurse, a man and his rabbit on the exam table), the nurse holds the thermometer up at eye level,
+0.6 head widths from her face toward the rabbit. The card with the reading was placed 118 frame units further out past her hand, so
+as not to cover her own face, which put "38.5°C" right over the face of the vet on the other side of the rabbit.
+`runtime/rig-svg.js` `_drawReadout` now places a card held in a hand right above the hand (`READOUT_ABOVE175`), moved
+`READOUT_IN175` back toward the holder's face, and its tip at least `READOUT_HEAD175` above the top of the holder's head. So it
+hangs over the head: it neither covers the holder's own face (the `takeTemp` unit of `tools/check.html`) nor the face of someone
+standing at the same height. CI: `tools/ci/w175.py` (`readout175`): through the reading, the card never overlaps
+the vet's head, and it stays within half a head width of the nurse's hand.
+
 **After its temperature is taken, the pet turns to whoever works on it next** (wave 174). In a new clinic demo (vertical: a vet, a
 nurse, a man and his rabbit on the exam table), "y tá → thỏ: đo nhiệt độ" turned the rabbit's tail to the nurse, so it faced the vet.
 After the turn it turned back to the nurse. Two lines later, "bác sĩ → thỏ: cho uống thuốc" had the vet give the pill to the back of
