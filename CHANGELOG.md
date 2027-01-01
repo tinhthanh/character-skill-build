@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**A girl standing right next to the cat steps back before she strokes it** (wave 173). In a new country-yard demo (landscape,
+afternoon: a granny, a girl, a dog and a cat), "bé → chó: cho ăn" walked the girl round to the front of the dog. That stopped her
+47 units (0.08 × height) from the cat, though stroking wants 0.24 × height. When "bé → mèo: vuốt ve" came next, the walk up to a
+pet only ever walked closer; the "too close, step back" rule covered two people and givePill only. Kneeling that close, the cat sat
+in her hip and her arm folded back up over its head, so acting_check "hand on it throughout" had 4 of 13 moments with no contact.
+Now `tools/scenelib/approach.py` `walk_into_reach` steps a person back to reach first when they stroke a pet on the floor from closer
+than the reach less `STROKE_CLOSE173` × height. CI: `tools/ci/w173.py` (`strokeback173`):
+- `yard173`: the girl steps back, and acting_check passes in full.
+- `street173`: in the wave 171 street demo, the boy still walks up to the cat, with no step back.
+
 **A treat goes to the cat's mouth, and its face shows** (wave 172). This fixes the row wave 171 left open in its street demo (night,
 vertical: a grandpa, a boy and a calico cat). For "ông → mèo: cho bánh", the cat turns to the grandpa and he steps up 0.16 × height
 from it. The treat was aimed at the middle of its face, so his coat hid the edge of the seated cat and his fist sat over the lower

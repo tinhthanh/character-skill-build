@@ -102,6 +102,7 @@ def walk_to_pick_up(emitted, names, turn, turns, who):
 
 
 SELFIE_GAP170 = 0.45
+STROKE_CLOSE173 = 0.12          # đợt 173: vuốt con vật dưới sàn mà gần hơn tầm tay chừng ấy × chiều cao thì lùi ra
 
 
 def join_selfie(emitted, names, turn, turns, who):
@@ -403,6 +404,15 @@ def walk_into_reach(backs, emitted, entry, names, reach_notes, st, stage_set, tu
             # vuốt mèo xong đứng đè lên bác sĩ, bắt tay mà không thấy tay) — lùi ra cho đủ tầm hai cánh tay.
             away = (wanted - abs(gap)) * (-1 if gap > 0 else 1)
             turns.append((f'  // {who["name"]} steps back from {step[1][1:]} for "{step[0]}"', f"[{who['name']}, ['walk', 4, {round(away / who['_unit'])}]]"))
+            emitted[0] += 1
+            who['x'] = float(who['x']) + away
+            continue
+        # ĐỢT 173: QUÁ SÁT con vật DƯỚI SÀN để vuốt ve — đứng gần như đè lên nó (bé đặt bát cho chó xong dừng ngay cạnh con mèo, cách 0,08
+        # chiều cao): quỳ xuống thì thân mèo lọt vào hông, cánh tay gập ngược giơ lên trên đầu nó (acting_check: 4/13 mốc tay không chạm mèo).
+        # Lùi ra cho đủ tầm tay, như hai người quá sát.
+        if step[0] == 'stroke' and target['_pet'] and not target.get('on') and not who.get('seated') and abs(gap) < wanted - STROKE_CLOSE173 * who['_host_height']:
+            away = (wanted - abs(gap)) * (-1 if gap > 0 else 1)
+            turns.append((f'  // {who["name"]} steps back from {step[1][1:]} for "stroke"', f"[{who['name']}, ['walk', 4, {round(away / who['_unit'])}]]"))
             emitted[0] += 1
             who['x'] = float(who['x']) + away
             continue
