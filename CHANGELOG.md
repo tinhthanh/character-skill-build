@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+**One light page to review every character and every action: `tools/actions.html`.** Open it under
+`python3 tools/serve.py` (`/tools/actions.html[?nv=<id>]`). The old page drew every row at once: six live characters per row,
+each with its own timeline, for 330 rows. On a laptop that froze the whole machine.
+- **The player (default).** The left side is a text list of the character's actions, with no drawing. The right side is ONE
+  stage that plays the selected action in a loop, with pause, a time slider and 0.5× / 0.25× speed. ↑ / ↓ moves to the next action
+  and space pauses. Only one character moves at a time. The URL hash keeps the selected action (`#wave`).
+  - The first list item, "rest · close-ups", shows rest, torso and face close-ups and two turns for a person, or rest and face for
+    a pet, with `configs/<id>.json` applied (`&config=0` to skip it).
+- The top bar has:
+  - a character picker, grouped people / pets, with each one's action count;
+  - the 3/4 stance;
+  - group chips: face & marks, with a pet, with a person, combos, moving;
+  - a search box. It matches the label, the action names and the Vietnamese script words ("vuốt ve", "nghe tim", with or
+    without accents). The words come from `tools/action-words.json`, which `tools/action_words.py` generates from the tables of
+    `tools/script.py`. A combo's "about" shows as a tooltip.
+- **The grid sheet** (`&grid=1`, "grid sheet (heavy)" in the bar) is the old one-row-per-action view. It is still drawn lazily,
+  with ▶ on each row to play it large. `tools/actions.sh` captures it (`eager=1`). Two old bugs are fixed:
+  - after a search, the visible rows lost `display:flex`, so their cells stacked up;
+  - rows shown again by a search were never drawn.
+- `?view=cast&eager=1` shows every character at rest, the source of `docs/characters.png` (`tools/gallery.sh`).
+- The studio has a "Xem động tác" link to the page of the character being edited.
+
+The old pages are removed:
+- `tools/sheet.html` + `tools/shot.sh`, a pose sheet of about 30 hand-picked actions. Use `sh tools/actions.sh <id> --only rest`
+  (`--no-config` for the bare definition), or drop `--only` for every action.
+- `tools/gallery.html`. `tools/gallery.sh` now captures the overview (`actions.html?view=cast&eager=1`).
+
+`tools/check.html` (unit `cong-cu-soat-bang`) now checks the new page:
+- the rest row of a person and of a dog shows the expected panels;
+- two named rows draw without error;
+- the player opens the action named in the URL hash and draws only its one stage;
+- the overview shows every character;
+- the Vietnamese words of `listen` and `stroke` are present.
+
+CI: `tools/ci/hub.py` (`actionwords`) checks that `tools/action-words.json` is up to date. README, SKILL.md and
+references/slots.md now point at `actions.sh` / `actions.html`.
 **acting_check measures a chew beat only from an opening it saw** (wave 176). In the clinic demo of wave 174 (vertical: a vet, a
 nurse, a man and his rabbit on the exam table), the rabbit chews the pill at `CHEW_BEAT` 0.45 s: its jaw opens at 29.05, 29.50 and
 29.95 s. acting_check samples the chew every 0.1 s starting at 29.24 s, in the middle of the first opening. It stamped that beat as

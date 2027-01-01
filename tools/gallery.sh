@@ -1,5 +1,6 @@
 #!/bin/sh
 # Save a picture of EVERY registered character side by side (rest pose) — docs/characters.png.
+# It is the overview of tools/actions.html (open that page in a browser to click through each character's actions).
 #   tools/gallery.sh [file.png]
 set -e
 cd "$(dirname "$0")/.."
@@ -14,7 +15,7 @@ SRV=$!
 # bị coi là hỏng. Vì thế mỗi lệnh dọn dẹp đều có `|| true`, rồi thoát bằng mã đã giữ lại.
 cleanup() { status=$?; kill $SRV 2>/dev/null || true; wait $SRV 2>/dev/null || true; exit $status; }
 trap cleanup EXIT
-i=0; until curl -s -o /dev/null "http://127.0.0.1:$PORT/tools/gallery.html" || [ $i -ge 30 ]; do i=$((i+1)); sleep 0.2; done
-CHROME_BIN="$CHROME_BIN" python3 tools/chrome_run.py "http://127.0.0.1:$PORT/tools/gallery.html" --wait DONE --timeout 45 --fail-on-error --size 1400x1000 --screenshot "$OUT" \
+i=0; until curl -s -o /dev/null "http://127.0.0.1:$PORT/tools/actions.html" || [ $i -ge 30 ]; do i=$((i+1)); sleep 0.2; done
+CHROME_BIN="$CHROME_BIN" python3 tools/chrome_run.py "http://127.0.0.1:$PORT/tools/actions.html?view=cast&eager=1" --wait DONE --timeout 45 --fail-on-error --size 1400x1000 --screenshot "$OUT" \
   || { echo "gallery: the gallery did not render — run: sh tools/check.sh" >&2; exit 1; }
 echo "$OUT"

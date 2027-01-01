@@ -64,7 +64,7 @@ if [ "$PAGE" = auto ]; then
     # --changed: trang chỉ chạy khi thay đổi (so với B, gồm cả chưa commit và tệp mới) chạm tới thứ nó kiểm.
     MB="$(git merge-base "$BASE" HEAD)"
     if { git diff --name-only "$MB"; git ls-files --others --exclude-standard; } \
-         | grep -qE '^(runtime/|configs/|vendor/|tools/(check\.html|check_report\.py|check\.sh|build\.py|sheet\.html|gallery\.html|chrome_run\.py))'
+         | grep -qE '^(runtime/|configs/|vendor/|tools/(check\.html|check_report\.py|check\.sh|build\.py|actions\.html|chrome_run\.py))'
     then PAGE=yes; else PAGE=no; echo "check page: skipped (the change does not touch runtime/, configs/ or tools/check.html; --page to run it)"; fi
   else PAGE=yes
   fi

@@ -226,7 +226,7 @@ A config is the same numbers grouped for the studio, stored as `configs/<id>.jso
 into the bundle. Values are **absolute replacements** for the definition's values, not
 multipliers of them: `{ "proportions": { "headSize": 1.4 } }` sets the head size to 1.4
 whatever the definition says. Only the keys present are changed. `tools/describe.sh <id>`
-shows the values a config would be replacing, and `tools/shot.sh <id>` renders the character
+shows the values a config would be replacing, and `tools/actions.sh <id> --only rest` renders the character
 with its config applied (`--no-config` for the bare definition). Groups for people: `proportions`, `arms` (plus `restUpperArm`,
 `restForearm` — the right arm's rest angles; the left arm keeps the character's own offset), `sleeves`, `legs`, `posture` (`stoop`, `skirtLength`, `skirtFlare` — the skirt numbers only act on a character that defines `skirt`; kneeling, a skirt falls over the knees almost to the floor whatever its length), `faceShape`, `brows`, `browPosition`, `features`
 (`eyeSpacing`, `eyeY`, `eyeSize`, `noseOffsetY`, `noseSize`, `mouthY`, `mouthWidth`),

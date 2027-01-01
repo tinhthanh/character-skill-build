@@ -35,7 +35,7 @@ CORE = [
     'configs/*', 'vendor/*', '.github/*', 'characters/_template.js',
     'tools/scene.py', 'tools/scenelib/*', 'tools/acting_check.py', 'tools/chrome_run.py', 'tools/chrome.sh', 'tools/serve.py',
     'tools/build.py', 'tools/check.sh', 'tools/check_scene.py', 'tools/check_report.py', 'tools/check.html', 'tools/scope.py',
-    'tools/ci/__init__.py', 'tools/ci/common.py', 'tools/sheet.html', 'tools/gallery.html', 'tools/lint-examples.sh',
+    'tools/ci/__init__.py', 'tools/ci/common.py', 'tools/actions.html', 'tools/lint-examples.sh',
 ]
 NOTHING = ['*.md', 'docs/*', 'references/*', 'studio/*', 'LICENSE', '.gitignore']
 # Tools whose own scene cases tools/check_scene.py --changed finds (their words / FILE_USES); the check page does not run them.

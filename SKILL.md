@@ -98,8 +98,9 @@ mid-action, and some failures are silent (see [Pitfalls](#pitfalls)).
    change to a shared engine (camera, skeleton) can break scenes that `--changed` did not pick.
    New checks for a wave go in a NEW module `tools/ci/wNN.py` (`@case('name')` functions taking
    `work, problems`) — never append to another wave's module. See README, "The check".
-5. **Look at it.** `sh tools/shot.sh <id> out.png`, then open the PNG — a pose sheet: rest,
-   close-ups, turns, sixteen mid-action frames, two held stances. Check that nothing is
+5. **Look at it.** `sh tools/actions.sh <id> out.png`, then open the PNG — the rest row (rest,
+   close-ups, turns; with `configs/<id>.json` applied, `--no-config` for the bare definition) and
+   one row per action, six moments each (`--only rest` for just the first row). Check that nothing is
    covered that should show, that the outfit reads when arms move and when the character
    turns, and that hands land where the rest pose intends. Fix and repeat from step 4.
 6. **Optional: tune numbers in the studio.** `python3 tools/serve.py`, open
@@ -424,7 +425,8 @@ clips for every voice file.
    "bark.wav" }` plays a sound each time an action plays.
    **Look at the moves first.** Before you write the script, see what each action looks like on the
    characters you cast: `sh tools/actions.sh <id> [--turned]` saves a review sheet (one row per
-   action, six moments through it, run through `sequence()` exactly as the scene will), and
+   action, six moments through it, run through `sequence()` exactly as the scene will — or browse them all
+   at `/tools/actions.html` under `python3 tools/serve.py`), and
    `python3 tools/reel.py <id> [--turned] [--render | --clips]` builds a reel in which the
    character performs every action with its name on screen (and, with `--clips`, one mp4 per
    action). Both read `tools/action-catalog.json`; add an entry there for a new action. What the scene
@@ -514,7 +516,7 @@ dist/           character.slim.js (use this) · character.iife.js (same, comment
 runtime/        the library sources (ES modules)
 studio/         visual editor (Vietnamese UI)
 examples/       hyperframes/ · conversation/ · voiceover/ · scene/ · scene-vertical/ · scene-presenter/ · scene-interact/
-tools/          check.sh (everything, must PASS) · shot.sh (pose sheet) · describe.sh · gallery.sh ·
+tools/          check.sh (everything, must PASS) · actions.html / actions.sh (every character, every action) · describe.sh · gallery.sh ·
                 scene.py (scene file → composition; --retime) · cues.py (mouth cues from audio) ·
                 peek.sh (preview; --mouth) · lint-examples.sh (hyperframes lint / check; needs Node) ·
                 build.py · serve.py · chrome_run.py
