@@ -1,218 +1,451 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Action review</title>
-<!-- TRANG DUYỆT ĐỘNG TÁC — mọi động tác của một nhân vật, chạy qua sequence() đúng như trong cảnh, chụp nhiều nhịp:
-       tools/actions.html?nv=<id>[&stance=turned][&only=nhãn,nhãn][&cols=6][&zoom=2]
-     Mỗi hàng một mục của tools/action-catalog.json (bước diễn mẫu, món đồ cầm, con thú trong tầm tay), mỗi cột một
-     thời điểm. Gọi động tác trực tiếp thì không thấy lỗi chỉ xảy ra trong sequence() (vd. lệnh `set` ở mốc 0 bị bỏ
-     qua): trang này dùng đúng đường đi của tools/scene.py. Hàng nào động tác báo lỗi thì hiện chữ đỏ. -->
+<title>Actions</title>
+<!-- TRANG DUYỆT DUY NHẤT — mọi nhân vật và mọi động tác. Mở bằng tools/serve.py rồi vào /tools/actions.html:
+       tools/actions.html[?nv=<id>][#nhãn]          → XEM: bên trái danh sách động tác (chữ, tìm được cả bằng từ tiếng Việt trong kịch bản),
+                                                    bên phải MỘT sân khấu chạy động tác đang chọn (lặp lại, dừng, kéo thời gian, chậm lại).
+                                                    Lúc nào cũng chỉ một nhân vật chuyển động — trang nhẹ, không treo máy.
+       tools/actions.html?nv=<id>&grid=1[&stance=turned][&only=nhãn,nhãn][&cols=6][&zoom=2][&config=0]
+                                                  → TỜ DUYỆT: hàng "rest" (đứng yên, cận thân, cận mặt, hai góc xoay — áp configs/<id>.json nếu
+                                                    có; &config=0 bỏ qua), rồi mỗi hàng một mục của tools/action-catalog.json chạy qua sequence(),
+                                                    mỗi cột một thời điểm. NẶNG (hàng trăm nhân vật): dùng qua tools/actions.sh (chụp PNG).
+       tools/actions.html?view=cast&eager=1         → mọi nhân vật ở tư thế nghỉ (docs/characters.png — tools/gallery.sh).
+     `eager=1` (tools/actions.sh, tools/gallery.sh, check.html): vẽ hết rồi đặt tiêu đề DONE / ERROR để chụp.
+     Từ tiếng Việt: tools/action-words.json (`python3 tools/action_words.py`). Gọi động tác trực tiếp thì không thấy lỗi chỉ xảy ra
+     trong sequence() (vd. lệnh `set` ở mốc 0 bị bỏ qua): trang này dùng đúng đường đi của tools/scene.py. -->
 <script src="../vendor/gsap-3.15.1.min.js"></script>
-<body style="margin:0;background:#1d3a4b;font:12px system-ui;color:#cfe">
+<style>
+  body { margin: 0; background: #1d3a4b; font: 12px system-ui; color: #cfe; }
+  a { color: #9fd8ff; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 10px; background: #16303f; border-bottom: 1px solid #2c5166; }
+  .chip { border: 1px solid #2c5166; border-radius: 10px; padding: 1px 8px; cursor: pointer; background: none; color: inherit; font: inherit; }
+  .chip.on { background: #2c5166; }
+  .play { cursor: pointer; background: #2c5166; color: #cfe; border: 0; border-radius: 4px; padding: 2px 8px; font: inherit; margin-top: 6px; }
+  .words { font-weight: 400; color: #8fb3c4; margin-top: 2px; font-size: 11px; }
+  .card { width: 280px; height: 250px; position: relative; overflow: hidden; text-decoration: none; color: inherit; display: block; }
+  .item { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #23445a; color: inherit; font: inherit; font-weight: 600; padding: 6px 10px; cursor: pointer; }
+  .item:hover { background: #22455a; }
+  .item.on { background: #2c5a74; }
+  .controls { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .controls button { cursor: pointer; background: #2c5166; color: #cfe; border: 0; border-radius: 4px; padding: 3px 10px; font: inherit; }
+  #player { position: fixed; inset: 0; z-index: 10; background: rgba(8, 20, 28, 0.82); display: none; align-items: center; justify-content: center; }
+  .stage { position: relative; background: #1d3a4b; outline: 1px solid #2c5166; overflow: hidden; }
+  .cap { position: absolute; left: 8px; top: 6px; font-size: 14px; font-weight: 600; }
+</style>
+<body>
 <div id="sheet"></div>
 <script type="module">
 import { RigThu, RigSVG, createCharacter, createPet, createProp, sequence, partnerLines, seed, list } from '../runtime/index.js';
+import { khungMat } from '../studio/params.js';
 const query = new URLSearchParams(location.search);
-// `eager=1` (tools/actions.sh): vẽ HẾT mọi hàng rồi đặt tiêu đề DONE / ERROR để chụp. Không có nó (người mở trang xem): chỉ vẽ
-// hàng nào cuộn tới gần, từng hàng một và nhường trình duyệt giữa hai hàng — vẽ liền ~330 hàng × 6 ô (≈ 2 000 nhân vật kèm
-// timeline) trong một lượt làm treo rồi sập tab.
+// `eager=1`: vẽ HẾT rồi đặt tiêu đề DONE / ERROR để chụp.
 const eager = query.get('eager') === '1';
-const id = query.get('nv') || 'vet', isPet = id in RigThu.LOAI, turned = query.get('stance') === 'turned';
-// đợt 52 B: `build=round` — mọi con vật trên tờ ở dáng tròn; `pet=<giống>` — thay con vật của các hàng người bằng giống ấy
-const petBuild = query.get('build') || null, petSwap = query.get('pet') || null;
-const only = (query.get('only') || '').split(',').map((label) => label.trim()).filter(Boolean);
-const cols = Math.max(2, +(query.get('cols') || 6)), zoom = Math.min(4, Math.max(1, +(query.get('zoom') || 1))), cellW = 230 * zoom, cellH = 250 * zoom;
+const names = list(), sheet = document.getElementById('sheet');
 const catalog = await (await fetch('action-catalog.json', { cache: 'no-store' })).json();
-const kind = isPet ? RigThu.LOAI[id].loai : null;
-const entries = (isPet ? catalog.pets : catalog.people)
-  .filter((entry) => !entry.species || entry.species === kind)
-  .filter((entry) => !only.length || only.includes(entry.label));
-const sheet = document.getElementById('sheet');
-const title = document.createElement('div');
-title.style.cssText = 'padding:8px 10px;font-size:15px;font-weight:600';
-title.textContent = `${id}${petBuild ? ' · build ' + petBuild : ''}${petSwap ? ' · pet ' + petSwap : ''} · ${turned ? 'turned 3/4' : 'facing front'} · ${entries.length} actions · columns = moments through each action`;
-sheet.appendChild(title);
-// Thanh chọn (chỉ khi người xem): nhân vật, dáng đứng, lọc theo tên động tác.
-let filter = null;
-if (!eager) {
-  const bar = document.createElement('div');
-  bar.style.cssText = 'position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:6px 10px;background:#16303f;border-bottom:1px solid #2c5166';
-  const names = list(), pick = document.createElement('select');
+let words = { words: {}, combos: {} };
+try { const got = await fetch('action-words.json', { cache: 'no-store' }); if (got.ok) words = await got.json(); } catch (error) { /* chỉ mất phần tìm theo tiếng Việt */ }
+const rowsFor = (who) => (who in RigThu.LOAI ? catalog.pets.filter((entry) => !entry.species || entry.species === RigThu.LOAI[who].loai) : catalog.people);
+const view = query.get('view') || 'actions';
+const go = (changes) => { const next = new URLSearchParams(location.search); for (const [k, v] of Object.entries(changes)) { if (v) next.set(k, v); else next.delete(k); } location.hash = ''; location.search = next.toString(); };
+const el = (tag, css, text) => { const node = document.createElement(tag); if (css) node.style.cssText = css; if (text != null) node.textContent = text; return node; };
+// Bỏ dấu để gõ "vuốt ve" hay "vuot ve" đều khớp.
+const plain = (text) => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+
+// Thanh trên cùng (chỉ khi người xem): chọn nhân vật · studio. Trang động tác thêm dáng đứng, ô tìm, nhóm, nút đổi XEM / TỜ DUYỆT.
+const bar = eager ? null : el('div');
+if (bar) {
+  bar.className = 'bar';
+  const pick = el('select');
   for (const [group, ids] of [['People', names.people], ['Pets', names.pets]]) {
-    const optgroup = document.createElement('optgroup'); optgroup.label = group;
-    for (const [key, label] of Object.entries(ids)) optgroup.appendChild(new Option(label && label !== key ? `${key} — ${label}` : key, key, false, key === id));
+    const optgroup = el('optgroup'); optgroup.label = `${group} (${Object.keys(ids).length})`;
+    for (const [key, label] of Object.entries(ids)) optgroup.appendChild(new Option(`${label && label !== key ? `${key} — ${label}` : key} · ${rowsFor(key).length}`, key, false, key === (query.get('nv') || 'vet')));
     pick.appendChild(optgroup);
   }
-  const go = (changes) => { const next = new URLSearchParams(location.search); for (const [k, v] of Object.entries(changes)) { if (v) next.set(k, v); else next.delete(k); } location.search = next.toString(); };
-  pick.onchange = () => go({ nv: pick.value, only: '' });
-  const turn = document.createElement('label'); turn.innerHTML = '<input type="checkbox"> turned 3/4';
-  turn.firstChild.checked = turned; turn.firstChild.onchange = (e) => go({ stance: e.target.checked ? 'turned' : '' });
-  filter = document.createElement('input'); filter.placeholder = 'filter actions…'; filter.style.width = '180px';
-  bar.append(pick, turn, filter);
+  pick.onchange = () => go({ view: '', nv: pick.value, only: '' });
+  const studio = el('a', 'margin-left:auto', 'Studio (edit a character) →'); studio.href = '../studio/';
+  bar.append(pick, studio);
   sheet.appendChild(bar);
 }
-let failures = 0;
-const failed = [];
-const rows = entries.map((entry) => {
-  const row = document.createElement('div'); row.style.cssText = `display:flex;align-items:stretch;border-top:1px solid #2c5166;min-height:${cellH}px`;
-  const name = document.createElement('div'); name.style.cssText = 'width:150px;padding:8px;flex:none;font-weight:600'; name.textContent = entry.label;
-  row.appendChild(name); sheet.appendChild(row);
-  return { entry, row, done: false };
-});
-const report = document.createElement('pre'); report.id = 'failures'; report.style.cssText = 'color:#ff8a80;padding:8px';
-sheet.appendChild(report);
-const heading = title.textContent;
-const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
-// Mỗi ô dựng một timeline qua sequence() (≈ 0,2–2,5 s; scratchHead ≈ 2,5 s/ô): nhường trình duyệt sau MỖI Ô để trang không đứng.
-async function drawRow({ entry, row }) {
-  for (let column = 0; column < cols; column++) {
-    const cell = document.createElement('div'); cell.style.cssText = `position:relative;width:${cellW}px;height:${cellH}px;overflow:hidden;flex:none;border-left:1px solid #2c5166`;
-    row.appendChild(cell);
-    try {
-      seed(3);
-      let pet = null;
-      // Con vật đặt trong TẦM TAY (ngang bàn khám), ở phía tay phải — như trong bài kiểm tra tools/check.html.
-      if (entry.pet) {
-        const petHost = document.createElement('div'); petHost.style.cssText = `position:absolute;left:${115 * zoom}px;top:${(entry.petOnFloor ? 162 : 118) * zoom}px;width:${100 * zoom}px;height:${82 * zoom}px`;     // petOnFloor: con vật đứng dưới sàn (quỳ xuống mới với tới)
-        cell.appendChild(petHost); pet = createPet(petHost, { species: petSwap && RigThu.LOAI[petSwap] && (!RigThu.LOAI[entry.pet] || RigThu.LOAI[entry.pet].loai === RigThu.LOAI[petSwap].loai) ? petSwap : entry.pet, wear: entry.wear || [], build: entry.build || petBuild }).rig;
-        // đợt 42 F — "tub": con vật đứng trong CHẬU TẮM (đạo cụ `tub` cùng đơn vị với nó, vẽ sau nó; vành trước che chân — `inTub42f`).
-        if (entry.tub) { const fit = pet.tubFit42f(), tubHost = document.createElement('div'); tubHost.style.cssText = `position:absolute;left:${115 * zoom}px;top:${((entry.petOnFloor ? 162 : 118) + 82 * 292 / 330 - 82 * 458 / 330) * zoom}px;width:${100 * zoom}px;height:${82 * 470 / 330 * zoom}px`; cell.insertBefore(tubHost, petHost); createProp(tubHost, 'tub', { width: fit.length, height: fit.rim }); pet.inTub42f(fit.rim); }
-      }
-      const host = document.createElement('div'); host.style.cssText = isPet ? `position:absolute;left:${15 * zoom}px;top:${60 * zoom}px;width:${200 * zoom}px;height:${165 * zoom}px` : `position:absolute;left:${5 * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
-      cell.insertBefore(host, cell.firstChild);
-      // CON VẬT CẠNH MỘT NGƯỜI (đợt 35: liếm tay, chạy nấp): người `entry.person` đứng cạnh, cỡ thật so với con vật (host con vật
-      // = 0,43 × host người), sàn hai bên trùng nhau; vẽ SAU con vật (đứng trước nó) — con vật nấp sau chân người ấy.
-      let person = null;
-      // HAI NGƯỜI (đợt 38 C: đập tay, ôm, vỗ vai, thì thầm, đưa túi thuốc): người `entry.person` đứng bên phải, cách tâm
-      // `personGap` px (ô cao 235), cỡ `personScale` (trẻ con ~0,75) — chân cùng một sàn; "@person" trong các bước, "@self" (người
-      // của hàng) trong `personSteps`.
-      if (!isPet && entry.person) {
-        const tall = 235 * zoom * (entry.personScale || 1), gap = (entry.personGap || 84) * zoom, floor = 10 * zoom + 235 * zoom;
-        host.style.left = `${-30 * zoom}px`;
-        const personHost = document.createElement('div');
-        personHost.style.cssText = `position:absolute;left:${70 * zoom + gap - tall * 200 / 470}px;top:${floor - tall}px;width:${tall * 400 / 470}px;height:${tall}px`;
-        cell.insertBefore(personHost, entry.personFront ? null : host);
-        person = createCharacter(personHost, { id: entry.person, items: entry.personItems || null, itemsHidden: Array.isArray(entry.personItemsHidden) ? entry.personItemsHidden : !!entry.personItemsHidden }).rig;      // đợt 50 B: ["L"] — chỉ tay ấy đang cất
-      }
-      if (isPet && entry.person) {
-        const tall = 225 * zoom, petTall = tall * 0.43, floor = 10 * zoom + tall * 458 / 470;
-        host.style.cssText = `position:absolute;left:${20 * zoom}px;top:${floor - petTall * 292 / 330}px;width:${petTall * 400 / 330}px;height:${petTall}px`;
-        const personHost = document.createElement('div');
-        personHost.style.cssText = `position:absolute;left:${(entry.personAt || 150) * zoom - tall * 200 / 470}px;top:${10 * zoom}px;width:${tall * 400 / 470}px;height:${tall}px`;
-        cell.insertBefore(personHost, host.nextSibling);
-        person = createCharacter(personHost, { id: entry.person }).rig;
-      }
-      const rig = isPet ? createPet(host, { species: id, wear: entry.wear || [], build: entry.build || petBuild }).rig
-        : createCharacter(host, { id, items: entry.items || null, itemsHidden: Array.isArray(entry.itemsHidden) ? entry.itemsHidden : !!entry.itemsHidden, wear: entry.wearPerson || [] }).rig;
-      if (turned && !isPet) rig.state.facing = 0.55;
-      // "scale": một cái cân trên sàn, bên trái người (phía không có con vật) — `@scale` trong các bước (đợt 35: `weigh`).
-      let scale = null;
-      if (entry.scale) {
-        const scaleHost = document.createElement('div'); scaleHost.style.cssText = `position:absolute;left:${(5 - 62) * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
-        cell.insertBefore(scaleHost, cell.firstChild); scale = createProp(scaleHost, 'scale', { reading: entry.scale === true ? '4.2 kg' : String(entry.scale) });
-      }
-      // ĐẾ THANH TOÁN (đợt 39 A: quét QR, quẹt thẻ): `entry.stand` — một đạo cụ `paystand` đứng cạnh người, lệch `dx` đơn vị khung (400 × 470), mặt quầy cao `on`;
-      // `@qr` / `@reader` trong các bước là chỗ mã QR / máy quẹt thẻ của nó.
-      let stand = null;
-      if (entry.stand) {
-        const standHost = document.createElement('div'); standHost.style.cssText = `position:absolute;left:${(5 + entry.stand.dx * 0.5) * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
-        cell.insertBefore(standHost, cell.firstChild); stand = createProp(standHost, 'paystand', { on: entry.stand.on });
-      }
-      // ĐỢT 49 A — "cage": chuồng trên sàn bên trái người (lòng chuồng sau con vật, khung trước có cửa trước nó; người đứng phía chốt, vẽ trước cả hai) —
-      // `@cage` trong các bước. "cage": "in" — con vật ở trong chuồng từ đầu (giữa chuồng); true — nó đứng dưới sàn bên phải người, cùng sàn với chuồng.
-      let cage = null;
-      if (entry.cage) {
-        host.style.left = `${40 * zoom}px`; cell.appendChild(host);
-        const at = (css) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${css}`; return d; }, box = `left:${-37 * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
-        const back = at(box), front = at(box);
-        cell.insertBefore(back, cell.firstChild); cell.insertBefore(front, host);
-        createProp(back, 'cage'); cage = createProp(front, 'cageFront');
-        if (pet) { pet.host.style.left = `${(entry.cage === 'in' ? 13 : 140) * zoom}px`; pet.host.style.top = `${(239 - 82 * 292 / 330) * zoom}px`; cell.insertBefore(pet.host, front); pet.apDung(); }
-      }
-      // ĐỢT 50 C — "feed": BÁT ĂN — con vật dưới sàn bên trái, quay mặt sang phải; người đứng trước mõm nó (vẽ trước nó). Con vật tự đi tới bát rồi ăn /
-      // uống (`walk` + `eat` / `drink`, bắt đầu lúc người đã lùi — `RigSVG.bowlReady50c`). "carrier": LỒNG VẬN CHUYỂN bên trái người (đầu có cửa phía
-      // người) — "floor": lồng trên sàn, con vật đứng bên phải người; "held": người xách sẵn lồng có con vật (`loadCarrier`), chỗ đặt lồng là đạo cụ đang
-      // ẩn bên trái. `@carrier` trong các bước; con vật tự bước ra khi người mở cửa (`takeOutOfCarrier`).
-      let carrier = null, petPart = null;
-      if (entry.feed && pet) {
-        pet.host.style.left = `${8 * zoom}px`; pet.host.style.top = `${(239 - 82 * 292 / 330) * zoom}px`; pet.state.facing = 1; pet.apDung();
-        host.style.left = `${95 * zoom}px`; cell.appendChild(host);
-      }
-      if (entry.carrier && pet) {
-        const at = (css) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${css}`; return d; }, box = `left:${-60 * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
-        const back = at(box), front = at(box);
-        cell.insertBefore(back, cell.firstChild); cell.appendChild(front); cell.appendChild(host);
-        createProp(back, 'carrierBack'); carrier = createProp(front, 'carrierFront');
-        pet.host.style.top = `${(239 - 82 * 292 / 330) * zoom}px`; pet.state.facing = 1;
-        if (entry.carrier === 'floor') { pet.host.style.left = `${140 * zoom}px`; cell.insertBefore(pet.host, front); }
-        else { pet.host.style.left = `${(40 - 52) * zoom}px`; cell.insertBefore(pet.host, front); }
-        pet.apDung();
-        if (entry.carrier === 'held') { carrier.svg.setAttribute('data-carrier-spot50c', ''); rig.loadCarrier(pet, { hand: 'L' }); }
-      }
-      const steps = entry.steps.map((step) => (Array.isArray(step) ? step.map((arg) => (arg === '@carrier' ? carrier : arg === '@cage' ? cage : arg === '@pet' ? pet : arg === '@scale' ? scale : arg === '@person' ? person : arg === '@qr' && stand ? { x: stand.qr.x + entry.stand.dx, y: stand.qr.y } : arg === '@reader' && stand ? { x: stand.reader.x + entry.stand.dx, y: stand.reader.y } : arg)) : step));
-      // ĐỢT 39 C: chụp ảnh tự sướng cùng ai — `{ "with": "@person" }` (hay "@pet") trong tuỳ chọn của bước.
-      for (const step of steps) if (Array.isArray(step)) step.forEach((arg, n) => { if (arg && typeof arg === 'object' && !arg.svg && (arg.with === '@person' || arg.with === '@pet')) step[n] = { ...arg, with: arg.with === '@pet' ? pet : person }; });
-      const line = sequence(rig, steps);
-      if (entry.feed && pet) {
-        // Quãng con vật đi tới bát: `gap` (đơn vị khung người) đổi ra đơn vị khung của nó.
-        const opts = (steps[0] && steps[0][2]) || {}, gap = opts.gap ?? 44, ratio = Math.hypot(rig.svg.getScreenCTM().a, rig.svg.getScreenCTM().b) / Math.hypot(pet.svg.getScreenCTM().a, pet.svg.getScreenCTM().b);
-        petPart = sequence(pet, [RigSVG.bowlReady50c(opts.hold ?? 0.6), ['walk', 2, Math.round(gap * ratio)], [entry.feed === 'water' ? 'drink' : 'eat', 2.4]]);
-      }
-      if (entry.carrier && pet && entry.petOut) {
-        const ratio = Math.hypot(rig.svg.getScreenCTM().a, rig.svg.getScreenCTM().b) / Math.hypot(pet.svg.getScreenCTM().a, pet.svg.getScreenCTM().b);
-        petPart = sequence(pet, [(entry.carrier === 'held' ? RigSVG.CARRIER_SET50C : 0) + RigSVG.CARRIER_OPEN50C + 0.85, ['face', 'right'], ['walk', 3, Math.round(entry.petOut * ratio)]]);
-      }
-      const other = person && entry.personSteps ? sequence(person, entry.personSteps.map((step) => (Array.isArray(step) ? step.map((arg) => (arg === '@pet' || arg === '@self' ? rig : arg)) : step))) : null;
-      // Phần "with" của combo (đợt 48): con vật / người phụ làm cùng lúc — y tá giữ con vật, con vật há miệng…
-      const partners = partnerLines(line);
-      const at = line.duration() * (column + 0.5) / cols;
-      line.time(at); rig.render();
-      for (const p of partners) { p.line.time(Math.min(Math.max(0, at - p.start), p.line.duration())); p.rig.render(); }
-      if (petPart) { petPart.time(Math.min(at, petPart.duration())); pet.render(); rig.render(); }      // đợt 50 C: con vật đi tới bát / bước ra khỏi lồng
-      if (other) { other.time(Math.min(Math.max(0, at - (entry.personStart || 0)), other.duration())); person.render(); }      // personStart: giây bắt đầu personSteps
-      // Ô đã vẽ xong dáng ấy: bỏ các timeline (GSAP giữ chúng trong bộ nhớ, ~2 000 cái thì tab sập) — hình SVG vẫn giữ nguyên.
-      for (const timeline of [line, petPart, other, ...partners.map((p) => p.line)]) if (timeline) timeline.kill();
-      const stamp = document.createElement('span'); stamp.style.cssText = 'position:absolute;right:4px;top:2px;color:#8fb3c4';
-      stamp.textContent = `${at.toFixed(2)} s`; cell.appendChild(stamp);
-    } catch (error) {
-      failures++;
-      failed.push(`${entry.label} @${column}: ${error.message || error}`);
-      cell.innerHTML = `<div style="color:#ff8a80;padding:8px;font-size:11px">${String(error.message || error).replace(/</g, '&lt;')}</div>`;
-    }
-    await pause();
+
+if (view === 'cast') {
+  // ── TỔNG QUAN: mọi nhân vật đã đăng ký ở tư thế nghỉ (nguồn của docs/characters.png — tools/gallery.sh) ──
+  seed(1);
+  const people = Object.keys(names.people), pets = Object.keys(names.pets);
+  const kinds = [...new Set(pets.map((species) => RigThu.LOAI[species].loai))];
+  if (!eager) {
+    sheet.appendChild(el('div', 'padding:10px 12px;font-size:15px;font-weight:600',
+      `${people.length} people · ${pets.length} pets (${kinds.join(', ')}) · ${catalog.people.length} person actions · ${catalog.pets.length} pet actions — click a character to see every action`));
   }
-}
-// Danh sách lỗi dạng chữ để tools/actions.sh in ra (không cần nhìn ảnh để biết hàng nào hỏng).
-const tally = () => {
-  const drawn = rows.filter((item) => item.done).length;
-  title.textContent = heading + (drawn < rows.length ? ` · ${drawn}/${rows.length} drawn` : '') + (failures ? ` · ${failures} cells FAILED` : '');
-  report.textContent = failed.join('\n');
-};
-if (eager) {
-  for (const item of rows) { await drawRow(item); item.done = true; }
-  tally();
-  document.title = failures ? 'ERROR' : 'DONE';
-} else {
-  // Hàng cuộn tới gần (trong ~1,5 màn hình) mới vẽ; mỗi lượt một hàng rồi nhường trình duyệt.
-  const waiting = new Set(); let busy = false;
-  const pump = async () => {
-    if (busy) return; busy = true;
-    while (waiting.size) {
-      // Hàng gần GIỮA màn hình nhất vẽ trước (nhảy xuống giữa trang thì hàng đang nhìn hiện ngay, không chờ các hàng vùng đệm).
-      const middle = innerHeight / 2, gap = (item) => Math.abs(item.row.getBoundingClientRect().top + cellH / 2 - middle);
-      const item = [...waiting].reduce((best, next) => (gap(next) < gap(best) ? next : best)); waiting.delete(item);
-      if (item.done || item.row.style.display === 'none') continue;
-      seen.unobserve(item.row); await drawRow(item); item.done = true; tally();
-    }
-    busy = false;
+  const grid = el('div', 'display:flex;flex-wrap:wrap'); sheet.appendChild(grid);
+  const card = (who, build) => {
+    const box = el(eager ? 'div' : 'a'); box.className = 'card'; box.dataset.cast = who;
+    if (!eager) box.href = `?nv=${encodeURIComponent(who)}`;
+    const host = el('div', 'width:100%;height:222px'); box.appendChild(host); grid.appendChild(box);
+    build(host).rig.render();
+    const label = names.people[who] || names.pets[who];
+    box.appendChild(el('span', 'position:absolute;left:0;right:0;bottom:4px;text-align:center', eager ? who : `${who}${label && label !== who ? ' — ' + label : ''} · ${rowsFor(who).length} actions`));
   };
-  const byRow = new Map(rows.map((item) => [item.row, item]));
-  const seen = new IntersectionObserver((changes) => {
-    for (const change of changes) { const item = byRow.get(change.target); if (change.isIntersecting) waiting.add(item); else waiting.delete(item); }
-    pump();
-  }, { rootMargin: '150% 0px' });
-  for (const item of rows) seen.observe(item.row);
-  filter.oninput = () => { const words = filter.value.trim().toLowerCase(); for (const item of rows) item.row.style.display = !words || item.entry.label.toLowerCase().includes(words) ? '' : 'none'; };
-  tally();
-  document.title = `${id} · actions`;
+  for (const who of people) card(who, (host) => createCharacter(host, { id: who }));
+  for (const species of pets) card(species, (host) => createPet(host, { species }));
+  document.title = eager ? 'DONE' : 'Characters';
+} else {
+  // ── ĐỘNG TÁC CỦA MỘT NHÂN VẬT ──
+  const id = query.get('nv') || 'vet', isPet = id in RigThu.LOAI, turned = query.get('stance') === 'turned';
+  // `grid=1` (hay eager): TỜ DUYỆT — mọi hàng, mỗi hàng 6 ô. Không có: XEM — danh sách chữ + một sân khấu.
+  const grid = eager || query.get('grid') === '1';
+  // đợt 52 B: `build=round` — mọi con vật trên tờ ở dáng tròn; `pet=<giống>` — thay con vật của các hàng người bằng giống ấy
+  const petBuild = query.get('build') || null, petSwap = query.get('pet') || null;
+  const only = (query.get('only') || '').split(',').map((label) => label.trim()).filter(Boolean);
+  const cols = Math.max(2, +(query.get('cols') || 6)), zoom = Math.min(4, Math.max(1, +(query.get('zoom') || 1))), cellW = 230 * zoom, cellH = 250 * zoom;
+  // Bộ số đã lưu cho nhân vật này (configs/<id>.json — đúng nhân vật mà bundle sẽ dựng), trừ khi &config=0.
+  let config = null;
+  if (query.get('config') !== '0') {
+    try { const response = await fetch(`../configs/${id}.json`, { cache: 'no-store' }); if (response.ok) config = await response.json(); } catch (error) { /* không có tệp */ }
+  }
+  const entries = rowsFor(id).filter((entry) => !only.length || only.includes(entry.label));
+  const showRest = !only.length || only.includes('rest');
+  // Tên động tác trong các bước của một hàng — để tìm theo tên và theo từ tiếng Việt.
+  const actionsOf = (entry) => [...new Set([...entry.steps, ...(entry.personSteps || [])].map((step) => (Array.isArray(step) ? step[0] : step)).filter((name) => typeof name === 'string'))];
+  // `idle` là chỗ chờ trong nhiều hàng (mark, express…): chỉ lấy từ của nó khi hàng không có động tác nào khác.
+  const wordsOf = (entry) => { const names = actionsOf(entry), own = names.filter((name) => name !== 'idle'); return [...new Set((own.length ? own : names).flatMap((name) => words.words[name] || []))]; };
+  // Nhóm để lọc nhanh (nhãn nào thuộc nhiều nhóm thì hiện ở cả các nhóm ấy).
+  const GROUPS = [['face & marks', (e) => /^(express|mark|mood)\b/.test(e.label)], ['with a pet', (e) => !isPet && !!e.pet], ['with a person', (e) => !!e.person],
+                  ['combos', (e) => /\bcombo\b/.test(e.label) || actionsOf(e).some((name) => name in words.combos)], ['moving', (e) => actionsOf(e).some((name) => /^(walk|run|march|stroll|hurry|enter|exit|jump|hop|dance|fetch)/.test(name))]];
+  const heading = `${id}${config ? ' (config)' : ''}${petBuild ? ' · build ' + petBuild : ''}${petSwap ? ' · pet ' + petSwap : ''} · ${turned ? 'turned 3/4' : 'facing front'} · ${entries.length} actions`;
+  // Các mục để lọc: { entry, node, text } — hàng của tờ duyệt hay dòng của danh sách.
+  let items = [], filter = null, group = null, shown = grid ? 'flex' : 'block', onFilter = () => {};
+  const applyFilter = () => {
+    const typed = plain(filter.value.trim()), test = group && GROUPS.find(([name]) => name === group)[1];
+    // 'flex' / 'block', không phải '': bỏ trống thì hàng mất display:flex, các ô xếp dọc
+    for (const item of items) item.node.style.display = (!typed || item.text.includes(typed)) && (!test || (item.entry && test(item.entry))) ? shown : 'none';
+    onFilter(typed || group);
+  };
+  if (bar) {
+    const turn = el('label'); turn.innerHTML = '<input type="checkbox"> turned 3/4';
+    turn.firstChild.checked = turned; turn.firstChild.onchange = (e) => go({ stance: e.target.checked ? 'turned' : '' });
+    filter = el('input', 'width:220px'); filter.placeholder = 'search: wave, stroke, vuốt ve, nghe tim…'; filter.oninput = applyFilter;
+    const chips = el('span', 'display:flex;gap:6px;flex-wrap:wrap');
+    const chipAll = el('button', '', `all ${entries.length}`); chipAll.className = 'chip on'; chips.appendChild(chipAll);
+    const buttons = [chipAll];
+    for (const [name, test] of GROUPS) {
+      const count = entries.filter(test).length; if (!count) continue;
+      const chip = el('button', '', `${name} ${count}`); chip.className = 'chip'; chip.dataset.group = name; chips.appendChild(chip); buttons.push(chip);
+    }
+    chips.onclick = (e) => { const chip = e.target.closest('.chip'); if (!chip) return; group = chip.dataset.group || null; for (const b of buttons) b.classList.toggle('on', b === chip); applyFilter(); };
+    const mode = el('a', '', grid ? '← back to the player' : 'grid sheet (heavy) →');
+    mode.href = '?' + new URLSearchParams({ ...Object.fromEntries(query), grid: grid ? '' : '1' }).toString().replace(/(^|&)grid=(&|$)/, '$1');
+    mode.title = grid ? '' : 'every row with 6 frames — hundreds of characters at once; slow on a laptop (tools/actions.sh saves it as a PNG instead)';
+    for (const node of [turn, filter, chips, mode]) bar.insertBefore(node, bar.lastChild);
+  }
+
+  // Các ô "rest": đứng yên, cận thân, cận mặt, hai góc xoay (người) / đứng yên, cận mặt (con vật). Khung cận TÍNH từ tỉ lệ của chính
+  // nhân vật (cỡ đầu, cỡ thân, độ dài chân), không đặt cứng: khung cứng hợp với nhân vật chibi thì cắt mất cằm hoặc tay của nhân vật ít chibi hơn.
+  const restPanels = (into, w, h) => {
+    seed(1);
+    const panel = (label, pose, viewBox) => {
+      const box = el('div', `position:relative;box-sizing:border-box;width:${w}px;height:${h}px;overflow:hidden;flex:none;border-left:1px solid #2c5166`); box.dataset.panel = label;
+      const host = el('div', 'width:100%;height:100%'); box.appendChild(host); into.appendChild(box);
+      const rig = (isPet ? createPet(host, { species: id, config, build: petBuild }) : createCharacter(host, { id, config })).rig;
+      if (turned && !isPet && !pose) rig.state.facing = 0.55;
+      if (pose) pose(rig); rig.render(); if (viewBox) rig.svg.setAttribute('viewBox', viewBox(rig));
+      box.appendChild(el('span', 'position:absolute;left:5px;top:3px;color:#8fb3c4', label));
+    };
+    if (isPet) { panel('rest'); panel('face', null, (rig) => rig.khungMat(70)); return; }
+    // Cận THÂN: từ cằm xuống quá hông — thấy cổ áo, túi, đồ cầm tay và phần trên của váy / tạp dề. Giữ đúng tỉ lệ của ô.
+    const chestBox = (rig) => { const hip = 262 + 30 + rig.hangChan(), top = hip - 118 * rig.nv.coThan, height = 118 * rig.nv.coThan + 70, width = height * w / h; return `${200 - width / 2} ${top} ${width} ${height}`; };
+    panel('rest'); panel('torso', null, chestBox); panel('face', null, (rig) => khungMat(rig, 80));
+    panel('turned 50%', (rig) => { rig.state.facing = 0.5; }); panel('turned 100%', (rig) => { rig.state.facing = 1; });
+  };
+
+  // Dựng MỘT ô của một hàng (nhân vật, con vật trong tầm tay, người thứ hai, đạo cụ) và các timeline của nó. Trả về những gì cần để
+  // đặt thời điểm (`pose`) rồi bỏ đi (`drop`). Dùng cho cả ô tĩnh và khung xem động tác chạy (▶).
+  function build(cell, entry, zoom) {
+    seed(3);
+    let pet = null;
+    // Con vật đặt trong TẦM TAY (ngang bàn khám), ở phía tay phải — như trong bài kiểm tra tools/check.html.
+    if (entry.pet) {
+      const petHost = document.createElement('div'); petHost.style.cssText = `position:absolute;left:${115 * zoom}px;top:${(entry.petOnFloor ? 162 : 118) * zoom}px;width:${100 * zoom}px;height:${82 * zoom}px`;     // petOnFloor: con vật đứng dưới sàn (quỳ xuống mới với tới)
+      cell.appendChild(petHost); pet = createPet(petHost, { species: petSwap && RigThu.LOAI[petSwap] && (!RigThu.LOAI[entry.pet] || RigThu.LOAI[entry.pet].loai === RigThu.LOAI[petSwap].loai) ? petSwap : entry.pet, wear: entry.wear || [], build: entry.build || petBuild }).rig;
+      // đợt 42 F — "tub": con vật đứng trong CHẬU TẮM (đạo cụ `tub` cùng đơn vị với nó, vẽ sau nó; vành trước che chân — `inTub42f`).
+      if (entry.tub) { const fit = pet.tubFit42f(), tubHost = document.createElement('div'); tubHost.style.cssText = `position:absolute;left:${115 * zoom}px;top:${((entry.petOnFloor ? 162 : 118) + 82 * 292 / 330 - 82 * 458 / 330) * zoom}px;width:${100 * zoom}px;height:${82 * 470 / 330 * zoom}px`; cell.insertBefore(tubHost, petHost); createProp(tubHost, 'tub', { width: fit.length, height: fit.rim }); pet.inTub42f(fit.rim); }
+    }
+    const host = document.createElement('div'); host.style.cssText = isPet ? `position:absolute;left:${15 * zoom}px;top:${60 * zoom}px;width:${200 * zoom}px;height:${165 * zoom}px` : `position:absolute;left:${5 * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
+    cell.insertBefore(host, cell.firstChild);
+    // CON VẬT CẠNH MỘT NGƯỜI (đợt 35: liếm tay, chạy nấp): người `entry.person` đứng cạnh, cỡ thật so với con vật (host con vật
+    // = 0,43 × host người), sàn hai bên trùng nhau; vẽ SAU con vật (đứng trước nó) — con vật nấp sau chân người ấy.
+    let person = null;
+    // HAI NGƯỜI (đợt 38 C: đập tay, ôm, vỗ vai, thì thầm, đưa túi thuốc): người `entry.person` đứng bên phải, cách tâm
+    // `personGap` px (ô cao 235), cỡ `personScale` (trẻ con ~0,75) — chân cùng một sàn; "@person" trong các bước, "@self" (người
+    // của hàng) trong `personSteps`.
+    if (!isPet && entry.person) {
+      const tall = 235 * zoom * (entry.personScale || 1), gap = (entry.personGap || 84) * zoom, floor = 10 * zoom + 235 * zoom;
+      host.style.left = `${-30 * zoom}px`;
+      const personHost = document.createElement('div');
+      personHost.style.cssText = `position:absolute;left:${70 * zoom + gap - tall * 200 / 470}px;top:${floor - tall}px;width:${tall * 400 / 470}px;height:${tall}px`;
+      cell.insertBefore(personHost, entry.personFront ? null : host);
+      person = createCharacter(personHost, { id: entry.person, items: entry.personItems || null, itemsHidden: Array.isArray(entry.personItemsHidden) ? entry.personItemsHidden : !!entry.personItemsHidden }).rig;      // đợt 50 B: ["L"] — chỉ tay ấy đang cất
+    }
+    if (isPet && entry.person) {
+      const tall = 225 * zoom, petTall = tall * 0.43, floor = 10 * zoom + tall * 458 / 470;
+      host.style.cssText = `position:absolute;left:${20 * zoom}px;top:${floor - petTall * 292 / 330}px;width:${petTall * 400 / 330}px;height:${petTall}px`;
+      const personHost = document.createElement('div');
+      personHost.style.cssText = `position:absolute;left:${(entry.personAt || 150) * zoom - tall * 200 / 470}px;top:${10 * zoom}px;width:${tall * 400 / 470}px;height:${tall}px`;
+      cell.insertBefore(personHost, host.nextSibling);
+      person = createCharacter(personHost, { id: entry.person }).rig;
+    }
+    const rig = isPet ? createPet(host, { species: id, config, wear: entry.wear || [], build: entry.build || petBuild }).rig
+      : createCharacter(host, { id, config, items: entry.items || null, itemsHidden: Array.isArray(entry.itemsHidden) ? entry.itemsHidden : !!entry.itemsHidden, wear: entry.wearPerson || [] }).rig;
+    if (turned && !isPet) rig.state.facing = 0.55;
+    // "scale": một cái cân trên sàn, bên trái người (phía không có con vật) — `@scale` trong các bước (đợt 35: `weigh`).
+    let scale = null;
+    if (entry.scale) {
+      const scaleHost = document.createElement('div'); scaleHost.style.cssText = `position:absolute;left:${(5 - 62) * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
+      cell.insertBefore(scaleHost, cell.firstChild); scale = createProp(scaleHost, 'scale', { reading: entry.scale === true ? '4.2 kg' : String(entry.scale) });
+    }
+    // ĐẾ THANH TOÁN (đợt 39 A: quét QR, quẹt thẻ): `entry.stand` — một đạo cụ `paystand` đứng cạnh người, lệch `dx` đơn vị khung (400 × 470), mặt quầy cao `on`;
+    // `@qr` / `@reader` trong các bước là chỗ mã QR / máy quẹt thẻ của nó.
+    let stand = null;
+    if (entry.stand) {
+      const standHost = document.createElement('div'); standHost.style.cssText = `position:absolute;left:${(5 + entry.stand.dx * 0.5) * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
+      cell.insertBefore(standHost, cell.firstChild); stand = createProp(standHost, 'paystand', { on: entry.stand.on });
+    }
+    // ĐỢT 49 A — "cage": chuồng trên sàn bên trái người (lòng chuồng sau con vật, khung trước có cửa trước nó; người đứng phía chốt, vẽ trước cả hai) —
+    // `@cage` trong các bước. "cage": "in" — con vật ở trong chuồng từ đầu (giữa chuồng); true — nó đứng dưới sàn bên phải người, cùng sàn với chuồng.
+    let cage = null;
+    if (entry.cage) {
+      host.style.left = `${40 * zoom}px`; cell.appendChild(host);
+      const at = (css) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${css}`; return d; }, box = `left:${-37 * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
+      const back = at(box), front = at(box);
+      cell.insertBefore(back, cell.firstChild); cell.insertBefore(front, host);
+      createProp(back, 'cage'); cage = createProp(front, 'cageFront');
+      if (pet) { pet.host.style.left = `${(entry.cage === 'in' ? 13 : 140) * zoom}px`; pet.host.style.top = `${(239 - 82 * 292 / 330) * zoom}px`; cell.insertBefore(pet.host, front); pet.apDung(); }
+    }
+    // ĐỢT 50 C — "feed": BÁT ĂN — con vật dưới sàn bên trái, quay mặt sang phải; người đứng trước mõm nó (vẽ trước nó). Con vật tự đi tới bát rồi ăn /
+    // uống (`walk` + `eat` / `drink`, bắt đầu lúc người đã lùi — `RigSVG.bowlReady50c`). "carrier": LỒNG VẬN CHUYỂN bên trái người (đầu có cửa phía
+    // người) — "floor": lồng trên sàn, con vật đứng bên phải người; "held": người xách sẵn lồng có con vật (`loadCarrier`), chỗ đặt lồng là đạo cụ đang
+    // ẩn bên trái. `@carrier` trong các bước; con vật tự bước ra khi người mở cửa (`takeOutOfCarrier`).
+    let carrier = null, petPart = null;
+    if (entry.feed && pet) {
+      pet.host.style.left = `${8 * zoom}px`; pet.host.style.top = `${(239 - 82 * 292 / 330) * zoom}px`; pet.state.facing = 1; pet.apDung();
+      host.style.left = `${95 * zoom}px`; cell.appendChild(host);
+    }
+    if (entry.carrier && pet) {
+      const at = (css) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${css}`; return d; }, box = `left:${-60 * zoom}px;top:${10 * zoom}px;width:${200 * zoom}px;height:${235 * zoom}px`;
+      const back = at(box), front = at(box);
+      cell.insertBefore(back, cell.firstChild); cell.appendChild(front); cell.appendChild(host);
+      createProp(back, 'carrierBack'); carrier = createProp(front, 'carrierFront');
+      pet.host.style.top = `${(239 - 82 * 292 / 330) * zoom}px`; pet.state.facing = 1;
+      if (entry.carrier === 'floor') { pet.host.style.left = `${140 * zoom}px`; cell.insertBefore(pet.host, front); }
+      else { pet.host.style.left = `${(40 - 52) * zoom}px`; cell.insertBefore(pet.host, front); }
+      pet.apDung();
+      if (entry.carrier === 'held') { carrier.svg.setAttribute('data-carrier-spot50c', ''); rig.loadCarrier(pet, { hand: 'L' }); }
+    }
+    const steps = entry.steps.map((step) => (Array.isArray(step) ? step.map((arg) => (arg === '@carrier' ? carrier : arg === '@cage' ? cage : arg === '@pet' ? pet : arg === '@scale' ? scale : arg === '@person' ? person : arg === '@qr' && stand ? { x: stand.qr.x + entry.stand.dx, y: stand.qr.y } : arg === '@reader' && stand ? { x: stand.reader.x + entry.stand.dx, y: stand.reader.y } : arg)) : step));
+    // ĐỢT 39 C: chụp ảnh tự sướng cùng ai — `{ "with": "@person" }` (hay "@pet") trong tuỳ chọn của bước.
+    for (const step of steps) if (Array.isArray(step)) step.forEach((arg, n) => { if (arg && typeof arg === 'object' && !arg.svg && (arg.with === '@person' || arg.with === '@pet')) step[n] = { ...arg, with: arg.with === '@pet' ? pet : person }; });
+    const line = sequence(rig, steps);
+    if (entry.feed && pet) {
+      // Quãng con vật đi tới bát: `gap` (đơn vị khung người) đổi ra đơn vị khung của nó.
+      const opts = (steps[0] && steps[0][2]) || {}, gap = opts.gap ?? 44, ratio = Math.hypot(rig.svg.getScreenCTM().a, rig.svg.getScreenCTM().b) / Math.hypot(pet.svg.getScreenCTM().a, pet.svg.getScreenCTM().b);
+      petPart = sequence(pet, [RigSVG.bowlReady50c(opts.hold ?? 0.6), ['walk', 2, Math.round(gap * ratio)], [entry.feed === 'water' ? 'drink' : 'eat', 2.4]]);
+    }
+    if (entry.carrier && pet && entry.petOut) {
+      const ratio = Math.hypot(rig.svg.getScreenCTM().a, rig.svg.getScreenCTM().b) / Math.hypot(pet.svg.getScreenCTM().a, pet.svg.getScreenCTM().b);
+      petPart = sequence(pet, [(entry.carrier === 'held' ? RigSVG.CARRIER_SET50C : 0) + RigSVG.CARRIER_OPEN50C + 0.85, ['face', 'right'], ['walk', 3, Math.round(entry.petOut * ratio)]]);
+    }
+    const other = person && entry.personSteps ? sequence(person, entry.personSteps.map((step) => (Array.isArray(step) ? step.map((arg) => (arg === '@pet' || arg === '@self' ? rig : arg)) : step))) : null;
+    // Phần "with" của combo (đợt 48): con vật / người phụ làm cùng lúc — y tá giữ con vật, con vật há miệng…
+    const partners = partnerLines(line);
+    return { entry, rig, pet, person, line, petPart, other, partners };
+  }
+  const pose = ({ entry, rig, pet, person, line, petPart, other, partners }, at) => {
+    line.time(at); rig.render();
+    for (const p of partners) { p.line.time(Math.min(Math.max(0, at - p.start), p.line.duration())); p.rig.render(); }
+    if (petPart) { petPart.time(Math.min(at, petPart.duration())); pet.render(); rig.render(); }      // đợt 50 C: con vật đi tới bát / bước ra khỏi lồng
+    if (other) { other.time(Math.min(Math.max(0, at - (entry.personStart || 0)), other.duration())); person.render(); }      // personStart: giây bắt đầu personSteps
+  };
+  // GSAP giữ timeline trong bộ nhớ (~2 000 cái thì tab sập): ô đã vẽ xong dáng ấy thì bỏ chúng — hình SVG vẫn giữ nguyên.
+  const drop = ({ line, petPart, other, partners }) => { for (const timeline of [line, petPart, other, ...partners.map((p) => p.line)]) if (timeline) timeline.kill(); };
+
+  if (!grid) {
+    // ── XEM: danh sách chữ bên trái, MỘT sân khấu bên phải ──
+    const layout = el('div', 'display:flex;height:calc(100vh - 42px)');
+    const side = el('div', 'width:300px;flex:none;overflow-y:auto;border-right:1px solid #2c5166');
+    const main = el('div', 'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center');
+    layout.append(side, main); sheet.appendChild(layout);
+    const sized = () => { layout.style.height = `calc(100vh - ${bar.offsetHeight}px)`; };
+    sized();
+    side.appendChild(el('div', 'padding:8px 10px;font-size:13px;font-weight:600;border-bottom:1px solid #2c5166', heading));
+    const stage = el('div'); stage.className = 'stage';
+    const controls = el('div'); controls.className = 'controls';
+    const pauseButton = el('button', '', '⏸ pause'), scrub = el('input'); scrub.type = 'range'; scrub.min = 0; scrub.max = 1000; scrub.value = 0; scrub.style.width = '260px';
+    const speed = el('select'); for (const [v, t] of [[1, '1×'], [0.5, '0.5×'], [0.25, '0.25×']]) speed.appendChild(new Option(t, v));
+    const clock = el('span', 'min-width:90px;color:#8fb3c4');
+    const hint = el('span', 'color:#6f93a4', '↑ ↓ next action · space pause');
+    controls.append(pauseButton, scrub, clock, speed, hint);
+    main.append(stage, controls);
+    const fit = () => Math.max(1, Math.min(3.2, (main.clientHeight - 70) / 250, (main.clientWidth - 40) / 230));
+    let current = null, paused = false, at = 0, last = 0, frame = 0;
+    const stop = () => { cancelAnimationFrame(frame); if (current && current.built) drop(current.built); current = null; stage.innerHTML = ''; };
+    const show = (item) => {
+      stop();
+      for (const other of items) other.node.classList.toggle('on', other === item);
+      history.replaceState(null, '', '#' + encodeURIComponent(item.label));
+      const big = fit();
+      if (!item.entry) {
+        // "rest": ô tĩnh, không timeline
+        // người: 5 ô trong 3 cột × 2 hàng; con vật: 2 ô cạnh nhau — vừa khung
+        const across = isPet ? 2 : 3, down = isPet ? 1 : 2;
+        const w = Math.min((main.clientWidth - 40) / across, (main.clientHeight - 40) / down * 230 / 250), h = w * 250 / 230;
+        stage.style.cssText = `width:${w * across}px;height:${h * down}px;display:flex;flex-wrap:wrap`;
+        restPanels(stage, w, h); controls.style.visibility = 'hidden'; current = { item }; return;
+      }
+      controls.style.visibility = '';
+      stage.style.cssText = `width:${230 * big}px;height:${250 * big}px`;
+      let built;
+      try { built = build(stage, item.entry, big); }
+      catch (error) { stage.appendChild(el('div', 'color:#ff8a80;padding:40px', String(error.message || error))); current = { item }; return; }
+      const cap = el('div', '', item.label); cap.className = 'cap'; stage.appendChild(cap);
+      current = { item, built, length: built.line.duration() }; at = 0; last = performance.now();
+      const tick = (now) => {
+        if (!paused) { at += (now - last) / 1000 * +speed.value; if (at > current.length + 0.8) at = 0; }
+        last = now;
+        const t = Math.min(at, current.length);
+        pose(built, t); clock.textContent = `${t.toFixed(2)} / ${current.length.toFixed(2)} s`; scrub.value = Math.round(t / current.length * 1000);
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    pauseButton.onclick = () => { paused = !paused; pauseButton.textContent = paused ? '▶ play' : '⏸ pause'; };
+    scrub.oninput = () => { if (!current || !current.length) return; paused = true; pauseButton.textContent = '▶ play'; at = scrub.value / 1000 * current.length; };
+    const add = (label, entry) => {
+      const node = el('button'); node.className = 'item'; node.textContent = label;
+      const vi = entry ? wordsOf(entry) : [], combo = entry && actionsOf(entry).map((action) => words.combos[action]).find(Boolean);
+      if (vi.length) node.appendChild(el('div', '', vi.slice(0, 4).join(' · '))).className = 'words';
+      if (combo) node.title = combo;
+      side.appendChild(node);
+      const item = { label, entry, node, text: plain([label, ...(entry ? actionsOf(entry) : []), ...vi].join(' ')) };
+      node.onclick = () => show(item);
+      items.push(item);
+    };
+    if (showRest) add('rest · close-ups', null);
+    for (const entry of entries) add(entry.label, entry);
+    addEventListener('keydown', (e) => {
+      if (e.target === filter) return;
+      if (e.key === ' ') { e.preventDefault(); pauseButton.click(); return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const visible = items.filter((item) => item.node.style.display !== 'none'), index = visible.findIndex((item) => current && item === current.item);
+      const next = visible[Math.max(0, Math.min(visible.length - 1, index + (e.key === 'ArrowDown' ? 1 : -1)))];
+      if (next) { show(next); next.node.scrollIntoView({ block: 'nearest' }); }
+    });
+    addEventListener('resize', () => { sized(); if (current) show(current.item); });
+    const wanted = decodeURIComponent(location.hash.slice(1));
+    show(items.find((item) => item.label === wanted) || items.find((item) => item.entry) || items[0]);
+    document.title = `${id} · actions`;
+  } else {
+    // ── TỜ DUYỆT: mọi hàng, mỗi cột một thời điểm ──
+    const title = el('div', 'padding:8px 10px;font-size:15px;font-weight:600', `${heading} · columns = moments through each action`);
+    sheet.appendChild(title);
+    if (showRest) {
+      const row = el('div', `display:flex;align-items:stretch;border-top:1px solid #2c5166;min-height:${cellH}px`); row.dataset.rest = '';
+      row.appendChild(el('div', 'width:150px;padding:8px;flex:none;font-weight:600', 'rest'));
+      restPanels(row, cellW, cellH); sheet.appendChild(row);
+      onFilter = (filtered) => { row.style.display = filtered ? 'none' : 'flex'; };
+    }
+    // Khung xem động tác CHẠY (▶): một ô lớn, lặp lại, Esc hay bấm ra ngoài để đóng.
+    const player = el('div'); player.id = 'player'; document.body.appendChild(player);
+    let playing = null;
+    const stop = () => { if (!playing) return; cancelAnimationFrame(playing.frame); drop(playing.built); player.innerHTML = ''; player.style.display = 'none'; playing = null; };
+    const play = (entry) => {
+      stop();
+      const big = Math.max(1, Math.min(3.2, (innerHeight - 60) / 250, (innerWidth - 60) / 230));
+      const stage = el('div', `width:${230 * big}px;height:${250 * big}px`); stage.className = 'stage';
+      const cap = el('div', '', entry.label); cap.className = 'cap';
+      player.append(stage); player.style.display = 'flex';
+      let built;
+      try { built = build(stage, entry, big); } catch (error) { stage.appendChild(el('div', 'color:#ff8a80;padding:40px', String(error.message || error))); stage.appendChild(cap); playing = { frame: 0, built: { partners: [] } }; return; }
+      stage.appendChild(cap);
+      const length = built.line.duration(), start = performance.now();
+      const tick = (now) => { const at = ((now - start) / 1000) % (length + 0.8); pose(built, Math.min(at, length)); playing.frame = requestAnimationFrame(tick); };
+      playing = { built, frame: requestAnimationFrame(tick) };
+    };
+    player.onclick = (e) => { if (e.target === player) stop(); };
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });
+
+    let failures = 0;
+    const failed = [];
+    const rows = entries.map((entry) => {
+      const row = el('div', `display:flex;align-items:stretch;border-top:1px solid #2c5166;min-height:${cellH}px`);
+      const name = el('div', 'width:150px;padding:8px;flex:none;font-weight:600', entry.label);
+      const vi = wordsOf(entry);
+      if (!eager) {
+        if (vi.length) name.appendChild(el('div', '', vi.slice(0, 4).join(' · '))).className = 'words';
+        const button = el('button', '', '▶ play'); button.className = 'play'; button.onclick = () => play(entry);
+        name.appendChild(el('div')).appendChild(button);
+      }
+      row.appendChild(name); sheet.appendChild(row);
+      const item = { entry, row, node: row, done: false, text: plain([entry.label, ...actionsOf(entry), ...vi].join(' ')) };
+      items.push(item);
+      return item;
+    });
+    const report = el('pre', 'color:#ff8a80;padding:8px'); report.id = 'failures';
+    sheet.appendChild(report);
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
+    // Mỗi ô dựng một timeline qua sequence() (≈ 0,2–2,5 s; scratchHead ≈ 2,5 s/ô): nhường trình duyệt sau MỖI Ô để trang không đứng.
+    async function drawRow({ entry, row }) {
+      for (let column = 0; column < cols; column++) {
+        const cell = el('div', `position:relative;width:${cellW}px;height:${cellH}px;overflow:hidden;flex:none;border-left:1px solid #2c5166`);
+        row.appendChild(cell);
+        try {
+          const built = build(cell, entry, zoom);
+          const at = built.line.duration() * (column + 0.5) / cols;
+          pose(built, at); drop(built);
+          cell.appendChild(el('span', 'position:absolute;right:4px;top:2px;color:#8fb3c4', `${at.toFixed(2)} s`));
+        } catch (error) {
+          failures++;
+          failed.push(`${entry.label} @${column}: ${error.message || error}`);
+          cell.innerHTML = `<div style="color:#ff8a80;padding:8px;font-size:11px">${String(error.message || error).replace(/</g, '&lt;')}</div>`;
+        }
+        await pause();
+      }
+    }
+    // Danh sách lỗi dạng chữ để tools/actions.sh in ra (không cần nhìn ảnh để biết hàng nào hỏng).
+    const tally = () => {
+      const drawn = rows.filter((item) => item.done).length;
+      title.textContent = `${heading} · columns = moments through each action` + (drawn < rows.length ? ` · ${drawn}/${rows.length} drawn` : '') + (failures ? ` · ${failures} cells FAILED` : '');
+      report.textContent = failed.join('\n');
+    };
+    if (eager) {
+      for (const item of rows) { await drawRow(item); item.done = true; }
+      tally();
+      document.title = failures ? 'ERROR' : 'DONE';
+    } else {
+      // Hàng cuộn tới gần (trong ~1,5 màn hình) mới vẽ; mỗi lượt một hàng rồi nhường trình duyệt.
+      const waiting = new Set(); let busy = false;
+      const pump = async () => {
+        if (busy) return; busy = true;
+        while (waiting.size) {
+          // Hàng gần GIỮA màn hình nhất vẽ trước (nhảy xuống giữa trang thì hàng đang nhìn hiện ngay, không chờ các hàng vùng đệm).
+          const middle = innerHeight / 2, gap = (item) => Math.abs(item.row.getBoundingClientRect().top + cellH / 2 - middle);
+          const item = [...waiting].reduce((best, next) => (gap(next) < gap(best) ? next : best)); waiting.delete(item);
+          if (item.done || item.row.style.display === 'none') continue;
+          seen.unobserve(item.row); await drawRow(item); item.done = true; tally();
+        }
+        busy = false;
+      };
+      const byRow = new Map(rows.map((item) => [item.row, item]));
+      const seen = new IntersectionObserver((changes) => {
+        for (const change of changes) { const item = byRow.get(change.target); if (change.isIntersecting) waiting.add(item); else waiting.delete(item); }
+        pump();
+      }, { rootMargin: '150% 0px' });
+      for (const item of rows) seen.observe(item.row);
+      // Hàng vừa hiện lại sau khi lọc không tự báo "đã tới gần": theo dõi lại các hàng chưa vẽ.
+      const restFilter = onFilter;
+      onFilter = (filtered) => { restFilter(filtered); for (const item of rows) if (!item.done && item.row.style.display !== 'none') { seen.unobserve(item.row); seen.observe(item.row); } };
+      tally();
+      document.title = `${id} · actions`;
+    }
+  }
 }
 </script>

@@ -207,6 +207,7 @@
   <header class="tren">
     <div class="ten-app"><i><svg class="net" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/></svg></i><span>Studio nhân vật</span></div>
     <select class="chon" id="chonNV" aria-label="Nhân vật"></select>
+    <a class="nut" id="xemDongTac" href="../tools/actions.html" title="Xem mọi động tác của nhân vật này (tools/actions.html)" onclick="this.href = '../tools/actions.html?nv=' + encodeURIComponent(document.getElementById('chonNV').value)">Xem động tác</a>
     <div class="gian"></div>
     <button class="nut-bt" id="hoanTac" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg class="net" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="nut-bt" id="lamLai" title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại"><svg class="net" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>

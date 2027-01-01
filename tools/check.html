@@ -4102,28 +4102,51 @@ try {
     stage.remove();
   }
 
-  // ── Công cụ SOÁT BẰNG MẮT cũng phải chạy: bảng tư thế đủ ô, gallery đủ nhân vật ──
+  // ── Trang SOÁT BẰNG MẮT (tools/actions.html) cũng phải chạy: hàng "rest" đủ ô, tổng quan đủ nhân vật, tìm theo tiếng Việt ──
   if (chay('cong-cu-soat-bang')) {
-    const load = (url) => new Promise((resolve) => {
+    const load = (url, wait = 8000, ready = 'DONE') => new Promise((resolve) => {
       const frame = document.createElement('iframe'); frame.style.cssText = 'position:fixed;left:-3000px;width:1280px;height:1500px'; frame.src = url; document.body.appendChild(frame);
       const started = Date.now();
       const poll = () => { let title = ''; try { title = frame.contentDocument.title; } catch (error) { /* chưa tải xong */ }
-        if (title === 'DONE' || Date.now() - started > 8000) resolve({ frame, done: title === 'DONE' }); else setTimeout(poll, 50); };
+        if (title === 'DONE' || title === 'ERROR' || title === ready || Date.now() - started > wait) resolve({ frame, done: title === 'DONE' || title === ready }); else setTimeout(poll, 50); };
       poll();
     });
-    const cells = (frame) => [...frame.contentDocument.body.children].filter((el) => el.tagName === 'DIV');
+    const all = (frame, css) => [...frame.contentDocument.querySelectorAll(css)];
     const names = JSON.parse(listAtStart);
-    for (const [id, expected] of [['receptionist', 26], ['dog', 2 + RigThu.DONG_TAC.dog.length - 1]]) {
-      const { frame, done } = await load(`sheet.html?nv=${id}`);
-      if (!done) hong(`sheet.html?nv=${id}`, 'the pose sheet does not finish (script error?)');
-      else if (cells(frame).length !== expected) hong(`sheet.html?nv=${id}`, `the pose sheet shows ${cells(frame).length} panels, expected ${expected}`);
-      else if (cells(frame).some((el) => !el.querySelector('svg'))) hong(`sheet.html?nv=${id}`, 'a panel is empty');
+    for (const [id, expected] of [['receptionist', ['rest', 'torso', 'face', 'turned 50%', 'turned 100%']], ['dog', ['rest', 'face']]]) {
+      const url = `actions.html?nv=${id}&eager=1&only=rest`, { frame, done } = await load(url);
+      const panels = done ? all(frame, '[data-panel]') : [];
+      if (!done) hong(url, 'the rest row does not finish (script error?)');
+      else if (panels.map((el) => el.dataset.panel).join() !== expected.join()) hong(url, `the rest row shows ${panels.map((el) => el.dataset.panel).join(', ')}, expected ${expected.join(', ')}`);
+      else if (panels.some((el) => !el.querySelector('svg'))) hong(url, 'a rest panel is empty');
       frame.remove();
     }
-    const { frame, done } = await load('gallery.html'), wanted = Object.keys(names.people).length + Object.keys(names.pets).length;
-    if (!done) hong('gallery.html', 'the gallery does not finish (script error?)');
-    else if (cells(frame).length !== wanted) hong('gallery.html', `the gallery shows ${cells(frame).length} characters, expected ${wanted}`);
-    frame.remove();
+    {
+      const url = 'actions.html?nv=vet&eager=1&only=wave,stroke%20(pet)', { frame, done } = await load(url, 30000);
+      const rows = done ? all(frame, '#sheet > div').filter((row) => row.querySelectorAll('svg').length) : [];
+      if (!done) hong(url, 'two action rows do not finish (script error or a red cell?)');
+      else if (rows.length !== 2) hong(url, `${rows.length} action rows drawn, expected 2 (no rest row when only= names rows)`);
+      frame.remove();
+    }
+    {
+      const { frame, done } = await load('actions.html?view=cast&eager=1'), wanted = Object.keys(names.people).length + Object.keys(names.pets).length;
+      if (!done) hong('actions.html?view=cast', 'the overview does not finish (script error?)');
+      else if (all(frame, '[data-cast]').length !== wanted) hong('actions.html?view=cast', `the overview shows ${all(frame, '[data-cast]').length} characters, expected ${wanted}`);
+      frame.remove();
+    }
+    {
+      // Trang XEM (mặc định, người mở trang): danh sách chữ + MỘT sân khấu — không vẽ cả trăm nhân vật một lúc (trang cũ làm treo máy).
+      const url = 'actions.html?nv=vet#wave', { frame, done } = await load(url, 15000, 'vet · actions');
+      const stage = done && frame.contentDocument.querySelector('.stage'), listed = done ? all(frame, '.item').length : 0;
+      if (!done) hong(url, 'the player does not open (script error?)');
+      else if (listed < 100) hong(url, `the player lists only ${listed} actions`);
+      else if (!stage || !stage.querySelector('svg')) hong(url, 'the player stage shows nothing');
+      else if (all(frame, 'svg').length > 4) hong(url, `the player draws ${all(frame, 'svg').length} pictures at once — it must draw only the one stage`);
+      else if ((frame.contentDocument.querySelector('.item.on') || {}).textContent !== 'wave' + ((frame.contentDocument.querySelector('.item.on .words') || {}).textContent || '')) hong(url, 'the action in the URL hash is not the one selected');
+      frame.remove();
+    }
+    const spoken = await (await fetch('action-words.json', { cache: 'no-store' })).json();
+    if (!(spoken.words.listen || []).includes('nghe tim') || !(spoken.words.stroke || []).includes('vuốt ve')) hong('action-words.json', 'the Vietnamese words of listen / stroke are missing — run: python3 tools/action_words.py');
   }
 
   // ── Bản SLIM phải chạy ra cùng kết quả với bản đầy đủ ──

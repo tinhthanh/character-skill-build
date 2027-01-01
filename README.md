@@ -152,7 +152,7 @@ folder.
 python3 tools/serve.py                          # http://127.0.0.1:8300/studio/
 sh tools/check.sh                               # everything (cues, scenes, every character × every action) → PASS / FAIL
 sh tools/check.sh --changed                     # fast loop: only the scene cases your change touches (see below)
-sh tools/shot.sh receptionist /tmp/sheet.png    # pose sheet for one character
+sh tools/actions.sh receptionist --only rest    # rest, close-ups and turns of one character (drop --only: every action)
 sh tools/peek.sh examples/conversation/index.html  # timings + contact sheet of a composition
 sh tools/gallery.sh /tmp/all.png                # every registered character in one picture
 sh tools/lint-examples.sh --check               # hyperframes lint + check on every example (needs Node)
@@ -324,9 +324,14 @@ an explainer layout (`"layout": "presenter"`) puts titles, bullet points and pic
 the presenter as they speak;
 `tools/peek.sh … --mouth` shows a line's lip-sync frame by frame.
 
+To browse every character and every action in one place, run `python3 tools/serve.py` and open
+`http://127.0.0.1:8300/tools/actions.html`: pick a character, then click an action in the list and it
+plays on one stage (pause, scrub, slow down; ↑ / ↓ for the next one). The search box also takes the
+Vietnamese script words ("vuốt ve", "nghe tim"). `&grid=1` is the heavy sheet, six moments per action.
+
 ## Requirements
 
-Python 3 for the tools. Chrome or Chromium for `check.sh` / `shot.sh` / `peek.sh`. GSAP 3 is
+Python 3 for the tools. Chrome or Chromium for `check.sh` / `actions.sh` / `peek.sh`. GSAP 3 is
 loaded from a CDN by the pages here and by HyperFrames compositions. No Node and no bundler
 are needed to build or check characters; only `tools/lint-examples.sh` (and HyperFrames
 itself) uses Node.
